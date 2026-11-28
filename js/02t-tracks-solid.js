@@ -731,6 +731,31 @@ HG_TRACKS.register('regular',{
   t3PracticeCids:['C1','C2']
 });
 
+/* [T45] rotation 첫걸음 A 빠른 구별(선생님 요청: 회전체인 것과 아닌 것을 보여 주며 고르기).
+   ① 회전체 O/X 8장(원기둥↔각기둥, 원뿔↔각뿔, 원뿔대↔각뿔대 짝 + 구 · 반원기둥 함정) → ② 평면도형을 돌리면 무엇? 3장 → ③ 정리(두 입체 비교). */
+const ROT_OX=['회전체예요 (O)','회전체가 아니에요 (X)'],ROT_NM=['원기둥','원뿔','원뿔대','구'];
+const rotQ1='<small class="muted">1단계</small><br>이 입체도형은 <b>회전체</b>일까요?<br><small>회전체: 평면도형을 한 직선(회전축) 둘레로 <b>한 바퀴 돌려</b> 만든 입체도형</small>';
+const rotQ2='<small class="muted">2단계</small><br>이 평면도형을 직선 <i>l</i> 둘레로 <b>한 바퀴</b> 돌리면 어떤 회전체가 될까요?';
+function rotRapid(k,seed){
+  const u=((seed*2654435761)>>>0),n=3+(u%4),kn=POLY_KN[n],r=0.9+((u>>>4)%4)*0.08,h=1.5+((u>>>8)%4)*0.15;
+  const ox=(fig,isR,why)=>({fig,q:rotQ1,choices:ROT_OX,ans:ROT_OX[isR?0:1],why});
+  const nm=(fig,ans,why)=>({fig,q:rotQ2,choices:ROT_NM,ans,why});
+  switch(k){
+    case 0:return ox(figRotSolid3D('cyl',{r,h,axis:false}),true,'원기둥은 <b>직사각형</b>을 한 변 둘레로 한 바퀴 돌려 만든 회전체예요.');
+    case 1:return ox(polyMesh(TYPE.prism.mk(n)),false,`${kn}기둥은 옆면이 평평한 직사각형이에요. 어떤 평면도형을 돌려도 모서리가 있는 ${kn}기둥은 만들 수 없어요. 원기둥과 닮았지만 회전체가 아니에요!`);
+    case 2:return ox(figRotSolid3D('cone',{r,h,axis:false}),true,'원뿔은 <b>직각삼각형</b>을 직각을 낀 한 변 둘레로 한 바퀴 돌려 만든 회전체예요.');
+    case 3:return ox(polyMesh(TYPE.pyramid.mk(n)),false,`${kn}뿔은 밑면이 ${kn}형이고 옆면이 평평한 삼각형이에요. 돌려서 만든 모양이 아니라 회전체가 아니에요. 원뿔과 닮았지만 달라요!`);
+    case 4:return ox(figRotSolid3D('frust',{r,h,axis:false}),true,'원뿔대는 <b>직각이 두 개인 사다리꼴</b>을 한 바퀴 돌려 만든 회전체예요.');
+    case 5:return ox(polyMesh(TYPE.frustum.mk(n)),false,`${kn}뿔대는 밑면이 ${kn}형인 다면체예요. 위아래가 다른 크기라 원뿔대와 닮았지만, 돌려서 만든 모양이 아니라 회전체가 아니에요.`);
+    case 6:return ox(polyMesh(SOLIDS.sph.mk()),true,'구는 <b>반원</b>을 지름 둘레로 한 바퀴 돌려 만든 회전체예요.');
+    case 7:return ox(polyMesh(sectorPrismMesh(1.1,180,1.6)),false,'굽은 면이 있어도 회전체가 아닐 수 있어요! 위에서 내려다보면 원이 아니라 <b>반원</b>이에요. 한 바퀴 돌려 만든 모양이면 위에서 볼 때 원이 돼요.');
+    case 8:return nm(planeRotSVG('rect'),'원기둥','직사각형을 한 변 둘레로 돌리면 위아래 원의 크기가 같은 <b>원기둥</b>이 돼요.');
+    case 9:return nm(planeRotSVG('tri'),'원뿔','직각삼각형을 돌리면 꼭대기가 뾰족한 <b>원뿔</b>이 돼요.');
+    case 10:return nm(planeRotSVG('trap'),'원뿔대','직각이 두 개인 사다리꼴을 돌리면 위아래 원의 크기가 다른 <b>원뿔대</b>가 돼요.');
+    default:return{fig:{items:[{mesh:SOLIDS.cone.mk(),cap:'원뿔'},{mesh:SOLIDS.y4.mk(),cap:'사각뿔'}]},q:'<small class="muted">정리</small><br>원뿔과 사각뿔 중 <b>회전체</b>는 어느 것인가요?',choices:['원뿔','사각뿔','둘 다 회전체','둘 다 회전체가 아니에요'],ans:'원뿔',why:'맞아요! 원뿔은 직각삼각형을 돌려 만든 회전체예요. 사각뿔은 면이 모두 평평한 다각형인 다면체예요.'};
+  }
+}
+
 /* ── 3차시 rotation ── */
 HG_TRACKS.register('rotation',{
   kind:'concept',
@@ -740,6 +765,13 @@ HG_TRACKS.register('rotation',{
       ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥'],ans:'원뿔대',hint:'원뿔을 자르면 작은 원뿔과 원뿔대가 남아요.',ok:'정확해요! 위아래 원의 크기가 다른 원뿔대예요.'}}
   ],
   owlSummary:['직사각형→원기둥 / 직각삼각형→원뿔 / 사다리꼴→원뿔대 / 반원→구','회전축에서 떨어져 있으면 가운데 구멍이 뚫려요','원뿔대 두 밑면: 평행 ○, 합동 ✕'],
+  schemaRapid:{n:12,kinds:12,tab:'A. 회전체 구별하기',title:'회전체일까? 돌리면 무엇이 될까?',choices:ROT_OX,check:[7,10],
+    order:rnd=>{const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+      return[...sh([sh([0,1]),sh([2,3]),sh([4,5])]).flat(),...sh([6,7]),...sh([8,9,10]),11]},
+    make:rotRapid},
+  t1Check:[
+    {id:'t1rtq3',kind:'rtq3',q:'"원뿔대의 두 밑면은 서로 합동이다." 맞나요?',fig:()=>figRotSolid3D('frust',{hl:'baseAsk',axis:false}),choices:['아니요','맞아요'],ans:'아니요',hint:'위쪽 원이 아래쪽 원보다 작아요.',why:'맞아요! 원뿔대의 두 밑면은 크기가 달라 합동이 아니에요.'}
+  ],
   schemaQs:[
     {id:'rtq1',q:'다음 중 <b>회전체</b>가 맞는지 고르세요: 원기둥 vs 사각기둥',fig:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥'},{mesh:SOLIDS.cube.mk(),cap:'사각기둥'}]}),choices:['원기둥만 회전체','사각기둥만 회전체','둘 다 회전체'],ans:'원기둥만 회전체',hint:'직사각형을 돌려 만들 수 있는 것은 원기둥이에요.',why:'맞아요! 원기둥·원뿔·원뿔대·구만 회전체예요.'},
     {id:'rtq2',q:'직각이 있는 사다리꼴을 직각이 두 개 붙은 변 둘레로 돌리면 무엇이 되나요?',fig:()=>planeRotSVG('trap'),choices:['원뿔대','원뿔','원기둥'],ans:'원뿔대',hint:'윗변과 아랫변 반지름 길이가 달라요.',why:'맞아요! 위아래 원 크기가 다른 원뿔대가 돼요.'},

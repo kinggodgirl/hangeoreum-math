@@ -777,6 +777,14 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (r43.E.length) errors.push('[T43] ' + r43.E.join(', '));
   if (/÷/.test(fs.readFileSync(path.join(root, 'js/boss-bank.js'), 'utf8').split('\n').filter(l => /정십이면체/.test(l)).join(''))) errors.push('[T43] 보스 정다면체 풀이에 ÷');
 }
+// [T45] 회전체 🌱 A 빠른 구별: 회전체 O/X 8종 + 돌리면 무엇 3종 + 정리, 정답이 보기 안에 있어요
+{
+  const e45 = JSON.parse(vm.runInContext(`(()=>{const E=[];const R=HG_TRACKS.specs.rotation&&HG_TRACKS.specs.rotation.schemaRapid;if(!R)return JSON.stringify(['schemaRapid 없음']);
+    const ox=[];for(let k=0;k<R.kinds;k++)for(let sd=1;sd<40;sd+=7){const it=R.make(k,sd);if(!it||!it.fig||!(it.choices||R.choices).includes(it.ans))E.push('kind '+k);if(k<8)ox.push(it.ans)}
+    if(new Set(ox).size!==2)E.push('O/X 둘 다 나와야 해요');if(!(HG_TRACKS.specs.rotation.t1Check||[]).length)E.push('t1Check 없음');return JSON.stringify(E)})()`, sandbox));
+  if (e45.length) errors.push(`[T45] rotation 빠른 구별: ${e45.slice(0, 5).join(', ')}`);
+}
+
 if (errors.length) {
   console.error('✗ Verification failed:', errors);
   process.exit(1);
