@@ -785,6 +785,15 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (e45.length) errors.push(`[T45] rotation 빠른 구별: ${e45.slice(0, 5).join(', ')}`);
 }
 
+// [T46] 회전체 부엉 쌤: 장면마다 움직이는 그림(hl 함수), 평면도형을 돌린 입체가 올바른지
+{
+  const e46 = JSON.parse(vm.runInContext(`(()=>{const E=[],sc=HG_TRACKS.specs.rotation.owlScenes;if(sc.length<5)E.push('장면 수');
+    sc.forEach((s,i)=>{const f=s.svg(true),its=f.items||[f];if(!its.every(it=>it.mesh&&typeof it.hl==='function'))E.push('장면 '+(i+1)+' 움직임 없음');if(!s.beats||s.beats.length<2)E.push('장면 '+(i+1)+' 박자')});
+    if(!sc.some(s=>s.ask&&s.ask.choices.length===4&&s.ask.choices.includes(s.ask.ans)))E.push('확인 질문');
+    return JSON.stringify(E)})()`, sandbox));
+  if (e46.length) errors.push(`[T46] rotation 부엉 쌤: ${e46.join(', ')}`);
+}
+
 if (errors.length) {
   console.error('✗ Verification failed:', errors);
   process.exit(1);
