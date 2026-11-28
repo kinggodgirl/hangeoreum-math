@@ -756,15 +756,108 @@ function rotRapid(k,seed){
   }
 }
 
+/* [T46] 회전체 부엉 쌤: 평면도형이 회전축 둘레로 '실제로 도는' 모습과 평행한 평면으로 '자르는' 모습(선생님 보고: 움직임으로 보여 줘야 이해해요).
+   revMesh(prof,th): (반지름 r, 높이 z) 평면도형 prof(반시계 방향)를 축(z) 둘레로 th만큼 돌린 입체. th<2π면 앞뒤에 평면도형 면이 남아요.
+   rotSweepFig: 한 바퀴 도는 애니메이션(지나간 자리가 입체로 남고, 지금 평면도형은 주황). 박자 hl은 m._S(상태)를 바꿔 같은 그림에서 표시만 바꿔요. */
+function revMesh(prof,th){
+  const full=th>=TAU-1e-6,N=full?48:Math.max(1,Math.ceil(th/TAU*48)),K=full?N:N+1,V=[],id=prof.map(()=>[]);
+  prof.forEach(([r,z],i)=>{if(r<1e-9){const k=V.length;V.push([0,0,z]);for(let j=0;j<K;j++)id[i][j]=k}
+    else for(let j=0;j<K;j++){const a=th*j/N;id[i][j]=V.length;V.push([r*Math.cos(a),r*Math.sin(a),z])}});
+  const dd=f=>f.filter((x,i)=>x!==f[(i+f.length-1)%f.length]);
+  const F=[],sm=[],hard=[],n=prof.length,key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+  for(let i=0;i<n;i++){const i2=(i+1)%n;if(prof[i][0]<1e-9&&prof[i2][0]<1e-9)continue;
+    for(let j=0;j<N;j++){const j2=full?(j+1)%N:j+1,f=dd([id[i][j],id[i][j2],id[i2][j2],id[i2][j]]);if(f.length>=3){F.push(f);sm.push(true)}}}
+  prof.forEach(([r,,c],i)=>{if(r>1e-9&&c!=='s')for(let j=0;j<N;j++)hard.push(key(id[i][j],id[i][full?(j+1)%N:j+1]))});
+  if(!full){F.push(dd(prof.map((_,i)=>id[i][0])));sm.push(false);F.push(dd(prof.map((_,i)=>id[i][N])).reverse());sm.push(false)}
+  const m=makeMesh(V,F,{smooth:sm,hard,curved:true});m.N=F.map(f=>faceNormal(V,f,null));return m;
+}
+const ROT_PROF={
+  rect:()=>[[0,0],[1,0],[1,1.8],[0,1.8]],
+  tri:()=>[[0,0],[1.1,0],[0,1.8]],
+  trap:()=>[[0,0],[1.1,0],[0.55,1.6],[0,1.6]],
+  semi:()=>{const R=1.05,P=[];for(let k=0;k<=16;k++){const f=Math.PI-Math.PI*k/16;P.push([R*Math.sin(f),R-R*Math.cos(f),k===0||k===16?'':'s'])}return P},
+  gap:()=>[[0.55,0],[1.15,0],[1.15,1.5],[0.55,1.5]]
+};
+const ROT_EASE=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function rotSweepFig(kind,o={}){
+  const prof=ROT_PROF[kind](),H=Math.max(...prof.map(p=>p[1])),fullM=revMesh(prof,TAU);
+  const S={th:o.start??0,goal:o.start??0,t0:0,from:0,show:o.show||'',dur:o.dur||2600};
+  const meshAt=th=>revMesh(prof,Math.max(0.06,th));
+  const m=meshAt(S.th);m._S=S;m._prof=prof;
+  const at=(p,th)=>[p[0]*Math.cos(th),p[0]*Math.sin(th),p[1]];
+  const after=(ctx,vw)=>{
+    afterAxis(ctx,vw,H);
+    if(S.th<TAU-1e-3||S.show==='face'){const P=prof.map(p=>vw.proj(at(p,S.th)));ctx.save();ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+      ctx.fillStyle='rgba(247,201,127,0.62)';ctx.fill();ctx.strokeStyle=HL;ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.stroke();ctx.restore()}
+    if(S.show==='gen'||S.show==='genAll'){const i=prof.findIndex((p,k)=>{const q=prof[(k+1)%prof.length];return p[0]>1e-9&&Math.abs(q[1]-p[1])>1e-6&&(o.gen==null||k===o.gen)});
+      if(i>=0){const q=prof[(i+1)%prof.length];ctx.save();ctx.lineCap='round';ctx.strokeStyle=HL;ctx.lineWidth=6;
+        const ths=S.show==='genAll'?[0,1,2,3,4,5,6,7].map(k=>S.th+TAU*k/8):[S.th];ths.forEach(t=>line(ctx,vw.proj(at(prof[i],t)),vw.proj(at(q,t))));ctx.restore()}}
+    if(S.show==='axis'){const A=vw.proj([0,0,-0.28]),B=vw.proj([0,0,H+0.42]);ctx.save();ctx.strokeStyle=HL;ctx.lineWidth=5;ctx.lineCap='round';line(ctx,A,B);ctx.restore()}
+  };
+  const hl=(v,mm)=>{v._selfPulse=true;const st=mm._S;
+    v.tick=()=>{if(st.th===st.goal)return;const t=Math.min(1,(performance.now()-st.t0)/st.dur);st.th=(typeof reduced!=='undefined'&&reduced)?st.goal:st.from+(st.goal-st.from)*ROT_EASE(t);if(t>=1)st.th=st.goal;
+      v.setScene([{mesh:meshAt(st.th),st:{tint:[236,239,245]}}],{R:fullM.R,center:fullM.c});v.dirty=true};
+    if(o.auto!==false&&st.goal<TAU){st.from=st.th;st.goal=TAU;st.t0=performance.now()}
+  };
+  return{mesh:m,hl,after,R:fullM.R,center:fullM.c,yaw:o.yaw??-0.5,pitch:o.pitch??0.32,pad:o.pad??0.34,cap:o.cap};
+}
+/* 같은 그림에서 표시만 바꾸는 박자 hl(돌기는 끝까지 이어져요) */
+const rotShow=(show,spin)=>(v,m)=>{v._selfPulse=true;if(m._S){m._S.show=show;if(spin&&m._S.goal<TAU){m._S.from=m._S.th;m._S.goal=TAU;m._S.t0=performance.now()}}v.dirty=true};
+/* 원뿔을 밑면에 평행한 평면으로 자르기: 평면이 내려와 자르고(단면 원 주황), 위쪽 작은 원뿔이 들려 올라가요. */
+function rotCutFig(){
+  const R=1.1,H=1.9,c=0.85,rc=R*(1-c/H),coneM=revMesh([[0,0],[R,0],[0,H]],TAU),frM=revMesh([[0,0],[R,0],[rc,c],[0,c]],TAU),topM=revMesh([[0,c],[rc,c],[0,H]],TAU);
+  const S={z:H+0.35,lift:0,phase:'plane',t0:performance.now()};
+  const m=revMesh([[0,0],[R,0],[0,H]],TAU);m._S=S;
+  const after=(ctx,vw)=>{
+    if(S.phase!=='done'){const z=S.z,w=R*1.55,P=[[-w,-w,z],[w,-w,z],[w,w,z],[-w,w,z]].map(p=>vw.proj(p));ctx.save();ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+      ctx.fillStyle='rgba(42,77,158,0.16)';ctx.fill();ctx.strokeStyle='#2a4d9e';ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
+    if(S.z<H)drawCutEllipse(ctx,vw,R*(1-Math.min(S.z,H)/H),Math.min(S.z,H));
+  };
+  const hl=(v,mm)=>{v._selfPulse=true;const st=mm._S;
+    v.tick=()=>{const t=Math.min(1,(performance.now()-st.t0)/1800),e=(typeof reduced!=='undefined'&&reduced)?1:ROT_EASE(t);
+      if(st.phase==='plane'){st.z=H+0.35-(H+0.35-c)*e;v.dirty=true}
+      else if(st.phase==='lift'){st.lift=0.75*e;v.setScene([{mesh:frM,st:{tint:[236,239,245]}},{mesh:topM,off:[0,0,st.lift],st:{tint:[236,239,245]}}],{R:coneM.R*1.12,center:[0,0,H*0.62]});v.dirty=true}};
+  };
+  return{mesh:m,hl,after,R:coneM.R*1.12,center:[0,0,H*0.62],yaw:-0.5,pitch:0.3,pad:0.34};
+}
+const rotCutGo=ph=>(v,m)=>{v._selfPulse=true;const st=m._S;if(st&&st.phase!==ph){st.phase=ph;st.t0=performance.now();if(ph==='lift')st.z=0.85}v.dirty=true};
+/* 회전체 vs 다면체: 세운 축 둘레로 빙글빙글 돌리면 원기둥은 모양이 그대로, 각기둥은 모서리가 왔다 갔다 */
+const rotSpin=(v,m)=>{v._selfPulse=true;v.tick=()=>{if(v.dragging)return;v.yaw+=(typeof reduced!=='undefined'&&reduced)?0:0.025;v.dirty=true}};
+
 /* ── 3차시 rotation ── */
 HG_TRACKS.register('rotation',{
   kind:'concept',
   owlScenes:[
-    {lv:1,cap:'장면 ① 한 바퀴 빙글! 회전체',say:'직사각형·직각삼각형·사다리꼴·반원을 <span class="kw">회전축 l</span> 둘레로 1회전 시키면 각각 <b>원기둥 · 원뿔 · 원뿔대 · 구</b>가 돼요.',svg:()=>({items:[figRotSolid3D('cyl',{}),figRotSolid3D('cone',{})]})},
-    {lv:1,cap:'장면 ② 모선과 회전축',say:'회전체의 옆면을 만드는 기울어진 선분을 <span class="kw">모선</span>, 기준 직선을 <span class="kw">회전축</span>이라고 해요. 다면체는 굽은 면이 없어 회전체가 아니에요!',svg:()=>figRotSolid3D('frust',{hl:'side'}),
-      ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥'],ans:'원뿔대',hint:'원뿔을 자르면 작은 원뿔과 원뿔대가 남아요.',ok:'정확해요! 위아래 원의 크기가 다른 원뿔대예요.'}}
+    {lv:1,cap:'장면 ① 한 바퀴 빙글! 평면도형이 입체가 돼요',svg:()=>rotSweepFig('rect',{auto:false}),beats:[
+      {say:'<b>직사각형</b>의 한 변에 기준이 되는 직선 <span class="kw">회전축 <i>l</i></span>을 대요.',hl:rotShow('face')},
+      {say:'회전축 둘레로 <b>한 바퀴</b> 돌려 볼까요? 지나간 자리가 입체로 남아요.',hl:rotShow('',true)},
+      {say:'짠! 직사각형이 한 바퀴 돌아 <b>원기둥</b>이 됐어요. 이렇게 평면도형을 한 직선 둘레로 돌려 만든 입체가 <span class="kw">회전체</span>예요.',hl:rotShow('')},
+      {say:'이번엔 <b>직각삼각형</b>을 돌려요. 꼭대기가 뾰족한 <b>원뿔</b>이 돼요.',fig:()=>rotSweepFig('tri')},
+      {say:'직각이 두 개인 <b>사다리꼴</b>을 돌리면? 위아래 원의 크기가 다른 <b>원뿔대</b>!',fig:()=>rotSweepFig('trap')},
+      {say:'<b>반원</b>을 지름 둘레로 돌리면 공 모양 <b>구</b>가 돼요. 반구가 아니라 온전한 구예요!',fig:()=>rotSweepFig('semi',{pad:0.36})}
+    ]},
+    {lv:1,cap:'장면 ② 모선과 회전축',svg:()=>rotSweepFig('tri',{start:TAU,auto:false}),beats:[
+      {say:'원뿔을 만든 직각삼각형을 다시 볼까요? 가운데 기준 직선이 <span class="kw">회전축</span>이에요.',hl:rotShow('axis')},
+      {say:'삼각형의 기울어진 변이 돌면서 <b>옆면</b>을 만들어요. 이 선분을 <span class="kw">모선</span>이라고 해요.',fig:()=>rotSweepFig('tri',{show:'gen',dur:3200})},
+      {say:'옆면 어디에나 모선을 그을 수 있어요. 모선은 모두 길이가 같아요.',hl:rotShow('genAll')},
+      {say:'원기둥은 세로 변이 돌아서 옆면이 돼요. 원기둥의 모선은 축과 나란해요.',fig:()=>rotSweepFig('rect',{show:'gen',dur:3200})}
+    ]},
+    {lv:1,cap:'장면 ③ 원뿔을 평행하게 자르면 원뿔대',svg:()=>rotCutFig(),beats:[
+      {say:'원뿔을 <b>밑면에 평행한 평면</b>으로 잘라 볼게요. 평면이 내려와요.',hl:rotCutGo('plane')},
+      {say:'잘린 자리(단면)는 <b>원</b>이에요. 밑면보다 작은 원이죠.',hl:rotCutGo('plane')},
+      {say:'위쪽 작은 원뿔을 들어 올리면, 아래에 남은 입체가 <span class="kw">원뿔대</span>예요. 두 밑면은 평행하지만 크기가 달라요.',hl:rotCutGo('lift')}
+    ],ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥','구'],ans:'원뿔대',hint:'원뿔을 자르면 위쪽은 작은 원뿔, 아래쪽은 위아래 원의 크기가 다른 입체가 남아요.',ok:'정확해요! 위아래 원의 크기가 다른 원뿔대예요.'}},
+    {lv:1,cap:'장면 ④ 돌려도 모양이 그대로일까?',svg:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.8)},{mesh:TYPE.prism.mk(6),cap:'육각기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.7)}]}),beats:[
+      {say:'두 입체를 가운데 축 둘레로 빙글빙글 돌려 봐요.'},
+      {say:'원기둥은 돌려도 모양이 그대로예요. 한 바퀴 돌려 만든 <b>회전체</b>라서 그래요.'},
+      {say:'육각기둥은 모서리가 왔다 갔다 하며 모양이 바뀌어요. 면이 모두 평평한 다각형인 <b>다면체</b>이고, 회전체가 아니에요.'}
+    ]},
+    {lv:1,cap:'장면 ⑤ 축에서 떨어진 도형을 돌리면',svg:()=>rotSweepFig('gap',{auto:false}),beats:[
+      {say:'이번엔 직사각형이 회전축에서 <b>떨어져</b> 있어요.',hl:rotShow('face')},
+      {say:'한 바퀴 돌리면… 가운데에 <b>구멍</b>이 뚫린 원기둥이 돼요. 축과 도형 사이 빈틈이 구멍이 돼요.',hl:rotShow('',true)}
+    ]}
   ],
-  owlSummary:['직사각형→원기둥 / 직각삼각형→원뿔 / 사다리꼴→원뿔대 / 반원→구','회전축에서 떨어져 있으면 가운데 구멍이 뚫려요','원뿔대 두 밑면: 평행 ○, 합동 ✕'],
+  owlSummary:['평면도형을 회전축 둘레로 한 바퀴 → 직사각형 원기둥 / 직각삼각형 원뿔 / 사다리꼴 원뿔대 / 반원 구','옆면을 만드는 선분이 모선, 기준 직선이 회전축','원뿔을 밑면에 평행하게 자르면 원뿔대(두 밑면 평행 ○, 합동 ✕)','회전축에서 떨어진 도형을 돌리면 가운데 구멍이 뚫려요'],
   schemaRapid:{n:12,kinds:12,tab:'A. 회전체 구별하기',title:'회전체일까? 돌리면 무엇이 될까?',choices:ROT_OX,check:[7,10],
     order:rnd=>{const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
       return[...sh([sh([0,1]),sh([2,3]),sh([4,5])]).flat(),...sh([6,7]),...sh([8,9,10]),11]},
