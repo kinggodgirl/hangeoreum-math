@@ -794,6 +794,27 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (e46.length) errors.push(`[T46] rotation 부엉 쌤: ${e46.join(', ')}`);
 }
 
+// [T48] 정다면체 복합 C2: 전개도가 실제로 접혀 정팔면체가 되고(꼭짓점 6개·면 8개 겹치지 않음·숫자 쪽이 바깥), 정답 면이 묻는 면과 평행한지
+{
+  const e47 = JSON.parse(vm.runInContext(`(()=>{const E=[],G=HG_TRACKS.specs.regular.genCompound.C2,O=window.HG_OCT;if(!O)return JSON.stringify(['HG_OCT 없음']);
+    const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),cen=f=>f.reduce((s,p)=>s.map((v,k)=>v+p[k]/f.length),[0,0,0]);
+    O.NETS.forEach((N,ni)=>{const F=O.fold(N,1),F0=O.fold(N,0),V=[];F.flat().forEach(p=>{if(!V.some(v=>d(v,p)<1e-6))V.push(p)});if(V.length!==6)E.push('전개도 '+ni+' 꼭짓점 '+V.length);
+      const C=F.map(cen),M=cen(V);if(C.some((c,i)=>C.some((e,j)=>j<i&&d(c,e)<1e-6)))E.push('전개도 '+ni+' 면 겹침');
+      F.forEach((f,i)=>{const a=f[1].map((x,k)=>x-f[0][k]),b=f[2].map((x,k)=>x-f[0][k]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],g=F0[i],z=(g[1][0]-g[0][0])*(g[2][1]-g[0][1])-(g[1][1]-g[0][1])*(g[2][0]-g[0][0]);
+        if(Math.sign(z)*(n[0]*(C[i][0]-M[0])+n[1]*(C[i][1]-M[1])+n[2]*(C[i][2]-M[2]))<=0)E.push('전개도 '+ni+' 면 '+(i+1)+' 안쪽')})});
+    const seenN=new Set(),seenA=new Set();let q1=0;
+    for(let sd=1;sd<=400;sd++){const P=G(sd),D=P._oct;if(!D){E.push('_oct 없음');break}seenN.add(D.ni);
+      if(!/<svg/.test(P.fig.svg(false))||/oct-fold-btn/.test(P.fig.svg(false))||!/oct-fold-btn/.test(P.fig.svg(true)))E.push('그림/버튼 '+sd);
+      const st=P.steps[1];if(st.type!=='choice')continue;q1++;seenA.add(D.ask);
+      const F=O.fold(O.NETS[D.ni],1),C=F.map(cen),M=cen(C),ai=+st.ans.replace('면 ','')-1;
+      if(d(C[D.ask].map((v,k)=>2*M[k]-v),C[ai])>1e-6)E.push('정답 평행 아님 '+sd);
+      if(!P.title.includes('면 '+(D.ask+1)))E.push('문제 글 '+sd);
+      if(st.choices.length!==4||new Set(st.choices).size!==4||!st.choices.includes(st.ans)||st.choices.includes('면 '+(D.ask+1)))E.push('보기 '+sd)}
+    if(seenN.size!==O.NETS.length)E.push('전개도 종류 '+seenN.size);if(seenA.size!==8)E.push('묻는 면 '+seenA.size);if(q1<100)E.push('평행 문제 수 '+q1);
+    return JSON.stringify([...new Set(E)].slice(0,8))})()`, sandbox));
+  if (e47.length) errors.push(`[T48] 정팔면체 전개도 C2: ${e47.join(', ')}`);
+}
+
 if (errors.length) {
   console.error('✗ Verification failed:', errors);
   process.exit(1);
