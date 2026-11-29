@@ -750,13 +750,26 @@ function renderT1Guide(host,lid,spec){
 }
 
 const t1GuideAllDone=(lid,spec)=>{const p=lesProg(lid);return(spec.firstGuide||[]).every(g=>p.t1Solo&&p.t1Solo[g.tyNo])};
+/* [T47] 개념형 🌱: 부엉 쌤을 끝까지 보면 바로 아래에 크게 'B. 따라 풀기' 안내 카드(선생님 의견: B로 더 이끌기).
+   끝까지 보기 전에는 잠긴 안내만, 다 보면 반짝이는 큰 버튼 + 화면을 그 카드로 옮겨요. A를 아직 안 했으면 A → B 순서로 안내해요. */
+function owlNextCtaHTML(lid,spec){
+  const p=lesProg(lid);
+  if(!p.concept)return`<div class="ct-owl-cta wait"><span aria-hidden="true">🔒</span> 부엉 쌤 이야기를 끝까지 보면 다음 할 일 <b>B. 선생님과 같이 따라 풀기</b>가 열려요.</div>`;
+  const aDone=!!p.t1SchemaDone;
+  return`<div class="ct-owl-cta go" role="status"><div class="ct-owl-cta-ic" aria-hidden="true">🦉</div>
+    <div class="ct-owl-cta-t"><b>개념 보기를 끝냈어요! 이제 다음 차례예요.</b><br>${aDone?'방금 배운 개념으로 <b>선생님과 같이 따라 풀기</b>를 해 봐요. 한 걸음씩 같이 풀어요.':'<b>A. 구별하기</b>를 먼저 하고 → <b>B. 선생님과 같이 따라 풀기</b>로 넘어가요.'}</div>
+    <a class="btn primary ct-owl-cta-btn" href="#${lid}-steps">${aDone?'B. 선생님과 같이 따라 풀기 시작 →':'2단계 유형 익히기 (A → B) →'}</a>
+    <a class="ct-owl-cta-skip" href="#${lid}-practice">B 건너뛰고 차시 마무리로</a></div>`;
+}
 function renderT1Concept(body,lid,spec){
+  const wantB=spec.kind==='concept'&&(spec.firstGuide||[]).length&&!t1GuideAllDone(lid,spec);
   body.innerHTML=`<div id="owlConceptHost"></div>
-    ${spec.kind==='concept'?((spec.firstGuide||[]).length&&!t1GuideAllDone(lid,spec)?`<div class="next-row"><a class="btn primary" href="#${lid}-steps">B. 선생님과 같이 따라 풀기 →</a><a class="btn ghost" href="#${lid}-practice">3단계 차시 마무리 →</a></div>`:`<div class="next-row"><a class="btn primary" href="#${lid}-practice">3단계 차시 마무리 하러 가기 →</a></div>`)
+    ${wantB?`<div id="owlNextHost">${owlNextCtaHTML(lid,spec)}</div>`:spec.kind==='concept'?`<div class="next-row"><a class="btn primary" href="#${lid}-practice">3단계 차시 마무리 하러 가기 →</a></div>`
       :`<div class="next-row"><a class="btn primary" href="#${lid}-steps">2단계 유형 익히기(선생님과 따라 풀기) →</a></div>`}
     ${bonusExploreHTML(lid)}`;
   const host=$('#owlConceptHost',body);
-  if(host)mountOwlShow(host,lid,spec);
+  if(host)mountOwlShow(host,lid,spec,wantB?{onFinish:()=>{const nh=$('#owlNextHost',body);if(!nh)return;nh.innerHTML=owlNextCtaHTML(lid,spec);
+    setTimeout(()=>{const c=$('.ct-owl-cta',nh);if(c&&c.scrollIntoView)try{c.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},450)}}:{});
 }
 
 function renderT1Practice(body,lid,spec){
