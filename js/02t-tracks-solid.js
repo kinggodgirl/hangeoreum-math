@@ -871,11 +871,11 @@ HG_TRACKS.register('rotation',{
     {id:'rtq3',q:'"원뿔대의 두 밑면은 서로 합동이다." 맞나요?',fig:()=>figRotSolid3D('frust',{hl:'baseAsk',axis:false}),choices:['아니요','맞아요'],ans:'아니요',hint:'위쪽 원이 아래쪽 원보다 작아요.',why:'아니에요! 원뿔대의 두 밑면은 크기가 달라 합동이 아니에요.'}
   ],
   firstGuide:[
-    {id:'rtfg1',tyNo:2,title:'유형 2 · 평면도형 돌려 회전체 찾기',problem:'가로 4 cm, 세로 6 cm인 <b>직사각형</b>을 세로를 축으로 1회전 시킬 때 밑면의 반지름을 구하시오.',fig:()=>planeRotSVG('rect',{r:4,h:6}),
-      wantChips:['밑면의 반지름 (cm)','옆면 넓이','회전축 길이'],wantAns:'밑면의 반지름 (cm)',wantHl:[],
-      givenChips:[{k:'a',t:'축(세로 6 cm)에 수직인 가로 4 cm',ok:true},{k:'b',t:'1회전 → 원기둥',ok:true},{k:'t',t:'각뿔대',ok:false}],
-      teacherEq:'축에서 떨어진 가로 길이 4 cm = 밑면 반지름',pairQ:'회전체의 밑면 <b>지름</b>은 반지름 4 cm의 몇 배인가요?',pairChoices:['2배 (8 cm)','1배 (4 cm)'],pairAns:'2배 (8 cm)',
-      calcPrompt:'밑면의 지름 = 4 × 2 = ? (cm)',calcAns:8,calcTopic:'mul',calcExplain:'반지름 4 cm → 지름 <b>8 cm</b>예요.'},
+    {id:'rtfg1',tyNo:2,title:'유형 2 · 평면도형 돌려 회전체 찾기',problem:'가로 4 cm, 세로 6 cm인 <b>직사각형</b>을 세로를 축으로 1회전 시킬 때 생기는 회전체의 <b>밑면의 지름</b>을 구하시오.',fig:()=>planeRotSVG('rect',{r:4,h:6}),
+       wantChips:['밑면의 지름 (cm)','옆면 넓이','회전축 길이'],wantAns:'밑면의 지름 (cm)',wantHl:[],
+       givenChips:[{k:'a',t:'축(세로 6 cm)에 수직인 가로 4 cm',ok:true},{k:'b',t:'1회전 → 원기둥',ok:true},{k:'t',t:'각뿔대',ok:false}],
+       teacherEq:'축에서 떨어진 가로 4 cm = 밑면의 <b>반지름</b> → 지름 = 반지름 × 2',pairQ:'가로 4 cm는 원기둥 밑면에서 무엇이 되나요?',pairChoices:['밑면의 지름','밑면의 반지름','원기둥의 높이','밑면의 둘레'],pairAns:'밑면의 반지름',
+       calcPrompt:'밑면의 지름 = 4 × 2 = ? (cm)',calcAns:8,calcTopic:'mul',calcExplain:'축에서 4 cm 떨어진 점이 돌면 반지름 4 cm인 원이 돼요. 반지름 4 cm → 지름 <b>8 cm</b>예요.'},
     {id:'rtfg2',tyNo:3,title:'유형 3 · 돌리기 전 평면도형 찾기',problem:'밑면 지름이 <b>10 cm</b>인 원뿔을 만들기 위해 돌릴 직각삼각형의 밑변 길이는?',fig:()=>figRotSolid3D('cone',{dLab:'10 cm'}),
       wantChips:['직각삼각형 밑변(반지름)','모선','높이'],wantAns:'직각삼각형 밑변(반지름)',wantHl:[],
       givenChips:[{k:'a',t:'원뿔 밑면 지름 10 cm',ok:true},{k:'b',t:'지름 ÷ 2 = 반지름',ok:true},{k:'t',t:'정사각형',ok:false}],
