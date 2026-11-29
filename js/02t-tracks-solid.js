@@ -275,11 +275,94 @@ const figRegFan=(n,k,ok,quiz=false)=>{
   return svgB(240,174,`<g transform="translate(44,0)">${fan}</g>${tx(120,162,`${n===3?'정삼각형':n===4?'정사각형':'정육각형'} ${k}개 합 = ${(n-2)*180/n*k}° ${ok?'< 360° ○':'(입체 ✕)'}`,ok?OK:RD,13,true)}`);
 };
 
-const figOctNet=(quiz=false)=>svgB(270,quiz?142:168,
-  [0,1,2,3].map(i=>`<polygon points="${44+i*44},68 ${66+i*44},30 ${88+i*44},68" fill="${i===0?HLs:BLs}" stroke="${INK}" stroke-width="2"/>`+
-    `<polygon points="${44+i*44},68 ${88+i*44},68 ${66+i*44},106" fill="#eef3fb" stroke="${INK}" stroke-width="2"/>`).join('')+
-  [1,2,3,4,5,6,7,8].map((n,i)=>tx(66+Math.floor(i/2)*44,i%2?92:54,String(n),INK,13,true)).join('')+
-  (quiz?'':tx(135,142,'정삼각형 8개 → 정팔면체 전개도',BL,13,true)),'정팔면체 전개도');
+/* [T47] 정팔면체 전개도: 삼각형 격자 위 실제 전개도 + 접기(기하로 마주 보는 면 계산) + '접는 과정 보기' 3D 애니메이션 */
+const OCT_PHI=Math.PI-Math.acos(-1/3); /* 이웃한 두 면을 접는 각(180° − 이면각) */
+/* 칸 [c,r]: r줄 c번째 삼각형, (c+r+p)가 짝수면 위로 뾰족. 면 번호는 읽는 순서(위 줄부터 왼쪽→오른쪽) */
+const OCT_NETS=[
+  {p:0,cells:[[0,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[5,2]]},
+  {p:0,cells:[[0,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[3,2]]},
+  {p:1,cells:[[0,0],[1,0],[2,0],[3,0],[3,1],[4,1],[5,1],[6,1]]},
+  {p:1,cells:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1],[2,2],[3,2]]},
+  {p:0,cells:[[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2]]}
+];
+const octUp=(N,c,r)=>((c+r+N.p)%2+2)%2===0;
+/* 한 변 1, 화면 좌표(y 아래로) */
+function octTri(N,c,r){const h=Math.sqrt(3)/2,x=c/2;return octUp(N,c,r)?[[x,(r+1)*h],[x+1,(r+1)*h],[x+.5,r*h]]:[[x,r*h],[x+1,r*h],[x+.5,(r+1)*h]]}
+function octHinges(N){const T=N.cells.map(([c,r])=>octTri(N,c,r)),K=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3),n=T.length,par=Array(n).fill(-2),edge=[];par[0]=-1;const q=[0];
+  while(q.length){const i=q.shift();for(let j=0;j<n;j++){if(par[j]!==-2)continue;const B=T[j].map(K),s=T[i].filter(p=>B.includes(K(p)));if(s.length!==2)continue;par[j]=i;edge[j]=s;q.push(j)}}
+  return{T,par,edge,order:(()=>{const o=[0];for(let k=0;k<o.length;k++)for(let j=0;j<n;j++)if(par[j]===o[k])o.push(j);return o})()}}
+const octMul=(A,B)=>{const C=[];for(let i=0;i<3;i++){for(let j=0;j<3;j++)C[i*4+j]=A[i*4]*B[j]+A[i*4+1]*B[4+j]+A[i*4+2]*B[8+j];C[i*4+3]=A[i*4]*B[3]+A[i*4+1]*B[7]+A[i*4+2]*B[11]+A[i*4+3]}return C};
+function octRot(p,q,t){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),x=(q[0]-p[0])/L,y=(q[1]-p[1])/L,c=Math.cos(t),s=Math.sin(t),k=1-c;
+  const R=[c+x*x*k,x*y*k,y*s,x*y*k,c+y*y*k,-x*s,-y*s,x*s,c];
+  return[R[0],R[1],R[2],p[0]-R[0]*p[0]-R[1]*p[1],R[3],R[4],R[5],p[1]-R[3]*p[0]-R[4]*p[1],R[6],R[7],R[8],-R[6]*p[0]-R[7]*p[1]]}
+const octApp=(M,p)=>[M[0]*p[0]+M[1]*p[1]+M[3],M[4]*p[0]+M[5]*p[1]+M[7],M[8]*p[0]+M[9]*p[1]+M[11]];
+/* t=0 펼친 전개도, t=1 다 접은 정팔면체. 3D 좌표(x, −y, z): 숫자 쓴 쪽(+z)이 바깥이 되게 아래(−z)로 접어요 */
+function octFold(N,t){const H=N._h||(N._h=octHinges(N)),M=[];M[0]=[1,0,0,0,0,1,0,0,0,0,1,0];
+  H.order.slice(1).forEach(j=>{const i=H.par[j],[a,b]=H.edge[j],cj=H.T[j].reduce((s,p)=>[s[0]+p[0]/3,s[1]+p[1]/3],[0,0]);
+    const sg=Math.sign((b[0]-a[0])*(cj[1]-a[1])-(b[1]-a[1])*(cj[0]-a[0]));M[j]=octMul(M[i],octRot(a,b,-sg*t*OCT_PHI))});
+  return H.T.map((tr,i)=>tr.map(p=>{const w=octApp(M[i],p);return[w[0],-w[1],w[2]]}))}
+/* 다 접었을 때 각 면과 평행한(마주 보는) 면의 번호(0부터) */
+function octOpp(N){if(N._opp)return N._opp;const F=octFold(N,1),C=F.map(f=>f.reduce((s,p)=>s.map((v,k)=>v+p[k]/3),[0,0,0])),O=C.reduce((s,c)=>s.map((v,k)=>v+c[k]/8),[0,0,0]);
+  return N._opp=C.map(c=>{let best=-1,bd=1e9;C.forEach((d,j)=>{const e=Math.hypot(c[0]+d[0]-2*O[0],c[1]+d[1]-2*O[1],c[2]+d[2]-2*O[2]);if(e<bd){bd=e;best=j}});return best})}
+/* 전개도 SVG(교과서식). ask: 묻는 면 번호(0부터, 파랑 = 주어진 것), -1이면 모두 같은 색. vis면 '접는 과정 보기' 버튼 */
+function octNetSVG(ni,ask=-1,vis=false){
+  const N=OCT_NETS[ni],s=46,m=10,h=Math.sqrt(3)/2,T=N.cells.map(([c,r])=>octTri(N,c,r));
+  const W=Math.round((Math.max(...N.cells.map(c=>c[0]))/2+1)*s+2*m),Hh=Math.round((Math.max(...N.cells.map(c=>c[1]))+1)*h*s+2*m);
+  const g=T.map((tr,i)=>{const P=tr.map(p=>[m+p[0]*s,m+p[1]*s]),cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3;
+    return`<polygon points="${P.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${i===ask?BLs:'#fff'}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`+tx(cx.toFixed(1),(cy+5).toFixed(1),String(i+1),i===ask?BL:INK,15,true)}).join('');
+  const svg=svgB(W,Hh,g,'정팔면체 전개도');
+  return vis?`${svg}<div style="text-align:center;margin-top:6px"><button type="button" class="btn ghost oct-fold-btn" data-net="${ni}" data-ask="${ask}">▶ 접는 과정 보기</button></div>`:svg;
+}
+/* '접는 과정 보기': 전개도가 3D로 접혀 정팔면체가 되는 모습(끌어서 돌리기, 막대로 되감기) */
+function octFoldMount(host,ni,ask){
+  const N=OCT_NETS[ni],F0=octFold(N,0),F1=octFold(N,1);
+  const cen=F=>{const a=F.flat();return[0,1,2].map(k=>(Math.min(...a.map(p=>p[k]))+Math.max(...a.map(p=>p[k])))/2)};
+  const c0=cen(F0),c1=cen(F1),R=Math.max(...F0.flat().map(p=>Math.hypot(p[0]-c0[0],p[1]-c0[1]))),R1=Math.max(...F1.flat().map(p=>Math.hypot(p[0]-c1[0],p[1]-c1[1],p[2]-c1[2])))*1.25;
+  const sgn=F0.map(f=>Math.sign((f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0])));
+  host.innerHTML=`<div class="oct-fold" style="margin-top:8px;border:1px solid #d5dcea;border-radius:12px;padding:8px;background:#fff">
+    <canvas aria-label="정팔면체 전개도 접기" style="width:100%;height:260px;display:block"></canvas>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn oct-go">▶ 접기</button>
+    <input type="range" class="oct-t" min="0" max="100" value="0" aria-label="접은 정도" style="flex:1;min-width:120px"></div>
+    <div class="fighint">끌어서 돌려 볼 수 있어요${ask>=0?` · <b style="color:${BL}">파란 면</b>이 면 ${ask+1}`:''}</div></div>`;
+  const cv=$('canvas',host),go=$('.oct-go',host),rg=$('.oct-t',host),S={t:0,goal:0,from:0,t0:0};
+  const L=[-0.35,-0.5,0.79];
+  const v=new Viewer(cv,{pad:0.44,yaw:0,pitch:1.3,draw:(ctx,vw)=>{
+    const e=S.t*S.t*(3-2*S.t),F=octFold(N,S.t);vw.cen=c0.map((c,k)=>c+(c1[k]-c)*e);vw.R=R+(R1-R)*e;
+    if(!vw.userMoved){vw.yaw=-0.55*e+(S.t===1?(S.spin||0):0);vw.pitch=1.3-0.85*e}
+    const it=F.map((f,i)=>{const a=f[1].map((x,k)=>x-f[0][k]),b=f[2].map((x,k)=>x-f[0][k]);let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      const ln=Math.hypot(...n)||1;n=n.map(x=>x*sgn[i]/ln);const P=f.map(p=>vw.proj(p));return{i,P,n,d:P.reduce((s,p)=>s+p[2],0)/3}}).sort((a,b)=>a.d-b.d);
+    it.forEach(({i,P,n})=>{const front=vw.facing(n)>0,lam=Math.max(0,front?n[0]*L[0]+n[1]*L[1]+n[2]*L[2]:0),k=0.84+0.16*lam;
+      const base=front?(i===ask?[200,216,244]:[250,250,252]):[214,219,229];
+      ctx.beginPath();P.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+      ctx.fillStyle=`rgb(${base.map(c=>Math.min(255,Math.round(c*k+30*lam))).join(',')})`;ctx.fill();
+      ctx.lineJoin='round';ctx.lineWidth=2.2;ctx.strokeStyle='#151a28';ctx.stroke();
+      if(front&&vw.facing(n)>0.18){const x=(P[0][0]+P[1][0]+P[2][0])/3,y=(P[0][1]+P[1][1]+P[2][1])/3;ktext(ctx,String(i+1),x,y+1,{bold:true,size:17,color:i===ask?BL:'#1d2640'})}});
+  }});
+  v.R=R;v.cen=c0;v.scene=[{mesh:{c:c0,R}}];v.dirty=true;
+  const sync=()=>{go.textContent=S.goal>=1?'◀ 펼치기':'▶ 접기'};
+  v.tick=()=>{if(S.t===S.goal){if(S.t===1&&!v.userMoved&&!(typeof reduced!=='undefined'&&reduced)){S.spin=(S.spin||0)+0.01;v.dirty=true}return}const u=Math.min(1,(performance.now()-S.t0)/2600);S.t=(typeof reduced!=='undefined'&&reduced)?S.goal:S.from+(S.goal-S.from)*u;if(u>=1)S.t=S.goal;rg.value=Math.round(S.t*100);v.dirty=true};
+  go.onclick=()=>{S.spin=0;S.from=S.t;S.goal=S.goal>=1?0:1;S.t0=performance.now();v.userMoved=false;sync()};
+  rg.oninput=()=>{S.t=S.goal=S.from=rg.value/100;sync();v.dirty=true};
+  go.onclick();return v;
+}
+if(typeof document!=='undefined'&&document.addEventListener&&!window._octFoldBound){window._octFoldBound=true;
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.oct-fold-btn');if(!b)return;
+    const wrap=b.parentNode;let box=wrap.nextElementSibling;
+    if(box&&box.classList.contains('oct-fold-host')){box.remove();b.textContent='▶ 접는 과정 보기';return}
+    box=document.createElement('div');box.className='oct-fold-host';wrap.after(box);octFoldMount(box,+b.dataset.net,+b.dataset.ask);b.textContent='접는 과정 닫기'})}
+window.HG_OCT={NETS:OCT_NETS,fold:octFold,opp:octOpp};
+/* 숫자 뒤 조사: 받침 있으면(1·3·6·7·8) 과/이, 없으면(2·4·5) 와/가 */
+const octJo=(n,a,b)=>[0,1,3,6,7,8].includes(n%10)?a:b;
+/* 복합 C2 문제 만들기(seed → 전개도 · 묻는 면 · 보기). 정답은 octOpp(접어서 계산)에서만 나와요 */
+function octC2Data(seed){
+  const r=(seed*22695477+1)>>>0,ni=(r>>>3)%OCT_NETS.length,N=OCT_NETS[ni],H=octHinges(N),O=octOpp(N),ask=(r>>>7)%8,ans=O[ask];
+  const nb=[];H.par.forEach((p,j)=>{if(p===ask)nb.push(j);if(j===ask&&p>=0)nb.push(p)});
+  const [ca,ra]=N.cells[ask],[cb,rb]=N.cells[ans];
+  const row=ra===rb&&Math.abs(ca-cb)===3&&[1,2].every(k=>N.cells.some(([c,rr])=>rr===ra&&c===Math.min(ca,cb)+k));
+  const pool=[...nb,...[0,1,2,3,4,5,6,7].filter(j=>j!==ask&&j!==ans&&!nb.includes(j)).sort((a,b)=>((a*7+r)%11)-((b*7+r)%11))].filter(j=>j!==ans);
+  const ch=[ans,...[...new Set(pool)].slice(0,3)].sort((a,b)=>a-b).map(j=>`면 ${j+1}`);
+  return{ni,ask,ans,row,choices:ch};
+}
 
 function planeRotSVG(kind,opt={}){
   const ax=108,y0=24,y1=174;
@@ -717,14 +800,17 @@ HG_TRACKS.register('regular',{
         ]};
     },
     C2:seed=>{
-      const r=(seed*22695477+1)>>>0,qType=r%2;
+      /* [T47] 실제로 접히는 전개도 5가지 중 하나 + 접어서 계산한 마주 보는 면이 정답(예전 그림은 삼각형이 꼭짓점만 닿아 전개도가 아니었어요) */
+      const r=(seed*22695477+1)>>>0,qType=r%2,D=octC2Data(seed),A=D.ask+1;
+      const hint=D.row?`면 ${A}에서 한 줄로 이어진 삼각형 띠를 따라가 보세요. 사이에 면 2개를 두고 떨어진 면이 평행해요.`:`정팔면체에서 평행한 두 면은 꼭짓점을 하나도 함께 쓰지 않아요. '▶ 접는 과정 보기'로 접어 보며 찾아요.`;
       return{id:'C2',combo:[2,5],comboWhy:'① 정팔면체 모양 파악(유형 2) → ② 전개도를 접었을 때 성질 ○× 판단(유형 5)',ptype:'regular:c2',
-        title:qType?'그림의 정팔면체 전개도를 접어 입체를 만들었을 때, 면 1과 마주 보는 면의 위치를 찾으시오.':'그림의 정팔면체 전개도를 접어 입체를 만들었을 때, 이 정팔면체의 <b>모서리 개수</b>를 구하시오.',
-        fig:{svg:()=>figOctNet(true)},finalQ:qType?'면 1과 평행하게 마주 보는 면은 어느 위치인가요?':'이 정팔면체의 모서리는 모두 몇 개인가요?',
+        title:qType?`그림의 정팔면체 전개도를 접어 입체를 만들었을 때, <b>면 ${A}</b>${octJo(A,'과','와')} 평행한(마주 보는) 면을 찾으시오.`:'그림의 정팔면체 전개도를 접어 입체를 만들었을 때, 이 정팔면체의 <b>모서리 개수</b>를 구하시오.',
+        fig:{svg:vis=>octNetSVG(D.ni,qType?D.ask:-1,!!vis)},finalQ:qType?`면 ${A}${octJo(A,'과','와')} 평행한 면은 몇 번 면인가요?`:'이 정팔면체의 모서리는 모두 몇 개인가요?',
+        _oct:D,
         steps:[
           {tag:'1단계 · 한 꼭짓점에 모인 면',q:'정팔면체는 한 꼭짓점에 정삼각형이 몇 개씩 모이나요?',type:'num',ans:4,suffix:'개',hint:'정팔면체의 한 꼭짓점에는 4개의 면이 모여요.'},
-          {tag:'2단계 · 전개도 읽기',q:qType?'면 1과 평행하게 마주 보는 면은 1부터 8 중 7번(대칭 위치)인가요, 아니면 이웃한 면인가요?':'정팔면체는 면이 8개이므로 팔면체이고, 모서리는 몇 개인가요?',
-            type:qType?'choice':'num',choices:qType?['마주 보는 대칭 위치 (평행)','바로 옆에 붙은 면']:undefined,ans:qType?'마주 보는 대칭 위치 (평행)':12,suffix:qType?undefined:'개',hint:qType?'전개도에서 두 칸 건너 반대편에 놓여요.':'층으로 세면 4(위 층 사이) + 4(가운데 둘레) + 4(아래 층 사이)',ok:'전개도 접기 관계를 잘 찾았어요!'}
+          qType?{tag:'2단계 · 전개도 읽기',q:`전개도를 접으면 면 ${A}${octJo(A,'과','와')} 평행하게 마주 보는 면은 몇 번 면인가요?`,type:'choice',choices:D.choices,ans:`면 ${D.ans+1}`,hint,ok:`맞아요! 접으면 면 ${A}${octJo(A,'과','와')} 면 ${D.ans+1}${octJo(D.ans+1,'이','가')} 평행하게 마주 봐요. 바로 옆에 붙은 면은 평행할 수 없어요.`}
+            :{tag:'2단계 · 모서리 개수',q:'정팔면체는 면이 8개예요. 모서리는 몇 개인가요?',type:'num',ans:12,suffix:'개',hint:'층으로 세면 4(위 층 사이) + 4(가운데 둘레) + 4(아래 층 사이)',ok:'정팔면체의 모서리는 12개예요!'}
         ]};
     }
   },
