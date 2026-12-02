@@ -786,7 +786,7 @@ HG_TRACKS.register('prop',{
     {id:'prfg1',tyNo:1,title:'유형 1 · 정비례 표 채우기',problem:'y가 x에 정비례하고, x = 2일 때 y = 10이에요. x = 6일 때 y의 값은?',fig:()=>timesTabSVG(2,6,10),
       wantChips:['x=6일 때 y 값','a의 부호','x절편'],wantAns:'x=6일 때 y 값',wantHl:[],
       givenChips:[{k:'a',t:'x = 2일 때 y = 10',ok:true},{k:'b',t:'새 x = 6',ok:true},{k:'t',t:'합 2 + 10',ok:false}],
-      teacherEq:'x가 2 → 6, <b>3배</b>가 됐어요 → 정비례니까 y도 <b>3배</b> → y = 10 × 3',pairQ:'x가 2에서 6이 되면 몇 배가 된 건가요?',pairChoices:['6 − 2 = 4배','6 ÷ 2 = 3배','6 × 2 = 12배','2 ÷ 6배'],pairAns:'6 ÷ 2 = 3배',
+      teacherEq:'x가 2 → 6, <b>3배</b>가 됐어요 → 정비례니까 y도 <b>3배</b> → y = 10 × 3',pairQ:'x가 2에서 6이 되면 몇 배가 된 건가요?',pairChoices:['6 − 2 = 4배','6 ÷ 2 = 3배','6 × 2 = 12배'],pairAns:'6 ÷ 2 = 3배',
       calcPrompt:'y = 10 × 3 = ?',calcAns:30,calcTopic:'mul',calcExplain:'x가 3배가 되면 y도 3배, 10 × 3 = <b>30</b>이에요.'},
     {id:'prfg2',tyNo:2,title:'유형 2 · 정비례 식 y=ax 값 구하기',problem:'1시간에 <b>8 km</b> 가는 자전거가 x시간 간 거리를 y km라 할 때, <b>7시간</b> 간 거리는?',fig:()=>owlPlane({a:2}),
       wantChips:['7시간 이동 거리 y','분속','원점'],wantAns:'7시간 이동 거리 y',wantHl:[],
