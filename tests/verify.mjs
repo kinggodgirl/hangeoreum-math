@@ -27,6 +27,7 @@ const jsFiles = [
   'js/09-debug-loc.js',
   'js/09r-report.js',
   'js/09h-howtour.js',
+  'js/09w-welcome.js',
   'js/04b-boss-mix.js',
   'js/02s-split19.js',
   'js/07-print-omr-boot.js',
@@ -825,6 +826,19 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
       q.choices.filter(c=>c!==q.ans).forEach(c=>{if(!q.hints||!q.hints[c])E.push('오답 힌트 '+c)})}
     return JSON.stringify(E)})()`, sandbox));
   if (e49.length) errors.push(`[T49] coord 부엉 쌤 직접 해 보기: ${e49.join(', ')}`);
+}
+
+{
+  // [T50] 처음 온 학생 길 안내: 처음 화면 3단계 카드(로그인 → 나의 길 → 길잡이 ①) · 화면마다 '다음에 할 일' · 둘러보기 맨 끝 '이제 이걸 해요'
+  const tour = fs.readFileSync(path.join(root, 'js/09h-howtour.js'), 'utf8');
+  const e50 = JSON.parse(vm.runInContext(`(()=>{const E=[];if(typeof HG_NEXT!=='object'||typeof HG_NEXT.get!=='function'||typeof HG_NEXT.show!=='function')return JSON.stringify(['HG_NEXT 없음']);
+    const W=HG_NEXT._welcomeSteps();if(W.length<2||W.length>3)E.push('단계 수 '+W.length);
+    if(W.some(x=>!x.t||!x.s||!x.go||typeof x.done!=='boolean'))E.push('단계 모양');
+    if(W[W.length-1].k!=='lesson'||W[W.length-2].k!=='goal')E.push('순서 '+W.map(x=>x.k));
+    ['','home','unit-graph','coord','coord-steps','coord-practice','calc','calc-add','drill','review','me','login','boss','dailyrev','baseball'].forEach(h=>{try{HG_NEXT.get(h)}catch(e){E.push('get '+h+': '+e.message)}});
+    return JSON.stringify(E)})()`, sandbox));
+  if (!/HG_NEXT\.get\(h\)/.test(tour) || !tour.includes("next: 1")) e50.push('둘러보기 끝에 다음 할 일이 없어요');
+  if (e50.length) errors.push(`[T50] 처음 온 학생 길 안내: ${e50.join(', ')}`);
 }
 
 if (errors.length) {
