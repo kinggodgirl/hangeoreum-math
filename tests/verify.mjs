@@ -815,6 +815,18 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (e47.length) errors.push(`[T48] 정팔면체 전개도 C2: ${e47.join(', ')}`);
 }
 
+{
+  // [T49] 부엉 쌤 '직접 해 보기': coord 장면마다 play, 과제 박자(task)는 play 장면에만, 확인 질문 보기 4개 + 오답별 힌트
+  const e49 = JSON.parse(vm.runInContext(`(()=>{const E=[],sc=HG_TRACKS.specs.coord.owlScenes;
+    if(sc.length<3)E.push('장면 수');
+    sc.forEach((x,i)=>{if(typeof x.play!=='function')E.push('play 없음 '+i);if(typeof x.svg!=='function'||!/<svg/.test(x.svg()))E.push('대신 그림 '+i);
+      const bs=x.beats||[];if(bs.length<3)E.push('박자 '+i);if(!bs.some(b=>b.task))E.push('직접 해 보기 박자 없음 '+i)});
+    const a=sc.find(x=>x.ask);if(!a)E.push('확인 질문 없음');else{const q=a.ask;if(q.choices.length!==4||!q.choices.includes(q.ans))E.push('보기 4개');
+      q.choices.filter(c=>c!==q.ans).forEach(c=>{if(!q.hints||!q.hints[c])E.push('오답 힌트 '+c)})}
+    return JSON.stringify(E)})()`, sandbox));
+  if (e49.length) errors.push(`[T49] coord 부엉 쌤 직접 해 보기: ${e49.join(', ')}`);
+}
+
 if (errors.length) {
   console.error('✗ Verification failed:', errors);
   process.exit(1);

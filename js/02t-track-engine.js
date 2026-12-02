@@ -318,11 +318,22 @@ function mountOwlShow(host,lid,spec,opt={}){
   pick();
   const moreLv=()=>{const l=ALL.map(lvOf).filter(v=>v>maxLv);return l.length?Math.min(...l):0};
   let idx=0,beat=0,finished=false,doneOnce=false,extra=false;const askedDone=new Set(),seenS=new Set();
+  /* [T49] 직접 해 보기: 장면에 play(slot, ctl)가 있으면 그림 자리에 조작 그림을 올려요(점 끌기·찍기 → 바로 반응).
+     박자에 task:'키'가 있으면 ctl.done('키')가 불릴 때까지 다음으로 안 넘어가요. ctl.log(키, 맞음, 틀린 까닭)은
+     DB[lid].owlPlay[키] = {n 시도, ok1 처음에 맞힘, ok, e:{까닭:횟수}}에 남겨요. */
+  const taskDone=new WeakMap(),tset=sc=>{let t=taskDone.get(sc);if(!t){t=new Set();taskDone.set(sc,t)}return t};
+  const needTaskNow=()=>{const sc=scenes[idx],bt=B[idx]&&B[idx][beat];return !!(bt&&bt.task&&!tset(sc).has(bt.task))};
+  const ctlFor=sc=>({lid,reduce:owlReduce(),
+    done:k=>{if(tset(sc).has(k))return;tset(sc).add(k);paintHint()},
+    isDone:k=>tset(sc).has(k),
+    log:(k,ok,err)=>{const p=lesProg(lid),o=p.owlPlay=p.owlPlay&&typeof p.owlPlay==='object'?p.owlPlay:{},r=o[k]=o[k]||{n:0};
+      r.n=(r.n||0)+1;if(r.n===1)r.ok1=ok?1:0;if(ok)r.ok=1;if(err){r.e=r.e||{};r.e[err]=(r.e[err]||0)+1}if(typeof save==='function')save()}});
   const canJump=i=>tr>=2||seenS.has(scenes[i]);
   const plain=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 
   const paint=anim=>{
     const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
+    {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
     const svg=$('.owl-stage svg',host);
     if(svg){
       const gs=$$('[data-b]',svg);
@@ -355,8 +366,8 @@ function mountOwlShow(host,lid,spec,opt={}){
         <div id="owlAskMsg">${askedDone.has(scenes[idx])?`<div class="feedback ok" style="margin-top:6px">${sc.ask.ok}</div>`:''}</div></div>`:'';
       $$('[data-oa]',ak).forEach(b=>b.onclick=()=>{
         const msg=$('#owlAskMsg',ak);
-        if(b.dataset.oa===sc.ask.ans){askedDone.add(scenes[idx]);b.classList.add('ok');$$('[data-oa]',ak).forEach(x=>x.disabled=true);if(msg)msg.innerHTML=`<div class="feedback ok" style="margin-top:6px">${sc.ask.ok}</div>`;paintHint()}
-        else{b.classList.add('bad');b.disabled=true;if(msg)msg.innerHTML=`<div class="ct-cool" style="margin-top:6px">💡 ${sc.ask.hint}</div>`}
+        if(b.dataset.oa===sc.ask.ans){if(sc.ask.key&&!askedDone.has(scenes[idx]))ctlFor(sc).log(sc.ask.key,true);askedDone.add(scenes[idx]);b.classList.add('ok');$$('[data-oa]',ak).forEach(x=>x.disabled=true);if(msg)msg.innerHTML=`<div class="feedback ok" style="margin-top:6px">${sc.ask.ok}</div>`;paintHint()}
+        else{b.classList.add('bad');b.disabled=true;const hh=(sc.ask.hints&&sc.ask.hints[b.dataset.oa])||sc.ask.hint;if(msg)msg.innerHTML=`<div class="ct-cool" style="margin-top:6px">💡 ${hh}</div>`;if(sc.ask.key)ctlFor(sc).log(sc.ask.key,false,sc.ask.errs&&sc.ask.errs[b.dataset.oa])}
       });
     }
     const sum=$('#owlSumHost',host);
@@ -373,9 +384,10 @@ function mountOwlShow(host,lid,spec,opt={}){
   };
   const paintHint=()=>{
     const h=$('.owl-hint',host);if(!h)return;
-    const sc=scenes[idx],atEnd=beat>=B[idx].length-1,needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
-    h.className='owl-hint'+(finished?' fin':needAsk?' ask':'');
+    const sc=scenes[idx],atEnd=beat>=B[idx].length-1,needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1,needTask=!finished&&needTaskNow();
+    h.className='owl-hint'+(finished?' fin':(needAsk||needTask)?' ask':'');
     h.innerHTML=finished?'✓ 개념을 끝까지 봤어요. 장면 점을 누르면 다시 볼 수 있어요.'
+      :needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.'
       :needAsk?'✋ 질문에 답하면 다음으로 넘어가요.'
       :isLast&&atEnd?'👆 화면을 누르면 핵심 정리가 나와요.'
       :'👆 화면 빈 곳을 누르면 다음으로 넘어가요.';
@@ -399,9 +411,10 @@ function mountOwlShow(host,lid,spec,opt={}){
       </div>
       <div class="owl-hint"></div>
     </div>`;
-    mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl)sl._figK=-1}
+    mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl){sl._figK=-1;
+      if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}}}
     const wrap=$('.owl-wrap',host);
-    wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage'))return;next()};
+    wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;finished=false;extra=false;enter()}});
     $('#owlPrev',host).onclick=prev;
@@ -413,6 +426,7 @@ function mountOwlShow(host,lid,spec,opt={}){
   const next=()=>{
     if(finished)return;
     const sc=scenes[idx];
+    if(needTaskNow()){const a=$('.owl-play',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
     if(beat<B[idx].length-1){beat++;paint(true);return}
     if(sc.ask&&!askedDone.has(scenes[idx])){const a=$('.owl-ask',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
     {let n=idx+1;if(extra)while(n<scenes.length&&seenS.has(scenes[n]))n++;
