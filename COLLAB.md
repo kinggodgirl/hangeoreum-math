@@ -60,6 +60,7 @@
 | **T47** | 회전체 🌱 B 유형 2(`rtfg1`) 묻는 것과 답 맞추기(선생님 보고 '반지름 구하랬는데 답은 지름'): 문제를 '밑면의 지름'으로, 3단계 '가로 4 cm는 무엇이 되나요?' 보기 4개 · 개념형 🌱 부엉 쌤 끝 → B 따라 풀기 안내 카드를 크게(반짝이는 버튼, 끝나면 화면을 카드로 옮김, A 전이면 A → B 순서) | Claude Code | `js/02t-tracks-solid.js`(rtfg1), `js/02t-track-engine.js`(`renderT1Concept`·`owlNextCtaHTML`), `tracks-cent.css`(끝에 몇 줄), `COLLAB.md` | **완료** |
 | **T48** | 정다면체(`regular`) 🌳 복합 C2 정팔면체 전개도 다듬기(선생님 보고 '면 1과 평행한 건 6번 아니야?'): 실제로 접히는 전개도 그림(삼각형 격자, 5가지) + 접어서 계산한 마주 보는 면을 정답으로 · 면 번호 보기 4개 · '▶ 접는 과정 보기' 3D 접기 애니메이션(끌어서 돌리기·되감기 막대) | Claude Code | `js/02t-tracks-solid.js`(regular C2 + 전개도 접기 도우미), `tests/verify.mjs`(끝에 덧붙이기), `COLLAB.md` | **완료** |
 | **T49** | 좌표평면 단원 부엉극장 살리기 1단계(선생님 요청 2026-12-02): 부엉 쌤 장면에 '직접 해 보기'(점 끌기·찍기 → 즉시 반응, 먼저 예상하고 확인, 틀린 곳에 맞춘 힌트, 시도 기록) 장치 + 1차시 `coord` 장면 새로(수직선·순서쌍·사분면) | Claude Code | `js/02t-track-engine.js`(`mountOwlShow` 몇 줄 + 장면 `play` 훅), `js/02t-tracks-graph.js`(coord 블록), `tracks-cent.css`(끝에 몇 줄), `tests/verify.mjs`(끝에 덧붙이기), `AGENTS.md`(DB 필드 1줄), `COLLAB.md` | **완료** |
+| **T50** | 처음 온 학생 길 안내 + 설명서 친절하게(선생님 요청 2026-12-02): 처음 화면 '👋 처음 왔나요?' 3단계 카드(로그인 → 나의 길 → 길잡이 ①) · 화면마다 처음 들어오면 '다음에 할 일' 말풍선 + 그 버튼 비추기 · `? 어떻게 하나요?` 맨 위에 '👉 지금 할 일' · 둘러보기 끝에 다음 할 일 · 설명 문구 쉽게 | Claude Code | `js/09w-welcome.js`(신규), `howtour.css`(끝에 덧붙이기), `js/09h-howtour.js`, `js/07-print-omr-boot.js`(`howFor`·`viewHowto` 문구만), `index.html`(1줄), `tests/verify.mjs`(1줄 + 끝에 덧붙이기), `COLLAB.md` | **진행 중** |
 
 ---
 
