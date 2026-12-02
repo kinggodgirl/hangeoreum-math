@@ -788,6 +788,61 @@ function playRotCut(slot,ctl,mode){
     O.plTouch(F.svg,live());if(b===0)F.msg.innerHTML='';draw()}};
 }
 
+/* [T71] area 장면 ② 옆면에 물감 바른 삼각기둥을 한 바퀴 굴리기 → 찍힌 옆면 3개 = 가로가 밑면 둘레인 직사각형 */
+function playPrismRoll(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const k=17,x0=22,fy=104,sy=124,HT=5,V=[[0,0],[4,0],[0,3]],E=[4,5,3],S=[0,4,9],TOT=12;
+  const F=O.plFrame(slot,svgB(320,250,`<rect width="320" height="250" fill="#fff" fill-opacity="0"/>
+    <line x1="${x0-6}" y1="${fy}" x2="314" y2="${fy}" stroke="${INK}" stroke-width="1.6"/><g class="opl-st"></g><g class="opl-tr"></g>`,'삼각기둥을 굴려 옆면 자국 보기'));
+  const gs=F.svg.querySelector('.opl-st'),gt=F.svg.querySelector('.opl-tr');
+  let d=0,b=0,moved=false;
+  const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],rot=(p,a,c)=>{const x=p[0]-c[0],y=p[1]-c[1],C=Math.cos(a),Sn=Math.sin(a);return[c[0]+x*C-y*Sn,c[1]+x*Sn+y*C]};
+  const pose=(j,sx)=>{const a=V[j%3],e=sub(V[(j+1)%3],a),ang=Math.atan2(e[1],e[0]);return V.map(p=>{const q=rot(p,-ang,a);return[q[0]-a[0]+sx,q[1]-a[1]]})};
+  const ext=j=>{const e1=sub(V[(j+1)%3],V[j%3]),e2=sub(V[(j+2)%3],V[(j+1)%3]);return Math.atan2(e1[0]*e2[1]-e1[1]*e2[0],e1[0]*e2[0]+e1[1]*e2[1])};
+  const SX=x=>r1(x0+x*k),SY=y=>r1(fy-y*k);
+  const draw=()=>{const full=d>=TOT-0.01;let j=d>=TOT?2:(d>=S[2]?2:d>=S[1]?1:0),f=Math.min(1,(d-S[j])/E[j]);
+    const P=pose(j,S[j]).map(p=>rot(p,-ext(j)*f,[S[j]+E[j],0]));
+    let st='';const W=['4 cm','5 cm','3 cm'];
+    for(let i=0;i<3;i++)if(d>=S[i]-0.001&&(i>0||true)){const w=E[i];st+=`<rect x="${SX(S[i])}" y="${sy}" width="${r1(w*k)}" height="${HT*k}" fill="${i===0?'#f9d4cf':HLs}" stroke="${i===0?RD:HL}" stroke-width="2"/>`+tx(r1(x0+(S[i]+w/2)*k),sy+HT*k/2+5,W[i],i===0?RD:HL,12,true)}
+    if(full)st+=`<rect x="${SX(12)}" y="${sy}" width="${4*k}" height="${HT*k}" fill="none" stroke="${RD}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    if(b>=2&&full)st+=`<line x1="${SX(0)}" y1="${sy+HT*k+12}" x2="${SX(12)}" y2="${sy+HT*k+12}" stroke="${INK}" stroke-width="1.3"/>`+tx(SX(6),sy+HT*k+28,'밑면의 둘레 4 + 5 + 3 = 12 cm',INK,12.5,true)+tx(x0-10,sy+HT*k/2+4,'5',BL,12,true);
+    gs.innerHTML=st;
+    const big=b===1&&!ctl.isDone('roll'),pts=P.map(p=>SX(p[0])+','+SY(p[1])).join(' ');
+    gt.innerHTML=`<polygon points="${pts}" fill="${BLs}" stroke="${INK}" stroke-width="2.2"/><line x1="${SX(P[0][0])}" y1="${SY(P[0][1])}" x2="${SX(P[1][0])}" y2="${SY(P[1][1])}" stroke="${RD}" stroke-width="${big?6:4}" stroke-linecap="round"/>`;
+    F.read.innerHTML=b===0?'위: 옆에서 본 삼각기둥(밑면 = 세 변 3, 4, 5 cm 직각삼각형) · 아래: 바닥에 찍히는 옆면':
+      full?`찍힌 옆면 3개를 이으면 가로 <b class="opl-big">12 cm</b>, 세로 <b class="opl-big">5 cm</b>인 직사각형`+(b>=3?`<br>옆넓이 12 × 5 = 60 cm² · 겉넓이 = 6 × 2 + 60 = <b>72 cm²</b>`:''):`굴린 거리 <b class="opl-big">${d.toFixed(1)} cm</b>`};
+  const live=()=>b===1&&!ctl.isDone('roll');
+  O.plPointer(F.svg,live,p=>{let nd=Math.max(0,Math.min(TOT,(p.x-x0)/k-2));if(TOT-nd<0.5)nd=TOT;if(Math.abs(nd-d)>0.02){d=nd;moved=true;draw()}},()=>{if(!moved)return;moved=false;
+    if(b===1&&!ctl.isDone('roll')){if(d>=TOT-0.01){ctl.log('roll',true);ctl.done('roll');O.plSetGoal(F,'');O.plTouch(F.svg,false);F.msg.innerHTML=O.PL_MSG('ok','빨간 옆면이 다시 바닥에 닿았어요! 딱 <b>한 바퀴</b>예요. 찍힌 옆면들을 보세요.')}
+      else{ctl.log('roll',false,'short');F.msg.innerHTML=O.PL_MSG('bad','💡 빨간 옆면이 아직 다시 닿지 않았어요. 더 오른쪽으로 굴려 봐요.')}}});
+  return{beat(nb){b=nb;if(b===0)d=0;if(b>=2&&ctl.isDone('roll'))d=TOT;
+    O.plTouch(F.svg,live());O.plSetGoal(F,live()?'🎯 삼각기둥을 오른쪽으로 끌어 <b>빨간 옆면</b>이 다시 바닥에 닿을 때까지 굴려 보세요':'');
+    if(b===0)F.msg.innerHTML='';draw()}};
+}
+
+/* [T71] area 장면 ③ L자 밑면: 잘라 낸 모서리 크기를 바꿔도 둘레는 그대로 */
+function playLNotch(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const k=28,W=6,H=5,X=74,Y=50;
+  const F=O.plFrame(slot,svgB(320,250,`<rect width="320" height="250" fill="#fff" fill-opacity="0"/><g class="opl-ln"></g>`,'L자 밑면의 둘레 보기'));
+  const g=F.svg.querySelector('.opl-ln');let a=2,c=2,b=0,moved=false;const seen=new Set();
+  const draw=()=>{const xs=X+(W-a)*k,yc=Y+c*k,R=X+W*k,B=Y+H*k;
+    let h=`<polygon points="${X},${Y} ${xs},${Y} ${xs},${yc} ${R},${yc} ${R},${B} ${X},${B}" fill="${BLs}" stroke="${INK}" stroke-width="2.4"/>`;
+    h+=`<polyline points="${xs},${Y} ${xs},${yc} ${R},${yc}" fill="none" stroke="${HL}" stroke-width="4" stroke-linecap="round"/>`;
+    if(b>=2){h+=`<polyline points="${xs},${Y} ${R},${Y} ${R},${yc}" fill="none" stroke="${GY}" stroke-width="2" stroke-dasharray="5 4"/>`+
+      `<line x1="${xs+4}" y1="${(Y+yc)/2}" x2="${R-6}" y2="${(Y+yc)/2}" stroke="${HL}" stroke-width="1.6" marker-end="url(#oplArr)"/><line x1="${(xs+R)/2}" y1="${yc-4}" x2="${(xs+R)/2}" y2="${Y+6}" stroke="${HL}" stroke-width="1.6" marker-end="url(#oplArr)"/>`}
+    h+=`<defs><marker id="oplArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${HL}"/></marker></defs>`;
+    h+=tx((X+R)/2,B+20,'6 cm',INK,12,true)+tx(X-18,(Y+B)/2+4,'5 cm',INK,12,true)+`<circle cx="${xs}" cy="${yc}" r="${b===1&&!ctl.isDone('free')?10:7}" fill="${HL}"/>`;
+    g.innerHTML=h;
+    F.read.innerHTML=b===0?'잘라 낸 부분: 가로 2 cm, 세로 2 cm':`잘라 낸 부분 ${a} × ${c} · 밑넓이 <b class="opl-big">${W*H-a*c} cm²</b> · 밑면의 둘레 <b class="opl-big">22 cm</b>`+(b>=3?' → 옆넓이 = 22 × (높이)':'')};
+  const live=()=>b===1;
+  O.plPointer(F.svg,live,p=>{const na=Math.max(1,Math.min(W-1,Math.round((X+W*k-p.x)/k))),nc=Math.max(1,Math.min(H-1,Math.round((p.y-Y)/k)));if(na!==a||nc!==c){a=na;c=nc;moved=true;draw()}},()=>{if(!moved)return;moved=false;
+    if(b===1&&!ctl.isDone('free')){seen.add(a+'x'+c);if(seen.size>=3){ctl.log('free',true);ctl.done('free');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok','세 가지로 잘라 봤어요. 넓이는 바뀌었는데 둘레는 어땠나요?')}}});
+  return{beat(nb){b=nb;if(b===0){a=2;c=2}
+    O.plTouch(F.svg,live());O.plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 주황 점을 끌어 잘라 낸 크기를 <b>세 가지</b>로 바꿔 보세요':'');
+    if(b===0)F.msg.innerHTML='';draw()}};
+}
+
 HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
@@ -1315,9 +1370,17 @@ HG_TRACKS.register('area',{
       {say:'위와 아래의 면은 크기가 같아요. 가로 4 × 세로 3 = <span class="num">12 cm²</span>짜리 면이 <span class="kw">2개</span>예요.',hl:'base'},
       {say:'둘레를 감싼 면 4개는 옆에 있어요. 이 4개를 이어 붙이면 한 장의 큰 직사각형이 돼요.',hl:'side'},
       {say:'직육면체도 <b>기둥</b>이에요! 위아래 면이 <span class="kw">밑면</span>, 둘레의 면이 <span class="kw">옆면</span>이라서 <b>밑넓이 × 2 + 옆넓이</b>로 구해요.',hl:'all',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 전개도 펼치기: 밑면 2개 + 옆넓이',say:'기둥의 겉넓이는 전개도를 펼쳐 모든 면의 넓이를 더한 거예요! 기둥은 <span class="kw">밑넓이 × 2 + 옆넓이</span>예요.',svg:()=>figTriPrism3D(3,4,5,5,{hl:'all'}),
+    {lv:1,cap:'장면 ② 옆면을 굴려 찍으면 한 장의 직사각형!',svg:()=>figTriPrism3D(3,4,5,5,{hl:'all'}),play:playPrismRoll,beats:[
+      '밑면이 세 변 3, 4, 5 cm인 직각삼각형이고 높이가 5 cm인 삼각기둥이에요. 옆면에 물감을 바르고 굴려 볼게요.',
+      {say:'삼각기둥을 끌어서 굴려 보세요. 🎯 빨간 옆면이 다시 바닥에 닿으면 한 바퀴!',task:'roll'},
+      '찍힌 옆면 3개를 이으면 한 장의 큰 <b>직사각형</b>! 세로는 높이 5 cm, 가로는 4 + 5 + 3 = 12 cm = <span class="kw">밑면의 둘레</span>예요.',
+      {say:'그래서 옆넓이 = (밑면의 둘레) × (높이). 기둥의 겉넓이 = <span class="kw">밑넓이 × 2 + 옆넓이</span>예요!',exp:'happy'}],
       ask:{q:'기둥의 겉넓이를 구하는 바른 식은?',choices:['(밑넓이) × 2 + (옆넓이)','(밑넓이) + (옆넓이)','(밑넓이) × (높이)','(옆넓이) × 2'],ans:'(밑넓이) × 2 + (옆넓이)',hint:'기둥은 위아래에 밑면이 2개 있어요.',ok:'정확해요! 밑면 2개와 옆면을 모두 더해요.'}},
-    {lv:3,cap:'장면 ③ L자로 잘라 낸 기둥 함정!',exp:'warn',say:'모서리를 직각으로 잘라 내도 안쪽 벽이 바깥쪽을 대신 채워 주므로 <span class="warn">밑면 둘레가 원래 직사각형과 똑같아요</span>!',svg:()=>lPrismSVG(6,5,2,2,4,{hlPerim:true})}
+    {lv:3,cap:'장면 ③ L자로 잘라 낸 기둥 함정!',svg:()=>lPrismSVG(6,5,2,2,4,{hlPerim:true}),play:playLNotch,beats:[
+      '가로 6 cm, 세로 5 cm 직사각형에서 모서리를 잘라 낸 L자 밑면이에요. 이 기둥의 옆넓이를 구하려면 밑면의 둘레가 필요해요.',
+      {say:'주황 점을 끌어 잘라 낸 크기를 바꿔 보세요. 밑넓이와 둘레는 어떻게 되나요?',task:'free'},
+      '넓이는 줄어도 밑면의 둘레는 늘 <b>22 cm</b>! 안쪽 벽(주황)을 바깥으로 밀면 원래 직사각형의 테두리(회색 점선)와 딱 맞아요.',
+      {say:'그래서 옆넓이 = 22 × (높이). 둘레를 셀 때 <span class="warn">잘라 낸 자리의 변을 빠뜨리지 않아요</span>!',exp:'warn'}]}
   ],
   owlSummary:['기둥 겉넓이 = (밑넓이) × 2 + (밑면의 둘레) × (높이)','삼각기둥: 삼각형 넓이 ÷ 2, 둘레는 세 변 모두 더하기'],
   schemaQs:[
