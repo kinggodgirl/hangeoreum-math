@@ -74,8 +74,8 @@ function playNumLine(slot,ctl){
   F.svg.setAttribute('tabindex','0');
   const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,walkT=[],moved=false;
   const show=()=>{pt.style.display=b>=1?'':'none';pt.setAttribute('transform',`translate(${nlX(v)},${NL.y0})`);
-    F.read.innerHTML=b>=1?`점 A의 좌표: <b class="opl-big">A(${neg(v)})</b>`:''};
-  const live=()=>b>=2;
+    F.read.innerHTML=b>=2?`점 A의 좌표: <b class="opl-big"${b===2?' style="background:#fde3c3;padding:0 6px;border-radius:6px"':''}>A(${neg(v)})</b>`:''};
+  const live=()=>b>=3;
   const goalTxt=()=>`🎯 점 A를 끌어서 <b>${neg(goal)}</b>에 놓아 보세요`;
   const judge=()=>{
     if(!live()||ctl.isDone('nl')||!moved)return;moved=false;
@@ -93,8 +93,9 @@ function playNumLine(slot,ctl){
     b=nb;walkT.forEach(clearTimeout);walkT=[];plTouch(F.svg,live());
     if(b===1&&anim&&!ctl.reduce){const seq=[1,2,3,3,2,1,0,-1,-2,-3,-3,-2,-1,0];v=0;show();seq.forEach((x,i)=>walkT.push(setTimeout(()=>{v=x;show()},380*(i+1))))}
     else if(b<=1)v=0;
-    plSetGoal(F,b>=2&&!ctl.isDone('nl')?goalTxt():'');
-    if(b<2)F.msg.innerHTML='';
+    if(b===2)v=3;
+    plSetGoal(F,b===3&&!ctl.isDone('nl')?goalTxt():'');
+    if(b<3)F.msg.innerHTML='';
     show();
   }};
 }
@@ -120,12 +121,12 @@ function ppShade(svg,q){const g=svg.querySelector('.opl-qs'),R=PP.R*PP.st;if(!g)
 
 /* 장면 ② 순서쌍: 먼저 짐작해서 찍고 → 부엉 쌤 길(가로 먼저 → 세로 나중)로 확인 */
 function playPair(slot,ctl){
-  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(`<g data-b="2" class="opl-path"></g><g data-b="3" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
-  const pt=F.svg.querySelector('.opl-pt'),gh=F.svg.querySelector('.opl-ghost'),path=F.svg.querySelector('.opl-path'),sw=F.svg.querySelector('.opl-swap');
+  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(`<g class="opl-ex" style="display:none"><line x1="${ppX(2)}" y1="${ppY(3)}" x2="${ppX(2)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(2)}" y1="${ppY(3)}" x2="${ppX(0)}" y2="${ppY(3)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ppX(2)}" cy="${ppY(0)}" r="5" fill="${HL}"/><circle cx="${ppX(0)}" cy="${ppY(3)}" r="5" fill="${BL}"/><text x="${ppX(2)}" y="${ppY(0)+30}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">x좌표 2</text><text x="${ppX(0)-6}" y="${ppY(3)-8}" text-anchor="end" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">y좌표 3</text><g transform="translate(${ppX(2)},${ppY(3)})"><circle r="8" fill="${RD}"/><text x="10" y="-11" font-size="13" font-weight="700" fill="${RD}">P(2, 3)</text></g></g><g data-b="3" class="opl-path"></g><g data-b="4" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
+  const pt=F.svg.querySelector('.opl-pt'),gh=F.svg.querySelector('.opl-ghost'),path=F.svg.querySelector('.opl-path'),sw=F.svg.querySelector('.opl-swap'),ex=F.svg.querySelector('.opl-ex');
   const T=[[3,2],[-2,3],[4,-1],[-3,-2],[1,4],[-4,1]];let ti=0,b=0,cur=null,solved=null;
   const tg=()=>T[ti];
-  const live=()=>b>=1;
-  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 짐작해서 찍어 보세요`;
+  const live=()=>b>=2;
+  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 직접 찍어 보세요`;
   const drawSolved=()=>{const [x,y]=solved||T[0];
     path.innerHTML=`<polyline class="dr" points="${ppX(0)},${ppY(0)} ${ppX(x)},${ppY(0)}" fill="none" stroke="${HL}" stroke-width="3.4" stroke-linecap="round"/>`+
       `<polyline class="dr" points="${ppX(x)},${ppY(0)} ${ppX(x)},${ppY(y)}" fill="none" stroke="${BL}" stroke-width="3.4" stroke-linecap="round"/>`+
@@ -133,9 +134,9 @@ function playPair(slot,ctl){
       `<text x="${ppX(x)+(x>0?7:-7)}" y="${f1((ppY(0)+ppY(y))/2+4)}" text-anchor="${x>0?'start':'end'}" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">② 세로 ${neg(y)}</text>`;
     sw.innerHTML=x===y?'':`<g transform="translate(${ppX(y)},${ppY(x)})"><circle r="8" fill="${BL}"/><text x="${y>=3?-10:10}" y="${x>=3?24:-11}" text-anchor="${y>=3?'end':'start'}" font-size="13" font-weight="700" fill="${BL}">${pairTxt(y,x)}</text></g>`;};
   const show=()=>{if(cur)ppMove(pt,cur.x,cur.y,pairTxt(cur.x,cur.y));else pt.style.display='none';
-    F.read.innerHTML=cur&&b>=1?`찍은 점: <b class="opl-big">${pairTxt(cur.x,cur.y)}</b>`:''};
+    F.read.innerHTML=cur&&b>=2?`찍은 점: <b class="opl-big">${pairTxt(cur.x,cur.y)}</b>`:''};
   const judge=()=>{
-    if(!cur||b!==1||ctl.isDone('pair'))return;
+    if(!cur||b!==2||ctl.isDone('pair'))return;
     const [tx,ty]=tg(),{x,y}=cur;
     if(x===tx&&y===ty){ctl.log('pair',true);solved=[tx,ty];drawSolved();gh.style.display='none';
       F.msg.innerHTML=PL_MSG('ok',`맞아요! 원점에서 가로로 ${neg(tx)}, 세로로 ${neg(ty)}인 곳이에요.`);plSetGoal(F,'');ctl.done('pair');return}
@@ -149,11 +150,11 @@ function playPair(slot,ctl){
   };
   plPointer(F.svg,live,ppVal,v=>{cur=v;show()},judge);
   return{beat(nb){
-    b=nb;plTouch(F.svg,live());
-    if(b===0){cur=null;gh.style.display='none';F.msg.innerHTML=''}
-    if(b>=2){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none'}
-    plSetGoal(F,b===1&&!ctl.isDone('pair')?goalTxt():'');
-    if(b>=2)F.msg.innerHTML='';
+    b=nb;plTouch(F.svg,live());ex.style.display=b===1?'':'none';
+    if(b<=1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
+    if(b>=3){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none'}
+    plSetGoal(F,b===2&&!ctl.isDone('pair')?goalTxt():'');
+    if(b>=3)F.msg.innerHTML='';
     show();
   }};
 }
@@ -195,11 +196,13 @@ HG_TRACKS.register('coord',{
     {lv:1,cap:'장면 ① 수직선 위의 점',svg:nlStatic,play:playNumLine,beats:[
       {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
       {say:'0에서 <b>오른쪽으로 가면 +</b>, <span class="warn">왼쪽으로 가면 −</span>예요. 점 A가 걸어가는 걸 봐요.'},
-      {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요.',task:'nl'},
-      {say:'점 A가 −3에 있으면 <span class="kw">A(−3)</span>처럼 이름 뒤 괄호 안에 좌표를 써요.',exp:'happy'}]},
+      {say:'점 A가 사는 곳은 3이에요. 이렇게 <b>점이 있는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
+      {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요. 좌표가 어떻게 바뀌나요?',task:'nl'},
+      {say:'점 A가 −3에 살면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 순서쌍 (x, y) — 가로 먼저, 세로 나중',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
       {say:'좌표평면은 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 원점 O에서 만나요.'},
-      {say:'먼저 짐작해 봐요. 🎯 점은 어디일까요? 그림에 직접 찍어 보세요.',task:'pair'},
+      {say:'점 P에서 x축으로 내려간 수 2가 <b>x좌표</b>, y축으로 간 수 3이 <b>y좌표</b>예요. 이 두 수를 순서대로 짝지은 <span class="kw">(2, 3)</span>을 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(2, 3)</b>처럼 써요.'},
+      {say:'이제 직접 해 봐요. 🎯 점은 어디일까요? 그림에 찍어 보세요.',task:'pair'},
       {say:'부엉 쌤 길: 원점 O에서 <span class="kw">가로로 먼저</span> x만큼, 그다음 <b>세로로</b> y만큼 가요.'},
       {say:'순서를 바꾼 <b style="color:#2a4d9e">파란 점</b>은 전혀 다른 곳이에요. 순서쌍은 <span class="warn">순서가 중요해요</span>!',exp:'warn'}]},
     {lv:1,cap:'장면 ③ 네 개의 방 = 사분면',svg:()=>owlPlane({qHL:2,pts:[{x:-2,y:2,lab:'제2 (−,+)'}]}),play:playQuad,beats:[
