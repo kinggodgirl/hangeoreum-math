@@ -47,8 +47,8 @@ function plPointer(svg,on,toVal,move,end){
   svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
 }
 function plFrame(slot,svgHTML){
-  slot.innerHTML=`<div class="opl-goal" hidden></div>${svgHTML}<div class="opl-read"></div><div class="opl-msgs"></div>`;
-  return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs')};
+  slot.innerHTML=`<div class="opl-goal" hidden></div>${svgHTML}<div class="opl-abar"></div><div class="opl-tw"></div><div class="opl-read"></div><div class="opl-msgs"></div>`;
+  return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs'),tbl:slot.querySelector('.opl-tw'),bar:slot.querySelector('.opl-abar')};
 }
 const plSetGoal=(F,h)=>{if(h){F.goal.hidden=false;F.goal.innerHTML=h}else{F.goal.hidden=true;F.goal.innerHTML=''}};
 const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
@@ -279,6 +279,175 @@ function playBottle(slot,ctl){
     plSetGoal(F,b===1&&!ctl.isDone('fillA')?'🎯 빨간 점을 오른쪽으로 끌어 <b>물을 채워</b> 보세요':b===2&&!ctl.isDone('fillB')?'🎯 병 ②도 물을 끝까지 채워 보세요':'');
     if(b===0||b>=3)F.msg.innerHTML='';
     show();}};
+}
+
+
+/* ── [T56] 정비례·반비례 4차시 부엉 쌤 조작 그림 ──
+   선생님 기준(T52): 정해진 약속(문자 x, y의 뜻·식 꼴)은 먼저 알려 주고, 알아낼 수 있는 규칙(2배 → 2배, 곱이 같음, 점을 이으면 직선·곡선)은
+   직접 바꿔 본 뒤 이름을 붙여요. 표·식·그림이 같이 움직여요(여러 표현 연동). */
+const fracH=(n,d)=>`<span class="opl-fr"><span>${n}</span><span>${d}</span></span>`;
+const eqLine=a=>`y = ${a===1?'':a===-1?'−':neg(a)}x`;
+const eqInv=a=>`y = ${a<0?'−':''}${fracH(Math.abs(a),'x')}`;
+/* 표 그리기: xs 칸 중 seen(Set)만 y를 보여요. hi = 지금 칸, mark = 강조할 칸들 */
+function plTable(xs,f,seen,hi,mark,lab){
+  const td=(x,v,cls)=>`<td class="${cls}">${v}</td>`;
+  const c=x=>(x===hi?'hi':'')+(mark&&mark.includes(x)?' mk':'');
+  return `<table class="opl-tbl"><tr><th>${lab[0]}</th>${xs.map(x=>td(x,neg(x),c(x))).join('')}</tr><tr><th>${lab[1]}</th>${xs.map(x=>td(x,seen.has(x)?neg(f(x)):'',c(x))).join('')}</tr></table>`;
+}
+const plFrameT=plFrame;
+
+/* 표 + 끌기 막대: 그림 줄(icon) · 막대 위 빨간 점 · 아래 표. cfg = {xs, f, icon(x), lab, rule:[x1,x2,문장], eq(x)} */
+function playTableSlide(slot,ctl,cfg){
+  const W=320,H=128,x0=40,x1=290,ty=104,xs=cfg.xs,n=xs.length,TX=i=>f1(x0+i*(x1-x0)/(n-1));
+  let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-ic"></g><line x1="${x0-10}" y1="${ty}" x2="${x1+10}" y2="${ty}" stroke="${INK}" stroke-width="2"/>`;
+  xs.forEach((x,i)=>{s+=`<line x1="${TX(i)}" y1="${ty-6}" x2="${TX(i)}" y2="${ty+6}" stroke="${INK}" stroke-width="1.4"/><text x="${TX(i)}" y="${ty+21}" text-anchor="middle" font-size="12.5" fill="${INK}">${x}</text>`});
+  s+=`<g class="opl-pt"><circle r="9" fill="${RD}"/></g>`;
+  const F=plFrameT(slot,gB(W,H+10,s,cfg.aria||'막대를 끌어 수를 바꿔 보세요'));
+  const ic=F.svg.querySelector('.opl-ic'),pt=F.svg.querySelector('.opl-pt');
+  let b=0,i=0;const seen=new Set();
+  const live=()=>b===cfg.taskBeat;
+  const show=()=>{const x=xs[i];pt.setAttribute('transform',`translate(${TX(i)},${ty})`);ic.innerHTML=cfg.icon(x);
+    if(b>=cfg.taskBeat)seen.add(x);
+    const rule=b===cfg.ruleBeat&&cfg.rule?cfg.rule:null;
+    F.tbl.innerHTML=b>=1?plTable(xs,cfg.f,seen,rule?null:x,rule?rule.cols:null,cfg.lab):'';
+    F.read.innerHTML=b>=1?(rule?rule.html:cfg.eq(x,b)):'';
+    if(b===cfg.taskBeat&&!ctl.isDone(cfg.key)){
+      if(seen.size>=cfg.need){ctl.log(cfg.key,true);ctl.done(cfg.key);plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',cfg.okMsg)}
+      else F.msg.innerHTML=`<div class="opl-list">표 채우기: ${seen.size} / ${cfg.need}칸</div>`}};
+  plSlide(F.svg,live,x=>Math.max(0,Math.min(n-1,Math.round((x-x0)/((x1-x0)/(n-1))))),ni=>{i=ni;show()});
+  return{beat(nb){b=nb;plTouch(F.svg,live());
+    if(b<cfg.taskBeat){i=0;seen.clear()}
+    plSetGoal(F,b===cfg.taskBeat&&!ctl.isDone(cfg.key)?cfg.goal:'');
+    if(b!==cfg.taskBeat)F.msg.innerHTML='';
+    show();}};
+}
+const apples=(x,extra)=>{let s='';for(let k=0;k<x;k++)s+=`<text x="${f1(160-(x-1)*19+k*38)}" y="52" text-anchor="middle" font-size="28">🍎</text>`;return s+(extra||'')};
+const bagIcon=`<text x="300" y="30" text-anchor="end" font-size="12" font-family="${SF}" font-weight="700" fill="${HL}">+ 봉투 100원</text>`;
+function playApple(slot,ctl){return playTableSlide(slot,ctl,{xs:[1,2,3,4,5,6],f:x=>200*x,lab:['사과 수 x (개)','값 y (원)'],taskBeat:1,ruleBeat:2,need:4,key:'apples',
+  icon:x=>apples(x),goal:'🎯 빨간 점을 끌어 <b>사과 수를 바꿔</b> 보세요. 표가 채워져요',
+  okMsg:'표가 채워졌어요! 사과 수가 2개, 3개로 늘 때 값은 어떻게 바뀌었나요?',
+  eq:(x,b)=>b>=3?`y = 200 × ${x} = <b class="opl-big">${200*x}</b>`:`사과 ${x}개 → <b class="opl-big">${200*x}원</b>`,
+  rule:{cols:[1,2,3],html:'x가 1 → 2 → 3 (<b>2배, 3배</b>)이면 y도 200 → 400 → 600 (<b>2배, 3배</b>)'}})}
+function playBag(slot,ctl){return playTableSlide(slot,ctl,{xs:[1,2,3,4,5,6],f:x=>200*x+100,lab:['사과 수 x (개)','값 y (원)'],taskBeat:1,ruleBeat:2,need:3,key:'bag',
+  icon:x=>apples(x,bagIcon),goal:'🎯 이번엔 봉투 값 100원이 더해져요. 사과 수를 바꿔 보세요',
+  okMsg:'x가 2배가 될 때 y도 2배가 되었나요? 표에서 1개와 2개를 비교해 봐요.',
+  eq:x=>`사과 ${x}개 + 봉투 → <b class="opl-big">${200*x+100}원</b>`,
+  rule:{cols:[1,2],html:'x가 1 → 2 (2배)인데 y는 300 → 500, <b class="opl-warn">2배가 아니에요</b>'}})}
+const candies=x=>{let s='';for(let k=0;k<12;k++)s+=`<text x="${f1(28+k*24)}" y="50" text-anchor="middle" font-size="19" opacity="${k<x?1:0.35}">🍬</text>`;
+  return s+`<text x="${f1(16+x*12)}" y="76" text-anchor="middle" font-size="11.5" font-family="${SF}" font-weight="700" fill="${HL}">형 x개</text><text x="${f1(16+x*24+(12-x)*12)}" y="76" text-anchor="middle" font-size="11.5" font-family="${SF}" font-weight="700" fill="${GY}">동생 y개</text>`};
+function playCandy(slot,ctl){return playTableSlide(slot,ctl,{xs:[1,2,3,4,5,6],f:x=>12-x,lab:['형 x (개)','동생 y (개)'],taskBeat:1,ruleBeat:2,need:3,key:'candy',
+  icon:candies,goal:'🎯 사탕 12개를 형과 동생이 나눠요. 형의 몫을 바꿔 보세요',
+  okMsg:'형이 2배가 될 때 동생은 ½배가 되었나요? 1개와 2개를 비교해 봐요.',
+  eq:x=>`x + y = ${x} + ${12-x} = <b class="opl-big">12</b>`,
+  rule:{cols:[1,2],html:'x가 1 → 2 (2배)인데 y는 11 → 10, <b class="opl-warn">½배가 아니에요</b>. 늘 같은 건 곱이 아니라 <b>합</b>이에요'}})}
+
+/* 넓이 12인 직사각형: 가로 x를 끌면 세로 y = 12 ÷ x. 꼭짓점 자리에 점이 남아요 */
+const RC={W:300,H:206,ox:34,oy:186,u:13,xs:[1,2,3,4,6,12]};
+function playRect(slot,ctl){
+  const {W,H,ox,oy,u,xs}=RC;
+  let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/>`;
+  for(let k=1;k<=12;k++)s+=`<line x1="${ox+k*u}" y1="${oy}" x2="${ox+k*u}" y2="${oy-12*u}" stroke="#eef1f6" stroke-width="0.8"/><line x1="${ox}" y1="${oy-k*u}" x2="${ox+12*u}" y2="${oy-k*u}" stroke="#eef1f6" stroke-width="0.8"/>`;
+  s+=`<line x1="${ox}" y1="${oy}" x2="${ox+12*u+10}" y2="${oy}" stroke="${INK}" stroke-width="1.6"/><line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy-12*u-10}" stroke="${INK}" stroke-width="1.6"/>`+
+    `<text x="${ox+12*u+8}" y="${oy+16}" text-anchor="end" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">가로 x</text><text x="${ox+4}" y="${oy-12*u-12}" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">세로 y</text>`;
+  s+=`<g class="opl-rc"></g><g class="opl-trail"></g><g class="opl-pt"><circle r="8" fill="${RD}"/></g>`;
+  const F=plFrameT(slot,gB(W,H,s,'직사각형의 가로를 끌어 보세요'));
+  const rc=F.svg.querySelector('.opl-rc'),tr=F.svg.querySelector('.opl-trail'),pt=F.svg.querySelector('.opl-pt');
+  let b=0,x=3;const seen=new Set();const f=v=>12/v;
+  const live=()=>b===1;
+  const show=()=>{const y=f(x);let r=`<rect x="${ox}" y="${oy-y*u}" width="${x*u}" height="${y*u}" fill="${HLs}" stroke="${HL}" stroke-width="2.4"/>`;
+    for(let i=1;i<x;i++)r+=`<line x1="${ox+i*u}" y1="${oy}" x2="${ox+i*u}" y2="${oy-y*u}" stroke="${HL}" stroke-width="0.7" opacity=".55"/>`;
+    for(let j=1;j<y;j++)r+=`<line x1="${ox}" y1="${oy-j*u}" x2="${ox+x*u}" y2="${oy-j*u}" stroke="${HL}" stroke-width="0.7" opacity=".55"/>`;
+    rc.innerHTML=r;pt.setAttribute('transform',`translate(${ox+x*u},${oy-y*u})`);
+    if(b>=1)seen.add(x);
+    tr.innerHTML=b>=1?[...seen].map(v=>`<circle cx="${ox+v*u}" cy="${f1(oy-f(v)*u)}" r="3.5" fill="${BL}"/>`).join(''):'';
+    const rule=b===2;
+    F.tbl.innerHTML=plTable(xs,f,b>=1?seen:new Set([3]),rule?null:x,rule?[1,2,3]:null,['가로 x','세로 y']);
+    F.read.innerHTML=b===2?'x가 1 → 2 → 3 (<b>2배, 3배</b>)이면 y는 12 → 6 → 4 (<b>½배, ⅓배</b>)':b>=3?`x × y = ${x} × ${f(x)} = <b class="opl-big">12</b> (넓이)`:`가로 ${x} · 세로 <b class="opl-big">${f(x)}</b> · 넓이 12`;
+    if(b===1&&!ctl.isDone('rect')){if(seen.size>=4){ctl.log('rect',true);ctl.done('rect');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','가로가 늘면 세로는 줄었지요? 가로가 2배가 될 때 세로는 어떻게 되었나요?')}else F.msg.innerHTML=`<div class="opl-list">가 본 가로: ${seen.size} / 4가지</div>`}};
+  plSlide(F.svg,live,px=>{const v=(px-ox)/u;let best=xs[0];xs.forEach(c=>{if(Math.abs(c-v)<Math.abs(best-v))best=c});return best},nx=>{x=nx;show()});
+  return{beat(nb){b=nb;plTouch(F.svg,live());if(b===0){x=3;seen.clear()}if(b===2)x=2;
+    plSetGoal(F,b===1&&!ctl.isDone('rect')?'🎯 빨간 꼭짓점을 좌우로 끌어 <b>가로를 바꿔</b> 보세요':'');
+    if(b!==1)F.msg.innerHTML='';show();}};
+}
+
+/* 좌표평면(범위 R) 만들기 */
+function mkPl(R,st){
+  const W=2*R*st+46,H=2*R*st+36,cx=W/2,cy=H/2,X=v=>f1(cx+v*st),Y=v=>f1(cy-v*st),k=R>4?2:1;
+  let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-qs"></g>`;
+  for(let i=-R;i<=R;i++)if(i)s+=`<line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" stroke="#e3e8f1" stroke-width="0.8"/><line x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}" stroke="#e3e8f1" stroke-width="0.8"/>`;
+  s+=`<line x1="${X(-R)-10}" y1="${cy}" x2="${X(R)+10}" y2="${cy}" stroke="${INK}" stroke-width="1.8"/><line x1="${cx}" y1="${Y(-R)+10}" x2="${cx}" y2="${Y(R)-10}" stroke="${INK}" stroke-width="1.8"/>`+
+    `<text x="${X(R)+12}" y="${cy+5}" font-size="14" font-style="italic" fill="${INK}">x</text><text x="${cx+6}" y="${Y(R)-8}" font-size="14" font-style="italic" fill="${INK}">y</text><text x="${cx-13}" y="${cy+15}" font-size="12" font-style="italic" fill="${INK}">O</text>`;
+  for(let i=-R;i<=R;i++)if(i&&i%k===0)s+=`<text x="${X(i)}" y="${cy+14}" text-anchor="middle" font-size="9.5" fill="${GY}">${neg(i)}</text><text x="${cx-4}" y="${Y(i)+3.5}" text-anchor="end" font-size="9.5" fill="${GY}">${neg(i)}</text>`;
+  const shade=(svg,qs)=>{const g=svg.querySelector('.opl-qs'),L=R*st;g.innerHTML=(qs||[]).map(q=>{const r={1:[cx,cy-L],2:[cx-L,cy-L],3:[cx-L,cy],4:[cx,cy]}[q];return`<rect x="${r[0]}" y="${r[1]}" width="${L}" height="${L}" fill="${HLs}" fill-opacity=".55"/>`}).join('')};
+  const linePts=a=>{const xm=Math.min(R,R/Math.abs(a));return`${X(-xm)},${Y(-xm*a)} ${X(xm)},${Y(xm*a)}`};
+  const invPts=(a,sg)=>{const pts=[],x0=Math.abs(a)/R;for(let i=0;i<=48;i++){const x=sg*(x0+(R-x0)*i/48);pts.push(`${X(x)},${Y(a/x)}`)}return pts.join(' ')};
+  const val=p=>({x:Math.round((p.x-cx)/st),y:Math.round((cy-p.y)/st)});
+  return{W,H,cx,cy,X,Y,R,st,base:s,shade,linePts,invPts,val};
+}
+const curveSVG=(P,kind,a,col,cls,w)=>kind==='line'?`<polyline ${cls?`class="${cls}"`:''} points="${P.linePts(a)}" fill="none" stroke="${col}" stroke-width="${w||3}" stroke-linecap="round"/>`:
+  [1,-1].map(sg=>`<polyline ${cls?`class="${cls}"`:''} points="${P.invPts(a,sg)}" fill="none" stroke="${col}" stroke-width="${w||3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+
+/* 표의 순서쌍을 직접 찍기 → 촘촘히 찍기 → 선 이름 붙이기. cfg = {kind, a, xs} */
+function playPlot(slot,ctl,cfg){
+  const P=mkPl(4,26),f=x=>cfg.kind==='line'?cfg.a*x:cfg.a/x,T=cfg.xs.map(x=>[x,f(x)]);
+  const dense=[];if(cfg.kind==='line'){for(let x=-2;x<=2.001;x+=0.25)dense.push(x)}else{[0.5,0.8,1.25,1.6,2.5,3,3.5,4,1.5,1.2,0.6].forEach(x=>{dense.push(x);dense.push(-x)})}
+  const F=plFrameT(slot,gB(P.W,P.H,P.base+`<g class="opl-dn"></g><g data-b="3">${curveSVG(P,cfg.kind,cfg.a,BL,'dr')}</g><g class="opl-done"></g>`+ppPt('opl-ghost',GY),'표의 점을 좌표평면에 찍어 보세요'));
+  const dn=F.svg.querySelector('.opl-dn'),dd=F.svg.querySelector('.opl-done'),gh=F.svg.querySelector('.opl-ghost');
+  const ppM=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${P.X(x)},${P.Y(y)})`);const t=g.querySelector('.opl-lab');if(t)t.textContent=lab};
+  let b=0,timers=[];const got=new Set();
+  const live=()=>b===1;
+  const show=()=>{dd.innerHTML=[...got].map(i=>`<circle cx="${P.X(T[i][0])}" cy="${P.Y(T[i][1])}" r="6" fill="${RD}"/>`).join('');
+    F.tbl.innerHTML=b>=0?plTable(cfg.xs,f,new Set(cfg.xs),null,cfg.xs.filter((x,i)=>got.has(i)),['x','y']):'';};
+  const tapAt=v=>{
+    if(b!==1||ctl.isDone('plot'))return;
+    const i=T.findIndex(([x,y])=>x===v.x&&y===v.y);
+    if(i>=0){if(!got.has(i)){got.add(i);ctl.log('plot',true)}gh.style.display='none';
+      if(got.size===T.length){ctl.done('plot');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','표의 점을 다 찍었어요! 점들이 어떻게 놓여 있나요?')}
+      else F.msg.innerHTML=`<div class="opl-list">찍은 점: ${got.size} / ${T.length}개</div>`;show();return}
+    let why,err;const sw=T.findIndex(([x,y])=>x===v.y&&y===v.x);
+    if(sw>=0&&!got.has(sw)){err='swap';why=`x와 y를 바꿔 찍었어요. 앞의 수가 x(가로)예요.`}
+    else{const j=cfg.xs.indexOf(v.x);if(j>=0){err='y';why=`x가 ${neg(v.x)}일 때 y는 표에서 ${neg(T[j][1])}이에요.`}else{err='x';why='표에 있는 x 값으로 찍어 봐요.'}}
+    ctl.log('plot',false,err);ppM(gh,v.x,v.y,pairTxt(v.x,v.y)+' ✕');F.msg.innerHTML=PL_MSG('bad','💡 '+why)};
+  plPointer(F.svg,live,P.val,()=>{},()=>{});
+  F.svg.addEventListener('pointerup',e=>{if(!live())return;const p=plPos(F.svg,e);if(p)tapAt(P.val(p))});
+  return{beat(nb,anim){b=nb;plTouch(F.svg,live());timers.forEach(clearTimeout);timers=[];
+    if(b===0){got.clear();gh.style.display='none'}
+    if(b>=2){T.forEach((_,i)=>got.add(i));gh.style.display='none'}
+    const draw=k=>{dn.innerHTML=dense.slice(0,k).map(x=>`<circle cx="${P.X(x)}" cy="${P.Y(f(x))}" r="3.4" fill="${RD}" opacity=".8"/>`).join('')};
+    if(b===2&&anim&&!ctl.reduce){draw(0);dense.forEach((_,k)=>timers.push(setTimeout(()=>draw(k+1),110*(k+1))))}else draw(b>=2?dense.length:0);
+    plSetGoal(F,b===1&&!ctl.isDone('plot')?'🎯 표의 순서쌍을 좌표평면에 <b>모두 찍어</b> 보세요':'');
+    if(b!==1)F.msg.innerHTML='';
+    F.read.innerHTML=b>=1?`<b class="opl-big">${cfg.kind==='line'?eqLine(cfg.a):eqInv(cfg.a)}</b>`:'';
+    show();}};
+}
+
+/* a 바꾸기: 버튼으로 a를 고르면 그래프·식·지나는 사분면이 바로 바뀌어요.
+   cfg = {kind, as, start, R, st, task:'sign'|'hit', target:[x, y, a]} */
+function playA(slot,ctl,cfg){
+  const P=mkPl(cfg.R,cfg.st);
+  const tgt=cfg.target;
+  const F=plFrame(slot,gB(P.W,P.H,P.base+`<g class="opl-cv"></g>${tgt?`<g transform="translate(${P.X(tgt[0])},${P.Y(tgt[1])})"><circle r="7" fill="${RD}"/><text x="11" y="5" font-size="13" font-weight="700" fill="${RD}">${pairTxt(tgt[0],tgt[1])}</text></g>`:''}`,'a를 바꿔 그래프를 보세요'));
+  const bar=F.bar;
+  const cv=F.svg.querySelector('.opl-cv');
+  let b=0,a=cfg.start;const tried=new Set();
+  const live=()=>b===1;
+  const qsOf=a=>a>0?[1,3]:[2,4];
+  const eq=a=>cfg.kind==='line'?eqLine(a):eqInv(a);
+  const show=()=>{cv.innerHTML=curveSVG(P,cfg.kind,a,BL,'',3.2);P.shade(F.svg,b>=1&&cfg.task==='sign'?qsOf(a):[]);
+    bar.innerHTML=`<span class="opl-alab">a =</span>`+cfg.as.map(v=>`<button type="button" class="opl-ab${v===a?' on':''}" data-a="${v}"${live()?'':' disabled'}>${neg(v)}</button>`).join('');
+    bar.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{a=+bt.dataset.a;pick()});
+    F.read.innerHTML=`<b class="opl-big">${eq(a)}</b>`+(cfg.task==='sign'&&b>=1?` · 지나는 곳: <b>제${qsOf(a).join('·제')}사분면</b>`:'');};
+  const pick=()=>{
+    if(cfg.task==='sign'){tried.add(a>0?'+':'-');if(b===1&&!ctl.isDone('sign')){
+      if(tried.size===2){ctl.log('sign',true);ctl.done('sign');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','a가 양수일 때와 음수일 때 그래프가 지나는 사분면이 달랐지요?')}
+      else F.msg.innerHTML=`<div class="opl-list">해 본 a: <span class="${tried.has('+')?'on':''}">양수</span><span class="${tried.has('-')?'on':''}">음수</span></div>`}}
+    else if(b===1&&!ctl.isDone('hit')){
+      const yy=cfg.kind==='line'?a*tgt[0]:a/tgt[0];
+      if(a===tgt[2]){ctl.log('hit',true);ctl.done('hit');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',`딱 지나가요! a = ${tgt[2]}일 때 그래프가 점 ${pairTxt(tgt[0],tgt[1])}${plJo(tgt[1],'을','를')} 지나요.`)}
+      else{ctl.log('hit',false,yy>tgt[1]?'high':'low');F.msg.innerHTML=PL_MSG('bad',`💡 x = ${tgt[0]}일 때 그래프는 y = ${f1(yy)}${plJo(f1(yy),'을','를')} 지나요. 점(y = ${tgt[1]})보다 ${yy>tgt[1]?'<b>위</b>예요. a를 더 작게':'<b>아래</b>예요. a를 더 크게'} 해 봐요.`)}}
+    show()};
+  return{beat(nb){b=nb;plTouch(F.svg,false);if(b===0){a=cfg.start;tried.clear()}if(b>=2&&cfg.task==='hit')a=tgt[2];
+    plSetGoal(F,b===1&&!ctl.isDone(cfg.task)?cfg.goal:'');if(b!==1)F.msg.innerHTML='';show();}};
 }
 
 if(typeof HG_TRACKS!=='object')return;
@@ -577,12 +746,20 @@ const t1FromSchema=qs=>qs.map(q=>({id:'t1'+q.id,kind:q.id,q:q.q,fig:q.fig,choice
 /* ── 3차시 prop · 정비례의 뜻과 식 (개념형, T35) ── */
 HG_TRACKS.register('prop',{
   kind:'concept',
+  /* [T56] 조작 그림: 문자 x, y의 뜻은 먼저 → 사과 수를 바꿔 표를 채운 뒤 '정비례' 이름 붙이기 → 식 y = ax. 봉투 값이 더해지면(비사례) 직접 비교 */
   owlScenes:[
-    {lv:1,cap:'장면 ① x가 2배, 3배 → y도 2배, 3배 (y = ax)',say:'사과 1개 200원, 2개 400원, 3개 600원처럼 <span class="kw">x가 k배 될 때 y도 k배</span> 되는 관계가 <b>정비례 y = ax</b>예요!',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),
-      ask:{q:'다음 중 y가 x에 정비례하지 <b>않는</b> 식은?',choices:['y = x + 3','y = 3x','y = −2x','y = 5x'],ans:'y = x + 3',hint:'x가 2배가 될 때 y도 2배가 되는지 x = 1, 2를 넣어 확인해 봐요.',ok:'정확해요! y = x + 3은 x가 2배가 되어도 y가 2배가 되지 않아 정비례가 아니에요.'}},
-    {lv:1,cap:'장면 ② a는 x가 1일 때의 y',say:'y = ax에서 <span class="kw">a</span>는 x가 1일 때 y의 값이에요. 사과 1개에 200원이면 a = 200, 그래서 <b>y = 200x</b>예요.',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1, a)'}]})}
+    {lv:1,cap:'장면 ① 사과 수와 값',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),play:playApple,beats:[
+      {say:'사과 한 개는 200원이에요. 사과 수를 <span class="kw">x</span>, 값을 <span class="kw">y</span>라고 할게요.'},
+      {say:'빨간 점을 끌어 사과 수를 바꿔 보세요. 값은 어떻게 바뀌나요?',task:'apples'},
+      {say:'x가 2배, 3배가 될 때 y도 2배, 3배가 되는 관계를 <span class="kw">정비례</span>라고 해요.',exp:'happy'},
+      {say:'값 = 200 × 사과 수, 그래서 <b>y = 200x</b>예요. x가 1일 때의 y(200)가 바로 a예요. 이렇게 <span class="kw">y = ax</span> 꼴이면 정비례예요.'}]},
+    {lv:1,cap:'장면 ② 봉투 값이 더해지면?',svg:()=>owlPlane({a:2}),play:playBag,beats:[
+      {say:'이번엔 사과 값에 <b>봉투 값 100원</b>이 더해져요.'},
+      {say:'사과 수를 바꿔 보세요. x가 2배일 때 y도 2배가 되나요?',task:'bag'},
+      {say:'1개 300원, 2개 500원! <span class="warn">2배가 아니에요</span>. y = 200x + 100처럼 수가 더해지면 정비례가 아니에요.',exp:'warn'}],
+      ask:{key:"propQ",q:"다음 중 y가 x에 정비례하지 <b>않는</b> 식은?",choices:["y = 3x", "y = −2x", "y = x + 3", "y = 5x"],ans:"y = x + 3",hint:"x가 2배가 될 때 y도 2배가 되는지 x = 1, 2를 넣어 확인해 봐요.",hints:{"y = 3x": "y = 3x는 x = 1이면 3, x = 2이면 6이라 2배가 돼요. 정비례예요.", "y = −2x": "a가 음수여도 y = ax 꼴이면 정비례예요. −2 → −4로 2배가 돼요.", "y = 5x": "y = 5x는 y = ax 꼴이라 정비례예요."},errs:{"y = 3x": "pos", "y = −2x": "neg", "y = 5x": "pos"},ok:"정확해요! y = x + 3은 x가 2배가 되어도 y가 2배가 되지 않아 정비례가 아니에요."}}
   ],
-  owlSummary:['정비례 식: y = ax (a ≠ 0) · x가 2배면 y도 2배','x = 1일 때의 y 값이 바로 a (1당 변화량)'],
+  owlSummary:['정비례: x가 2배, 3배 → y도 2배, 3배 · 식 y = ax (a ≠ 0)','x = 1일 때의 y 값이 바로 a · y = ax + b처럼 수가 더해지면 정비례가 아니에요'],
   schemaQs:[
     {id:'prq1',q:'관계식 <b>y = x + 5</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({a:1}),choices:['아니요, +5 때문에 비례가 아니에요','네, 정비례예요'],ans:'아니요, +5 때문에 비례가 아니에요',hint:'x=1이면 y=6, x=2이면 y=7로 2배가 안 돼요.',why:'아니에요! y = ax처럼 상수항 없이 x에 수를 곱한 꼴이어야 해요.'},
     {id:'prq4',q:'관계식 <b>y = 4x</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({a:2}),choices:['네, 정비례예요','아니요, 정비례가 아니에요'],ans:'네, 정비례예요',hint:'x = 1, 2, 3을 넣으면 y = 4, 8, 12예요.',why:'맞아요! y = ax 꼴(a = 4)이라 x가 2배면 y도 2배예요.'},
@@ -640,11 +817,22 @@ HG_TRACKS.register('prop',{
 /* ── 4차시 propg · 정비례의 그래프 (개념형, T35) ── */
 HG_TRACKS.register('propg',{
   kind:'concept',
+  /* [T56] 조작 그림: 표의 점 직접 찍기 → 촘촘히 → '원점을 지나는 직선' 이름 · a를 바꿔 보며 사분면 찾기 · 직선을 점에 맞춰 a 찾기 → 대입 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 표의 점을 찍으면 한 직선',say:'y = 2x의 표 (1, 2), (2, 4), (3, 6)을 좌표평면에 찍어 이으면 <span class="kw">원점을 지나는 한 직선</span>이 돼요.',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]})},
-    {lv:1,cap:'장면 ② 원점 (0, 0) 지나는 직선 & a의 부호',say:'y = ax 그래프는 항상 <span class="kw">원점 (0, 0)</span>을 지나는 직선! a > 0이면 ↗(1·3사분면), a < 0이면 ↘(2·4사분면)이에요.',svg:()=>owlPlane({a:-2,pts:[{x:-1,y:2,lab:'(-1,2)'}]}),
-      ask:{q:'정비례 관계 <b>y = −2x</b>의 그래프는 어느 사분면을 지나나요?',choices:['제2사분면, 제4사분면','제1사분면, 제3사분면','제1사분면, 제2사분면','제3사분면, 제4사분면'],ans:'제2사분면, 제4사분면',hint:'a = −2 < 0이면 원점을 지나 오른쪽 아래로 내려가요.',ok:'정확해요! a가 음수이면 오른쪽 아래로 내려가는 직선이라 제2·4사분면을 지나요.'}},
-    {lv:1,cap:'장면 ③ 지나는 점으로 a 구하기',say:'그래프가 점 (2, 6)을 지나면 <span class="kw">y = ax에 x, y를 넣어요</span>. 6 = a × 2, 그래서 <b>a = 3</b>이에요.',svg:()=>owlPlane({a:3,pts:[{x:1,y:3,lab:'(2, 6)'}]})}
+    {lv:1,cap:'장면 ① 표의 점을 찍으면?',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),play:(sl,c)=>playPlot(sl,c,{kind:'line',a:2,xs:[-2,-1,0,1,2]}),beats:[
+      {say:'y = 2x의 표예요. 표의 x, y를 짝지으면 순서쌍이 돼요.'},
+      {say:'표의 순서쌍을 좌표평면에 직접 찍어 보세요.',task:'plot'},
+      {say:'x를 더 촘촘하게 잡아 점을 찍어 볼게요. 점들이 어떻게 늘어서나요?'},
+      {say:'점들이 이어져 <span class="kw">원점 (0, 0)을 지나는 한 직선</span>이 돼요. 이것이 정비례 y = ax의 그래프예요.',exp:'happy'}]},
+    {lv:1,cap:'장면 ② a를 바꾸면?',svg:()=>owlPlane({a:-2,pts:[{x:-1,y:2,lab:'(−1,2)'}]}),play:(sl,c)=>playA(sl,c,{kind:'line',as:[-3,-2,-1,1,2,3,4],start:2,R:4,st:26,task:'sign',goal:'🎯 a를 <b>양수</b>로도, <b>음수</b>로도 바꿔 보세요'}),beats:[
+      {say:'y = ax의 a를 바꾸면 그래프가 어떻게 될까요?'},
+      {say:'아래 버튼으로 a를 바꿔 보세요. 직선이 지나는 칸을 잘 봐요.',task:'sign'},
+      {say:'a > 0이면 <span class="kw">오른쪽 위로</span>(제1·3사분면), a < 0이면 <span class="warn">오른쪽 아래로</span>(제2·4사분면) 가요. 어느 쪽이든 원점을 지나요.',exp:'happy'}],
+      ask:{key:"signQ",q:"정비례 관계 <b>y = −2x</b>의 그래프는 어느 사분면을 지나나요?",choices:["제1사분면, 제3사분면", "제2사분면, 제4사분면", "제1사분면, 제2사분면", "제3사분면, 제4사분면"],ans:"제2사분면, 제4사분면",hint:"a = −2 < 0이면 원점을 지나 오른쪽 아래로 내려가요.",hints:{"제1사분면, 제3사분면": "제1·3사분면은 a가 양수일 때예요. 여기서 a = −2는 음수예요.", "제1사분면, 제2사분면": "정비례 그래프는 원점을 지나는 직선이라 마주 보는 두 칸을 지나요. 나란한 두 칸은 지날 수 없어요.", "제3사분면, 제4사분면": "원점을 지나는 직선은 마주 보는 두 칸(1·3 또는 2·4)을 지나요."},errs:{"제1사분면, 제3사분면": "sign", "제1사분면, 제2사분면": "adj", "제3사분면, 제4사분면": "adj"},ok:"정확해요! a가 음수이면 오른쪽 아래로 내려가는 직선이라 제2·4사분면을 지나요."}},
+    {lv:1,cap:'장면 ③ 지나는 점으로 a 구하기',svg:()=>owlPlane({a:3,pts:[{x:1,y:3,lab:'(1, 3)'}]}),play:(sl,c)=>playA(sl,c,{kind:'line',as:[1,2,3,4,5],start:1,R:6,st:19,task:'hit',target:[2,6,3],goal:'🎯 a를 바꿔 직선이 <b>점 (2, 6)</b>을 지나게 해 보세요'}),beats:[
+      {say:'정비례 그래프가 점 (2, 6)을 지나요. a는 얼마일까요?'},
+      {say:'a를 바꿔 직선이 점을 지나게 맞춰 보세요.',task:'hit'},
+      {say:'계산으로도 구할 수 있어요. <span class="kw">y = ax에 x = 2, y = 6을 넣으면</span> 6 = a × 2, 그래서 <b>a = 3</b>이에요.',exp:'happy'}]}
   ],
   owlSummary:['그래프: 원점 (0, 0)을 지나는 직선 (a>0 제1·3, a<0 제2·4)','지나는 점 (p, q)를 y = ax에 넣기 → q = a × p → a 구하기'],
   schemaQs:[
@@ -700,12 +888,20 @@ HG_TRACKS.register('propg',{
 /* ── 5차시 inv · 반비례의 뜻과 식 (개념형, T35) ── */
 HG_TRACKS.register('inv',{
   kind:'concept',
+  /* [T56] 조작 그림: 넓이 12인 직사각형의 가로를 바꿔 표 채우기 → '반비례' 이름 → 곱 = a. 합이 같은 사탕 나누기(비사례) 비교 */
   owlScenes:[
-    {lv:1,cap:'장면 ① x × y = a (곱이 항상 같아요!)',say:'사탕 24개를 x명에게 똑같이 나누어 주면 한 사람 몫 y = 24/x! <b>x가 2배, 3배 되면 y는 ½배, ⅓배</b>가 되는 것이 <span class="kw">반비례 y = a/x</span>예요.',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'1×4=4'},{x:2,y:2,lab:'2×2=4'}]}),
-      ask:{q:'다음 중 y가 x에 <b>반비례</b>하는 관계는?',choices:['x × y = 20','x + y = 20','y = 20x','y = x − 20'],ans:'x × y = 20',hint:'두 수의 곱(xy)이 일정한 것을 찾아요!',ok:'정확해요! x × y = 20이면 y = 20/x가 되어 반비례예요.'}},
-    {lv:1,cap:'장면 ② a는 x × y',say:'표에서 짝지은 x와 y를 곱해 보면 늘 같아요. <span class="kw">그 곱이 바로 a</span>! 2 × 12 = 3 × 8 = 24이면 <b>y = 24/x</b>예요.',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'1×4'},{x:2,y:2,lab:'2×2'}]})}
+    {lv:1,cap:'장면 ① 넓이가 같은 직사각형',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'1×4=4'},{x:2,y:2,lab:'2×2=4'}]}),play:playRect,beats:[
+      {say:'넓이가 12인 직사각형이에요. 가로를 <span class="kw">x</span>, 세로를 <span class="kw">y</span>라고 할게요.'},
+      {say:'빨간 꼭짓점을 끌어 가로를 바꿔 보세요. 세로는 어떻게 바뀌나요?',task:'rect'},
+      {say:'x가 2배, 3배가 될 때 y는 ½배, ⅓배가 되는 관계를 <span class="kw">반비례</span>라고 해요.',exp:'happy'},
+      {say:'가로 × 세로는 늘 넓이 12! 그래서 <b>y = 12 ÷ x</b>예요. 이렇게 곱 x × y가 일정한 <span class="kw">y = a/x</span> 꼴이면 반비례이고, a = x × y예요.'}],
+      ask:{key:"invQ",q:"다음 중 y가 x에 <b>반비례</b>하는 관계는?",choices:["x + y = 20", "y = 20x", "x × y = 20", "y = x − 20"],ans:"x × y = 20",hint:"두 수의 곱(xy)이 일정한 것을 찾아요!",hints:{"x + y = 20": "합이 20으로 같은 관계예요. 반비례는 곱이 같아야 해요.", "y = 20x": "y = 20x는 x가 2배일 때 y도 2배인 정비례예요.", "y = x − 20": "수를 빼는 관계는 2배·½배가 되지 않아요. 곱이 일정한지 봐요."},errs:{"x + y = 20": "sum", "y = 20x": "prop", "y = x − 20": "sub"},ok:"정확해요! x × y = 20이면 y = 20/x가 되어 반비례예요."}},
+    {lv:1,cap:'장면 ② 합이 같으면?',svg:()=>owlPlane({a:-1}),play:playCandy,beats:[
+      {say:'사탕 12개를 형과 동생이 나눠 가져요. 형의 몫을 x, 동생의 몫을 y라고 할게요.'},
+      {say:'형의 몫을 바꿔 보세요. x가 2배일 때 y는 ½배가 되나요?',task:'candy'},
+      {say:'1개 → 2개일 때 동생은 11개 → 10개. <span class="warn">½배가 아니에요</span>. 늘 같은 건 곱이 아니라 합(x + y = 12)이라서 반비례가 아니에요.',exp:'warn'}]}
   ],
-  owlSummary:['반비례 식: y = a/x (x × y = a 곱이 일정!)','x가 2배, 3배 → y는 ½배, ⅓배'],
+  owlSummary:['반비례: x가 2배, 3배 → y는 ½배, ⅓배 · 식 y = a/x','곱 x × y가 늘 a로 같아요 · 합 x + y가 같은 건 반비례가 아니에요'],
   schemaQs:[
     {id:'iq1',q:'x + y = 12처럼 두 수의 <b>합</b>이 일정하면 반비례일까요?',fig:()=>owlPlane({inv:4}),choices:['아니요, 곱(xy)이 일정해야 반비례예요','네, x가 커지면 y가 작아지니 반비례예요'],ans:'아니요, 곱(xy)이 일정해야 반비례예요',hint:'x가 2배 될 때 y가 ½배가 되는지 확인해 봐요.',why:'아니에요! 반비례는 합이 아니라 x × y = a(곱)이 일정해야 해요.'},
     {id:'iq4',q:'<b>x × y = 18</b>이면 y는 x에 반비례할까요?',fig:()=>owlPlane({inv:4}),choices:['네, 반비례예요','아니요, 반비례가 아니에요'],ans:'네, 반비례예요',hint:'두 수의 곱이 늘 18로 같아요.',why:'맞아요! 곱이 일정하면 y = 18/x로 반비례예요.'},
@@ -762,13 +958,24 @@ HG_TRACKS.register('inv',{
 /* ── 6차시 invg · 반비례의 그래프 (개념형, T35) ── */
 HG_TRACKS.register('invg',{
   kind:'concept',
+  /* [T56] 조작 그림: 표의 점 직접 찍기 → 촘촘히 → '곡선 한 쌍' 이름 · a를 바꿔 사분면 · 곡선을 점에 맞춰 a 찾기 → 대입 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 표의 점을 찍으면 매끄러운 곡선',say:'y = 4/x의 표 (1, 4), (2, 2), (4, 1)을 찍어 이으면 직선이 아니라 <span class="kw">매끄러운 곡선</span>이 돼요.',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'(1,4)'},{x:2,y:2,lab:'(2,2)'}]})},
-    {lv:1,cap:'장면 ② 원점 안 지나는 한 쌍의 쌍곡선!',say:'x가 0이 될 수 없기 때문에 반비례 그래프는 <span class="warn">원점 (0, 0)과 x축·y축을 절대 만나지 않고</span> 매끄러운 곡선 한 쌍이 그려져요.',svg:()=>owlPlane({inv:-4}),
-      ask:{q:'반비례 관계 <b>y = 6/x</b>의 그래프에 대해 바른 것은?',choices:['원점을 지나지 않아요','원점을 지나는 직선이에요','x축과 만나요','제2·4사분면에 있어요'],ans:'원점을 지나지 않아요',hint:'x에 0을 넣을 수 있는지 생각해 봐요.',ok:'정확해요! x = 0을 넣을 수 없어서 원점과 두 축을 만나지 않는 곡선이에요.'}},
-    {lv:1,cap:'장면 ③ 지나는 점으로 a 구하기',say:'그래프가 점 (2, 6)을 지나면 <span class="kw">y = a/x에 x, y를 넣어요</span>. 6 = a ÷ 2, 그래서 <b>a = 12</b>예요.',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'(2, 6)'}]})}
+    {lv:1,cap:'장면 ① 표의 점을 찍으면?',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'(1,4)'},{x:2,y:2,lab:'(2,2)'}]}),play:(sl,c)=>playPlot(sl,c,{kind:'inv',a:4,xs:[-4,-2,-1,1,2,4]}),beats:[
+      {say:'y = 4/x의 표예요. 표의 x, y를 짝지으면 순서쌍이 돼요.'},
+      {say:'표의 순서쌍을 좌표평면에 직접 찍어 보세요.',task:'plot'},
+      {say:'x를 더 촘촘하게 잡아 점을 찍어 볼게요. 점들이 어떻게 늘어서나요?'},
+      {say:'직선이 아니라 <span class="kw">매끄러운 곡선 한 쌍</span>이 돼요. x에 0을 넣을 수 없어서 <span class="warn">원점과 x축·y축을 만나지 않아요</span>.',exp:'happy'}]},
+    {lv:1,cap:'장면 ② a를 바꾸면?',svg:()=>owlPlane({inv:-4}),play:(sl,c)=>playA(sl,c,{kind:'inv',as:[-6,-4,-2,2,4,6],start:4,R:5,st:21,task:'sign',goal:'🎯 a를 <b>양수</b>로도, <b>음수</b>로도 바꿔 보세요'}),beats:[
+      {say:'y = a/x의 a를 바꾸면 곡선이 어떻게 될까요?'},
+      {say:'아래 버튼으로 a를 바꿔 보세요. 곡선이 있는 칸을 잘 봐요.',task:'sign'},
+      {say:'a > 0이면 <span class="kw">제1·3사분면</span>, a < 0이면 <span class="warn">제2·4사분면</span>에 곡선이 있어요. 어느 쪽이든 축에 닿지 않아요.',exp:'happy'}],
+      ask:{key:"invgQ",q:"반비례 관계 <b>y = 6/x</b>의 그래프에 대해 바른 것은?",choices:["원점을 지나는 직선이에요", "x축과 만나요", "원점을 지나지 않아요", "제2·4사분면에 있어요"],ans:"원점을 지나지 않아요",hint:"x에 0을 넣을 수 있는지 생각해 봐요.",hints:{"원점을 지나는 직선이에요": "원점을 지나는 직선은 정비례 그래프예요. 반비례는 곡선이에요.", "x축과 만나요": "x축과 만나려면 y = 0이어야 하는데 6 ÷ x는 0이 될 수 없어요.", "제2·4사분면에 있어요": "a = 6은 양수라서 제1·3사분면에 있어요."},errs:{"원점을 지나는 직선이에요": "line", "x축과 만나요": "axis", "제2·4사분면에 있어요": "sign"},ok:"정확해요! x = 0을 넣을 수 없어서 원점과 두 축을 만나지 않는 곡선이에요."}},
+    {lv:1,cap:'장면 ③ 지나는 점으로 a 구하기',svg:()=>owlPlane({inv:4,pts:[{x:2,y:2,lab:'(2, 2)'}]}),play:(sl,c)=>playA(sl,c,{kind:'inv',as:[2,4,6,8,10],start:2,R:6,st:19,task:'hit',target:[2,3,6],goal:'🎯 a를 바꿔 곡선이 <b>점 (2, 3)</b>을 지나게 해 보세요'}),beats:[
+      {say:'반비례 그래프가 점 (2, 3)을 지나요. a는 얼마일까요?'},
+      {say:'a를 바꿔 곡선이 점을 지나게 맞춰 보세요.',task:'hit'},
+      {say:'계산으로도 구할 수 있어요. <span class="kw">y = a/x에 x = 2, y = 3을 넣으면</span> 3 = a ÷ 2, 그래서 <b>a = 6</b>이에요. (a = x × y = 2 × 3)',exp:'happy'}]}
   ],
-  owlSummary:['그래프: 원점 안 지나고 축에 닿지 않는 한 쌍의 매끄러운 곡선 (a>0 제1·3, a<0 제2·4)','지나는 점 (p, q)를 y = a/x에 넣기 → q = a ÷ p → a 구하기'],
+  owlSummary:['그래프: 원점 안 지나고 축에 닿지 않는 한 쌍의 매끄러운 곡선 (a>0 제1·3, a<0 제2·4)','지나는 점 (p, q)를 y = a/x에 넣기 → q = a ÷ p → a = p × q'],
   schemaQs:[
     {id:'iq2',q:'반비례 그래프 y = 6/x는 원점 (0, 0)을 지나갈까요?',fig:()=>owlPlane({inv:4}),choices:['아니요, 원점을 지나지 않아요','네, 원점을 지나요'],ans:'아니요, 원점을 지나지 않아요',hint:'분모 x에 0을 넣을 수 없기 때문에 x축, y축과 만나지 않아요.',why:'아니에요! 정비례만 원점을 지나고 반비례는 지나지 않아요.'},
     {id:'iq3',q:'반비례 그래프 <b>y = −8/x</b>는 몇 사분면에 그려질까요?',fig:()=>owlPlane({inv:-4}),choices:['제2사분면, 제4사분면','제1사분면, 제3사분면'],ans:'제2사분면, 제4사분면',hint:'a = −8 < 0이에요. 둘을 곱해 음수가 되려면 부호가 반대여야 해요.',why:'맞아요! 곱이 음수인 곳은 제2(−,+)와 제4(+,−)사분면이에요.'},
