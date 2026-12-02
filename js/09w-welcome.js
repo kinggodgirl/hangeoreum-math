@@ -161,9 +161,9 @@
   /* ── ② 화면마다 처음 들어오면 말풍선 ── */
   const WHAT = {
     unit: '여기는 <b>단원</b> 화면이에요. 이 단원의 차시가 교과서 순서대로 있어요.',
-    concept: '여기는 차시의 <b>① 개념 보기</b>예요. 차시는 <b>① 개념 보기 → ② 유형 익히기 → ③ 차시 마무리</b> 순서로 해요.',
-    steps: '여기는 <b>② 유형 익히기</b>예요. 시험에 나오는 문제 모양(유형)을 하나씩 연습해요.',
-    practice: '여기는 <b>③ 차시 마무리</b>예요. 이 차시에서 배운 것을 섞어서 확인해요.',
+    concept: '여기는 차시의 <b>① 개념 보기</b>예요. 차시의 목표는 <b>③ 차시 마무리 통과</b>이고, ①·②는 그 준비예요.',
+    steps: '여기는 <b>② 유형 익히기</b>예요. 목표인 <b>③ 차시 마무리</b>를 위해 문제 모양(유형)을 하나씩 연습해요.',
+    practice: '여기는 <b>③ 차시 마무리</b>, 이 차시의 <b>🎯 목표</b>예요. 여기를 통과하면 이 차시를 해낸 거예요.',
     explore: '여기는 <b>더 알아보기</b>예요. 도형을 돌리고 펼쳐 보는 선택 활동이에요.',
     calc: '여기는 <b>기초 연산</b>이에요. 시험에 필요한 계산을 칸마다 연습해요.',
     calcTopic: '여기는 <b>기초 연산 칸</b> 하나예요.',
@@ -203,5 +203,36 @@
   addEventListener('hashchange', later);
   if (document.readyState === 'complete') later(); else addEventListener('load', later);
 
-  window.HG_NEXT = { get, show, screenOf, _welcomeSteps: welcomeSteps, _goalTxt: GOAL_TXT };
+  /* ── ④ 차시 마무리 = 이 차시의 목표 (T54) ──
+     차시 화면 탭 ③에 '🎯 목표' 표시, 탭 아래에 목표 띠(①·② 탭: 마무리를 위한 준비 + 바로 가기 / ③ 탭: 여기가 목표 / 다 했으면 목표 달성).
+     엔진(02t-track-engine.js)은 건드리지 않고 화면을 그린 뒤 덧붙여요. */
+  function goalBar() {
+    const tabs = q('#app .ct-tabs'); if (!tabs) return;
+    const C = lessonCtx(hashNow()); if (!C || !C.tab) return;
+    const t3 = q('.ct-tab[data-tab="practice"]', tabs);
+    if (t3 && !t3.classList.contains('hw-goal-tab')) {
+      t3.classList.add('hw-goal-tab');
+      const sm = q('.ct-tab-lbl small', t3); if (sm) sm.textContent = '🎯 이 차시의 목표';
+    }
+    const done = !!(C.I && C.I.isDone), key = C.tab + ':' + C.tr + ':' + (done ? 1 : 0) + ':' + C.id;
+    let bar = q('#app .hw-goalbar');
+    if (bar && bar.dataset.k === key && bar.previousElementSibling === tabs) return;
+    if (bar) bar.remove();
+    const L = C.L, tg = TG[C.tr], goal = `<b>${L.no}차시 ${L.title}</b>${typeof jo === 'function' ? jo(L.title, '을', '를').slice(L.title.length) : '을(를)'}`;
+    let html;
+    if (done) html = `<span class="hw-gi">🏆</span><span class="hw-gt"><b>${tg} 목표 달성!</b> ③ 차시 마무리를 통과해서 이 차시를 해냈어요.</span>`;
+    else if (C.tab === 'practice') html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>여기가 이 차시의 목표예요.</b> 끝까지 통과하면 ${goal} 해낸 거예요 (+15).</span>`;
+    else html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${C.tab === 'concept' ? '①은' : '②는'} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
+    bar = document.createElement('div'); bar.className = 'hw-goalbar' + (C.tab === 'practice' && !done ? ' on' : '') + (done ? ' done' : ''); bar.dataset.k = key; bar.innerHTML = html;
+    tabs.insertAdjacentElement('afterend', bar);
+    const g = q('.hw-ggo', bar); if (g && t3) g.onclick = () => t3.click();
+  }
+  let gbT = 0;
+  const gbLater = () => { cancelAnimationFrame(gbT); gbT = requestAnimationFrame(() => { try { goalBar() } catch (e) { } }) };
+  if (typeof MutationObserver === 'function' && typeof document.getElementById === 'function') {
+    const start = () => { const app = document.getElementById('app'); if (app) { new MutationObserver(gbLater).observe(app, { childList: true, subtree: true }); gbLater() } };
+    if (document.readyState === 'complete' || document.readyState === 'interactive') start(); else addEventListener('DOMContentLoaded', start);
+  }
+
+  window.HG_NEXT = { get, show, screenOf, goalBar, _welcomeSteps: welcomeSteps, _goalTxt: GOAL_TXT };
 })();
