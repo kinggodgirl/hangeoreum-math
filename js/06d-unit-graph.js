@@ -367,8 +367,9 @@ GEN.propTable=seed=>{
   const r=mulberry(seed),a=pick(r,[2,3,4,5,-2,-3]),x1=2,x2=4;
   return{ptype:'prop:table',title:`y가 x에 <b>정비례</b>할 때, x = 1이면 y = ${neg(a)}이에요. x = ${x2}일 때 y의 값을 구하시오.`,
     fig:null,finalQ:`x = ${x2}일 때 y의 값은?`,steps:[
-      {tag:'몇 배인지 확인',q:`x가 1에서 ${x2}로 ${x2}배가 됐어요. y도 몇 배가 되나요?`,type:'num',ans:x2,suffix:'배',hint:'정비례는 x가 k배면 y도 k배예요.'},
-      {tag:'y 값 구하기',q:`y = ${neg(a)} × ${x2} = ?`,type:'sn',ans:a*x2,ansText:neg(a*x2),hint:`${neg(a)} × ${x2}`,ok:`y = ${neg(a*x2)}`}
+      /* [T58] 🌱 선생님 방식: 식 대입보다 '몇 배' 비교 (숫자·정답·seed는 그대로라 OMR 옛 답안도 같아요) */
+      {tag:'x는 몇 배?',q:`x가 1에서 ${x2}가 됐어요. x는 몇 배가 됐나요?`,type:'num',ans:x2,suffix:'배',hint:`${x2} ÷ 1 = ${x2}`},
+      {tag:'y도 같은 배',q:`정비례니까 y도 ${x2}배가 돼요. y = ${neg(a)} × ${x2} = ?`,type:'sn',ans:a*x2,ansText:neg(a*x2),hint:`x가 ${x2}배 → y도 ${x2}배: ${neg(a)} × ${x2}`,ok:`x가 ${x2}배라 y도 ${x2}배, y = ${neg(a*x2)}`}
     ]};
 };
 GEN.propFormula=seed=>{

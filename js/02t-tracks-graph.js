@@ -671,6 +671,22 @@ function rTabSVG(xs,ys){
   if(xs.length>1)s+=`<text x="${c0+cw*xs.length+8}" y="${y0+rh+29}" font-size="18" fill="${GY}">…</text>`;
   return gB(W,140,s,'x와 y의 표');
 }
+/* [T58] 몇 배 비교 표: x칸 두 개(x1 → x2), y칸(y1 → ?) 위아래에 '× ?' 화살표. 주어진 수 = 파랑, 구할 것 = 주황 */
+function timesTabSVG(x1,x2,y1){
+  const W=290,c0=86,cw=80,y0=46,rh=44,cx=i=>c0+cw*i+cw/2;
+  let s=`<rect x="${c0-50}" y="${y0}" width="${50+cw*2}" height="${rh*2}" fill="#fff" stroke="${INK}" stroke-width="2"/>`+
+    `<line x1="${c0-50}" y1="${y0+rh}" x2="${c0+cw*2}" y2="${y0+rh}" stroke="${INK}" stroke-width="1.4"/>`+
+    [0,1].map(i=>`<line x1="${c0+cw*i}" y1="${y0}" x2="${c0+cw*i}" y2="${y0+rh*2}" stroke="${INK}" stroke-width="${i?1.2:1.8}"/>`).join('')+
+    `<text x="${c0-25}" y="${y0+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${c0-25}" y="${y0+rh+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">y</text>`+
+    `<text x="${cx(0)}" y="${y0+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(x1)}</text><text x="${cx(1)}" y="${y0+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(x2)}</text>`+
+    `<text x="${cx(0)}" y="${y0+rh+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(y1)}</text><text x="${cx(1)}" y="${y0+rh+29}" text-anchor="middle" font-size="22" font-weight="700" fill="${HL}">?</text>`;
+  const arc=(yA,up)=>{const yC=up?yA-26:yA+26,yT=up?yA-30:yA+44,x0=cx(0)+6,x1_=cx(1)-6;
+    return`<path d="M${x0} ${yA} Q${(x0+x1_)/2} ${yC} ${x1_} ${yA}" fill="none" stroke="${GY}" stroke-width="2"/>`+
+      `<path d="M${x1_-8} ${yA+(up?-6:6)} L${x1_} ${yA} L${x1_-9} ${yA+(up?2:-2)}" fill="none" stroke="${GY}" stroke-width="2"/>`+
+      `<text x="${(x0+x1_)/2}" y="${yT}" text-anchor="middle" font-size="17" font-weight="700" fill="${GY}">× ?</text>`};
+  s+=arc(y0-3,true)+arc(y0+rh*2+3,false);
+  return gB(W,186,`<g transform="translate(0,6)">${s}</g>`,'x와 y의 표, 몇 배인지 비교');
+}
 /* 그래프 카드: g = {line:[a,b]} | {inv:a} | {para:k} — 판단할 그래프를 주황으로 */
 function rPlaneSVG(g){
   const W=240,H=220,rng=4,cx=W/2,cy=H/2,st=24,X=v=>f1(cx+v*st),Y=v=>f1(cy-v*st);
@@ -766,11 +782,12 @@ HG_TRACKS.register('prop',{
     {id:'prq5',q:'관계식 <b>y = 3/x</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({inv:3}),choices:['아니요, 정비례가 아니에요','네, 정비례예요'],ans:'아니요, 정비례가 아니에요',hint:'x가 1에서 3으로 3배가 되면 y는 3에서 1로 줄어들어요.',why:'아니에요! x로 나눈 꼴은 x가 커질수록 y가 작아져요. 정비례는 y = ax 꼴이에요.'}
   ],
   firstGuide:[
-    {id:'prfg1',tyNo:1,title:'유형 1 · 정비례 표 채우기',problem:'y가 x에 정비례하고, x = 2일 때 y = 10이에요. x = 6일 때 y의 값은?',fig:()=>owlPlane({a:2}),
+    /* [T58] 선생님 보고: 🌱에서는 y = ax 대입보다 '몇 배' 비교가 쉬워요 → x가 몇 배 → y도 그만큼 */
+    {id:'prfg1',tyNo:1,title:'유형 1 · 정비례 표 채우기',problem:'y가 x에 정비례하고, x = 2일 때 y = 10이에요. x = 6일 때 y의 값은?',fig:()=>timesTabSVG(2,6,10),
       wantChips:['x=6일 때 y 값','a의 부호','x절편'],wantAns:'x=6일 때 y 값',wantHl:[],
       givenChips:[{k:'a',t:'x = 2일 때 y = 10',ok:true},{k:'b',t:'새 x = 6',ok:true},{k:'t',t:'합 2 + 10',ok:false}],
-      teacherEq:'y = ax에 x, y를 넣어요 → 10 = a × 2 → a = 5 → y = 5 × 6',pairQ:'10 = a × 2 에서 a는 어떻게 구하나요?',pairChoices:['10 ÷ 2 = 5','10 × 2 = 20'],pairAns:'10 ÷ 2 = 5',
-      calcPrompt:'y = 5 × 6 = ?',calcAns:30,calcTopic:'mul',calcExplain:'y = 5x에 6을 넣으면 <b>30</b>이에요.'},
+      teacherEq:'x가 2 → 6, <b>3배</b>가 됐어요 → 정비례니까 y도 <b>3배</b> → y = 10 × 3',pairQ:'x가 2에서 6이 되면 몇 배가 된 건가요?',pairChoices:['6 − 2 = 4배','6 ÷ 2 = 3배','6 × 2 = 12배'],pairAns:'6 ÷ 2 = 3배',
+      calcPrompt:'y = 10 × 3 = ?',calcAns:30,calcTopic:'mul',calcExplain:'x가 3배가 되면 y도 3배, 10 × 3 = <b>30</b>이에요.'},
     {id:'prfg2',tyNo:2,title:'유형 2 · 정비례 식 y=ax 값 구하기',problem:'1시간에 <b>8 km</b> 가는 자전거가 x시간 간 거리를 y km라 할 때, <b>7시간</b> 간 거리는?',fig:()=>owlPlane({a:2}),
       wantChips:['7시간 이동 거리 y','분속','원점'],wantAns:'7시간 이동 거리 y',wantHl:[],
       givenChips:[{k:'a',t:'식 y = 8x (1시간당 8 km)',ok:true},{k:'b',t:'x = 7',ok:true},{k:'t',t:'반비례 y=8/x',ok:false}],
