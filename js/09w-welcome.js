@@ -46,8 +46,17 @@
   /* 차시 화면이면 지금 켜진 탭(① ② ③)과 걸음 */
   function lessonCtx(h) {
     const id = String(h).split('-')[0], L = lessonOf(id); if (!L) return null;
-    const I = infoOf(id), tabs = qa('.ct-tabs .ct-tab'), on = tabs.findIndex(t => t.classList.contains('on'));
-    return { id, L, I, tr: (I && I.track) || 2, tab: on >= 0 ? ['concept', 'steps', 'practice'][on] : null };
+    const I = infoOf(id), tabs = qa('.ct-tabs .ct-tab'), on = tabs.find(t => t.classList.contains('on'));
+    /* [T62] 개념형 차시는 탭 순서가 ① 유형 익히기 · ② 개념 보기라 자리 대신 data-tab으로 읽어요 */
+    return { id, L, I, tr: (I && I.track) || 2, tab: on ? (on.dataset.tab || null) : null };
+  }
+  /* [T62] 글 속 '① 개념 보기'·'② 유형 익히기' 번호를 화면의 실제 탭 순서에 맞춰요 */
+  const CIRC = ['', '①', '②', '③'];
+  function tabNo(id) { const i = qa('.ct-tabs .ct-tab').findIndex(t => t.dataset.tab === id); return i >= 0 ? i + 1 : 0 }
+  function fixNum(h) {
+    return String(h).replace(/[①②③](\s*(?:<\/?b>)?\s*)(개념 보기|유형 익히기|차시 마무리)/g, (m, sp, nm) => {
+      const n = tabNo({ '개념 보기': 'concept', '유형 익히기': 'steps', '차시 마무리': 'practice' }[nm]); return n ? CIRC[n] + sp + nm : m;
+    });
   }
 
   /* ── 다음에 할 일 ── */
@@ -57,8 +66,8 @@
     const C = ['concept', 'steps', 'practice'].includes(k) ? lessonCtx(h) : null;
     if (C && C.tab) k = C.tab;
     const I = C && C.I, tr = C ? C.tr : 2, G = GOAL_TXT[goalK()];
-    const N = (t, el) => el ? { t, el } : null;
-    const tab = n => pick(`.ct-tabs .ct-tab:nth-child(${n})`);
+    const N = (t, el) => el ? { t: fixNum(t), el } : null;
+    const tab = n => pick(`.ct-tabs .ct-tab[data-tab="${['', 'concept', 'steps', 'practice'][n]}"]`);
     switch (k) {
       case 'home': {
         if (!hasGoal() && q('#goalCard')) return N('먼저 <b>나의 길</b>을 하나 골라요. 고른 길에 맞춰 문제가 나와요. 잘 모르겠으면 🌿 한걸음이면 돼요.', pick('#goalCard .goal-pick', '#goalCard'));
@@ -191,7 +200,7 @@
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';
     bub = document.createElement('div'); bub.className = 'hw-bub'; bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-live', 'polite');
     bub.innerHTML = `<div class="hw-bh"><span>🦉</span><b>처음 왔네요!</b><button type="button" class="hw-bx" aria-label="닫기">✕</button></div>
-      <p class="hw-bw">${WHAT[k]}${tag}</p>${n ? `<p class="hw-bn">👉 <b>다음에 할 일</b> · ${n.t}</p>` : ''}
+      <p class="hw-bw">${C ? fixNum(WHAT[k]) : WHAT[k]}${tag}</p>${n ? `<p class="hw-bn">👉 <b>다음에 할 일</b> · ${n.t}</p>` : ''}
       <div class="hw-bb">${n ? '<button type="button" class="btn primary mini hw-bwhere">어디예요?</button>' : ''}<button type="button" class="btn ghost mini hw-btour">👆 둘러보기</button><button type="button" class="btn ghost mini hw-bok">알겠어요</button></div>`;
     document.body.appendChild(bub);
     q('.hw-bx', bub).onclick = closeBub; q('.hw-bok', bub).onclick = closeBub;
@@ -222,7 +231,7 @@
     let html;
     if (done) html = `<span class="hw-gi">🏆</span><span class="hw-gt"><b>${tg} 목표 달성!</b> ③ 차시 마무리를 통과해서 이 차시를 해냈어요.</span>`;
     else if (C.tab === 'practice') html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>여기가 이 차시의 목표예요.</b> 끝까지 통과하면 ${goal} 해낸 거예요 (+15).</span>`;
-    else html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${C.tab === 'concept' ? '①은' : '②는'} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
+    else html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${(n => n === 1 ? '①은' : n === 2 ? '②는' : '여기는')(tabNo(C.tab))} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
     bar = document.createElement('div'); bar.className = 'hw-goalbar' + (C.tab === 'practice' && !done ? ' on' : '') + (done ? ' done' : ''); bar.dataset.k = key; bar.innerHTML = html;
     tabs.insertAdjacentElement('afterend', bar);
     const g = q('.hw-ggo', bar); if (g && t3) g.onclick = () => t3.click();
