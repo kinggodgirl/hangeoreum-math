@@ -83,3 +83,13 @@
 .hw-quick ol{margin:6px 0;padding-left:22px}
 .hw-quick p{margin:6px 0 0}
 .hw-btag{display:inline-block;font-size:.8rem;font-weight:700;background:#eef0f6;border-radius:999px;padding:1px 8px;margin-left:2px;white-space:nowrap}
+/* 차시 마무리 = 이 차시의 목표 (T54) */
+.ct-tab.hw-goal-tab{position:relative}
+.ct-tab.hw-goal-tab:not(.on){border-color:#e08a1e}
+.ct-tab.hw-goal-tab .ct-tab-lbl small{color:#b8650a;font-weight:700}
+.hw-goalbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#fff8ec;border:1px dashed #e9b46a;font-size:.93rem;line-height:1.5}
+.hw-goalbar.on{background:#fff1da;border:2px solid #e08a1e;font-size:1rem}
+.hw-goalbar.done{background:#eef4ff;border:1px solid #9fb6e6}
+.hw-gi{font-size:1.4rem;line-height:1}
+.hw-gt{flex:1;min-width:200px}
+.hw-goalbar .hw-ggo{border-color:#e08a1e;color:#b8650a}
