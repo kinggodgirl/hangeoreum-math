@@ -44,6 +44,7 @@
 - `DB._calcPre`: 오늘의 계산 ⭐ 미리 도전(`{id,n,d,miss,day}`, T36) · `DB._calcSkip[topicId]`: 미리 도전 이틀 연속 정답이면 건너뛰기(T36)
 - `DB._split19`: 15→19차시 기록 옮기기 표시와 원본 백업(`bak`, T35) — 한 번만 옮겨요
 - `DB._unitTrack[unitId]`: 갈림길에서 그 단원만 올린 걸음(1~3). 나의 길을 바꿔도 새 길보다 높은 단원은 지켜요(T38)
+- `DB[lid].owlPlay[키]`: 부엉 쌤 '직접 해 보기' 시도 기록(`{n 시도, ok1 처음에 맞힘, ok, e:{틀린 까닭:횟수}}`, 예: coord `nl`·`pair`(`swap` x·y 바꿔 찍음, `sign`, `far`)·`visit`·`axis`·`axisQ`, T49). 장면에 `play(slot, ctl)`, 박자에 `task:'키'`, 확인 질문에 `hints`(오답별 힌트)·`key`·`errs`를 주면 엔진이 처리해요
 - `DB._mis`: 오늘의 길잡이를 다 한 날 연속(`streak`, `last`). 길잡이 줄 +3은 `_me.once['mis:날짜:les|drill']`, 다 하면 +10은 `'misall:날짜'`(T38, 옛 오늘의 미션 카드 대신)
 
 ## 3. Antigravity ↔ Claude Code 클라우드 협업 프로토콜

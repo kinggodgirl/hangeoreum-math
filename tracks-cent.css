@@ -367,3 +367,19 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .ct-owl-cta-skip{flex:1 1 100%;text-align:center;font-size:13px;color:#7a819a}
 @keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,.45)}50%{box-shadow:0 0 0 9px rgba(224,138,30,0)}}
 @media (prefers-reduced-motion:reduce){.ct-owl-cta-btn{animation:none}}
+
+/* [T49] 부엉 쌤 '직접 해 보기' 조작 그림 */
+.owl-play .opl-goal{margin:2px 0 6px;padding:6px 12px;border-radius:999px;background:#fff3e0;border:1.5px solid #f0c476;font-size:14.5px;font-weight:600;color:#7a4a0c}
+.owl-stage .owl-play svg{max-width:400px}
+.owl-play svg.opl-live{cursor:pointer;outline:none}
+.owl-play svg.opl-live:focus-visible{box-shadow:0 0 0 3px #f0c476;border-radius:8px}
+.owl-play .opl-read{min-height:22px;margin-top:4px;font-size:14.5px;color:#1d2640}
+.owl-play .opl-big{font-family:'Times New Roman',Times,serif;font-size:18px}
+.owl-play .opl-warn{color:#b83a3a}
+.owl-play .opl-msgs{width:100%;max-width:360px}
+.owl-play .opl-msg{margin-top:6px;padding:7px 10px;border-radius:10px;font-size:14px;line-height:1.45;text-align:left}
+.owl-play .opl-msg.ok{background:#e9f6ee;color:#1f5c38}
+.owl-play .opl-msg.bad{background:#fff4e5;color:#7a4a0c}
+.owl-play .opl-list{margin-top:6px;font-size:13.5px;color:#5b6478}
+.owl-play .opl-list span{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#eef1f6}
+.owl-play .opl-list span.on{background:#fde3c3;color:#7a4a0c;font-weight:700}
