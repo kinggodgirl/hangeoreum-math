@@ -695,6 +695,42 @@ function playRoll(slot,ctl){
     if(b===0)F.msg.innerHTML='';draw()}};
 }
 
+/* [T67] conearea2 장면 ① 옆면에 물감 바른 원뿔을 꼭짓점 둘레로 한 바퀴 굴리기 → 찍힌 부채꼴의 호 = 밑면의 둘레 */
+function playConeRoll(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const k=20,L=6*k,RB=2*k,RS=RB/3,Ox=104,Oy=214,FULL=120,P=[Ox,Oy];
+  const F=O.plFrame(slot,svgB(320,250,`<rect width="320" height="250" fill="#f7f9fc"/>
+    <g class="opl-sec"></g><g class="opl-cn"></g>
+    <circle cx="${Ox}" cy="${Oy}" r="4" fill="${INK}"/>${tx(Ox,Oy+22,'꼭짓점 (제자리)',INK,11.5,true)}`,'원뿔을 굴려 옆면 자국 보기'));
+  const gs=F.svg.querySelector('.opl-sec'),gc=F.svg.querySelector('.opl-cn');
+  let phi=0,b=0,moved=false;
+  const pt=(r,a)=>[r1(Ox+r*Math.cos(a*Math.PI/180)),r1(Oy-r*Math.sin(a*Math.PI/180))];
+  const draw=()=>{const full=phi>=FULL-0.01,psi=phi*3*Math.PI/180,cx=L-RS;
+    const E=pt(L,phi),A=pt(L,0);
+    let sec=phi>0.5?`<path d="M${Ox} ${Oy} L${A[0]} ${A[1]} A ${L} ${L} 0 0 0 ${E[0]} ${E[1]} Z" fill="${HLs}" stroke="${HL}" stroke-width="2"/>`:'';
+    if(phi>0.5)sec+=`<path d="M${A[0]} ${A[1]} A ${L} ${L} 0 0 0 ${E[0]} ${E[1]}" fill="none" stroke="${HL}" stroke-width="5" stroke-linecap="round"/>`;
+    if(b>=2&&full){const m=pt(L*0.55,FULL/2+18);sec+=tx(...pt(L*0.5,6),'모선 6 cm',BL,12,true)+tx(m[0],m[1],'부채꼴',HL,13,true)}
+    if(b>=3&&full){const t=pt(L+40,22);sec+=tx(t[0],t[1],'호 = 4π cm',HL,13,true)}
+    if(b>=4&&full){const c=pt(L+RB,FULL/2);sec+=`<circle cx="${c[0]}" cy="${c[1]}" r="${RB}" fill="${BLs}" stroke="${BL}" stroke-width="2"/>`+tx(c[0],c[1]+4,'밑면',BL,12,true)}
+    gs.innerHTML=sec;
+    const big=b===1&&!ctl.isDone('roll');
+    gc.innerHTML=(b>=4&&full)?'':`<g transform="rotate(${r1(-phi)} ${Ox} ${Oy})">
+      <path d="M${Ox} ${Oy} L${r1(Ox+cx)} ${Oy-RB} L${r1(Ox+cx)} ${Oy+RB} Z" fill="${BLs}" stroke="${INK}" stroke-width="2"/>
+      <ellipse cx="${r1(Ox+cx)}" cy="${Oy}" rx="${r1(RS)}" ry="${RB}" fill="#dfe8f6" stroke="${INK}" stroke-width="2"/>
+      <line x1="${Ox}" y1="${Oy}" x2="${Ox+L}" y2="${Oy}" stroke="${HL}" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="${r1(Ox+cx+RS*Math.cos(psi))}" cy="${r1(Oy+RB*Math.sin(psi))}" r="${big?9:6}" fill="${RD}"/></g>`;
+    const cm=L*phi*Math.PI/180/k;
+    F.read.innerHTML=b===0?'위에서 내려다본 모습: 원뿔이 옆으로 누워 있어요 (밑면 반지름 2 cm, 모선 6 cm)':
+      full?`바닥에 찍힌 호의 길이 약 <b class="opl-big">12.6 cm</b> = 밑면의 둘레(지름 4 cm × π)`+(b>=3?' = <b>4π cm</b>':''):`바닥에 찍힌 호의 길이 약 <b class="opl-big">${cm.toFixed(1)} cm</b>`};
+  const live=()=>b===1;
+  O.plPointer(F.svg,live,p=>{let a=O.angOf(P,p);if(a>240)a=0;a=Math.min(FULL,a);if(FULL-a<7)a=FULL;if(Math.abs(a-phi)>0.2){phi=a;moved=true;draw()}},()=>{if(!moved)return;moved=false;
+    if(b===1&&!ctl.isDone('roll')){if(phi>=FULL-0.01){ctl.log('roll',true);ctl.done('roll');O.plSetGoal(F,'');O.plTouch(F.svg,false);F.msg.innerHTML=O.PL_MSG('ok','빨간 점이 다시 바닥에 닿았어요! 딱 <b>한 바퀴</b>예요. 찍힌 자국은 어떤 모양인가요?')}
+      else{ctl.log('roll',false,'short');F.msg.innerHTML=O.PL_MSG('bad','💡 빨간 점이 아직 바닥에 닿지 않았어요. 꼭짓점은 그대로 두고 한 바퀴를 다 돌 때까지 더 굴려 봐요.')}}});
+  return{beat(nb){b=nb;if(b===0)phi=0;if(b>=2&&ctl.isDone('roll'))phi=FULL;
+    O.plTouch(F.svg,live()&&!ctl.isDone('roll'));O.plSetGoal(F,b===1&&!ctl.isDone('roll')?'🎯 원뿔을 끌어서 빨간 점이 다시 바닥에 닿을 때까지 <b>한 바퀴</b> 굴려 보세요':'');
+    if(b===0)F.msg.innerHTML='';draw()}};
+}
+
 HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
@@ -1482,7 +1518,12 @@ HG_TRACKS.register('conearea2',{
   kind:'proc',
   compoundBridgeNo:3,
   owlScenes:[
-    {lv:1,cap:'장면 ① 원뿔을 펼치면 원 + 부채꼴',say:'원뿔을 펼치면 밑면 <span class="kw">원 1개</span>와 옆면 <span class="kw">부채꼴 1개</span>예요. 먼저 기억해요: <b>부채꼴의 호 = 밑면의 둘레</b>!',svg:()=>figCone3D(4,null,6,{hl:'all'})},
+    {lv:1,cap:'장면 ① 원뿔 옆면을 굴려 찍으면 부채꼴!',svg:()=>figCone3D(2,null,6,{hl:'all'}),play:playConeRoll,beats:[
+      '밑면의 반지름이 2 cm, 모선이 6 cm인 원뿔의 옆면에 물감을 바르고 바닥에 눕혀요. 위에서 내려다본 모습이에요.',
+      {say:'원뿔을 끌어서 굴려 보세요. 뾰족한 꼭짓점은 제자리예요. 🎯 빨간 점이 다시 바닥에 닿으면 딱 한 바퀴!',task:'roll'},
+      '찍힌 자국은 <b>부채꼴</b>이에요! 부채꼴의 반지름은 바닥에 닿아 있던 <span class="kw">모선</span> 6 cm예요.',
+      '부채꼴의 호는 밑면이 한 바퀴 굴러간 길이예요. 그래서 <b>부채꼴의 호 = 밑면의 둘레</b> = 지름 × π = <span class="num">4π cm</span>!',
+      {say:'원뿔을 펼치면 밑면 <span class="kw">원 1개</span>와 옆면 <span class="kw">부채꼴 1개</span>예요. 호와 밑면 둘레가 딱 맞닿지요?',exp:'happy'}]},
     {lv:1,cap:'장면 ② 원뿔 옆넓이 = (호의 반) × 모선!',say:'원뿔을 펼치면 옆면이 부채꼴! 부채꼴의 호 = 밑면 둘레(<span class="num">지름 × π</span>).<br>따라서 옆넓이 = <span class="num">(호의 반) × (모선)</span> = <span class="num">r × l × π</span>!',svg:()=>coneNetSVG(3,5),
       ask:{q:'밑면 반지름 4 cm, 높이 3 cm, 모선 5 cm인 원뿔의 겉넓이를 구할 때 <b>옆넓이</b>에 쓸 길이는?',choices:['모선 5 cm','높이 3 cm','지름 8 cm'],ans:'모선 5 cm',hint:'전개도를 펼쳤을 때 부채꼴의 반지름이 되는 기울어진 선분이에요!',ok:'정확해요! 겉넓이는 모선 5 cm를 써서 4π × 5 = 20π cm²예요.'}}
   ],
