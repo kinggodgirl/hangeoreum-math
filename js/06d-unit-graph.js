@@ -402,7 +402,11 @@ GEN.propgStep=seed=>GEN.propFindA(seed);
 GEN.invTable=seed=>{
   const r=mulberry(seed),a=pick(r,[12,18,24,36]),x1=2,y1=a/2,x2=pick(r,[3,4,6].filter(v=>a%v===0)),y2=a/x2;
   return{ptype:'inv:table',title:`y가 x에 <b>반비례</b>하고, x = ${x1}일 때 y = ${y1}이에요. x = ${x2}일 때 y의 값을 구하시오.`,
-    fig:null,finalQ:`x = ${x2}일 때 y의 값은?`,steps:[
+    fig:null,finalQ:`x = ${x2}일 때 y의 값은?`,steps:x2%x1===0?[
+      /* [T60] x가 정수 배로 커지면 🌱 '몇 배 비교'(T58 정비례와 같은 생각). 숫자·정답·seed는 그대로 */
+      {tag:'x는 몇 배?',q:`x가 ${x1}에서 ${x2}가 됐어요. x는 몇 배가 됐나요?`,type:'num',ans:x2/x1,suffix:'배',hint:`${x2} ÷ ${x1} = ${x2/x1}`},
+      {tag:'y는 그 수로 나누기',q:`반비례니까 x가 ${x2/x1}배면 y는 ${x2/x1}로 나눠요. y = ${y1} ÷ ${x2/x1} = ?`,type:'num',ans:y2,hint:`x가 ${x2/x1}배 → y는 ÷ ${x2/x1}: ${y1} ÷ ${x2/x1}`,ok:`x가 ${x2/x1}배라 y는 ${x2/x1}로 나눠 y = ${y2} (곱 ${x1} × ${y1} = ${x2} × ${y2} = ${a})`}
+    ]:[
       {tag:'일정한 곱 a = x × y',q:`x × y = ${x1} × ${y1} = ?`,type:'num',ans:a,hint:`${x1} × ${y1}`},
       {tag:'y 값 구하기',q:`${x2} × y = ${a}이므로 y = ${a} ÷ ${x2} = ?`,type:'num',ans:y2,hint:`${a} ÷ ${x2}`,ok:`y = ${y2}`}
     ]};
