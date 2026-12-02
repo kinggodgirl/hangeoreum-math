@@ -316,16 +316,96 @@ function owlCentScene(k){
   }
   return'';
 }
+/* ── [T61] 부엉극장 직접 해 보기(T49 play 훅): 알아낼 수 있는 관계(포개짐·몇 배)는 조작 먼저 → 이름 붙이기 ── */
+const PL_MSG=(cls,h)=>`<div class="opl-msg ${cls}">${h}</div>`;
+const plPos=(svg,e)=>{const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(m.inverse())};
+function plPointer(svg,on,move,end){
+  let drag=false;
+  svg.addEventListener('pointerdown',e=>{if(!on())return;const p=plPos(svg,e);if(!p)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();move(p)});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=plPos(svg,e);if(p)move(p)});
+  const fin=()=>{if(!drag)return;drag=false;end()};
+  svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+}
+function plFrame(slot,svgHTML){
+  slot.innerHTML=`<div class="opl-goal" hidden></div>${svgHTML}<div class="opl-read"></div><div class="opl-msgs"></div>`;
+  return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs')};
+}
+const plSetGoal=(F,h)=>{F.goal.hidden=!h;F.goal.innerHTML=h||''};
+const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
+const angOf=(C,p)=>{let a=Math.atan2(C[1]-p.y,p.x-C[0])*180/Math.PI;return(a+360)%360};
+const PLC=[170,128],PLR=92;
+const plCircle=()=>`<rect width="340" height="250" fill="#fff" fill-opacity="0"/><circle cx="${PLC[0]}" cy="${PLC[1]}" r="${PLR}" fill="none" stroke="#b5bece" stroke-width="1.8"/>`;
+
+/* 장면 ① 같은 중심각 50°인 주황 부채꼴을 끌어 돌려서 파란 부채꼴에 포개 보기 */
+function playOverlap(slot,ctl){
+  const C=PLC,R=PLR,t=50,b0=30;
+  const F=plFrame(slot,svgBox(340,250,plCircle()+
+    `<path d="${secD(C,R,b0,b0+t)}" fill="${BLs}" stroke="${INK}" stroke-width="2.2"/><path d="${arcD(C,R,b0,b0+t)}" fill="none" stroke="${BL}" stroke-width="5" stroke-linecap="round"/>`+svgAng(C,b0,b0+t,t+'°',{col:BL,size:15,r:22,lr:42})+
+    `<g class="opl-or"></g>`+svgDot(C,3.6)+svgTx([C[0]+4,C[1]+18],'O',{size:16}),'주황 부채꼴을 끌어서 돌려 보세요'));
+  const g=F.svg.querySelector('.opl-or');let s=200,b=0,moved=false,grab=null;
+  const draw=()=>{const fit=s===b0;
+    g.innerHTML=`<path d="${secD(C,R,s,s+t)}" fill="${HLs}" fill-opacity="${fit?.55:.9}" stroke="${HL}" stroke-width="${fit?3:2.2}"/>`+(fit?'':svgAng(C,s,s+t,t+'°',{col:HL,size:15,r:22,lr:42}))+
+      (b===1&&!ctl.isDone('fit')?`<circle cx="${f1(pol(C,R*0.62,s+t/2)[0])}" cy="${f1(pol(C,R*0.62,s+t/2)[1])}" r="9" fill="${RD}" opacity=".85"/>`:'');
+    F.read.innerHTML=b>=1?(fit?'<b>꼭 포개졌어요!</b>':`주황 부채꼴을 ${(((s-b0)%360)+360)%360>180?'시계 반대 방향':'시계 방향'}으로 돌려 봐요`):''};
+  const live=()=>b===1&&!ctl.isDone('fit');
+  plPointer(F.svg,live,p=>{const a=angOf(C,p);if(grab===null)grab=((a-s)%360+360)%360;let ns=Math.round(((a-grab)%360+360)%360/5)*5%360;if(ns!==s){s=ns;moved=true;draw()}},()=>{grab=null;
+    if(!moved)return;moved=false;const d=Math.min(Math.abs(s-b0),360-Math.abs(s-b0));
+    if(d<=12){s=b0;draw();ctl.log('fit',true);ctl.done('fit');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','중심각이 같으니 <b>꼭 포개져요</b>. 호의 끝도, 넓이도, 양 끝을 잇는 선분도 딱 맞아요.')}
+    else if(d<=40)F.msg.innerHTML=PL_MSG('bad','💡 거의 다 왔어요. 조금만 더 돌려 봐요.')});
+  return{beat(nb){b=nb;if(b===0)s=200;plTouch(F.svg,live());plSetGoal(F,live()?'🎯 주황 부채꼴을 끌어서 파란 부채꼴 위에 포개 보세요':'');if(b===0)F.msg.innerHTML='';draw()}};
+}
+
+/* 장면 ② 중심각을 끌어서 바꾸면 호의 길이·넓이는? (30° 조각 = 호 2 cm). 뒤에서 현도 비교해요 */
+function playTimes(slot,ctl){
+  const C=PLC,R=PLR,U=30,L=2,RR=L*180/(Math.PI*U);/* 실제 반지름(cm) */
+  const F=plFrame(slot,svgBox(340,250,plCircle()+`<g class="opl-sec"></g>`+svgDot(C,3.6)+svgTx([C[0]-14,C[1]+14],'O',{size:16}),'부채꼴의 빨간 점을 끌어서 중심각을 바꿔 보세요'));
+  const g=F.svg.querySelector('.opl-sec');
+  const POOL=[6,8,10,12];let th=30,b=0,moved=false,goal=8,seen=new Set([30]);
+  const chord=a=>2*RR*Math.sin(a*Math.PI/360),c1=x=>(Math.round(x*10)/10).toFixed(1);
+  const draw=()=>{const n=th/U,H=pol(C,R,th);
+    let s=`<path d="${secD(C,R,0,th)}" fill="${BLs}" stroke="${INK}" stroke-width="2.2"/>`;
+    if(b>=1)for(let k=1;k<n;k++)s+=svgLn(C,pol(C,R,k*U),'#8ea2c8',1.3,'4 4');
+    s+=`<path d="${arcD(C,R,0,th)}" fill="none" stroke="${BL}" stroke-width="5" stroke-linecap="round"/>`+svgAng(C,0,th,th+'°',{col:INK,size:15,r:20,lr:th<60?46:40});
+    if(b>=4)s+=svgLn(pol(C,R,0),H,HL,4);
+    s+=`<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="${live()?11:6}" fill="${RD}"/>`;
+    g.innerHTML=s;
+    F.read.innerHTML=b===0?'':`중심각 <b class="opl-big">${th}°</b>${th>U?` (30°의 ${n}배)`:''} · 호의 길이 <b class="opl-big">${n*L} cm</b>`+(b>=3?` · 넓이 = 30° 조각 ${n}개`:'')+(b>=4?`<br>현(주황 선분)의 길이 약 <b class="opl-big">${c1(chord(th))} cm</b>`:'');
+    if(b===1&&!ctl.isDone('free')){seen.add(th);F.msg.innerHTML=`<div class="opl-list">가 본 중심각: ${[...seen].sort((a,c)=>a-c).map(v=>`<span class="on">${v}°</span>`).join('')}</div>`;
+      if(seen.size>=3&&[...seen].some(v=>v>=90)){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','30° 조각이 하나 늘 때마다 호가 <b>2 cm씩</b> 늘었지요? 조각이 2개면 4 cm, 3개면 6 cm예요.')}}};
+  const live=()=>b>=1;/* 과제를 마친 뒤에도 자유롭게 끌어 볼 수 있어요 */
+  const goalTxt=()=>`🎯 빨간 점을 끌어서 호의 길이가 <b>${goal} cm</b>가 되게 해 보세요`;
+  const judge=()=>{if(!moved)return;moved=false;
+    if(b===2&&!ctl.isDone('arc')){const now=th/U*L;
+      if(now===goal){ctl.log('arc',true);ctl.done('arc');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',`맞아요! 2 cm 조각이 ${goal/L}개라 중심각도 30°의 <b>${goal/L}배</b>인 ${th}°예요.`);draw();return}
+      ctl.log('arc',false,now<goal?'less':'more');
+      F.msg.innerHTML=PL_MSG('bad',`💡 지금 호는 ${now} cm예요. 2 cm짜리 조각이 몇 개 있어야 ${goal} cm가 될까요? 이번엔 다른 길이로 해 봐요.`);
+      const nx=POOL.filter(x=>x!==goal&&x!==now);goal=nx[Math.floor(Math.random()*nx.length)];plSetGoal(F,goalTxt())}
+    else if(b===4&&!ctl.isDone('chord')&&th===60){ctl.log('chord',true);ctl.done('chord');plSetGoal(F,'');
+      F.msg.innerHTML=PL_MSG('ok',`중심각이 30° → 60°로 2배가 됐어요. 호는 2 cm → 4 cm로 2배인데, 현은 약 ${c1(chord(30))} cm → 약 ${c1(chord(60))} cm예요. 2배인 ${c1(2*chord(30))} cm보다 <b>짧아요</b>!`)}};
+  plPointer(F.svg,live,p=>{let a=Math.round(angOf(C,p)/U)*U;if(a<U||a>=360)return;if(a!==th){th=a;moved=true;draw()}},judge);
+  return{beat(nb){b=nb;
+    if(b===0)th=30;if(b===4&&!ctl.isDone('chord'))th=30;if(b===3&&th>180)th=90;
+    plTouch(F.svg,live());
+    plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 빨간 점을 끌어서 중심각을 여러 가지로 바꿔 보세요':b===2&&!ctl.isDone('arc')?goalTxt():b===4&&!ctl.isDone('chord')?'🎯 주황 선분이 현이에요. 빨간 점을 끌어서 중심각을 <b>60°</b>로 바꿔 보세요':'');
+    if(b===0||b===3)F.msg.innerHTML='';
+    draw()}};
+}
 const OWL_SCENES=[
-  {lv:1,cap:'장면 ① 중심각이 같으면 포개져요',svg:()=>owlCentScene(1),beats:[
+  {lv:1,cap:'장면 ① 중심각이 같으면 포개져요',svg:()=>owlCentScene(1),play:playOverlap,beats:[
     '한 원에 중심각이 <span class="num">50°</span>로 같은 부채꼴 두 개가 있어요.',
-    '주황 부채꼴을 중심 O를 축으로 빙글 돌려 볼게요. 파란 부채꼴에 꼭 포개져요!',
-    {say:'꼭 포개지니까 한 원에서 중심각이 같으면 <b>호의 길이도, 넓이도 같아요</b>. 현의 길이도 같아요.',exp:'happy'}]},
-  {lv:1,cap:'장면 ② 2배, 3배로 붙여 보기',svg:()=>owlCentScene(2),beats:[
-    '한 원에서 중심각이 <span class="num">40°</span>이고 호의 길이가 <span class="num">3 cm</span>인 부채꼴이에요.',
-    '똑같은 부채꼴을 돌려서 옆에 붙이면 중심각은 <span class="num">80°</span>, 2배가 돼요. 호의 길이도 3 + 3 = <span class="num">6 cm</span>, 2배예요.',
-    '하나 더 붙이면 중심각 <span class="num">120°</span>, 3배! 호의 길이도 <span class="num">9 cm</span>, 3배가 돼요. 넓이도 똑같이 3배예요.',
-    {say:'그래서 한 원에서 호의 길이와 넓이는 중심각의 크기에 <b>정비례</b>해요.',exp:'happy'}]},
+    {say:'직접 해 봐요! 주황 부채꼴을 끌어서 중심 O를 축으로 돌려 보세요. 파란 부채꼴에 포갤 수 있을까요?',task:'fit'},
+    {say:'꼭 포개지니까 한 원에서 중심각이 같으면 <b>호의 길이도, 넓이도 같아요</b>. 양 끝을 잇는 선분인 현의 길이도 같아요.',exp:'happy'}]},
+  {lv:1,cap:'장면 ② 중심각이 몇 배가 되면?',svg:()=>owlCentScene(2),play:playTimes,beats:[
+    '한 원에서 중심각이 <span class="num">30°</span>이고 호의 길이가 <span class="num">2 cm</span>인 부채꼴이에요.',
+    {say:'빨간 점을 끌어서 중심각을 바꿔 보세요. 호의 길이는 어떻게 바뀌나요?',task:'free'},
+    {say:'이번엔 거꾸로! 🎯 호의 길이에 맞게 중심각을 만들어 보세요.',task:'arc'},
+    {say:'중심각이 2배, 3배가 되면 호의 길이도, 넓이도 2배, 3배가 돼요. 이런 관계를 <b>정비례</b>한다고 해요. 한 원에서 호의 길이와 넓이는 중심각의 크기에 정비례해요.',exp:'happy'},
+    {say:'그럼 현은 어떨까요? 🎯 중심각을 30°에서 60°로, 2배로 바꿔 보세요.',task:'chord'},
+    {say:'현은 곧게 질러가는 선분이라 중심각이 2배가 되어도 <span class="warn">2배가 되지 않아요</span>. 현의 길이는 중심각에 정비례하지 않아요!',exp:'warn'}],
+    ask:{q:'한 원에서 중심각의 크기에 정비례하지 <b>않는</b> 것은?',choices:['호의 길이','현의 길이','부채꼴의 넓이','어느 것도 아니에요'],ans:'현의 길이',key:'askChord',
+      hints:{'호의 길이':'호는 30° 조각마다 2 cm씩 늘었지요? 2배, 3배로 늘어나요.','부채꼴의 넓이':'넓이도 30° 조각이 2개, 3개로 늘어서 2배, 3배가 돼요.','어느 것도 아니에요':'60°로 바꿨을 때 주황 선분(현)이 2배가 됐는지 떠올려요.'},
+      errs:{'호의 길이':'arc','부채꼴의 넓이':'area','어느 것도 아니에요':'none'},
+      ok:'정확해요! 호의 길이와 넓이는 정비례하지만 현의 길이는 정비례하지 않아요.'}},
   {lv:2,cap:'장면 ③ 딱 떨어지면 몇 배, 아니면 비',svg:()=>ctTwoSec({a:50,b:70,l1:'10 cm',l2:'x cm',mode:'arc',hl:['ang1','ang2'],lenMark:true}),beats:[
     '중심각이 <span class="num">50°</span>일 때 호가 <span class="num">10 cm</span>예요. 중심각이 <span class="num">70°</span>이면 호는 몇 cm일까요?',
     '70 ÷ 50은 나누어떨어지지 않아요. 이럴 때는 <span class="kw">비</span>로 써요. 중심각끼리, 호끼리 같은 순서로 <b>50 : 70 = 10 : x</b>',
@@ -337,12 +417,7 @@ const OWL_SCENES=[
     '세 호를 모두 합치면 원 한 바퀴예요. 그래서 중심각도 모두 합치면 <span class="num">360°</span>예요.',
     '2 + 3 + 4 = <span class="num">9칸</span>으로 나누면 1칸은 360 ÷ 9 = <span class="num">40°</span>예요.',
     {say:'호 BC는 3칸이니까 호 BC에 대한 중심각은 40 × 3 = <b>120°</b>예요.',exp:'happy'}]},
-  {lv:1,cap:'장면 ⑤ 현은 2배가 되지 않아요',exp:'warn',svg:()=>owlCentScene(4),beats:[
-    '중심각이 <span class="num">45°</span>인 현 AB를 그었어요.',
-    '옆에 똑같이 45°인 현 BC를 하나 더 그었어요. A에서 C까지 중심각은 <span class="num">90°</span>, 2배예요.',
-    {say:'그런데 현 AC는 곧게 질러가서 현 AB + 현 BC보다 <span class="warn">짧아요</span>. 중심각이 2배가 되어도 현의 길이는 <span class="warn">2배가 되지 않아요</span>!',exp:'warn'}],
-    ask:{q:'한 원에서 중심각의 크기에 정비례하지 <b>않는</b> 것은?',choices:['현의 길이','호의 길이','부채꼴의 넓이','어느 것도 아니에요'],ans:'현의 길이',hint:'굽은 길(호)과 곧게 질러가는 길(현) 중에서 어느 쪽이 2배보다 짧았는지 떠올려요.',ok:'정확해요! 호의 길이와 넓이는 정비례하지만 현의 길이는 정비례하지 않아요.'}},
-  {lv:2,cap:'장면 ⑥ 크기가 다른 원이면 안 돼요',exp:'happy',svg:()=>ctTwoSec({a:60,b:60,diffRadius:true}),beats:[
+  {lv:2,cap:'장면 ⑤ 크기가 다른 원이면 안 돼요',exp:'happy',svg:()=>ctTwoSec({a:60,b:60,diffRadius:true}),beats:[
     '작은 원과 큰 원에 중심각이 똑같이 <span class="num">60°</span>인 부채꼴이 있어요.',
     '중심각은 같아도 큰 원의 호가 더 길어요. 원의 크기가 다르기 때문이에요.',
     '그래서 정비례는 꼭 <span class="kw">한 원</span> 또는 <span class="kw">크기가 같은 원</span>에서만 써요.']}
