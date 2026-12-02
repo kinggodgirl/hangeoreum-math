@@ -59,6 +59,7 @@
 | **T46** | 회전체(`rotation`) 부엉 쌤 개념 보기에 움직임(선생님 보고 '돌려 볼 수 있는 입체를 놔두고 말로 설명하면 약해'): 평면도형이 축 둘레로 실제로 도는 모습(직사각형·직각삼각형·사다리꼴·반원·떨어진 직사각형), 모선이 돌며 옆면 만들기, 평행한 평면으로 원뿔 자르기 → 원뿔대, 원기둥↔육각기둥 빙글 돌리기 · 부엉 쌤 장면 원칙(여러 그림 비교·만들어지는 과정은 움직임)과 🌱 A 기준(○/✕ 짝 비교로 스키마 만들기)을 안내서에 | Claude Code | `js/02t-tracks-solid.js`(rotation 장면 + `revMesh`·`rotSweepFig`·`rotCutFig`·`rotSpin`), `docs/AGENT-ONBOARDING.md`(4-2·4-3절), `tests/verify.mjs`(끝에 덧붙이기), `COLLAB.md` | **완료** |
 | **T47** | 회전체 🌱 B 유형 2(`rtfg1`) 묻는 것과 답 맞추기(선생님 보고 '반지름 구하랬는데 답은 지름'): 문제를 '밑면의 지름'으로, 3단계 '가로 4 cm는 무엇이 되나요?' 보기 4개 · 개념형 🌱 부엉 쌤 끝 → B 따라 풀기 안내 카드를 크게(반짝이는 버튼, 끝나면 화면을 카드로 옮김, A 전이면 A → B 순서) | Claude Code | `js/02t-tracks-solid.js`(rtfg1), `js/02t-track-engine.js`(`renderT1Concept`·`owlNextCtaHTML`), `tracks-cent.css`(끝에 몇 줄), `COLLAB.md` | **완료** |
 | **T48** | 정다면체(`regular`) 🌳 복합 C2 정팔면체 전개도 다듬기(선생님 보고 '면 1과 평행한 건 6번 아니야?'): 실제로 접히는 전개도 그림(삼각형 격자, 5가지) + 접어서 계산한 마주 보는 면을 정답으로 · 면 번호 보기 4개 · '▶ 접는 과정 보기' 3D 접기 애니메이션(끌어서 돌리기·되감기 막대) | Claude Code | `js/02t-tracks-solid.js`(regular C2 + 전개도 접기 도우미), `tests/verify.mjs`(끝에 덧붙이기), `COLLAB.md` | **완료** |
+| **T49** | 좌표평면 단원 부엉극장 살리기 1단계(선생님 요청 2026-12-02): 부엉 쌤 장면에 '직접 해 보기'(점 끌기·찍기 → 즉시 반응, 먼저 예상하고 확인, 틀린 곳에 맞춘 힌트, 시도 기록) 장치 + 1차시 `coord` 장면 새로(수직선·순서쌍·사분면) | Claude Code | `js/02t-track-engine.js`(`mountOwlShow` 몇 줄 + 장면 `play` 훅), `js/02t-tracks-graph.js`(coord 블록), `tracks-cent.css`(끝에 몇 줄), `tests/verify.mjs`(끝에 덧붙이기), `AGENTS.md`(DB 필드 1줄), `COLLAB.md` | **진행 중** |
 
 ---
 
