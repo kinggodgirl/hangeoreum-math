@@ -672,7 +672,8 @@ function rTabSVG(xs,ys){
   return gB(W,140,s,'x와 y의 표');
 }
 /* [T58] 몇 배 비교 표: x칸 두 개(x1 → x2), y칸(y1 → ?) 위아래에 '× ?' 화살표. 주어진 수 = 파랑, 구할 것 = 주황 */
-function timesTabSVG(x1,x2,y1){
+function timesTabSVG(x1,x2,y1,yOp){
+  /* [T60] yOp='÷'이면 y 쪽 화살표를 '÷ ?'로(반비례) */
   const W=290,c0=86,cw=80,y0=46,rh=44,cx=i=>c0+cw*i+cw/2;
   let s=`<rect x="${c0-50}" y="${y0}" width="${50+cw*2}" height="${rh*2}" fill="#fff" stroke="${INK}" stroke-width="2"/>`+
     `<line x1="${c0-50}" y1="${y0+rh}" x2="${c0+cw*2}" y2="${y0+rh}" stroke="${INK}" stroke-width="1.4"/>`+
@@ -683,7 +684,7 @@ function timesTabSVG(x1,x2,y1){
   const arc=(yA,up)=>{const yC=up?yA-26:yA+26,yT=up?yA-30:yA+44,x0=cx(0)+6,x1_=cx(1)-6;
     return`<path d="M${x0} ${yA} Q${(x0+x1_)/2} ${yC} ${x1_} ${yA}" fill="none" stroke="${GY}" stroke-width="2"/>`+
       `<path d="M${x1_-8} ${yA+(up?-6:6)} L${x1_} ${yA} L${x1_-9} ${yA+(up?2:-2)}" fill="none" stroke="${GY}" stroke-width="2"/>`+
-      `<text x="${(x0+x1_)/2}" y="${yT}" text-anchor="middle" font-size="17" font-weight="700" fill="${GY}">× ?</text>`};
+      `<text x="${(x0+x1_)/2}" y="${yT}" text-anchor="middle" font-size="17" font-weight="700" fill="${GY}">${up?'×':(yOp||'×')} ?</text>`};
   s+=arc(y0-3,true)+arc(y0+rh*2+3,false);
   return gB(W,186,`<g transform="translate(0,6)">${s}</g>`,'x와 y의 표, 몇 배인지 비교');
 }
@@ -925,11 +926,12 @@ HG_TRACKS.register('inv',{
     {id:'iq5',q:'관계식 <b>y = 5x</b>에서 y는 x에 반비례할까요?',fig:()=>owlPlane({a:2}),choices:['아니요, 정비례예요','네, 반비례예요'],ans:'아니요, 정비례예요',hint:'x가 2배가 되면 y는 어떻게 되나요?',why:'아니에요! x가 2배면 y도 2배라 정비례예요.'}
   ],
   firstGuide:[
-    {id:'ifg1',tyNo:1,title:'유형 1 · 반비례 표 빈칸 구하기',problem:'y가 x에 <b>반비례</b>하고 x = 3일 때 y = 8이에요. x = 6일 때 y는?',fig:()=>owlPlane({inv:4}),
+    /* [T60] 정비례(T58)처럼 🌱은 '몇 배 비교': x가 2배 → 반비례니까 y는 2로 나눠요(½배) */
+    {id:'ifg1',tyNo:1,title:'유형 1 · 반비례 표 빈칸 구하기',problem:'y가 x에 <b>반비례</b>하고 x = 3일 때 y = 8이에요. x = 6일 때 y는?',fig:()=>timesTabSVG(3,6,8,'÷'),
       wantChips:['x=6일 때 y 값','두 수의 합','x축 교점'],wantAns:'x=6일 때 y 값',wantHl:[],
       givenChips:[{k:'a',t:'x = 3일 때 y = 8',ok:true},{k:'b',t:'새 x = 6',ok:true},{k:'t',t:'합 3 + 8 = 11',ok:false}],
-      teacherEq:'y = a/x에 넣어요 → 8 = a ÷ 3 → a = 24 → y = 24 ÷ 6',pairQ:'8 = a ÷ 3 에서 a는 어떻게 구하나요?',pairChoices:['8 × 3 = 24','8 ÷ 3'],pairAns:'8 × 3 = 24',
-      calcPrompt:'24 ÷ 6 = ?',calcAns:4,calcTopic:'div',calcExplain:'24 ÷ 6 = <b>4</b>예요.'},
+      teacherEq:'x가 3 → 6, <b>2배</b>가 됐어요 → 반비례니까 y는 <b>2로 나눠요</b> → y = 8 ÷ 2',pairQ:'x가 2배가 되면 반비례하는 y는 어떻게 되나요?',pairChoices:['y도 2배가 돼요 (8 × 2)','y는 2로 나눠요 (8 ÷ 2)','y에서 2를 빼요 (8 − 2)'],pairAns:'y는 2로 나눠요 (8 ÷ 2)',
+      calcPrompt:'y = 8 ÷ 2 = ?',calcAns:4,calcTopic:'div',calcExplain:'x가 2배가 되면 y는 2로 나눠서 8 ÷ 2 = <b>4</b>예요. 확인: 3 × 8 = 6 × 4 = 24로 곱이 같아요.'},
     {id:'ifg2',tyNo:2,title:'유형 2 · 반비례 활용 문제',problem:'사탕 <b>36개</b>를 x명에게 똑같이 나누어 줄 때 한 사람 몫을 y개라 해요. <b>9명</b>이면 몇 개씩 받나요?',fig:()=>owlPlane({inv:4}),
       wantChips:['9명일 때 한 사람 몫 y','남은 사탕','전체 합'],wantAns:'9명일 때 한 사람 몫 y',wantHl:[],
       givenChips:[{k:'a',t:'총 사탕 x × y = 36',ok:true},{k:'b',t:'사람 수 x = 9',ok:true},{k:'t',t:'y = 36x',ok:false}],
