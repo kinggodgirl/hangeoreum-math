@@ -359,6 +359,49 @@ if(typeof HG_TRACKS==='object'){
     PTYPE_NM['sector:shade']='3차시 · 색칠한 부분 넓이';
   }
 
+  /* [T63] 장면 ③ 직접 해 보기: 빨간 점을 끌어 부채꼴을 만들면 '원을 몇 조각 낸 것 중 1조각'인지 → 🎯 조각 맞추기 → (중심각/360) 이름 → 🎯 호 길이 맞추기 */
+  function playSecPiece(slot,ctl){
+    const O=window.HG_OPL;if(!O){slot.innerHTML=owlSecScene(3);return{}}
+    const C=[170,128],R=92,U=30;
+    const F=O.plFrame(slot,svgB(340,250,`<rect width="340" height="250" fill="#fff" fill-opacity="0"/><circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#b5bece" stroke-width="1.8"/><g class="opl-sec"></g>`+dot(C,3.6)+tx([C[0]-14,C[1]+14],'O',{size:16}),'빨간 점을 끌어서 부채꼴을 만들어 보세요'));
+    const g=F.svg.querySelector('.opl-sec');
+    const PIECE=[[4,90],[3,120],[6,60],[2,180],[12,30]],ARC=[2,3,4,6];
+    let th=60,b=0,moved=false,seen=new Set([60]),pg=PIECE[0],ga=4;
+    const nOf=a=>360%a===0?360/a:0;
+    const draw=()=>{const H=pol(C,R,th),n=nOf(th);
+      let s='';
+      if(b>=1&&n)for(let k=1;k<n;k++)s+=ln(C,pol(C,R,k*th),'#8ea2c8',1.3,'4 4');
+      s+=`<path d="${secD(C,R,0,th)}" fill="${BLs}" stroke="${INK}" stroke-width="2.2"/>`;
+      if(b>=3)s+=`<path d="${arcD(C,R,0,th)}" fill="none" stroke="${HL}" stroke-width="5" stroke-linecap="round"/>`;
+      s+=`<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="${b>=1?11:6}" fill="${RD}"/>`;
+      s+=tx(pol(C,34,th/2),th+'°',{size:15});
+      g.innerHTML=s;
+      const fr=`<span class="opl-fr"><span>${th}</span><span>360</span></span>`;
+      F.read.innerHTML=b===0?'반지름 6 cm · 원의 둘레 12π cm · 원의 넓이 36π cm²':
+        (n?`원을 똑같이 <b class="opl-big">${n}조각</b> 낸 것 중 1조각`:`360 ÷ ${th}은 나누어떨어지지 않아요`)+(b>=3?` = 원의 ${fr}<br>호 = 12π × ${fr} = <b class="opl-big">${th/30}π cm</b> · 넓이 = 36π × ${fr} = <b class="opl-big">${th/10}π cm²</b>`:'');
+      if(b===1&&!ctl.isDone('free')){seen.add(th);F.msg.innerHTML=`<div class="opl-list">만들어 본 중심각: ${[...seen].sort((a,c)=>a-c).map(v=>`<span class="on">${v}°</span>`).join('')}</div>`;
+        if(seen.size>=3){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=O.PL_MSG('ok','중심각이 작을수록 원을 <b>더 많은 조각</b>으로 나눈 것 중 1조각이에요. 60°면 6조각, 90°면 4조각이에요.')}}};
+    const live=()=>b>=1;
+    const goalTxt=()=>b===2?`🎯 원을 똑같이 <b>${pg[0]}조각</b> 낸 것 중 1조각이 되게 끌어 보세요`:`🎯 호의 길이가 <b>${ga}π cm</b>가 되게 끌어 보세요`;
+    const judge=()=>{if(!moved)return;moved=false;
+      if(b===2&&!ctl.isDone('piece')){
+        if(th===pg[1]){ctl.log('piece',true);ctl.done('piece');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`맞아요! 360 ÷ ${pg[0]} = ${th}이니까 중심각 ${th}°예요.`);return}
+        const n=nOf(th),more=n?n<pg[0]:th>pg[1];ctl.log('piece',false,more?'big':'small');
+        F.msg.innerHTML=O.PL_MSG('bad',`💡 지금은 ${n?n+'조각 중 1조각':'딱 나누어떨어지지 않는 조각'}이에요. 조각 수가 ${more?'더 많아지려면 중심각을 <b>줄여요</b>':'더 적어지려면 중심각을 <b>늘려요</b>'}. 이번엔 다른 조각으로 해 봐요.`);
+        const nx=PIECE.filter(x=>x!==pg&&x[1]!==th);pg=nx[Math.floor(Math.random()*nx.length)];O.plSetGoal(F,goalTxt())}
+      else if(b===4&&!ctl.isDone('arc')){const now=th/30;
+        if(now===ga){ctl.log('arc',true);ctl.done('arc');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`맞아요! 12π × ${th}/360 = ${ga}π, 원 둘레의 ${th}/360 조각이에요.`);return}
+        ctl.log('arc',false,now<ga?'less':'more');
+        F.msg.innerHTML=O.PL_MSG('bad',`💡 지금 호는 ${now}π cm예요. ${now<ga?'더 길게 하려면 중심각을 <b>늘려요</b>':'더 짧게 하려면 중심각을 <b>줄여요</b>'}. 이번엔 다른 길이로 해 봐요.`);
+        const nx=ARC.filter(x=>x!==ga&&x!==now);ga=nx[Math.floor(Math.random()*nx.length)];O.plSetGoal(F,goalTxt())}};
+    O.plPointer(F.svg,live,p=>{let a=Math.round(O.angOf(C,p)/U)*U;if(a<U||a>=360)return;if(a!==th){th=a;moved=true;draw()}},judge);
+    return{beat(nb){b=nb;if(b===0)th=60;if((b===2&&!ctl.isDone('piece'))||(b===4&&!ctl.isDone('arc')))th=b===2?60:30;
+      O.plTouch(F.svg,live());
+      O.plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 빨간 점을 끌어서 부채꼴을 여러 가지로 만들어 보세요':(b===2&&!ctl.isDone('piece'))||(b===4&&!ctl.isDone('arc'))?goalTxt():'');
+      if(b===0||b===3)F.msg.innerHTML='';
+      draw()}};
+  }
+
   /* ── 3차시 sector 등록 ── */
   HG_TRACKS.register('sector',{
     kind:'proc',
@@ -380,11 +423,13 @@ if(typeof HG_TRACKS==='object'){
         '조각을 위아래로 엇갈려 붙이면 직사각형에 가까워져요. 많이 자를수록 더 직사각형이 돼요.',
         '가로는 둘레의 반, 곧 <span class="kw">반둘레(반지름 × π)</span>이고 세로는 <span class="kw">반지름</span>이에요.',
         {say:'그래서 <b>원의 넓이 = 반둘레 × 반지름</b>이에요. 반지름이 6이면 6π × 6 = <span class="num">36π cm²</span>예요.',exp:'happy'}]},
-      {lv:1,cap:'장면 ③ 부채꼴은 원의 (중심각/360) 조각',svg:()=>owlSecScene(3),beats:[
-        '반지름이 <span class="num">6 cm</span>이고 중심각이 <span class="num">60°</span>인 부채꼴이에요.',
-        '360 ÷ 60 = <span class="num">6</span>이니까, 원을 똑같이 6조각으로 나눈 것 중 1조각이에요.',
-        '그래서 호의 길이는 원의 둘레 12π의 <span class="num">60/360</span>, 곧 <b>2π cm</b>예요.',
-        {say:'넓이도 똑같이 원의 넓이 36π의 60/360, 곧 <b>6π cm²</b>예요. 원 전체에 <span class="kw">중심각/360</span>을 곱하면 돼요.',exp:'happy'}]},
+      {lv:1,cap:'장면 ③ 부채꼴은 원의 (중심각/360) 조각',svg:()=>owlSecScene(3),play:playSecPiece,beats:[
+        '장면 ①, ②의 원이에요. 반지름 <span class="num">6 cm</span>, 둘레 <span class="num">12π cm</span>, 넓이 <span class="num">36π cm²</span>예요.',
+        {say:'빨간 점을 끌어서 부채꼴을 만들어 보세요. 원을 몇 조각 낸 것 중 1조각인지 보여요.',task:'free'},
+        {say:'🎯 말한 조각이 되게 부채꼴을 만들어 보세요.',task:'piece'},
+        '중심각이 60°면 원의 <span class="num">60/360</span>, 곧 6조각 중 1조각이에요. 그래서 호의 길이도 넓이도 <b>원 전체 × (중심각/360)</b>이에요.',
+        {say:'이번엔 거꾸로! 🎯 호의 길이에 맞게 부채꼴을 만들어 보세요.',task:'arc'},
+        {say:'넓이도 똑같이 원의 넓이 36π에 <span class="kw">중심각/360</span>을 곱하면 돼요. 60°면 36π × 60/360 = <b>6π cm²</b>예요.',exp:'happy'}]},
       {lv:2,cap:'장면 ④ 중심각을 모를 때: 호의 반 × 반지름',svg:()=>owlSecScene(4),beats:[
         '이번에는 중심각을 몰라요. 반지름 r와 호의 길이 l만 알아요.',
         '부채꼴도 잘게 잘라 엇갈려 붙이면 직사각형에 가까워져요.',
