@@ -595,6 +595,77 @@ function regularRapid(k,seed){
 if(typeof HG_TRACKS!=='object')return;
 
 /* ── 1차시 poly ── */
+/* ── [T65] 부엉극장 직접 해 보기(입체): 쌓아 보고 · 부어 보고 → 이름 붙이기. 조작 도우미는 02t-tracks-cent.js의 window.HG_OPL ── */
+const r1=n=>Math.round(n*10)/10;
+function oplBar(slot){const rd=slot.querySelector('.opl-read');rd.insertAdjacentHTML('beforebegin','<div class="opl-abar"></div>');return slot.querySelector('.opl-abar')}
+const oplBtn=(k,t,on)=>`<button type="button" class="opl-ab${on?' on':''}" data-k="${k}" style="font-family:${SF};font-size:14.5px">${t}</button>`;
+
+/* volume 장면 ② 바닥이 ㄱ자 모양(한 층 7개)인 기둥을 한 층씩 쌓기 → 🎯 부피 맞추기 → (밑넓이) × (높이) */
+function playStack(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const CELLS=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2]],N=CELLS.length,S=22,cx=Math.cos(Math.PI/6)*S,sy=S/2,ox=160,oy=196;
+  const F=O.plFrame(slot,svgB(320,250,`<rect width="320" height="250" fill="#fff" fill-opacity="0"/><g class="opl-cubes"></g>`,'쌓기나무로 기둥 쌓기'));
+  const g=F.svg.querySelector('.opl-cubes'),bar=oplBar(slot);
+  const P=(i,j,k)=>[ox+(i-j)*cx,oy+(i+j)*sy-k*S];
+  const pts=a=>a.map(p=>`${r1(p[0])},${r1(p[1])}`).join(' ');
+  let h=1,b=0,goal=4,seen=new Set([1]);const POOL=[3,4,5];
+  const cube=(i,j,k,top)=>{const A=P(i,j,k+1),B=P(i+1,j,k+1),C=P(i+1,j+1,k+1),D=P(i,j+1,k+1),Bd=P(i+1,j,k),Cd=P(i+1,j+1,k),Dd=P(i,j+1,k);
+    const col=top?HLs:BLs,st=top?HL:BL;
+    return`<polygon points="${pts([A,B,C,D])}" fill="${top?'#fff3e0':'#eef3fb'}" stroke="${st}" stroke-width="1.2"/><polygon points="${pts([D,C,Cd,Dd])}" fill="${col}" stroke="${st}" stroke-width="1.2"/><polygon points="${pts([B,C,Cd,Bd])}" fill="${top?'#f6c98d':'#c3d3ef'}" stroke="${st}" stroke-width="1.2"/>`};
+  const draw=()=>{let s='';const order=CELLS.slice().sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
+    for(let k=0;k<h;k++)order.forEach(([i,j])=>{s+=cube(i,j,k,k===h-1&&b>=1)});
+    g.innerHTML=s;
+    bar.innerHTML=b>=1?oplBtn('up','▲ 한 층 쌓기')+oplBtn('dn','▼ 한 층 빼기'):'';
+    F.read.innerHTML=b===0?'바닥 한 층에 쌓기나무 <b class="opl-big">7개</b> (1개 = 1 cm³)':`한 층 <b class="opl-big">7개</b> × <b class="opl-big">${h}층</b> = <b class="opl-big">${7*h}개</b> → 부피 <b class="opl-big">${7*h} cm³</b>`+(b>=3?`<br>밑넓이 7 cm² × 높이 ${h} cm = ${7*h} cm³`:'');
+    if(b===1&&!ctl.isDone('free')){seen.add(h);if(seen.size>=3){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=O.PL_MSG('ok','한 층 쌓을 때마다 <b>7개씩</b> 늘었지요? 층수만 알면 바로 셀 수 있어요.')}}};
+  const goalTxt=()=>`🎯 부피가 <b>${goal*7} cm³</b>가 되게 쌓아 보세요`;
+  bar.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t||b<1)return;e.stopPropagation();
+    h=Math.max(1,Math.min(6,h+(t.dataset.k==='up'?1:-1)));draw();
+    if(b===2&&!ctl.isDone('vol')){if(h===goal){ctl.log('vol',true);ctl.done('vol');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`맞아요! ${goal*7} ÷ 7 = ${goal}, 7개씩 <b>${goal}층</b>이에요.`)}
+      else if(h>goal){ctl.log('vol',false,'over');F.msg.innerHTML=O.PL_MSG('bad',`💡 지금 ${7*h} cm³라 너무 많아요. 한 층에 7개씩이니 몇 층이면 될까요?`)}
+      else F.msg.innerHTML=''}});
+  bar.addEventListener('pointerdown',e=>e.stopPropagation());
+  return{beat(nb){b=nb;if(b===0)h=1;if(b===2&&!ctl.isDone('vol')){h=1;goal=POOL[Math.floor(Math.random()*POOL.length)]}
+    O.plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 ▲ ▼ 버튼으로 층을 쌓았다 뺐다 해 보세요':b===2&&!ctl.isDone('vol')?goalTxt():'');
+    if(b===0||b===3)F.msg.innerHTML='';draw()}};
+}
+
+/* cone 장면 ① 밑면·높이가 같은 원뿔 컵으로 원기둥 그릇에 물 붓기: 먼저 짐작 → 부어 보기 → ⅓ */
+function playPour(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const L=46,R=126,T=56,Bt=206,H=Bt-T,ry=11,cl=190,cr=270;
+  const F=O.plFrame(slot,svgB(320,250,`<rect width="320" height="250" fill="#fff" fill-opacity="0"/>
+    <g class="opl-wat"></g>
+    <path d="M${L} ${T} L${L} ${Bt}" stroke="${INK}" stroke-width="2.2"/><path d="M${R} ${T} L${R} ${Bt}" stroke="${INK}" stroke-width="2.2"/>
+    <ellipse cx="${(L+R)/2}" cy="${T}" rx="${(R-L)/2}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="2"/>
+    <path d="M${L} ${Bt} A ${(R-L)/2} ${ry} 0 0 0 ${R} ${Bt}" fill="none" stroke="${INK}" stroke-width="2.2"/>
+    <g class="opl-cone"></g>
+    ${tx((L+R)/2,236,'원기둥 그릇',INK,13,true)}${tx((cl+cr)/2,236,'원뿔 컵',INK,13,true)}
+<line x1="${L}" y1="${T-24}" x2="${cr}" y2="${T-24}" stroke="${GY}" stroke-width="0"/>${tx(158,T-26,'밑면도 높이도 같아요',GY,12,true)}`,'원뿔 컵으로 원기둥 그릇에 물 붓기'));
+  const gw=F.svg.querySelector('.opl-wat'),gc=F.svg.querySelector('.opl-cone'),bar=oplBar(slot);
+  let lv=0,b=0,guess=0,busy=false,coneFull=1;
+  const drawW=fr=>{const y=Bt-H*fr;gw.innerHTML=fr<=0?'':`<path d="M${L} ${y} L${L} ${Bt} A ${(R-L)/2} ${ry} 0 0 0 ${R} ${Bt} L${R} ${y} Z" fill="#9cc3f0" opacity=".85"/><ellipse cx="${(L+R)/2}" cy="${y}" rx="${(R-L)/2}" ry="${ry}" fill="#c6dcf6" stroke="#6d9fd8" stroke-width="1.2"/>`+[1,2].map(k=>`<line x1="${L}" y1="${r1(Bt-H*k/3)}" x2="${L+10}" y2="${r1(Bt-H*k/3)}" stroke="${GY}" stroke-width="1.4"/>`).join('')};
+  const drawC=f=>{const m=(cl+cr)/2,hw=(cr-cl)/2,yt=Bt-H*f,xw=hw*(yt-T)/H;
+    gc.innerHTML=(f>0?`<path d="M${cl} ${Bt} L${r1(m-xw)} ${r1(yt)} L${r1(m+xw)} ${r1(yt)} L${cr} ${Bt} A ${hw} ${ry} 0 0 1 ${cl} ${Bt} Z" fill="#9cc3f0" opacity=".85"/>`:'')+
+      `<path d="M${cl} ${Bt} L${m} ${T} L${cr} ${Bt}" fill="none" stroke="${INK}" stroke-width="2.2"/><ellipse cx="${m}" cy="${Bt}" rx="${hw}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="2"/>`};
+  const anim=(ms,fn,done)=>{if(ctl.reduce){fn(1);done();return}const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);fn(k);if(k<1)requestAnimationFrame(st);else done()};requestAnimationFrame(st)};
+  const paint=()=>{drawW(lv/3);drawC(coneFull);
+    bar.innerHTML=b===1&&!ctl.isDone('guess')?'<span style="font:600 14px '+SF+'">몇 번?</span>'+[2,3,4,6].map(n=>oplBtn('g'+n,n+'번')).join(''):b>=2?oplBtn('pour','🥤 한 번 붓기',false)+(lv>0?oplBtn('reset','↺ 비우기'):''):'';
+    F.read.innerHTML=b>=2?`부은 횟수 <b class="opl-big">${lv}번</b> · 그릇 ${lv>=3?'<b>가득!</b>':`${lv}/3만큼`}`:''};
+  bar.addEventListener('pointerdown',e=>e.stopPropagation());
+  bar.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;e.stopPropagation();const k=t.dataset.k;
+    if(k[0]==='g'&&b===1){guess=+k.slice(1);ctl.log('guess',guess===3,guess===3?null:'g'+guess);ctl.done('guess');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`<b>${guess}번</b>이라고 짐작했어요. 이제 직접 부어서 확인해 봐요!`);paint();return}
+    if(k==='reset'&&!busy){lv=0;coneFull=1;F.msg.innerHTML='';paint();return}
+    if(k==='pour'&&!busy&&b>=2){if(lv>=3){F.msg.innerHTML=O.PL_MSG('bad','그릇이 벌써 가득 찼어요. ↺ 비우기를 누르면 다시 부을 수 있어요.');return}
+      busy=true;const a=lv;
+      anim(700,q=>{drawW((a+q)/3);drawC(1-q)},()=>{lv=a+1;anim(350,q=>drawC(q),()=>{coneFull=1;busy=false;paint();
+        if(lv===3&&b===2&&!ctl.isDone('pour')){ctl.log('pour',true);ctl.done('pour');O.plSetGoal(F,'');
+          F.msg.innerHTML=O.PL_MSG('ok',guess===3?'딱 <b>3번</b>에 가득 찼어요! 짐작이 맞았어요.':`딱 <b>3번</b>에 가득 찼어요! 짐작한 ${guess||'?'}번이 아니라 3번이에요.`)}})})}});
+  return{beat(nb){b=nb;if(b<=1){lv=0;coneFull=1}
+    O.plSetGoal(F,b===1&&!ctl.isDone('guess')?'🎯 원뿔 컵으로 몇 번 부으면 가득 찰까요? 먼저 짐작해서 골라요':b===2&&!ctl.isDone('pour')?'🎯 🥤 버튼으로 물을 부어 보세요':'');
+    if(b===0)F.msg.innerHTML='';paint()}};
+}
+
 HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
@@ -1241,7 +1312,11 @@ HG_TRACKS.register('volume',{
       {say:'바닥 한 층에 가로 4개 × 세로 3개 = <span class="num">12개</span>가 깔려요. 이게 바닥의 넓이 12 cm²와 같아요.',hl:'base1'},
       {say:'이 층을 높이만큼 <span class="num">5층</span> 쌓으면 12 × 5 = <span class="num">60개</span>, 곧 <b>60 cm³</b>예요.',hl:'all'},
       {say:'가로 × 세로가 바로 <span class="kw">밑넓이</span>! 그래서 <b>부피 = 밑넓이 × 높이</b>예요. 이 생각이 모든 기둥에 그대로 쓰여요.',hl:'base1',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 바닥(밑넓이) × 층수(높이) = 부피',say:'기둥의 부피는 아주 간단해요! 바닥 넓이(<span class="kw">밑넓이</span>)를 <span class="kw">높이</span>만큼 겹겹이 쌓으면 <span class="num">(밑넓이) × (높이)</span>!',svg:()=>figBox3D(4,3,5,{hl:'base1'})},
+    {lv:1,cap:'장면 ② 바닥이 어떤 모양이어도 층으로 쌓아요',svg:()=>figBox3D(4,3,5,{hl:'base1'}),play:playStack,beats:[
+      '이번엔 바닥이 <span class="kw">ㄱ자 모양</span>인 기둥이에요. 가로 × 세로로는 셀 수 없어요. 바닥 한 층에 쌓기나무가 <span class="num">7개</span>예요.',
+      {say:'▲ ▼ 버튼으로 층을 쌓았다 뺐다 해 보세요. 쌓기나무 수가 어떻게 바뀌나요?',task:'free'},
+      {say:'이번엔 거꾸로! 🎯 말한 부피가 되게 쌓아 보세요.',task:'vol'},
+      {say:'바닥이 어떤 모양이어도 <b>(한 층의 개수) × (층수)</b>, 곧 <b>(밑넓이) × (높이)</b>가 부피예요. 모든 기둥에 쓸 수 있어요!',exp:'happy'}]},
     {lv:1,cap:'장면 ③ 원기둥도 r²π × 높이!',say:'원기둥도 기둥이니까 밑면 원의 넓이 <span class="num">(반둘레 × 반지름 = r²π)</span>에 <b>높이</b>를 곱해요.',svg:()=>figCyl3D(3,5,{hl:'base1'}),
       ask:{q:'구멍이 뚫린 원기둥 부피를 구할 때 바른 식은?',choices:['(바깥 밑넓이 − 안쪽 밑넓이) × 높이','바깥 밑넓이 × 높이 + 안쪽','겉넓이 × 높이'],ans:'(바깥 밑넓이 − 안쪽 밑넓이) × 높이',hint:'구멍이 뚫렸으므로 바닥 도넛 넓이를 구해 높이를 곱해요!',ok:'정확해요! 도넛 밑넓이에 높이를 곱하면 돼요.'}}
   ],
@@ -1440,7 +1515,11 @@ HG_TRACKS.register('cone',{
   kind:'proc',
   compoundBridgeNo:4,
   owlScenes:[
-    {lv:1,cap:'장면 ① 기둥의 딱 ⅓!',say:'밑면과 높이가 같은 기둥 그릇에 뿔로 물을 부으면 정확히 <span class="num">3번</span> 만에 가득 차요! 그래서 <b>(뿔의 부피) = (밑넓이) × (높이) ÷ 3</b>!',svg:()=>({items:[figCyl3D(3,5,{cap:'원기둥',noDims:true}),figCone3D(3,5,null,{cap:'원뿔 (⅓)',noDims:true})]})},
+    {lv:1,cap:'장면 ① 원뿔 컵으로 몇 번 부으면 가득 찰까?',svg:()=>({items:[figCyl3D(3,5,{cap:'원기둥',noDims:true}),figCone3D(3,5,null,{cap:'원뿔',noDims:true})]}),play:playPour,beats:[
+      '원기둥 그릇과 원뿔 컵이 있어요. <span class="kw">밑면도 똑같고 높이도 똑같아요</span>.',
+      {say:'원뿔 컵에 물을 가득 담아 원기둥 그릇에 부어요. 🎯 몇 번 부으면 가득 찰까요? 먼저 짐작해 보세요.',task:'guess'},
+      {say:'이제 직접 부어 봐요! 🥤 버튼을 눌러요.',task:'pour'},
+      {say:'딱 <span class="num">3번</span>이에요. 원뿔 부피는 원기둥의 <b>⅓</b>! 각뿔도 똑같아서 <b>(뿔의 부피) = (밑넓이) × (높이) ÷ 3</b>이에요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 모선이 아니라 수직 높이! · 뿔대는 큰 뿔 − 작은 뿔',say:'부피에는 <span class="warn">수직 높이</span>를 써요. 뿔대는 <span class="kw">큰 뿔 부피 − 작은 뿔 부피</span>로 구하면 실수가 없어요.',svg:()=>figFrustCone3D(6,3,8,4),
       ask:{q:'밑면의 반지름 3 cm, 높이 5 cm인 원뿔의 부피는?',choices:['15π cm³','45π cm³','30π cm³'],ans:'15π cm³',hint:'밑넓이(9π) × 높이(5)를 구한 뒤 ÷ 3을 꼭 해요!',ok:'정확해요! 45π ÷ 3 = 15π cm³예요.'}}
   ],
