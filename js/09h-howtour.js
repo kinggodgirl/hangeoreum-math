@@ -34,12 +34,13 @@
 
   const SCREENS = {
     home: () => [
-      S('.hero-go', '단원 바로 시작', '단원 이름 버튼을 누르면 그 단원 첫 차시로 바로 가요.'),
-      S('#goalCard', '나의 길 고르기', '🌱 첫걸음 · 🌿 한걸음 · 🌳 두걸음 중 나에게 맞는 길을 골라요. 고른 걸음에 맞춰 문제가 나와요. 나중에 내 기록에서 바꿀 수 있어요.'),
-      S('#dailyRevBanner', '📅 [복습 추천]', '어제 익힌 유형을 숫자만 바꿔 다시 풀어요. 한 번에 맞히면 그 유형에 <b>숙달 ✓ 도장</b>이 찍혀요.'),
-      S('#guide', '오늘의 길잡이', '오늘 할 일이 순서대로 있어요. <b>위에서부터 하나씩</b> 해요.'),
-      S(['#guide li.cur .btn', '#guide .btn'], '시작 버튼', '지금 할 줄의 버튼이에요. 누르면 바로 그 화면으로 가요.'),
+      S('#hwWelcome', '처음 왔다면', '이 카드를 위에서부터 따라 하면 돼요. 지금 할 단계에 큰 버튼이 있어요.'),
+      S('#goalCard', '나의 길 고르기', '🌱 첫걸음 · 🌿 한걸음 · 🌳 두걸음 중 나에게 맞는 길을 골라요. 잘 모르겠으면 🌿 한걸음이면 돼요. 나중에 내 기록에서 바꿀 수 있어요.'),
+      S('#dailyRevBanner', '📅 [복습 추천]', '이게 보이면 가장 먼저 해요. 어제 익힌 유형을 숫자만 바꿔 다시 풀어요. 한 번에 맞히면 <b>숙달 ✓ 도장</b>이 찍혀요.'),
+      S('#guide', '오늘의 길잡이', '오늘 할 일이 순서대로 있어요. 무엇을 할지 모르겠으면 <b>여기만 위에서부터</b> 하면 돼요.'),
+      S(['#guide li.cur .btn', '#guide .btn'], '시작 버튼', '색칠된 버튼이 <b>지금 할 일</b>이에요. 누르면 바로 그 화면으로 가요.'),
       S('#guide .g-pts', '길잡이 포인트', '한 줄 끝낼 때마다 <b>+3</b>, 다 하면 보너스 <b>+10</b>이에요.'),
+      S('.hero-go', '단원 바로 가기', '단원 이름 버튼을 누르면 그 단원 차시 목록으로 가요.'),
       S('.ct-my-track', '내 걸음', '지금 공부하는 걸음이에요. 🌱 첫걸음은 뜻과 쉬운 문제, 🌿 한걸음은 기본 문제, 🌳 두걸음은 시험에 나오는 복합 문제까지예요.'),
       S('.ucard .ct-pl-row', '차시 줄', '차시를 누르면 들어가요. 오른쪽에 어디까지 했는지(개념 · 유형 · 마무리) 보여요.'),
       S('.uc-go', '이어서 하기', '이 단원에서 다음에 할 차시로 바로 가요.'),
@@ -157,12 +158,15 @@
     if (L) return ['steps', 'practice', 'explore'].includes(tab) ? tab : 'concept';
     return null;
   }
+  const nextOf = h => { try { return window.HG_NEXT ? HG_NEXT.get(h) : null } catch (e) { return null } };
   function stepsFor(h) {
     const k = screenOf(h); if (!k) return [];
     const lesson = ['concept', 'steps', 'practice'].includes(k);
     const list = lesson ? [...SCREENS.lessonHead(), ...SCREENS[k](), ...NAV, ...TOP] : SCREENS[k]();
     const seen = new Set(), out = [];
     for (const st of list) { const e = findEl(st); if (e && !seen.has(e)) { seen.add(e); out.push({ ...st, el: e }) } }
+    /* [T50] 마지막은 언제나 '👉 지금 할 일' (js/09w-welcome.js) */
+    const nx = nextOf(h); if (nx && out.length) out.push({ t: '👉 이제 이걸 해요', s: nx.t, el: nx.el, next: 1 });
     return out;
   }
 
@@ -188,9 +192,10 @@
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
   }
   function intro(h, steps) {
-    const k = screenOf(h), nm = NAMES[k] || '이 화면';
+    const k = screenOf(h), nm = NAMES[k] || '이 화면', last = steps[steps.length - 1], nx = last && last.next ? last : null;
     const ov = document.createElement('div'); ov.className = 'ht-intro'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사용법');
     ov.innerHTML = `<div class="ht-card"><div class="ht-h"><b>❓ ${nm} · 이렇게 해요</b><button type="button" class="ht-x" aria-label="닫기">✕</button></div>
+      ${nx ? `<div class="ht-nextbox"><span>👉 <b>지금 할 일</b> · ${nx.s}</span><button type="button" class="btn primary mini ht-go">어디예요?</button></div>` : ''}
       <p class="ht-lead">이 화면에 있는 버튼 <b>${steps.length}개</b>를 하나씩 비추며 알려 줄게요.</p>
       <div class="ht-pick">
         <button type="button" class="ht-opt ht-man"><span class="ht-oi">👆</span><span><b>버튼 하나씩 알아보기</b><small>내가 [다음]을 누르며 천천히 봐요</small></span></button>
@@ -202,6 +207,7 @@
     const done = () => ov.remove();
     q('.ht-x', ov).onclick = done; ov.onclick = e => { if (e.target === ov) done() };
     q('.ht-more', ov).onclick = done;
+    const gb = q('.ht-go', ov); if (gb) gb.onclick = () => { done(); HG_NEXT.show(nextOf(h) || nx) };
     q('.ht-voice input', ov).onchange = e => setVoice(e.target.checked);
     q('.ht-man', ov).onclick = () => { done(); run(steps, false) };
     q('.ht-auto', ov).onclick = () => { done(); run(steps, true) };
@@ -220,7 +226,7 @@
     addEventListener('resize', place); addEventListener('scroll', place, true); addEventListener('keydown', onKey, true);
     show();
   }
-  function go(d) { if (!T) return; const n = T.i + d; if (n < 0) return; if (n >= T.steps.length) { close(); return } T.i = n; show() }
+  function go(d) { if (!T) return; const n = T.i + d; if (n < 0) return; if (n >= T.steps.length) { const L = T.steps[T.i]; close(); if (L && L.next && window.HG_NEXT) HG_NEXT.show(L); return } T.i = n; show() }
   function show() {
     if (!T) return; clearTimeout(T.timer);
     const st = T.steps[T.i], { tip, hand } = T.els, last = T.i === T.steps.length - 1;
@@ -230,7 +236,7 @@
     tip.innerHTML = `<div class="ht-tn">${T.i + 1} / ${T.steps.length}${T.auto ? ' · ▶ 시연' : ''}</div><b class="ht-tt">${st.t}</b><p class="ht-ts">${st.s}</p>
       <div class="ht-tb"><button type="button" class="ht-prev btn ghost mini" ${T.i ? '' : 'disabled'}>◀ 이전</button>
       ${T.auto ? '<button type="button" class="ht-pause btn ghost mini">⏸ 멈추기</button>' : ''}
-      <button type="button" class="ht-next btn primary mini">${last ? '다 봤어요 ✓' : '다음 ▶'}</button>
+      <button type="button" class="ht-next btn primary mini">${last ? (st.next ? '알겠어요 ✓' : '다 봤어요 ✓') : '다음 ▶'}</button>
       <button type="button" class="ht-stop" aria-label="그만 보기">✕</button></div>`;
     q('.ht-prev', tip).onclick = () => go(-1);
     q('.ht-next', tip).onclick = () => go(1);
@@ -252,7 +258,7 @@
     const top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad), w = Math.min(vw - 8, r.width + pad * 2), h = Math.min(vh - 8, r.bottom + pad - top);
     Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: Math.min(w, vw - left - 4) + 'px', height: Math.max(h, 20) + 'px' });
     const tw = Math.min(360, vw - 24), th = tip.offsetHeight || 160;
-    let ty = top + h + 12; if (ty + th > vh - 8) ty = top - th - 12; if (ty < 8) ty = Math.max(8, vh - th - 12);
+    let ty = top + h + 12; if (ty + th > vh - 8) ty = top - th - 12; if (ty < 8) ty = Math.max(8, vh - th - 12); ty = Math.min(Math.max(8, ty), Math.max(8, vh - th - 8));
     const tx = Math.min(Math.max(12, r.left + r.width / 2 - tw / 2), vw - tw - 12);
     Object.assign(tip.style, { width: tw + 'px', top: ty + 'px', left: tx + 'px' });
     const hx = Math.min(Math.max(8, r.left + Math.min(r.width / 2, 120)), vw - 40), hy = Math.min(Math.max(8, r.top + Math.min(r.height / 2, 60)), vh - 40);
