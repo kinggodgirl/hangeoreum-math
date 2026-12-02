@@ -82,3 +82,4 @@
 .hw-quick{background:#fffaf0;border:2px solid #e08a1e;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px;line-height:1.7}
 .hw-quick ol{margin:6px 0;padding-left:22px}
 .hw-quick p{margin:6px 0 0}
+.hw-btag{display:inline-block;font-size:.8rem;font-weight:700;background:#eef0f6;border-radius:999px;padding:1px 8px;margin-left:2px;white-space:nowrap}

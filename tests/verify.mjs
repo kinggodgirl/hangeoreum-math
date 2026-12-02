@@ -836,6 +836,7 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
     if(W.some(x=>!x.t||!x.s||!x.go||typeof x.done!=='boolean'))E.push('단계 모양');
     if(W[W.length-1].k!=='lesson'||W[W.length-2].k!=='goal')E.push('순서 '+W.map(x=>x.k));
     ['','home','unit-graph','coord','coord-steps','coord-practice','calc','calc-add','drill','review','me','login','boss','dailyrev','baseball'].forEach(h=>{try{HG_NEXT.get(h)}catch(e){E.push('get '+h+': '+e.message)}});
+    const GT=HG_NEXT._goalTxt||{};['calc','base','up'].forEach(k=>{if(!GT[k]||!GT[k].home||!GT[k].plan)E.push('나의 길 설명 '+k)});
     return JSON.stringify(E)})()`, sandbox));
   if (!/HG_NEXT\.get\(h\)/.test(tour) || !tour.includes("next: 1")) e50.push('둘러보기 끝에 다음 할 일이 없어요');
   if (e50.length) errors.push(`[T50] 처음 온 학생 길 안내: ${e50.join(', ')}`);
