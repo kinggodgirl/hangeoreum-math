@@ -88,6 +88,30 @@ function owlArcScene(k){
   }
   return svgB(W,H+(k===6?10:0),s,'원과 부채꼴 그림극');
 }
+/* [T64] 장면 ② 직접 해 보기: 현의 뜻(약속)은 먼저 → 점 P를 끌어 가장 긴 현을 스스로 찾고 → '지름' 이름 붙이기 */
+function playLongChord(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML=owlArcScene(2);return{}}
+  const C=OW_C,R=OW_R,B=pol(C,R,OW_B),RC=4,OPP=OW_B+180;/* 반지름 4 cm로 길이 읽기 */
+  const F=O.plFrame(slot,svgB(320,258,`<rect width="320" height="258" fill="#fff" fill-opacity="0"/><circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#9aa3b5" stroke-width="2"/><g class="opl-best"></g><g class="opl-ch"></g>`+dot(B,4.5)+tx(pol(C,R+16,OW_B),'B')+dot(C,4)+tx([C[0]-12,C[1]+16],'O',{size:16}),'점 P를 끌어서 현의 길이를 바꿔 보세요'));
+  const g=F.svg.querySelector('.opl-ch'),gb=F.svg.querySelector('.opl-best');
+  let a=OW_A,b=0,moved=false,best=0,bestA=null;
+  const len=x=>2*RC*Math.abs(Math.sin((x-OW_B)*Math.PI/360)),c1=x=>(Math.round(x*10)/10).toFixed(1);
+  const isD=()=>Math.abs(((a-OPP)%360+540)%360-180)<1;
+  const draw=()=>{const P=pol(C,R,a),d=isD()&&b>=3;
+    gb.innerHTML=b===2&&bestA!=null&&bestA!==a?ln(B,pol(C,R,bestA),'#c3cad8',3,'5 5'):'';
+    g.innerHTML=(b>=1?ln(B,P,d?BL:HL,6):'')+`<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="${b===2||b>=3?10:5}" fill="${RD}"/>`+tx(pol(C,R+16,a),'P',{col:RD})+(d?tx([C[0]+(P[0]<C[0]?-6:6),C[1]-16],'지름',{sans:true,col:BL,size:14}):'');
+    F.read.innerHTML=b===0?'':`현 BP의 길이 약 <b class="opl-big">${c1(len(a))} cm</b>`+(b===2&&best?` · 지금까지 가장 긴 현 약 ${c1(best)} cm`:'')+' <small style="color:#5b6478">(반지름 4 cm)</small>'};
+  const live=()=>b>=2;
+  const judge=()=>{if(!moved)return;moved=false;const L=len(a);if(L>best+1e-9){best=L;bestA=a}
+    if(b!==2||ctl.isDone('long'))return;
+    if(Math.abs(((a-OPP)%360+540)%360-180)<=10){a=OPP;ctl.log('long',true);ctl.done('long');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`약 ${c1(len(a))} cm, 반지름의 2배예요! 이때 현 BP가 어디를 지나는지 보세요. <b>원의 중심 O</b>를 지나요.`);draw();return}
+    ctl.log('long',false,'short');
+    F.msg.innerHTML=O.PL_MSG('bad',`💡 약 ${c1(L)} cm예요. 더 길게 만들 수 있을까요? 점 P를 B에서 <b>더 멀리</b> 옮겨 봐요.`)};
+  O.plPointer(F.svg,live,p=>{let x=Math.round(O.angOf(C,p)/5)*5%360;if(Math.abs(((x-OW_B)%360+540)%360-180)>=178)return;if(x!==a){a=x;moved=true;draw()}},judge);
+  return{beat(nb){b=nb;if(b<=1||(b===2&&!ctl.isDone('long')))a=OW_A;if(b===3&&!isD())a=OPP;
+    O.plTouch(F.svg,live());O.plSetGoal(F,b===2&&!ctl.isDone('long')?'🎯 점 P를 끌어서 <b>가장 긴 현</b>을 만들어 보세요':'');
+    if(b<2)F.msg.innerHTML='';draw()}};
+}
 /* [T21] 3차시 sector 부엉 쌤 그림극 그림 */
 function owlSecScene(k){
   if(k===1){/* 원의 둘레 = 지름 × π, 둘레를 펴 보기 */
@@ -260,11 +284,11 @@ if(typeof HG_TRACKS==='object'){
         'A에서 원을 따라 B까지 가 보세요. 원 위의 두 점 사이에 있는 원의 일부분을 <b>호 AB</b>라고 해요.',
         '호 AB는 기호로 <span class="arc-sym">AB</span>와 같이 나타내요. AB 위에 굽은 선을 그려요.',
         {say:'반대쪽으로 돌아가는 긴 호도 있어요. 보통 <span class="arc-sym">AB</span>는 <span class="kw">짧은 쪽 호</span>이고, 긴 쪽은 그 위에 점 C를 잡아 <span class="arc-sym">ACB</span>로 나타내요.',exp:'happy'}]},
-      {lv:1,cap:'장면 ② 곧게 이으면 현',svg:()=>owlArcScene(2),beats:[
-        '이번에는 두 점 A, B를 원을 따라가지 않고 <span class="kw">곧게</span> 이어 볼게요.',
-        '원 위의 두 점을 이은 선분을 <b>현</b>이라고 해요. 이 선분은 <b>현 AB</b>예요. 굽은 선은 호, 곧은 선분은 현!',
-        '점 B에서 원 위의 여러 점까지 현을 그어 보면 길이가 모두 달라요.',
-        {say:'그중에서 <span class="num">원의 중심 O</span>를 지나는 현이 <b>지름</b>이에요. 지름은 가장 긴 현이에요.',exp:'happy'}]},
+      {lv:1,cap:'장면 ② 곧게 이으면 현',svg:()=>owlArcScene(2),play:playLongChord,beats:[
+        '이번에는 원 위의 두 점을 원을 따라가지 않고 <span class="kw">곧게</span> 이어 볼게요. 점 B와 점 P예요.',
+        '원 위의 두 점을 이은 선분을 <b>현</b>이라고 해요. 이 선분은 <b>현 BP</b>예요. 굽은 선은 호, 곧은 선분은 현!',
+        {say:'점 P를 끌어서 현의 길이를 바꿔 보세요. 🎯 가장 긴 현은 어떻게 그어질까요?',task:'long'},
+        {say:'가장 긴 현은 <span class="num">원의 중심 O</span>를 지나요. 중심 O를 지나는 현을 <b>지름</b>이라고 해요. 지름은 가장 긴 현이고, 반지름의 2배예요.',exp:'happy'}]},
       {lv:1,cap:'장면 ③ 부채꼴과 중심각',svg:()=>owlArcScene(3),beats:[
         '이번에는 원의 중심 O에서 시작해 볼게요.',
         'O에서 A, B까지 두 <b>반지름</b> OA, OB를 그어요.',
