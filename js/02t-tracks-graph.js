@@ -190,6 +190,97 @@ function playQuad(slot,ctl){
   }};
 }
 
+
+/* ── [T54] 2차시 graph 부엉 쌤 조작 그림 ──
+   선생님 기준(T52): 정해진 약속(가로 = 시간, 세로 = 거리)은 뜻 먼저, 스스로 알아낼 수 있는 것(선 모양 ↔ 움직임)은 조작 먼저 → 이름 붙이기. */
+const plSlide=(svg,on,toT,move,end)=>plPointer(svg,on,p=>toT(p.x),move,end||(()=>{}));
+/* 걷기 그래프: 0→3분 300 m, 3→5분 그대로, 5→8분 집으로 */
+const WK={W:310,H:268,x0:46,x1:286,y0:234,y1:112,T:8,D:300,road:40};
+const wkX=t=>f1(WK.x0+t/WK.T*(WK.x1-WK.x0)),wkY=d=>f1(WK.y0-d/WK.D*(WK.y0-WK.y1));
+const wkD=t=>t<=3?t*100:t<=5?300:Math.max(0,300-(t-5)*100);
+const WK_SEG=t=>t<3?'away':t<5?'rest':'back';
+function wkBase(){
+  const {x0,x1,y0,y1,road}=WK;let s=`<rect width="${WK.W}" height="${WK.H}" fill="#fff" fill-opacity="0"/>`;
+  s+=`<line x1="${x0}" y1="${road}" x2="${x1}" y2="${road}" stroke="#c9d3e3" stroke-width="7" stroke-linecap="round"/>`+
+    `<text x="${x0-26}" y="${road+6}" font-size="18">🏠</text><text x="${x1}" y="${road+20}" text-anchor="middle" font-size="10" font-family="${SF}" fill="${GY}">300 m</text><text x="${x0}" y="${road+20}" text-anchor="middle" font-size="10" font-family="${SF}" fill="${GY}">0 m</text>`;
+  for(let d=100;d<=300;d+=100)s+=`<line x1="${x0}" y1="${wkY(d)}" x2="${x1}" y2="${wkY(d)}" stroke="#e3e8f1" stroke-width="0.9"/><text x="${x0-6}" y="${wkY(d)+4}" text-anchor="end" font-size="10.5" fill="${INK}">${d}</text>`;
+  for(let t=1;t<=8;t++)s+=`<line x1="${wkX(t)}" y1="${y0}" x2="${wkX(t)}" y2="${y1}" stroke="#eef1f6" stroke-width="0.8"/><text x="${wkX(t)}" y="${y0+14}" text-anchor="middle" font-size="10.5" fill="${INK}">${t}</text>`;
+  s+=`<line x1="${x0}" y1="${y0}" x2="${x1+8}" y2="${y0}" stroke="${INK}" stroke-width="1.8"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1-14}" stroke="${INK}" stroke-width="1.8"/>`+
+    `<text x="${x1+6}" y="${y0+28}" text-anchor="end" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">시간(분)</text><text x="${x0+4}" y="${y1-18}" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">집에서 떨어진 거리(m)</text>`;
+  s+=`<g data-b="0"><polyline class="dr" points="${wkX(0)},${wkY(0)} ${wkX(3)},${wkY(300)} ${wkX(5)},${wkY(300)} ${wkX(8)},${wkY(0)}" fill="none" stroke="${BL}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  return s;
+}
+function wkStatic(){return gB(WK.W,WK.H,wkBase().replace(/ data-b="\d"/g,''),'시간과 거리 그래프')}
+function playWalk(slot,ctl){
+  const segLab=`<g data-b="2"><polyline points="${wkX(0)},${wkY(0)} ${wkX(3)},${wkY(300)}" fill="none" stroke="${HL}" stroke-width="4" class="dr"/><polyline points="${wkX(3)},${wkY(300)} ${wkX(5)},${wkY(300)}" fill="none" stroke="${OK}" stroke-width="4" class="dr"/><polyline points="${wkX(5)},${wkY(300)} ${wkX(8)},${wkY(0)}" fill="none" stroke="${RD}" stroke-width="4" class="dr"/>`+
+    `<text x="${wkX(1.9)}" y="${wkY(120)}" font-size="11.5" font-family="${SF}" font-weight="700" fill="${HL}">↗ 멀어짐</text><text x="${wkX(4)}" y="${wkY(300)-15}" text-anchor="middle" font-size="11.5" font-family="${SF}" font-weight="700" fill="${OK}">→ 멈춤</text><text x="${wkX(6.9)}" y="${wkY(170)}" font-size="11.5" font-family="${SF}" font-weight="700" fill="${RD}">↘ 돌아옴</text></g>`;
+  const F=plFrame(slot,gB(WK.W,WK.H,wkBase()+segLab+`<g class="opl-kid"><text text-anchor="middle" font-size="20" y="-6">🚶</text></g><line class="opl-vl" stroke="${GY}" stroke-width="1.2" stroke-dasharray="4 3"/><g class="opl-pt"><circle r="7.5" fill="${RD}"/></g>`,'그래프 위 점을 끌어 시간을 움직여 보세요'));
+  const kid=F.svg.querySelector('.opl-kid'),pt=F.svg.querySelector('.opl-pt'),vl=F.svg.querySelector('.opl-vl');
+  let b=0,t=0;const seen=new Set();const ASK=[['rest','쉬고 있던'],['away','집에서 멀어지던'],['back','집으로 돌아오던']];let ai=0;
+  const SEGNM={away:'0~3분',rest:'3~5분',back:'5~8분'},WHY={away:'이 구간은 거리가 늘고 있어요. 집에서 멀어지는 중이에요.',rest:'이 구간은 거리가 그대로예요. 멈춰 있는 중이에요.',back:'이 구간은 거리가 줄고 있어요. 집으로 돌아오는 중이에요.'};
+  const live=()=>b===1||b===3;
+  const show=()=>{const d=wkD(t);pt.setAttribute('transform',`translate(${wkX(t)},${wkY(d)})`);vl.setAttribute('x1',wkX(t));vl.setAttribute('x2',wkX(t));vl.setAttribute('y1',WK.y0);vl.setAttribute('y2',wkY(d));
+    kid.setAttribute('transform',`translate(${f1(WK.x0+d/WK.D*(WK.x1-WK.x0))},${WK.road})`);
+    F.read.innerHTML=`<b class="opl-big">${f1(t)}분</b> → 집에서 <b class="opl-big">${Math.round(d)} m</b>`;
+    if(b===1&&!ctl.isDone('walk')){seen.add(WK_SEG(t));if(t>=7.5)seen.add('end');
+      F.msg.innerHTML=`<div class="opl-list">위의 아이를 잘 봐요 · 끝까지(8분) 가 보세요 ${seen.has('end')?'✓':''}</div>`;
+      if(seen.has('away')&&seen.has('rest')&&seen.has('end')){ctl.log('walk',true);ctl.done('walk');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','아이가 걸어가다 멈추고, 다시 집으로 돌아왔어요. 그래프 선 모양은 어떻게 달랐나요?')}}};
+  const toT=x=>Math.max(0,Math.min(WK.T,Math.round((x-WK.x0)/(WK.x1-WK.x0)*WK.T*2)/2));
+  const judge=()=>{
+    if(b!==3||ctl.isDone('seg'))return;
+    if(t===3||t===5){F.msg.innerHTML=PL_MSG('bad','💡 꺾인 점 말고 선 위를 눌러 봐요.');return}
+    const want=ASK[ai][0],got=WK_SEG(t===WK.T?7.9:t);
+    if(got===want){ctl.log('seg',true);ctl.done('seg');F.msg.innerHTML=PL_MSG('ok',`맞아요! ${SEGNM[want]}이에요. ${WHY[want]}`);plSetGoal(F,'');return}
+    ctl.log('seg',false,got);ai=(ai+1)%ASK.length;
+    F.msg.innerHTML=PL_MSG('bad',`💡 ${SEGNM[got]}을 골랐어요. ${WHY[got]} 이번엔 다른 구간을 찾아봐요.`);plSetGoal(F,`🎯 아이가 <b>${ASK[ai][1]}</b> 때를 그래프에서 눌러 보세요`);
+  };
+  plSlide(F.svg,live,toT,nt=>{t=nt;show()},judge);
+  return{beat(nb){b=nb;plTouch(F.svg,live());
+    if(b===0){t=0}
+    if(b===2){t=4}
+    plSetGoal(F,b===1&&!ctl.isDone('walk')?'🎯 그래프 위 빨간 점을 끌어 <b>시간을 움직여</b> 보세요':b===3&&!ctl.isDone('seg')?`🎯 아이가 <b>${ASK[ai][1]}</b> 때를 그래프에서 눌러 보세요`:'');
+    if(b!==1&&b!==3)F.msg.innerHTML='';
+    show();}};
+}
+
+/* 물병: 물을 일정하게 넣을 때 시간 ↔ 물 높이. 병 A = 폭 일정, 병 B = 아래 넓고 위 좁음 (단면 넓이 4 → 1) */
+const BT={W:320,H:236,bx:62,by:196,u:40,gx0:150,gx1:300,gy0:196,gy1:56,T:10,Hm:4};
+const btH=(k,t)=>k==='A'?t*0.4:t<8?t/4:Math.min(4,2+(t-8));
+const btShape=k=>k==='A'?[[0,4,Math.sqrt(2.5)]]:[[0,2,2],[2,4,1]];
+const gtX=t=>f1(BT.gx0+t/BT.T*(BT.gx1-BT.gx0)),gtY=h=>f1(BT.gy0-h/BT.Hm*(BT.gy0-BT.gy1));
+function btBottle(k,h){
+  const {bx,by,u}=BT;let s='',w='';
+  btShape(k).forEach(([a,c,wd])=>{const x=bx-wd*u/2,y=by-c*u,hh=(c-a)*u;
+    const lv=Math.max(a,Math.min(c,h));if(lv>a)w+=`<rect x="${f1(x)}" y="${f1(by-lv*u)}" width="${f1(wd*u)}" height="${f1((lv-a)*u)}" fill="#8fc1ec"/>`;
+    s+=`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(wd*u)}" height="${f1(hh)}" fill="none" stroke="${INK}" stroke-width="2"/>`});
+  return w+s;
+}
+function btGraphPts(k,t){const pts=[];for(let i=0;i<=40;i++){const tt=t*i/40;pts.push(`${gtX(tt)},${gtY(btH(k,tt))}`)}return pts.join(' ')}
+function btAxes(){const {gx0,gx1,gy0,gy1}=BT;let s='';
+  for(let h=1;h<=4;h++)s+=`<line x1="${gx0}" y1="${gtY(h)}" x2="${gx1}" y2="${gtY(h)}" stroke="#e3e8f1" stroke-width="0.9"/>`;
+  return s+`<line x1="${gx0}" y1="${gy0}" x2="${gx1+8}" y2="${gy0}" stroke="${INK}" stroke-width="1.8"/><line x1="${gx0}" y1="${gy0}" x2="${gx0}" y2="${gy1-12}" stroke="${INK}" stroke-width="1.8"/>`+
+    `<text x="${gx1+6}" y="${gy0+16}" text-anchor="end" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">시간</text><text x="${gx0+4}" y="${gy1-16}" font-size="11" font-family="${SF}" font-weight="700" fill="${INK}">물의 높이</text>`;}
+function btStatic(){return gB(BT.W,BT.H,btBottle('B',3)+btAxes()+`<polyline points="${btGraphPts('B',9)}" fill="none" stroke="${BL}" stroke-width="3"/>`,'물병과 물 높이 그래프')}
+function playBottle(slot,ctl){
+  const F=plFrame(slot,gB(BT.W,BT.H,`<rect width="${BT.W}" height="${BT.H}" fill="#fff" fill-opacity="0"/><g class="opl-bt"></g>${btAxes()}<polyline class="opl-ga" fill="none" stroke="${GY}" stroke-width="2.4" stroke-dasharray="5 4"/><polyline class="opl-g" fill="none" stroke="${BL}" stroke-width="3.2" stroke-linejoin="round"/><g class="opl-pt"><circle r="6.5" fill="${RD}"/></g><text class="opl-bn" x="${BT.bx}" y="${BT.by+24}" text-anchor="middle" font-size="12" font-family="${SF}" font-weight="700" fill="${INK}"></text>`,'시간을 움직여 물을 채워 보세요'));
+  const bt=F.svg.querySelector('.opl-bt'),g=F.svg.querySelector('.opl-g'),ga=F.svg.querySelector('.opl-ga'),pt=F.svg.querySelector('.opl-pt'),bn=F.svg.querySelector('.opl-bn');
+  let b=0,t=0,k='A';
+  const live=()=>b===1||b===2;
+  const show=()=>{const h=btH(k,t);bt.innerHTML=btBottle(k,h);g.setAttribute('points',btGraphPts(k,t));pt.setAttribute('transform',`translate(${gtX(t)},${gtY(h)})`);
+    ga.setAttribute('points',k==='B'&&b>=2?btGraphPts('A',BT.T):'');bn.textContent=k==='A'?'병 ①':'병 ②';
+    F.read.innerHTML=`${k==='A'?'병 ①':'병 ②'} · 물 높이 <b class="opl-big">${f1(h*5)} cm</b>`;
+    const key=k==='A'?'fillA':'fillB';
+    if(b===(k==='A'?1:2)&&!ctl.isDone(key)&&t>=BT.T){ctl.log(key,true);ctl.done(key);plSetGoal(F,'');
+      F.msg.innerHTML=PL_MSG('ok',k==='A'?'병이 꽉 찼어요! 물 높이가 늘 같은 빠르기로 올라갔지요?':'꽉 찼어요! 처음엔 천천히, 좁은 곳에서는 빠르게 올라갔지요? 회색 점선(병 ①)과 비교해 봐요.')}};
+  plSlide(F.svg,live,x=>Math.max(0,Math.min(BT.T,Math.round((x-BT.gx0)/(BT.gx1-BT.gx0)*BT.T*2)/2)),nt=>{t=nt;show()});
+  return{beat(nb){b=nb;plTouch(F.svg,live());
+    const nk=b>=2?'B':'A';if(nk!==k||b===0){k=nk;t=b>=3?BT.T:0}
+    if(b>=3)t=BT.T;
+    plSetGoal(F,b===1&&!ctl.isDone('fillA')?'🎯 빨간 점을 오른쪽으로 끌어 <b>물을 채워</b> 보세요':b===2&&!ctl.isDone('fillB')?'🎯 병 ②도 물을 끝까지 채워 보세요':'');
+    if(b===0||b>=3)F.msg.innerHTML='';
+    show();}};
+}
+
 if(typeof HG_TRACKS!=='object')return;
 
 /* ── 1차시 coord ── */
@@ -291,12 +382,30 @@ HG_TRACKS.register('coord',{
 /* ── 2차시 graph ── */
 HG_TRACKS.register('graph',{
   kind:'proc',
+  /* [T54] 조작 그림: 약속(가로·세로의 뜻)은 먼저 알려 주고, 선 모양 ↔ 움직임은 직접 움직여 본 뒤 이름 붙이기 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 그래프의 방향이 말해 주는 것',say:'오른쪽 위로 올라가면 <span class="kw">증가</span>, <span class="kw">가로로 평평(수평)</span>하면 <b>멈춤(변화 없음)</b>, 오른쪽 아래로 내려가면 <span class="warn">감소</span>예요!',svg:owlWalkGraph},
-    {lv:2,cap:'장면 ② 용기 모양과 물 높이',say:'물을 일정하게 넣을 때, 병 폭이 <span class="kw">좁은 곳</span>은 높이가 쑥쑥 빠르게 올라가고, <span class="kw">넓은 곳</span>은 천천히 올라가요!',svg:owlWalkGraph,
-      ask:{q:'두 사람의 시간-거리 그래프가 한 점에서 만났을 때 그 점(교점)의 뜻은?',choices:['같은 시각에 같은 위치에 있음','둘 다 정지해 있음','속력이 0이 됨'],ans:'같은 시각에 같은 위치에 있음',hint:'만난 점에서는 시각(x)과 거리(y)가 둘 다 똑같아요!',ok:'맞아요! 두 그래프가 만나는 점은 추월하거나 마주친 순간이에요.'}}
+    {lv:1,cap:'장면 ① 그래프로 움직임 읽기',svg:wkStatic,play:playWalk,beats:[
+      {say:'이 그래프의 가로는 <span class="kw">시간</span>, 세로는 <span class="kw">집에서 떨어진 거리</span>예요. 그래프 위 점 하나는 "그 시각에 집에서 얼마나 떨어져 있었나"를 알려 줘요.'},
+      {say:'빨간 점을 끌어 시간을 움직여 보세요. 위의 아이가 어떻게 움직이나요?',task:'walk'},
+      {say:'선이 <span class="kw">오른쪽 위로</span> 가면 집에서 멀어지고(증가), <b>수평</b>이면 멈춰 있고, <span class="warn">오른쪽 아래로</span> 가면 돌아와요(감소).'},
+      {say:'이제 그래프만 보고 찾아봐요. 🎯 구간을 그래프에서 눌러 보세요.',task:'seg',exp:'happy'}],
+      ask:{key:'stopQ',q:'자전거를 타고 가다가 2분 동안 멈췄어요. 멈춘 2분 동안 시간-거리 그래프는 어떤 모양일까요?',choices:['오른쪽 위로 올라가는 선','수평인 선','오른쪽 아래로 내려가는 선','세로로 곧게 선 선'],ans:'수평인 선',
+        hint:'멈춰 있으면 시간은 흐르지만 거리는 그대로예요.',
+        hints:{'오른쪽 위로 올라가는 선':'올라가는 선은 거리가 늘 때예요. 멈춰 있으면 거리가 늘지 않아요.','오른쪽 아래로 내려가는 선':'내려가는 선은 집으로 돌아올 때예요. 멈추면 거리가 그대로예요.','세로로 곧게 선 선':'세로선은 시간이 안 흐르는데 거리만 바뀐다는 뜻이라 일어날 수 없어요. 2분 동안 시간은 흘러요.'},
+        errs:{'오른쪽 위로 올라가는 선':'up','오른쪽 아래로 내려가는 선':'down','세로로 곧게 선 선':'vert'},
+        ok:'맞아요! 시간은 흐르는데 거리는 그대로라서 수평인 선이에요.'}},
+    {lv:2,cap:'장면 ② 물병 모양과 물 높이',svg:btStatic,play:playBottle,beats:[
+      {say:'물병에 물을 <b>일정하게</b> 넣어요. 그래프의 가로는 <span class="kw">시간</span>, 세로는 <span class="kw">물의 높이</span>예요.'},
+      {say:'병 ①은 아래부터 위까지 폭이 같아요. 점을 끌어 물을 채워 보세요.',task:'fillA'},
+      {say:'병 ②는 아래가 넓고 위가 좁아요. 다시 채워 보세요. 무엇이 다른가요?',task:'fillB'},
+      {say:'<span class="kw">넓은 곳</span>은 천천히(완만하게), <span class="kw">좁은 곳</span>은 빠르게(가파르게) 올라가요. 폭이 같으면 곧은 직선이에요.',exp:'happy'}],
+      ask:{key:'bottleQ',q:'아래가 좁고 위로 갈수록 넓어지는 병에 물을 일정하게 넣으면 물 높이는 어떻게 올라갈까요?',choices:['처음엔 빠르게, 점점 느리게','처음엔 느리게, 점점 빠르게','늘 같은 빠르기로','올라가다가 멈춰요'],ans:'처음엔 빠르게, 점점 느리게',
+        hint:'좁은 곳에서는 빠르게, 넓은 곳에서는 천천히 올라가요.',
+        hints:{'처음엔 느리게, 점점 빠르게':'거꾸로 생각했어요. 처음(아래)이 좁으니 물 높이가 빠르게 올라가요.','늘 같은 빠르기로':'늘 같은 빠르기는 병 ①처럼 폭이 같을 때예요. 이 병은 폭이 바뀌어요.','올라가다가 멈춰요':'물을 계속 넣으니 높이는 멈추지 않아요. 빠르기만 바뀌어요.'},
+        errs:{'처음엔 느리게, 점점 빠르게':'rev','늘 같은 빠르기로':'same','올라가다가 멈춰요':'stop'},
+        ok:'맞아요! 아래(좁은 곳)는 빠르게, 위(넓은 곳)로 갈수록 천천히 올라가요.'}}
   ],
-  owlSummary:['오른쪽 위(증가) · 수평(변화 없음/휴식) · 오른쪽 아래(감소)','병 폭이 좁을수록 물 높이는 가파르게(빠르게) 올라감','두 그래프 교점 = 같은 시각에 위치·높이가 같은 순간'],
+  owlSummary:['가로 = 시간, 세로 = 양 · 그래프 위 점 하나 = 그 시각의 양','오른쪽 위(증가) · 수평(변화 없음/멈춤) · 오른쪽 아래(감소)','물병: 넓은 곳은 완만하게, 좁은 곳은 가파르게, 폭이 같으면 곧은 직선'],
   schemaQs:[
     {id:'gq1',q:'시간-거리 그래프에서 <b>가로로 평평한(수평)</b> 구간은 어떤 상태인가요?',fig:owlWalkGraph,choices:['멈춰서 쉬는 상태','가장 빠르게 달리는 상태'],ans:'멈춰서 쉬는 상태',hint:'시간은 흐르는데 거리가 늘거나 줄지 않았어요.',why:'맞아요! 거리가 변하지 않으면 정지해 있는 상태예요.'},
     {id:'gq2',q:'원기둥 모양 물병에 일정한 속도로 물을 넣으면 높이 그래프는 <b>곡선</b>일까요?',fig:owlWalkGraph,choices:['아니요, 곧은 직선이에요','위로 휘어진 곡선이에요'],ans:'아니요, 곧은 직선이에요',hint:'원기둥은 아래부터 위까지 폭이 똑같아요.',why:'아니에요! 폭이 변하지 않으므로 일정한 기울기의 직선이에요.'},
