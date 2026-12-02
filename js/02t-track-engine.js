@@ -386,7 +386,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     const h=$('.owl-hint',host);if(!h)return;
     const sc=scenes[idx],atEnd=beat>=B[idx].length-1,needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1,needTask=!finished&&needTaskNow();
     h.className='owl-hint'+(finished?' fin':(needAsk||needTask)?' ask':'');
-    h.innerHTML=finished?'✓ 개념을 끝까지 봤어요. 장면 점을 누르면 다시 볼 수 있어요.'
+    h.innerHTML=finished?'✓ 개념을 끝까지 봤어요. 화면을 누르면 다음 활동을 알려 줘요. (장면 점을 누르면 다시 볼 수 있어요.)'
       :needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.'
       :needAsk?'✋ 질문에 답하면 다음으로 넘어가요.'
       :isLast&&atEnd?'👆 화면을 누르면 핵심 정리가 나와요.'
@@ -404,7 +404,7 @@ function mountOwlShow(host,lid,spec,opt={}){
         <div class="owl-stage owl-new"><div class="owl-fig-slot"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}</div>
         <div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div>
       </div>
-      <div id="owlAskHost"></div><div id="owlSumHost"></div>
+      <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
       <div class="owl-ctrl">
         <div><button type="button" class="btn ghost mini" id="owlPrev">◀ 이전</button> <button type="button" class="btn ghost mini" id="owlReplay">↺ 처음부터</button>${typeof canSpeak!=='undefined'&&canSpeak&&typeof speak==='function'?' <button type="button" class="btn ghost mini say" id="owlSay" aria-label="자막 읽어 주기">🔊 듣기</button>':''}</div>
         <span class="owl-pg muted"></span>
@@ -419,12 +419,27 @@ function mountOwlShow(host,lid,spec,opt={}){
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;finished=false;extra=false;enter()}});
     $('#owlPrev',host).onclick=prev;
     $('#owlReplay',host).onclick=()=>{idx=0;beat=0;finished=false;extra=false;enter()};
+    {const gb=$('#owlGoHost',host);if(gb)gb._n=0}
     const sy=$('#owlSay',host);if(sy)sy.onclick=()=>{const bt=B[idx][beat];speak(plain(bt&&bt.say),sy)};
     if(hadFocus&&wrap.focus)try{wrap.focus({preventScroll:true})}catch(e){}
     paint(true);
   };
+  /* [T57] 선생님 요청: 다 본 뒤에도 계속 누르면 다음 활동으로 안내해요. 화면 아래의 다음 단계 버튼(B 안내 카드 · 다음 단계 줄)을
+     찾아 같은 버튼을 부엉 쌤 자리에 띄우고, 원래 버튼도 반짝이게 해요. 버튼이 없으면 유형 익히기로. */
+  const goNudge=()=>{
+    const box=$('#owlGoHost',host);if(!box)return;
+    const vis=e=>!!(e&&(e.offsetParent!==null||e.getClientRects&&e.getClientRects().length));
+    const cand=typeof document==='object'&&document.querySelectorAll?Array.from(document.querySelectorAll('.ct-owl-cta-btn, .next-row a.btn.primary')).filter(e=>!host.contains(e)&&vis(e)):[];
+    const t=cand[0];
+    const href=t?t.getAttribute('href'):`#${lid}-steps`,label=t?plain(t.textContent):'2단계 유형 익히기로 가기 →';
+    box._n=(box._n||0)+1;
+    box.innerHTML=`<div class="owl-go${box._n>1?' again':''}" role="status"><div class="owl-go-t"><b>🎉 부엉 쌤 개념 보기를 다 했어요!</b><br>이제 다음 활동으로 가요.</div><a class="btn primary owl-go-btn" href="${href}">${label}</a></div>`;
+    const g=$('.owl-go',box);if(g&&box._n>1){g.classList.remove('owl-shake');void g.offsetWidth;g.classList.add('owl-shake')}
+    if(t&&t.classList){t.classList.remove('owl-go-pulse');void t.offsetWidth;t.classList.add('owl-go-pulse');setTimeout(()=>t.classList.remove('owl-go-pulse'),2600)}
+    if(g&&g.scrollIntoView)try{g.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+  };
   const next=()=>{
-    if(finished)return;
+    if(finished){goNudge();return}
     const sc=scenes[idx];
     if(needTaskNow()){const a=$('.owl-play',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
     if(beat<B[idx].length-1){beat++;paint(true);return}

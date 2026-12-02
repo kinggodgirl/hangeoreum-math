@@ -399,3 +399,11 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .opl-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px}
 .opl-fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
 .owl-play .opl-abar:empty,.owl-play .opl-tw:empty{display:none}
+
+/* [T57] 부엉 쌤을 다 본 뒤 계속 누르면 다음 활동 안내 */
+.owl-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff8eb;border:2px solid #e08a1e}
+.owl-go-t{font-size:14.5px;line-height:1.5}
+.owl-go-btn{animation:owlGoGlow 1.4s ease-in-out 3}
+.owl-go-pulse{animation:owlGoGlow 0.8s ease-in-out 3;position:relative;z-index:1}
+@keyframes owlGoGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,0)}50%{box-shadow:0 0 0 7px rgba(224,138,30,.38)}}
+@media (prefers-reduced-motion: reduce){.owl-go-btn,.owl-go-pulse{animation:none}}
