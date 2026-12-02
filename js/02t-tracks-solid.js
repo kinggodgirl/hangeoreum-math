@@ -896,6 +896,72 @@ function playPyrN(slot,ctl){
   return{beat(nb){b=nb;O.plSetGoal(F,b===1&&!ctl.isDone('kinds')?'🎯 아래 버튼으로 밑면을 <b>세 가지</b>로 바꿔 보세요':'');if(b===0)F.msg.innerHTML='';draw()}};
 }
 
+/* [T73] volume 장면 ③ 원판(밑넓이 9π, 두께 1 cm)을 쌓아 원기둥 만들기 → 🎯 부피 → 구멍 뚫기(도넛 밑넓이 × 높이) */
+function playDisc(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const cx=160,by=206,RX=66,RY=18,IX=22,IY=6,LH=24;
+  const F=O.plFrame(slot,svgB(320,240,`<rect width="320" height="240" fill="#fff" fill-opacity="0"/><g class="opl-dk"></g>`,'원판을 쌓아 원기둥 만들기'));
+  const g=F.svg.querySelector('.opl-dk'),bar=oplBar(slot);
+  let h=1,b=0,goal=4,hole=false;const seen=new Set([1]),POOL=[3,4,5];
+  const draw=()=>{let s='';const top=by-h*LH;
+    s+=`<path d="M${cx-RX} ${top} L${cx-RX} ${by} A ${RX} ${RY} 0 0 0 ${cx+RX} ${by} L${cx+RX} ${top}" fill="${BLs}" stroke="${INK}" stroke-width="2"/>`;
+    for(let i=1;i<h;i++)s+=`<path d="M${cx-RX} ${by-i*LH} A ${RX} ${RY} 0 0 0 ${cx+RX} ${by-i*LH}" fill="none" stroke="${BL}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    s+=`<ellipse cx="${cx}" cy="${top}" rx="${RX}" ry="${RY}" fill="${b>=1&&b<3?'#fff3e0':'#dfe8f6'}" stroke="${b>=1&&b<3?HL:INK}" stroke-width="2"/>`;
+    if(hole)s+=`<ellipse cx="${cx}" cy="${top}" rx="${IX}" ry="${IY}" fill="#fff" stroke="${INK}" stroke-width="1.8"/><path d="M${cx-IX} ${top} L${cx-IX} ${r1(top+Math.min(h*LH,40))}" stroke="${GY}" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M${cx+IX} ${top} L${cx+IX} ${r1(top+Math.min(h*LH,40))}" stroke="${GY}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    s+=`<line x1="${cx}" y1="${top}" x2="${cx+RX}" y2="${top}" stroke="${INK}" stroke-width="1.2"/>`+tx(cx+RX/2,top-6,'3 cm',INK,11,true)+tx(cx+RX+26,r1((top+by)/2+4),h+' cm',BL,12,true);
+    g.innerHTML=s;
+    bar.innerHTML=(b>=1?oplBtn('up','▲ 한 장 더')+oplBtn('dn','▼ 한 장 빼기'):'')+(b>=4?oplBtn('hole',hole?'구멍 메우기':'🕳 구멍 뚫기',hole):'');
+    const base=hole?8:9;
+    F.read.innerHTML=b===0?'원판 1장: 밑넓이 3 × 3 × π = <b class="opl-big">9π cm²</b>, 두께 1 cm → 부피 9π cm³':
+      hole?`밑넓이 (9π − π) = <b class="opl-big">8π</b> × 높이 ${h} = <b class="opl-big">${8*h}π cm³</b>`:`원판 <b class="opl-big">${h}장</b> → 부피 9π × ${h} = <b class="opl-big">${9*h}π cm³</b>`+(b>=3?' = (밑넓이) × (높이)':'');
+    void base};
+  bar.addEventListener('pointerdown',e=>e.stopPropagation());
+  bar.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;e.stopPropagation();const kk=t.dataset.k;
+    if(kk==='hole'){hole=!hole;draw();if(hole&&b===4&&!ctl.isDone('hole')){ctl.log('hole',true);ctl.done('hole');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok','구멍만큼 밑넓이가 줄었어요. <b>도넛 밑넓이 × 높이</b>!')}return}
+    h=Math.max(1,Math.min(6,h+(kk==='up'?1:-1)));draw();
+    if(b===1&&!ctl.isDone('free')){seen.add(h);if(seen.size>=3){ctl.log('free',true);ctl.done('free');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok','한 장 쌓을 때마다 <b>9π씩</b> 늘었지요?')}}
+    if(b===2&&!ctl.isDone('vol')){if(h===goal){ctl.log('vol',true);ctl.done('vol');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok',`맞아요! ${goal*9}π ÷ 9π = ${goal}, 높이 <b>${goal} cm</b>예요.`)}
+      else if(h>goal){ctl.log('vol',false,'over');F.msg.innerHTML=O.PL_MSG('bad',`💡 지금 ${9*h}π라 너무 많아요. 한 장에 9π씩이니 몇 장이면 될까요?`)}else F.msg.innerHTML=''}});
+  return{beat(nb){b=nb;if(b===0){h=1;hole=false}if(b===2&&!ctl.isDone('vol')){h=1;goal=POOL[Math.floor(Math.random()*POOL.length)]}if(b===3)hole=false;
+    O.plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 ▲ ▼ 버튼으로 원판을 쌓았다 뺐다 해 보세요':b===2&&!ctl.isDone('vol')?`🎯 부피가 <b>${goal*9}π cm³</b>가 되게 쌓아 보세요`:b===4&&!ctl.isDone('hole')?'🎯 🕳 버튼으로 가운데에 반지름 1 cm 구멍을 뚫어 보세요':'');
+    if(b===0||b===3)F.msg.innerHTML='';draw()}};
+}
+
+/* [T73] cone 장면 ② 부피에 쓰는 높이 고르기(모선 ✕) → 원뿔을 평행하게 잘라 뿔대 = 큰 원뿔 − 작은 원뿔 */
+function playFrust(slot,ctl){
+  const O=window.HG_OPL;if(!O){slot.innerHTML='';return{}}
+  const k=18,R=6,H=8,ax=130,ay=34,by=ay+H*k;
+  const F=O.plFrame(slot,svgB(320,240,`<rect width="320" height="240" fill="#fff" fill-opacity="0"/><g class="opl-fc"></g>`,'원뿔 높이와 뿔대'));
+  const g=F.svg.querySelector('.opl-fc');let b=0,hs=0,moved=false,picked='';
+  const draw=()=>{let s='';const pick=b===1&&!ctl.isDone('h');
+    const rs=R*hs/H,cy=ay+hs*k;
+    if(hs>0&&b>=3){s+=`<path d="M${ax} ${ay} L${r1(ax-rs*k)} ${r1(cy)} L${r1(ax+rs*k)} ${r1(cy)} Z" fill="#f2f2f2" stroke="${GY}" stroke-width="1.6"/>`;
+      s+=`<path d="M${r1(ax-rs*k)} ${r1(cy)} L${ax-R*k} ${by} A ${R*k} 20 0 0 0 ${ax+R*k} ${by} L${r1(ax+rs*k)} ${r1(cy)} Z" fill="${HLs}" stroke="${HL}" stroke-width="2"/><ellipse cx="${ax}" cy="${r1(cy)}" rx="${r1(rs*k)}" ry="${r1(20*rs/R)}" fill="#fde3c4" stroke="${HL}" stroke-width="1.8"/>`}
+    else s+=`<path d="M${ax} ${ay} L${ax-R*k} ${by} A ${R*k} 20 0 0 0 ${ax+R*k} ${by} Z" fill="${BLs}" stroke="${INK}" stroke-width="2"/>`;
+    s+=`<ellipse cx="${ax}" cy="${by}" rx="${R*k}" ry="20" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="${hs>0&&b>=3?'':'0'}"/>`;
+    const hOn=picked==='h'||b>=2,sOn=picked==='s';
+    s+=`<line x1="${ax}" y1="${ay}" x2="${ax}" y2="${by}" stroke="${hOn?HL:GY}" stroke-width="${pick?8:hOn?3:2}" stroke-dasharray="${hOn?'':'5 4'}" data-seg="h" style="${pick?'cursor:pointer':''}" stroke-opacity="${pick?0.55:1}"/>`;
+    s+=`<line x1="${ax}" y1="${ay}" x2="${ax+R*k}" y2="${by}" stroke="${sOn?RD:INK}" stroke-width="${pick?8:2}" data-seg="s" style="${pick?'cursor:pointer':''}" stroke-opacity="${pick?0.35:1}"/>`;
+    if(pick)s+=`<line x1="${ax}" y1="${ay}" x2="${ax}" y2="${by}" stroke="${GY}" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/><line x1="${ax}" y1="${ay}" x2="${ax+R*k}" y2="${by}" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
+    s+=`<line x1="${ax}" y1="${by}" x2="${ax+R*k}" y2="${by}" stroke="${INK}" stroke-width="1.3"/>`+tx(ax+R*k/2,by+16,'6 cm',INK,11.5,true)+tx(ax-14,r1((ay+by)/2+28),'8 cm',hOn?HL:GY,12,true)+tx(r1(ax+R*k*0.7+18),r1(ay+H*k*0.7),'10 cm',sOn?RD:INK,12,true);
+    if(b>=3)s+=`<line x1="10" y1="${r1(cy)}" x2="300" y2="${r1(cy)}" stroke="${RD}" stroke-width="${b===3&&!ctl.isDone('cut')?3:2}"/><circle cx="292" cy="${r1(cy)}" r="${b===3&&!ctl.isDone('cut')?10:6}" fill="${RD}"/>`;
+    g.innerHTML=s;
+    const vs=rs*rs*hs/3;
+    F.read.innerHTML=b<=1?'밑면의 반지름 6 cm · 선분 두 개: 8 cm, 10 cm':
+      b===2?'큰 원뿔 부피 = 36π × <b class="opl-big">8</b> ÷ 3 = <b class="opl-big">96π cm³</b>':
+      hs<=0?'큰 원뿔 96π cm³ · 빨간 칼을 끌어 잘라 보세요':`위 작은 원뿔: 높이 <b>${hs}</b> cm, 반지름 <b>${r1(rs)}</b> cm → <b class="opl-big">${r1(vs)}π</b> · 뿔대 = 96π − ${r1(vs)}π = <b class="opl-big">${r1(96-vs)}π cm³</b>`};
+  F.svg.addEventListener('click',e=>{const sg=e.target.closest('[data-seg]');if(!sg||b!==1||ctl.isDone('h'))return;e.stopPropagation();picked=sg.dataset.seg;
+    if(picked==='h'){ctl.log('h',true);ctl.done('h');O.plSetGoal(F,'');F.msg.innerHTML=O.PL_MSG('ok','맞아요! 꼭짓점에서 밑면에 <b>수직</b>으로 내린 8 cm가 높이예요.')}
+    else{ctl.log('h',false,'slant');F.msg.innerHTML=O.PL_MSG('bad','💡 그건 비스듬한 <b>모선</b>이에요. 꼭짓점에서 밑면에 수직으로 내린 선을 찾아요.')}draw()});
+  const live=()=>b===3&&!ctl.isDone('cut');
+  O.plPointer(F.svg,live,p=>{const v=Math.max(1,Math.min(7,Math.round((p.y-ay)/k)));if(v!==hs){hs=v;moved=true;draw()}},()=>{if(!moved)return;moved=false;
+    if(b===3&&!ctl.isDone('cut')){if(hs===4){ctl.log('cut',true);ctl.done('cut');O.plSetGoal(F,'');O.plTouch(F.svg,false);F.msg.innerHTML=O.PL_MSG('ok','딱 높이 4 cm! 작은 원뿔은 반지름 3 cm, 높이 4 cm예요.')}
+      else{ctl.log('cut',false,hs<4?'high':'low');F.msg.innerHTML=O.PL_MSG('bad',`💡 지금 작은 원뿔의 높이는 ${hs} cm예요. 꼭짓점에서 4칸(4 cm) 내려온 곳을 찾아요.`)}}});
+  return{beat(nb){b=nb;if(b<=2){hs=0}if(b===3&&!ctl.isDone('cut'))hs=2;if(b>=4)hs=4;if(b>=2&&!picked)picked='h';
+    O.plTouch(F.svg,live());O.plSetGoal(F,b===1&&!ctl.isDone('h')?'🎯 부피에 쓰는 <b>높이</b>는 어느 선일까요? 선을 눌러 보세요':live()?'🎯 빨간 칼을 끌어 위의 작은 원뿔이 <b>높이 4 cm</b>가 되게 잘라 보세요':'');
+    if(b===0){picked='';F.msg.innerHTML=''}draw()}};
+}
+
 HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
@@ -1570,7 +1636,12 @@ HG_TRACKS.register('volume',{
       {say:'▲ ▼ 버튼으로 층을 쌓았다 뺐다 해 보세요. 쌓기나무 수가 어떻게 바뀌나요?',task:'free'},
       {say:'이번엔 거꾸로! 🎯 말한 부피가 되게 쌓아 보세요.',task:'vol'},
       {say:'바닥이 어떤 모양이어도 <b>(한 층의 개수) × (층수)</b>, 곧 <b>(밑넓이) × (높이)</b>가 부피예요. 모든 기둥에 쓸 수 있어요!',exp:'happy'}]},
-    {lv:1,cap:'장면 ③ 원기둥도 r²π × 높이!',say:'원기둥도 기둥이니까 밑면 원의 넓이 <span class="num">(반둘레 × 반지름 = r²π)</span>에 <b>높이</b>를 곱해요.',svg:()=>figCyl3D(3,5,{hl:'base1'}),
+    {lv:1,cap:'장면 ③ 원판을 쌓으면 원기둥!',svg:()=>figCyl3D(3,5,{hl:'base1'}),play:playDisc,beats:[
+      '반지름 3 cm, 두께 1 cm인 원판이에요. 원판 1장의 부피 = 밑넓이 9π × 1 = 9π cm³예요.',
+      {say:'원판을 쌓았다 뺐다 해 보세요. 부피는 어떻게 늘어나나요?',task:'free'},
+      {say:'목표 부피가 되게 쌓아 보세요.',task:'vol'},
+      '원기둥도 기둥이에요! 부피 = 밑면 원의 넓이 <span class="num">(r²π)</span> × <b>높이</b>.',
+      {say:'가운데에 구멍을 뚫으면 부피는 어떻게 구할까요? 직접 뚫어 보세요.',task:'hole',exp:'happy'}],
       ask:{q:'구멍이 뚫린 원기둥 부피를 구할 때 바른 식은?',choices:['(바깥 밑넓이 − 안쪽 밑넓이) × 높이','바깥 밑넓이 × 높이 + 안쪽','겉넓이 × 높이'],ans:'(바깥 밑넓이 − 안쪽 밑넓이) × 높이',hint:'구멍이 뚫렸으므로 바닥 도넛 넓이를 구해 높이를 곱해요!',ok:'정확해요! 도넛 밑넓이에 높이를 곱하면 돼요.'}}
   ],
   owlSummary:['모든 기둥의 부피 = (밑넓이) × (높이)','겉넓이(cm²)와 부피(cm³) 공식 섞지 않기!','구멍 뚫리거나 잘린 기둥: (남은 밑넓이) × (높이)'],
@@ -1787,7 +1858,12 @@ HG_TRACKS.register('cone',{
       {say:'원뿔 컵에 물을 가득 담아 원기둥 그릇에 부어요. 🎯 몇 번 부으면 가득 찰까요? 먼저 짐작해 보세요.',task:'guess'},
       {say:'이제 직접 부어 봐요! 🥤 버튼을 눌러요.',task:'pour'},
       {say:'딱 <span class="num">3번</span>이에요. 원뿔 부피는 원기둥의 <b>⅓</b>! 각뿔도 똑같아서 <b>(뿔의 부피) = (밑넓이) × (높이) ÷ 3</b>이에요.',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 모선이 아니라 수직 높이! · 뿔대는 큰 뿔 − 작은 뿔',say:'부피에는 <span class="warn">수직 높이</span>를 써요. 뿔대는 <span class="kw">큰 뿔 부피 − 작은 뿔 부피</span>로 구하면 실수가 없어요.',svg:()=>figFrustCone3D(6,3,8,4),
+    {lv:1,cap:'장면 ② 모선이 아니라 수직 높이! · 뿔대는 큰 뿔 − 작은 뿔',svg:()=>figFrustCone3D(6,3,8,4),play:playFrust,beats:[
+      '밑면의 반지름이 6 cm인 원뿔이에요. 그림에 8 cm, 10 cm인 선분이 있어요.',
+      {say:'부피를 구할 때 쓰는 높이는 어느 선일까요? 그림에서 눌러 보세요.',task:'h'},
+      '부피에는 <span class="warn">수직 높이</span> 8 cm를 써요(10 cm는 모선). 큰 원뿔 부피 = 36π × 8 ÷ 3 = 96π cm³.',
+      {say:'빨간 칼을 끌어 원뿔을 밑면과 평행하게 잘라 보세요. 위에 작은 원뿔, 아래에 원뿔대가 생겨요.',task:'cut'},
+      {say:'원뿔대 부피 = <span class="kw">큰 원뿔 − 작은 원뿔</span> = 96π − 12π = 84π cm³! 이렇게 빼면 실수가 없어요.',exp:'happy'}],
       ask:{q:'밑면의 반지름 3 cm, 높이 5 cm인 원뿔의 부피는?',choices:['15π cm³','45π cm³','30π cm³'],ans:'15π cm³',hint:'밑넓이(9π) × 높이(5)를 구한 뒤 ÷ 3을 꼭 해요!',ok:'정확해요! 45π ÷ 3 = 15π cm³예요.'}}
   ],
   owlSummary:['뿔의 부피 = (밑넓이) × (높이) ÷ 3 (÷ 3 잊지 마세요!)','원뿔 부피 = r²π × 높이 ÷ 3 (수직 높이 사용)','뿔대 부피 = 큰 뿔 부피 − 작은 뿔 부피'],
