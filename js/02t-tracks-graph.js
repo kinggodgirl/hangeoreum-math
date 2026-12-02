@@ -72,13 +72,17 @@ function playNumLine(slot,ctl){
   const F=plFrame(slot,gB(NL.W,NL.H,nlBase()+`<g class="opl-pt" style="display:none"><circle r="9" fill="${RD}"/><text y="-14" text-anchor="middle" font-size="14" font-weight="700" fill="${RD}">A</text></g>`,'수직선 위의 점 A를 끌어 보세요'));
   const pt=F.svg.querySelector('.opl-pt');
   F.svg.setAttribute('tabindex','0');
-  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,walkT=[],moved=false;
+  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,walkT=[],moved=false,sP=false,sN=false;
+  /* [T52] 선생님 결정: 수직선은 조작 먼저(박자 2, '좌표' 말 없이 수만) → 이름 붙이기(박자 3) → 해 보기(박자 4) */
   const show=()=>{pt.style.display=b>=1?'':'none';pt.setAttribute('transform',`translate(${nlX(v)},${NL.y0})`);
-    F.read.innerHTML=b>=2?`점 A의 좌표: <b class="opl-big"${b===2?' style="background:#fde3c3;padding:0 6px;border-radius:6px"':''}>A(${neg(v)})</b>`:''};
-  const live=()=>b>=3;
+    F.read.innerHTML=b===2?`점 A가 있는 곳: <b class="opl-big">${neg(v)}</b>`:b>=3?`점 A의 좌표: <b class="opl-big"${b===3?' style="background:#fde3c3;padding:0 6px;border-radius:6px"':''}>A(${neg(v)})</b>`:'';
+    if(b===2&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
+      F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">오른쪽 (+)</span><span class="${sN?'on':''}">왼쪽 (−)</span></div>`;
+      if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽은 양수, 왼쪽은 <b>−가 붙은 음수</b>였지요? 점이 있는 곳을 이렇게 수 하나로 말할 수 있어요.')}}};
+  const live=()=>b===2||b>=4;
   const goalTxt=()=>`🎯 점 A를 끌어서 <b>${neg(goal)}</b>에 놓아 보세요`;
   const judge=()=>{
-    if(!live()||ctl.isDone('nl')||!moved)return;moved=false;
+    if(b<4||ctl.isDone('nl')||!moved)return;moved=false;
     if(v===goal){ctl.log('nl',true);F.msg.innerHTML=PL_MSG('ok',`맞아요! ${neg(goal)}${plJo(goal,'은','는')} 0에서 <b>왼쪽으로 ${-goal}칸</b>이에요.`);plSetGoal(F,'');ctl.done('nl');return}
     let why,err;
     if(v===-goal){err='sign';why=`${neg(v)}${plJo(v,'은','는')} 0에서 오른쪽이에요. <b>−</b>가 붙으면 왼쪽으로 가요.`}
@@ -93,9 +97,9 @@ function playNumLine(slot,ctl){
     b=nb;walkT.forEach(clearTimeout);walkT=[];plTouch(F.svg,live());
     if(b===1&&anim&&!ctl.reduce){const seq=[1,2,3,3,2,1,0,-1,-2,-3,-3,-2,-1,0];v=0;show();seq.forEach((x,i)=>walkT.push(setTimeout(()=>{v=x;show()},380*(i+1))))}
     else if(b<=1)v=0;
-    if(b===2)v=3;
-    plSetGoal(F,b===3&&!ctl.isDone('nl')?goalTxt():'');
-    if(b<3)F.msg.innerHTML='';
+    if(b===3)v=3;
+    plSetGoal(F,b===2&&!ctl.isDone('free')?'🎯 점 A를 끌어서 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
+    if(b<2||b===3)F.msg.innerHTML='';
     show();
   }};
 }
@@ -196,7 +200,8 @@ HG_TRACKS.register('coord',{
     {lv:1,cap:'장면 ① 수직선 위의 점',svg:nlStatic,play:playNumLine,beats:[
       {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
       {say:'0에서 <b>오른쪽으로 가면 +</b>, <span class="warn">왼쪽으로 가면 −</span>예요. 점 A가 걸어가는 걸 봐요.'},
-      {say:'점 A가 사는 곳은 3이에요. 이렇게 <b>점이 있는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
+      {say:'이번엔 직접 점 A를 끌어 보세요. 점이 있는 곳의 수가 어떻게 바뀌나요?',task:'free'},
+      {say:'점 A가 3에 살고 있어요. 이렇게 <b>점이 사는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
       {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요. 좌표가 어떻게 바뀌나요?',task:'nl'},
       {say:'점 A가 −3에 살면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 순서쌍 (x, y) — 가로 먼저, 세로 나중',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
