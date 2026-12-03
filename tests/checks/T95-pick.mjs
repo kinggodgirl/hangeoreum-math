@@ -3,7 +3,8 @@ export default function ({ sandbox, T, read }) {
   const E = [];
   if (typeof sandbox.HG_PICK !== 'function') return ['HG_PICK이 없어요 — js/02p-pick-play.js'];
   const specs = (T.HG_TRACKS || sandbox.HG_TRACKS || {}).specs || {};
-  const need = { poly: ['curve', 'vmore'], regular: ['same', 'vsame'], rotation: ['sweep', 'spin'] };
+  const need = { poly: ['curve', 'fbase', 'vmore'], regular: ['same', 'vsame', 'count'], rotation: ['sweep', 'gen', 'cut', 'spin', 'gap'],
+    cent: ['ratio', 'sum360', 'size'], arc: ['short', 'cang', 'which'], sector: ['times', 'shape', 'lines'], area: ['side'], area2: ['net'], volume: ['layer'] };   // [T97] 보기만 하던 장면까지
   for (const [lid, keys] of Object.entries(need)) {
     const sp = specs[lid];
     if (!sp || !Array.isArray(sp.owlScenes)) { E.push(`${lid}: owlScenes를 찾지 못했어요`); continue; }

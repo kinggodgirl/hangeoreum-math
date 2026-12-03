@@ -279,11 +279,37 @@ const OWL_HL_RE=/^#e08a1e$/i;
 function owlReduce(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 /* 호 기호: <span class="arc-sym">AB</span>를 글자 위 굽은 선(SVG)으로 바꿔요. 글꼴·브라우저와 상관없이 같은 모양이에요 */
 function arcSymHTML(html){return String(html||'').replace(/<span class="arc-sym">([^<]+)<\/span>/g,(m,t)=>`<span class="arc-sym" role="img" aria-label="호 ${t}"><svg class="arc-sym-c" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 21 Q50 -5 94 21"/></svg>${t}</span>`)}
+/* [T97] 긴 말 나누기: 휴대폰에서 세 줄을 넘는 말은 문장 단위로 끊어 '다음 ▶'을 누를 때마다 한 토막씩 보여요.
+   박자 번호(그림 data-b·hl·fig·조작 play.beat·이름표)는 그대로라서 그림은 박자 단위로만 바뀌어요. 토막은 bt.parts에만 있어요.
+   이목 집중(big) 박자는 나누지 않아요. 과제(task) 박자는 나눠도 마지막 토막에서만 과제를 기다려요. 태그(<b>…</b> 등) 안에서는 끊지 않아요. */
+const OWL_LINE=54;
+function owlSplitSay(html){
+  const s=String(html||''),plainLen=x=>x.replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/&[a-z]+;/g,'·').replace(/\s+/g,' ').trim().length;   /* 'a < 0'의 <는 글자예요 */
+  if(plainLen(s)<=OWL_LINE)return null;
+  const sent=[];let depth=0,start=0;
+  for(let i=0;i<s.length;i++){
+    if(s[i]==='<'&&/[a-zA-Z\/]/.test(s[i+1]||'')){const j=s.indexOf('>',i);if(j<0)break;const tag=s.slice(i,j+1);
+      if(/^<\//.test(tag))depth=Math.max(0,depth-1);else if(!/\/>$|^<(br|img|hr)\b/i.test(tag))depth++;
+      i=j;continue}
+    if(depth===0&&/[.!?]/.test(s[i])&&/\s/.test(s[i+1]||'')){sent.push(s.slice(start,i+1).trim());start=i+1}
+  }
+  const tail=s.slice(start).trim();if(tail)sent.push(tail);
+  if(sent.length<2)return null;
+  const out=[];let cur='';
+  sent.forEach(x=>{if(cur&&plainLen(cur+' '+x)>OWL_LINE){out.push(cur);cur=x}else cur=cur?cur+' '+x:x});
+  if(cur)out.push(cur);
+  return out.length>1?out:null;
+}
+function owlSplitBeat(b){
+  if(!b||b.big||typeof b.say!=='string')return b;
+  const parts=owlSplitSay(b.say);
+  return parts?Object.assign({},b,{parts}):b;
+}
 function owlBeats(sc){
-  if(Array.isArray(sc.beats)&&sc.beats.length)return sc.beats.map(b=>typeof b==='string'?{say:b}:b);
+  if(Array.isArray(sc.beats)&&sc.beats.length)return sc.beats.map(b=>owlSplitBeat(typeof b==='string'?{say:b}:b));
   const s=String(sc.say||''),parts=s.split(/(?<=[.!?])\s+/).filter(x=>x.trim());
   const bal=x=>(x.match(/<span\b/g)||[]).length===(x.match(/<\/span>/g)||[]).length&&(x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
-  return(parts.length>1&&parts.length<=4&&parts.every(bal)?parts:[s]).map(say=>({say}));
+  return(parts.length>1&&parts.length<=4&&parts.every(bal)?parts:[s]).map(say=>owlSplitBeat({say}));
 }
 /* [T32] 3D 그림의 강조(주황·파랑 칠) 깜빡이기. hl 함수가 스스로 깜빡이면(v._selfPulse) 건너뛰어요. */
 function owlPulseStop(v){if(v&&v._owlP){v._owlP.t.forEach(clearTimeout);const o=v._owlP.o;v.fcol=o[0];v.ecol=o[1];v.vcol=o[2];v._owlP=null;v.dirty=true}}
@@ -316,14 +342,17 @@ function mountOwlShow(host,lid,spec,opt={}){
   let maxLv=tr;if(!ALL.some(sc=>lvOf(sc)<=maxLv))maxLv=3;
   let scenes=[],B=[];
   const pick=()=>{scenes=ALL.filter(sc=>lvOf(sc)<=maxLv);B=scenes.map(owlBeats)};
+  const partsOf=bt=>bt&&Array.isArray(bt.parts)&&bt.parts.length?bt.parts:[bt?bt.say:''];   /* [T97] 박자 안 말 토막 */
+  const lastSub=()=>partsOf(B[idx]&&B[idx][beat]).length-1;
+  const lineCount=bs=>bs.reduce((a,x)=>a+partsOf(x).length,0);
   pick();
   const moreLv=()=>{const l=ALL.map(lvOf).filter(v=>v>maxLv);return l.length?Math.min(...l):0};
-  let idx=0,beat=0,finished=false,doneOnce=false,extra=false;const askedDone=new Set(),seenS=new Set();
+  let idx=0,beat=0,sub=0,finished=false,doneOnce=false,extra=false;const askedDone=new Set(),seenS=new Set();
   /* [T49] 직접 해 보기: 장면에 play(slot, ctl)가 있으면 그림 자리에 조작 그림을 올려요(점 끌기·찍기 → 바로 반응).
      박자에 task:'키'가 있으면 ctl.done('키')가 불릴 때까지 다음으로 안 넘어가요. ctl.log(키, 맞음, 틀린 까닭)은
      DB[lid].owlPlay[키] = {n 시도, ok1 처음에 맞힘, ok, e:{까닭:횟수}}에 남겨요. */
   const taskDone=new WeakMap(),tset=sc=>{let t=taskDone.get(sc);if(!t){t=new Set();taskDone.set(sc,t)}return t};
-  const needTaskNow=()=>{const sc=scenes[idx],bt=B[idx]&&B[idx][beat];return !!(bt&&bt.task&&!tset(sc).has(bt.task))};
+  const needTaskNow=()=>{const sc=scenes[idx],bt=B[idx]&&B[idx][beat];return !!(bt&&bt.task&&!tset(sc).has(bt.task)&&sub>=partsOf(bt).length-1)};   /* [T97] 말 토막이 남았으면 아직 과제를 기다리지 않아요 */
   const ctlFor=sc=>({lid,reduce:owlReduce(),
     done:k=>{if(tset(sc).has(k))return;tset(sc).add(k);paintHint()},
     isDone:k=>tset(sc).has(k),
@@ -357,7 +386,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     layer.innerHTML=html.join('');
   };
   const paint=anim=>{
-    const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
+    const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1&&sub>=partsOf(bt).length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
     {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
     const svg=$('.owl-fig-slot svg',host);   /* [T94] 말풍선(부엉 쌤 얼굴 그림)이 무대 안으로 들어와서 그림 자리만 찾아요 */
     if(svg){
@@ -382,7 +411,7 @@ function mountOwlShow(host,lid,spec,opt={}){
       if(anim&&(bt.hl!==undefined||beat===0))views.forEach(o=>owlPulse(o.v));}
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
-    if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(bt.say)}</p>`;   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
     {const st=$('.owl-stage',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중). 자막이 가운데로 떠도 무대 높이는 그대로 */
       if(st){if(big&&!st.classList.contains('owl-big'))st.style.minHeight=(st.offsetHeight||0)+'px';if(!big)st.style.minHeight='';st.classList.toggle('owl-big',big)}
       paintTags();if(typeof setTimeout==='function')setTimeout(paintTags,380)}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
@@ -402,11 +431,11 @@ function mountOwlShow(host,lid,spec,opt={}){
     if(sum){const ml=finished?moreLv():0,mk=ml?ALL.filter(x=>lvOf(x)===ml).length:0;
       sum.innerHTML=(finished&&Array.isArray(spec.owlSummary)&&spec.owlSummary.length?`<div class="owl-sum"><b>📌 부엉 쌤 핵심 정리</b><ul>${spec.owlSummary.map(x=>`<li>${arcSymHTML(x)}</li>`).join('')}</ul></div>`:'')
         +(ml?`<div class="owl-more"><button type="button" class="btn primary" id="owlMore">${LV_IC[ml]} 더 알아보기 · 장면 ${mk}개</button><small>${LV_NM[ml]}에서 쓰는 내용이에요. 하고 싶을 때 봐요.</small></div>`:'');
-      const mb=$('#owlMore',sum);if(mb)mb.onclick=()=>{const first=ALL.find(x=>lvOf(x)===ml);maxLv=ml;pick();idx=Math.max(0,scenes.indexOf(first));beat=0;finished=false;extra=true;enter()}}
-    {const tot=B.reduce((a,x)=>a+x.length,0),cur=B.slice(0,idx).reduce((a,x)=>a+x.length,0)+beat+1;   /* [T94] 전체에서 어디쯤인지 한 줄로 */
+      const mb=$('#owlMore',sum);if(mb)mb.onclick=()=>{const first=ALL.find(x=>lvOf(x)===ml);maxLv=ml;pick();idx=Math.max(0,scenes.indexOf(first));beat=0;sub=0;finished=false;extra=true;enter()}}
+    {const tot=B.reduce((a,x)=>a+lineCount(x),0),cur=B.slice(0,idx).reduce((a,x)=>a+lineCount(x),0)+lineCount(B[idx].slice(0,beat))+sub+1;   /* [T94] 전체에서 어디쯤인지 한 줄로 */
       const pg=$('.owl-pg',host);if(pg)pg.textContent=`${finished?tot:cur} / ${tot}`;
       const pb=$('.owl-prog i',host);if(pb)pb.style.width=Math.round((finished?tot:cur)/tot*100)+'%'}
-    const pv=$('#owlPrev',host);if(pv)pv.disabled=idx===0&&beat===0;
+    const pv=$('#owlPrev',host);if(pv)pv.disabled=idx===0&&beat===0&&sub===0;
     $$('.owl-dot',host).forEach((d,i)=>{d.className='owl-dot lv'+lvOf(scenes[i])+(i<idx||(finished&&i===idx)?' done':i===idx?' on':'');d.disabled=!canJump(i)});
     paintHint();
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,file:'js/02t-track-engine.js',fn:'mountOwlShow',section:'부엉 쌤 개념 극장',owlScene:idx+1,owlTotal:scenes.length,owlBeat:beat+1,owlBeatTotal:bs.length,owlCap:sc.cap||''});
@@ -414,7 +443,7 @@ function mountOwlShow(host,lid,spec,opt={}){
   };
   const paintHint=()=>{
     const h=$('.owl-hint',host);if(!h)return;
-    const sc=scenes[idx],atEnd=beat>=B[idx].length-1,needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1,needTask=!finished&&needTaskNow();
+    const sc=scenes[idx],atEnd=beat>=B[idx].length-1&&sub>=lastSub(),needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1,needTask=!finished&&needTaskNow();
     h.className='owl-hint'+(finished?' fin':(needAsk||needTask)?' ask':'');
     h.hidden=!(needTask||needAsk);   /* [T94] 안내 글은 꼭 필요할 때만. 나머지는 '다음' 버튼이 말해요 */
     h.innerHTML=needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.':needAsk?'✋ 질문에 답하면 다음으로 넘어가요.':'';
@@ -449,12 +478,12 @@ function mountOwlShow(host,lid,spec,opt={}){
     const wrap=$('.owl-wrap',host);
     wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
-    $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;finished=false;extra=false;enter()}});
+    $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;sub=0;finished=false;extra=false;enter()}});
     $('#owlPrev',host).onclick=prev;
     $('#owlNext',host).onclick=next;   /* [T94] 학생은 버튼을 눌러요. 빈 곳 누르기도 그대로 돼요 */
-    $('#owlReplay',host).onclick=()=>{idx=0;beat=0;finished=false;extra=false;enter()};
+    $('#owlReplay',host).onclick=()=>{idx=0;beat=0;sub=0;finished=false;extra=false;enter()};
     {const gb=$('#owlGoHost',host);if(gb)gb._n=0}
-    const sy=$('#owlSay',host);if(sy)sy.onclick=()=>{const bt=B[idx][beat];speak(plain(bt&&bt.say),sy)};
+    const sy=$('#owlSay',host);if(sy)sy.onclick=()=>{const bt=B[idx][beat];speak(plain(partsOf(bt)[sub]),sy)};
     if(hadFocus&&wrap.focus)try{wrap.focus({preventScroll:true})}catch(e){}
     paint(true);
   };
@@ -475,11 +504,12 @@ function mountOwlShow(host,lid,spec,opt={}){
   const next=()=>{
     if(finished){goNudge();return}
     const sc=scenes[idx];
+    if(sub<lastSub()){sub++;paint(false);return}   /* [T97] 같은 박자의 다음 말 토막(그림은 그대로) */
     if(needTaskNow()){const a=$('.owl-play',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
-    if(beat<B[idx].length-1){beat++;paint(true);return}
+    if(beat<B[idx].length-1){beat++;sub=0;paint(true);return}
     if(sc.ask&&!askedDone.has(scenes[idx])){const a=$('.owl-ask',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
     {let n=idx+1;if(extra)while(n<scenes.length&&seenS.has(scenes[n]))n++;
-      if(n<scenes.length){idx=n;beat=0;enter();return}}
+      if(n<scenes.length){idx=n;beat=0;sub=0;enter();return}}
     finished=true;
     /* 처음부터·장면 점으로 다시 볼 때는 finished를 풀어요. 기록·포인트·onFinish는 처음 한 번만 */
     if(doneOnce){paint(false);return}
@@ -493,12 +523,13 @@ function mountOwlShow(host,lid,spec,opt={}){
   };
   const prev=()=>{
     if(finished){finished=false;paint(false);return}
-    if(beat>0){beat--;paint(false);return}
-    if(idx>0){idx--;beat=B[idx].length-1;enter()}
+    if(sub>0){sub--;paint(false);return}
+    if(beat>0){beat--;sub=lastSub();paint(false);return}
+    if(idx>0){idx--;beat=B[idx].length-1;sub=lastSub();enter()}
   };
   /* 접힌 상자(details) 안에 있으면 펼칠 때 장면을 처음부터 다시 그려요(애니메이션이 숨은 채 끝나지 않게) */
   const det=host.closest&&host.closest('details');
-  if(det&&det.addEventListener)det.addEventListener('toggle',()=>{if(det.open&&!finished){beat=0;enter()}});
+  if(det&&det.addEventListener)det.addEventListener('toggle',()=>{if(det.open&&!finished){beat=0;sub=0;enter()}});
   enter();
   if(typeof window==='object'&&window.addEventListener){   /* [T94] 이름표 자리: 화면 크기가 바뀌거나 조작으로 그림이 바뀌면 다시 잡아요 */
     const re=()=>{if($('.owl-tags',host))paintTags()};

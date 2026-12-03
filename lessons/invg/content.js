@@ -28,7 +28,7 @@ HG_TRACKS.register('invg',{
       {say:'y = 4/x의 표예요. 표의 x, y를 짝지으면 순서쌍이 돼요.'},
       {say:'표의 순서쌍을 좌표평면에 직접 찍어 보세요.',task:'plot'},
       {say:'x를 더 촘촘하게 잡아 점을 찍어 볼게요. 점들이 어떻게 늘어서나요?'},
-      {say:'직선이 아니라 <span class="kw">매끄러운 곡선 한 쌍</span>이 돼요. x에 0을 넣을 수 없어서 <span class="warn">원점과 x축·y축을 만나지 않아요</span>.',exp:'happy'}]},
+      {say:'직선이 아니라 <span class="kw">매끄러운 곡선 한 쌍</span>이 돼요. x에 0을 넣을 수 없어서 <span class="warn">원점과 x축·y축을 만나지 않아요</span>.',exp:'happy',tag:{t:'반비례 그래프',on:'.opl-done circle:nth-child(4)',at:'right'}}]},
     {lv:1,cap:'장면 ② a를 바꾸면?',svg:()=>owlPlane({inv:-4}),play:(sl,c)=>playA(sl,c,{kind:'inv',as:[-6,-4,-2,2,4,6],start:4,R:5,st:21,task:'sign',goal:'🎯 a를 <b>양수</b>로도, <b>음수</b>로도 바꿔 보세요'}),beats:[
       {say:'y = a/x의 a를 바꾸면 곡선이 어떻게 될까요?'},
       {say:'아래 버튼으로 a를 바꿔 보세요. 곡선이 있는 칸을 잘 봐요.',task:'sign'},

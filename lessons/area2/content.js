@@ -10,7 +10,10 @@ const {playRoll,twoCansSVG}=window.HG_LES.area2;
 HG_TRACKS.register('area2',{
   kind:'proc',
   owlScenes:[
-    {lv:1,cap:'장면 ① 원기둥 전개도 = 원 2개 + 직사각형 1개',say:'원기둥을 펼치면 위아래 <span class="kw">원 2개</span>와 옆면 <span class="kw">직사각형 1개</span>예요. 겉넓이는 이 세 장을 모두 더해요.',svg:()=>figCyl3D(3,5,{hl:'all'})},
+    {lv:1,cap:'장면 ① 원기둥을 펼치면?',svg:()=>figCyl3D(3,5,{hl:'all'}),
+      play:HG_PICK({key:'net',at:0,predict:true,choices:['원 2개 + 직사각형 1개','원 1개 + 직사각형 1개','원 2개 + 삼각형 1개'],goal:'원기둥을 펼치면 어떤 도형들이 나올지 예상해 보세요',ans:'원 2개 + 직사각형 1개',ok:'좋은 예상이에요!',no:'돌려 보며 위, 아래, 옆을 하나씩 봐요.'}),beats:[
+      {say:'원기둥을 쫙 펼치면 어떤 도형들이 나올까요? 돌려 보고 예상해 보세요.',task:'net'},   /* [T97] 예상 먼저 */
+      {say:'원기둥을 펼치면 위아래 <span class="kw">원 2개</span>와 옆면 <span class="kw">직사각형 1개</span>예요. 겉넓이는 이 세 장을 모두 더해요.'}]},
     {lv:1,cap:'장면 ② 옆면을 굴려 찍으면 직사각형!',svg:()=>figCyl3D(3,5,{hl:'side'}),play:playRoll,beats:[
       '밑면의 반지름이 <span class="num">3 cm</span>, 높이가 <span class="num">5 cm</span>인 원기둥의 옆면에 물감을 바르고 바닥에 굴려 볼게요.',
       {say:'원기둥을 끌어서 굴려 보세요. 🎯 빨간 점이 다시 바닥에 닿으면 딱 한 바퀴예요.',task:'roll'},

@@ -10,7 +10,7 @@ HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
     /* [T32] 박자마다 말이 가리키는 부분만 칠하고 깜빡여요(부엉 쌤 기본 원리). */
-    {lv:1,cap:'장면 ① 다각형 면으로만 = 다면체',svg:figPolyDuo,
+    {lv:1,cap:'장면 ① 면을 보고 나눠 봐요',svg:figPolyDuo,
       play:HG_PICK({key:'curve',at:0,goal:'굽은 면이 있는 입체를 눌러 보세요',ans:1,ok:'맞아요! 캔은 옆면이 굽어 있어요.',no:'그 입체는 면이 모두 평평해요. 다른 쪽을 눌러 봐요.'}),beats:[
       {say:'두 입체 중 <b>굽은 면</b>이 있는 것은 어느 쪽일까요?',task:'curve'},   /* [T95] 말해 주기 전에 먼저 골라 보기 */
       {say:'상자를 보세요. 면이 모두 <span class="kw">다각형</span>(사각형)이에요.',hl:['A',null],tag:{t:'면이 모두 다각형',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
@@ -18,9 +18,11 @@ HG_TRACKS.register('poly',{
       {say:'캔(원기둥)의 옆면은 <span class="warn">굽은 면(곡면)</span>이에요.',hl:[null,'side'],tag:{t:'굽은 면',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
       {say:'굽은 면이 <b>하나라도</b> 있으면 다면체가 아니에요. 공(구)도 마찬가지예요.',hl:[null,'side']}
     ]},
-    {lv:1,cap:'장면 ② 각뿔대 = 밑면에 평행하게 싹둑',svg:()=>figFrustum3D(4,null,true),beats:[
+    {lv:1,cap:'장면 ② 각뿔을 밑면에 평행하게 싹둑',svg:()=>figFrustum3D(4,null,true),
+      play:HG_PICK({key:'fbase',at:2,choices:['크기가 같아요','크기가 달라요'],goal:'돌려 보고 위아래 두 밑면을 비교해 보세요',ans:'크기가 달라요',ok:'맞아요! 위 밑면이 더 작아요.',no:'위 밑면과 아래 밑면을 나란히 놓고 다시 봐요.'}),beats:[
       {say:'각뿔을 <span class="kw">밑면에 평행한 평면</span>으로 싹둑 잘라요. 잘린 자리가 위 밑면이 돼요.',hl:'one'},
-      {say:'뾰족한 쪽을 떼어 내고 남은 아래쪽 입체가 <b>각뿔대</b>예요!',hl:'A'},
+      {say:'뾰족한 쪽을 떼어 내고 남은 아래쪽 입체가 <b>각뿔대</b>예요!',hl:'A',big:true},
+      {say:'위 밑면과 아래 밑면은 크기가 같을까요? 돌려 보고 골라요.',hl:baseEdgesHL,task:'fbase'},   /* [T97] 말해 주기 전에 먼저 */
       {say:'위아래 두 밑면은 평행하지만 <span class="warn">크기가 달라요</span>.',hl:baseEdgesHL},
       {say:'옆면은 모두 <span class="num">사다리꼴</span>이에요.',hl:'side'}
     ]},

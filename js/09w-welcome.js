@@ -195,6 +195,7 @@
     if (/^(teacher|bossview|print|howto)/.test(h)) return;
     if (tipsSeen().includes(seenK) || startedCount() > 3) return;
     if (q('.ht-intro, .ht-tip, #howPop')) return;
+    if (k === 'concept' && q('#app .owl-wrap')) return;   /* [T97] 부엉극장에서는 띄우지 않아요: 무대를 가리고, '다음 ▶' 버튼이 이미 할 일을 알려 줘요 */
     const n = get(h);
     markSeen(seenK);
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';

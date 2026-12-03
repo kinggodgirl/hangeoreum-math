@@ -12,9 +12,10 @@ HG_TRACKS.register('area',{
   compoundBridgeNo:2,
   owlScenes:[
     /* [T39] 🌱 첫 부분 '다시 떠올리기'(초등 직육면체의 겉넓이) */
-    {lv:1,cap:'장면 ① 다시 떠올리기: 직육면체의 겉넓이',svg:()=>figBox3D(4,3,5,{hl:'all'}),beats:[
+    {lv:1,cap:'장면 ① 다시 떠올리기: 직육면체의 겉넓이',svg:()=>figBox3D(4,3,5,{hl:'all'}),
+      play:HG_PICK({key:'side',at:1,predict:true,choices:['큰 직사각형 한 장','정사각형 네 장 따로','삼각형'],goal:'옆면 4개를 이어 붙이면 어떤 모양일까요?',ans:'큰 직사각형 한 장',ok:'좋은 예상이에요! 확인해 봐요.',no:'이제 이어 붙여서 확인해 봐요.'}),beats:[
       {say:'초등학교에서 배운 <b>직육면체</b>예요. <b>겉넓이</b>는 겉에 있는 면 <span class="num">6개</span>의 넓이를 모두 더한 거예요.',hl:'all'},
-      {say:'위와 아래의 면은 크기가 같아요. 가로 4 × 세로 3 = <span class="num">12 cm²</span>짜리 면이 <span class="kw">2개</span>예요.',hl:'base'},
+      {say:'위와 아래의 면은 크기가 같아요. 가로 4 × 세로 3 = <span class="num">12 cm²</span>짜리 면이 <span class="kw">2개</span>예요.',task:'side',hl:'base'},
       {say:'둘레를 감싼 면 4개는 옆에 있어요. 이 4개를 이어 붙이면 한 장의 큰 직사각형이 돼요.',hl:'side'},
       {say:'직육면체도 <b>기둥</b>이에요! 위아래 면이 <span class="kw">밑면</span>, 둘레의 면이 <span class="kw">옆면</span>이라서 <b>밑넓이 × 2 + 옆넓이</b>로 구해요.',hl:'all',exp:'happy'}]},
     {lv:1,cap:'장면 ② 옆면을 굴려 찍으면 한 장의 직사각형!',svg:()=>figTriPrism3D(3,4,5,5,{hl:'all'}),play:playPrismRoll,beats:[

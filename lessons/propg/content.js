@@ -29,7 +29,7 @@ HG_TRACKS.register('propg',{
       {say:'y = 2x의 표예요. 표의 x, y를 짝지으면 순서쌍이 돼요.'},
       {say:'표의 순서쌍을 좌표평면에 직접 찍어 보세요.',task:'plot'},
       {say:'x를 더 촘촘하게 잡아 점을 찍어 볼게요. 점들이 어떻게 늘어서나요?'},
-      {say:'점들이 이어져 <span class="kw">원점 (0, 0)을 지나는 한 직선</span>이 돼요. 이것이 정비례 y = ax의 그래프예요.',exp:'happy'}]},
+      {say:'점들이 이어져 <span class="kw">원점 (0, 0)을 지나는 한 직선</span>이 돼요. 이것이 정비례 y = ax의 그래프예요.',exp:'happy',tag:{t:'정비례 그래프',on:'.opl-done circle:nth-child(4)',at:'right'}}]},
     {lv:1,cap:'장면 ② a를 바꾸면?',svg:()=>owlPlane({a:-2,pts:[{x:-1,y:2,lab:'(−1,2)'}]}),play:(sl,c)=>playA(sl,c,{kind:'line',as:[-3,-2,-1,1,2,3,4],start:2,R:4,st:26,task:'sign',goal:'🎯 a를 <b>양수</b>로도, <b>음수</b>로도 바꿔 보세요'}),beats:[
       {say:'y = ax의 a를 바꾸면 그래프가 어떻게 될까요?'},
       {say:'아래 버튼으로 a를 바꿔 보세요. 직선이 지나는 칸을 잘 봐요.',task:'sign'},
