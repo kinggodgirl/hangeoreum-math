@@ -6,8 +6,8 @@ const {POLY_KN,RD,dash3,polyMesh}=window.HG_LES._solid;
 
 /* ── 공용 3D 그림 빌더 ── */
 const figPolyDuo=()=>({items:[
-  {mesh:SOLIDS.cube.mk(),cap:'다면체',yaw:-0.5,pitch:0.36,pad:0.38},
-  {mesh:SOLIDS.cyl.mk(),cap:'회전체',yaw:-0.45,pitch:0.34,pad:0.38}
+  {mesh:SOLIDS.cube.mk(),cap:'상자',yaw:-0.5,pitch:0.36,pad:0.38},   /* [T97] 이름('다면체')은 부엉 쌤이 붙이기 전에 보이지 않게 */
+  {mesh:SOLIDS.cyl.mk(),cap:'캔',yaw:-0.45,pitch:0.34,pad:0.38}
 ]});
 /* [T31] 층으로 세기 표시: kind v·e·f, on=지금 세는 곳(주황, 깜빡), done=이미 센 곳(파랑). 곳 이름 lo=1층 · hi=2층 · bt=층 사이 */
 const FLOOR_ON='#e08a1e',FLOOR_DONE={v:'#2a4d9e',e:'rgba(42,77,158,.55)',f:'#dbe5f7'},FLOOR_ONF='#fde3c3';

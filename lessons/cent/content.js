@@ -88,19 +88,22 @@ const OWL_SCENES=[
       hints:{'호의 길이':'호는 30° 조각마다 2 cm씩 늘었지요? 2배, 3배로 늘어나요.','부채꼴의 넓이':'넓이도 30° 조각이 2개, 3개로 늘어서 2배, 3배가 돼요.','어느 것도 아니에요':'60°로 바꿨을 때 주황 선분(현)이 2배가 됐는지 떠올려요.'},
       errs:{'호의 길이':'arc','부채꼴의 넓이':'area','어느 것도 아니에요':'none'},
       ok:'정확해요! 호의 길이와 넓이는 정비례하지만 현의 길이는 정비례하지 않아요.'}},
-  {lv:2,cap:'장면 ③ 딱 떨어지면 몇 배, 아니면 비',svg:()=>ctTwoSec({a:50,b:70,l1:'10 cm',l2:'x cm',mode:'arc',hl:['ang1','ang2'],lenMark:true}),beats:[
-    '중심각이 <span class="num">50°</span>일 때 호가 <span class="num">10 cm</span>예요. 중심각이 <span class="num">70°</span>이면 호는 몇 cm일까요?',
+  {lv:2,cap:'장면 ③ 딱 떨어지면 몇 배, 아니면 비',svg:()=>ctTwoSec({a:50,b:70,l1:'10 cm',l2:'x cm',mode:'arc',hl:['ang1','ang2'],lenMark:true}),
+      play:HG_PICK({key:'ratio',at:0,predict:true,choices:['14 cm','30 cm','7 cm'],goal:'호의 길이를 예상해 보세요',ans:'14 cm',ok:'좋은 예상이에요! 어떻게 구하는지 볼게요.',no:'이제 어떻게 구하는지 볼게요.'}),beats:[
+    {say:'중심각이 <span class="num">50°</span>일 때 호가 <span class="num">10 cm</span>예요. 중심각이 <span class="num">70°</span>이면 호는 몇 cm일까요?',task:'ratio'},
     '70 ÷ 50은 나누어떨어지지 않아요. 이럴 때는 <span class="kw">비</span>로 써요. 중심각끼리, 호끼리 같은 순서로 <b>50 : 70 = 10 : x</b>',
     '50 : 70을 간단히 하면 5 : 7이에요. 그래서 <b>5 : 7 = 10 : x</b>예요.',
     '<span class="kw">앞앞</span> 비교: 5 × 2 = 10, 앞끼리 2배예요. <span class="kw">뒤뒤</span>도 2배라서 7 × 2 = <b>x = 14</b>예요.',
     {say:'x가 앞에 있으면 뒤끼리 먼저 비교해요. 5 : 7 = x : 21이면 7 × 3 = 21이니까 x = 5 × 3 = <b>15</b>예요.',exp:'happy'}]},
-  {lv:3,cap:'장면 ④ 세 호를 합치면 원 한 바퀴',svg:()=>ctThreeArcs(2,3,4,{want:'BC',hl:['want','ang']}),beats:[
-    '원 위의 세 점 A, B, C가 만든 세 호의 길이의 비가 <span class="num">2 : 3 : 4</span>예요.',
+  {lv:3,cap:'장면 ④ 세 호를 합치면 원 한 바퀴',svg:()=>ctThreeArcs(2,3,4,{want:'BC',hl:['want','ang']}),
+      play:HG_PICK({key:'sum360',at:0,choices:['180°','360°','9°'],goal:'세 호의 중심각을 모두 더하면?',ans:'360°',ok:'맞아요! 세 호를 이으면 원 한 바퀴예요.',no:'세 호를 이으면 원 한 바퀴예요. 한 바퀴는 몇 도일까요?'}),beats:[
+    {say:'원 위의 세 점 A, B, C가 만든 세 호의 길이의 비가 <span class="num">2 : 3 : 4</span>예요. 세 호의 중심각을 모두 더하면 몇 도일까요?',task:'sum360'},
     '세 호를 모두 합치면 원 한 바퀴예요. 그래서 중심각도 모두 합치면 <span class="num">360°</span>예요.',
     '2 + 3 + 4 = <span class="num">9칸</span>으로 나누면 1칸은 360 ÷ 9 = <span class="num">40°</span>예요.',
     {say:'호 BC는 3칸이니까 호 BC에 대한 중심각은 40 × 3 = <b>120°</b>예요.',exp:'happy'}]},
-  {lv:2,cap:'장면 ⑤ 크기가 다른 원이면 안 돼요',exp:'happy',svg:()=>ctTwoSec({a:60,b:60,diffRadius:true}),beats:[
-    '작은 원과 큰 원에 중심각이 똑같이 <span class="num">60°</span>인 부채꼴이 있어요.',
+  {lv:2,cap:'장면 ⑤ 크기가 다른 원이면 안 돼요',exp:'happy',svg:()=>ctTwoSec({a:60,b:60,diffRadius:true}),
+      play:HG_PICK({key:'size',at:0,choices:['같아요','큰 원의 호가 더 길어요'],goal:'두 부채꼴의 호를 비교해 보세요',ans:'큰 원의 호가 더 길어요',ok:'맞아요! 중심각이 같아도 원이 크면 호가 길어요.',no:'두 호를 나란히 놓고 길이를 다시 봐요.'}),beats:[
+    {say:'작은 원과 큰 원에 중심각이 똑같이 <span class="num">60°</span>인 부채꼴이 있어요. 두 호의 길이는 같을까요?',task:'size'},
     '중심각은 같아도 큰 원의 호가 더 길어요. 원의 크기가 다르기 때문이에요.',
     {say:'그래서 정비례는 꼭 <span class="kw">한 원</span> 또는 <span class="kw">크기가 같은 원</span>에서만 써요.',big:true}]}
 ];

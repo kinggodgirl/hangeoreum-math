@@ -34,8 +34,9 @@ HG_TRACKS.register('regular',{
     ],
       ask:{q:'모든 면이 합동인 정삼각형이지만, 꼭짓점마다 모인 면이 3개·4개로 다른 삼각쌍뿔은 정다면체일까요?',choices:['아니요 · 꼭짓점마다 모인 면의 수가 달라요','아니요 · 면이 합동이 아니에요','네 · 면이 모두 정삼각형이에요','네 · 꼭짓점이 5개뿐이에요'],ans:'아니요 · 꼭짓점마다 모인 면의 수가 달라요',hint:'두 번째 조건 "각 꼭짓점에 모인 면의 개수가 같다"를 확인해요!',ok:'맞아요! 두 조건 중 하나라도 어기면 정다면체가 아니에요.'}},
     /* [T42] 선생님 수업 방식: 겹쳐 세기(÷2) 대신 층으로 세요. */
-    {lv:1,cap:'장면 ③ 층 건물로 세기',exp:'happy',svg:()=>({items:[regMesh(SOLIDS.oct.mk(),'Fv','정팔면체'),regMesh(SOLIDS.ico.mk(),'Fv','정이십면체')]}),beats:[
-      {say:'정다면체도 <span class="kw">층 건물</span>처럼 세어요. 같은 높이에 있는 꼭짓점끼리 한 층이에요.',hl:['Fv','Fv']},
+    {lv:1,cap:'장면 ③ 층 건물로 세기',exp:'happy',svg:()=>({items:[regMesh(SOLIDS.oct.mk(),'Fv','정팔면체'),regMesh(SOLIDS.ico.mk(),'Fv','정이십면체')]}),
+      play:HG_PICK({key:'count',at:0,choices:['5개','6개','8개'],goal:'정팔면체를 돌려 보고 꼭짓점을 층마다 세어 보세요',ans:'6개',ok:'맞아요! 위에서부터 1 + 4 + 1 = 6개예요.',no:'같은 높이의 꼭짓점끼리 한 층씩 세어 봐요.'}),beats:[
+      {say:'정다면체도 <span class="kw">층 건물</span>처럼 세어요. 같은 높이에 있는 꼭짓점끼리 한 층이에요.',task:'count',hl:['Fv','Fv']},
       {say:'정팔면체 <b>꼭짓점</b>은 위에서부터 1 + 4 + 1 = <span class="num">6개</span>예요.',hl:['Fv',null]},
       {say:'정이십면체 꼭짓점은 1 + 5 + 5 + 1 = <span class="num">12개</span>예요.',hl:[null,'Fv']},
       {say:'<b>모서리</b>도 층으로! <span class="kw">층 사이</span>와 <span class="kw">층 둘레</span>를 차례로 세어요. 정팔면체는 4 + 4 + 4 = <span class="num">12개</span>.',hl:['Fe',null]},

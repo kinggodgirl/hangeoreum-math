@@ -19,26 +19,32 @@ const {arcExtraRapid,arcFig,owlArcScene,playLongChord}=window.HG_LES.arc;
         return{fig:pr.fig.svg(),ans:st.ans,why:st.ok||'',also:st.also||null}}},
     /* [T21] 부엉 쌤 그림극: 화면을 누를 때마다 한 줄씩 나오고, 선이 그려지듯 나타나요. 교과서 194~195쪽 순서(호 → 현 → 부채꼴·중심각 → 활꼴) */
     owlScenes:[
-      {lv:1,cap:'장면 ① 호와 그 기호',svg:()=>owlArcScene(1),beats:[
+      {lv:1,cap:'장면 ① 호와 그 기호',svg:()=>owlArcScene(1),
+      play:HG_PICK({key:'short',at:5,choices:['짧은 쪽 호','긴 쪽 호'],goal:"그냥 '호 AB'라고 하면 어느 쪽일까요?",ans:'짧은 쪽 호',ok:'맞아요! 긴 쪽은 점 C를 넣어 ACB로 나타내요.',no:'긴 쪽 호는 점 C를 넣어 이름을 달리 붙였어요. 다시 골라 봐요.'}),beats:[
         '원 O를 그렸어요. 가운데 점 O가 <b>원의 중심</b>이에요.',
         '원 위에 서로 다른 두 점 <b>A</b>, <b>B</b>를 잡아요.',
         'A에서 원을 따라 B까지 가 보세요. 원 위의 두 점 사이에 있는 원의 일부분을 <b>호 AB</b>라고 해요.',
         '호 AB는 기호로 <span class="arc-sym">AB</span>와 같이 나타내요. AB 위에 굽은 선을 그려요.',
-        {say:'반대쪽으로 돌아가는 긴 호도 있어요. 보통 <span class="arc-sym">AB</span>는 <span class="kw">짧은 쪽 호</span>이고, 긴 쪽은 그 위에 점 C를 잡아 <span class="arc-sym">ACB</span>로 나타내요.',exp:'happy'}]},
+        {say:'반대쪽으로 돌아가는 긴 호도 있어요. 보통 <span class="arc-sym">AB</span>는 <span class="kw">짧은 쪽 호</span>이고, 긴 쪽은 그 위에 점 C를 잡아 <span class="arc-sym">ACB</span>로 나타내요.',exp:'happy'},
+        {say:'확인해 봐요! 점 C 없이 그냥 <span class="arc-sym">AB</span>라고 쓰면 어느 쪽 호일까요?',task:'short'}]},
       {lv:1,cap:'장면 ② 곧게 이으면 현',svg:()=>owlArcScene(2),play:playLongChord,beats:[
         '이번에는 원 위의 두 점을 원을 따라가지 않고 <span class="kw">곧게</span> 이어 볼게요. 점 B와 점 P예요.',
         '원 위의 두 점을 이은 선분을 <b>현</b>이라고 해요. 이 선분은 <b>현 BP</b>예요. 굽은 선은 호, 곧은 선분은 현!',
         {say:'점 P를 끌어서 현의 길이를 바꿔 보세요. 🎯 가장 긴 현은 어떻게 그어질까요?',task:'long'},
         {say:'가장 긴 현은 <span class="num">원의 중심 O</span>를 지나요. 중심 O를 지나는 현을 <b>지름</b>이라고 해요. 지름은 가장 긴 현이고, 반지름의 2배예요.',exp:'happy'}]},
-      {lv:1,cap:'장면 ③ 부채꼴과 중심각',svg:()=>owlArcScene(3),beats:[
+      {lv:1,cap:'장면 ③ 부채꼴과 중심각',svg:()=>owlArcScene(3),
+      play:HG_PICK({key:'cang',at:4,choices:['두 반지름 사이의 각','반지름과 호 사이의 각'],goal:'부채꼴의 중심각은 어느 각일까요?',ans:'두 반지름 사이의 각',ok:'맞아요! 중심 O에서 두 반지름이 벌어진 각이에요.',no:'중심각의 꼭짓점은 원의 중심 O예요. 다시 골라 봐요.'}),beats:[
         '이번에는 원의 중심 O에서 시작해 볼게요.',
         'O에서 A, B까지 두 <b>반지름</b> OA, OB를 그어요.',
         '두 반지름 OA, OB와 <span class="arc-sym">AB</span>로 둘러싸인 도형을 <b>부채꼴 AOB</b>라고 해요. 피자 한 조각 모양이에요.',
-        {say:'두 반지름이 이루는 ∠AOB를 부채꼴 AOB의 <b>중심각</b>이라고 해요. <span class="arc-sym">AB</span>에 대한 중심각이라고도 해요.',exp:'happy'}]},
-      {lv:1,cap:'장면 ④ 현과 호로 둘러싸이면 활꼴',svg:()=>owlArcScene(4),beats:[
+        {say:'두 반지름이 이루는 ∠AOB를 부채꼴 AOB의 <b>중심각</b>이라고 해요. <span class="arc-sym">AB</span>에 대한 중심각이라고도 해요.',exp:'happy'},
+        {say:'확인해 봐요! 그림에서 부채꼴의 중심각은 어느 각일까요?',task:'cang'}]},   /* [T97] 이름을 들은 뒤 확인 */
+      {lv:1,cap:'장면 ④ 현과 호로 둘러싸이면 활꼴',svg:()=>owlArcScene(4),
+      play:HG_PICK({key:'which',at:3,choices:['부채꼴','활꼴'],goal:'현과 호로 둘러싸인 도형은?',ans:'활꼴',ok:'맞아요! 반지름 2개와 호로 둘러싸이면 부채꼴이에요.',no:'반지름이 아니라 현이에요. 활처럼 생긴 모양을 떠올려요.'}),beats:[
         '두 점 A, B를 곧게 이어 <b>현 AB</b>를 그어요.',
         '현 AB와 <span class="arc-sym">AB</span>로 둘러싸인 도형을 <b>활꼴</b>이라고 해요. 활처럼 생겼죠?',
-        {say:'무엇으로 둘러싸였는지 보면 돼요. <span class="kw">반지름 2개 + 호</span>는 부채꼴, <span class="kw">현 + 호</span>는 활꼴이에요.',exp:'happy'}]},
+        {say:'무엇으로 둘러싸였는지 보면 돼요. <span class="kw">반지름 2개 + 호</span>는 부채꼴, <span class="kw">현 + 호</span>는 활꼴이에요.',exp:'happy'},
+        {say:'확인해 봐요! 현 AB와 호로 둘러싸인 도형의 이름은?',task:'which'}]},
       {lv:1,cap:'장면 ⑤ 꼭짓점이 중심 O인가요?',exp:'warn',svg:()=>owlArcScene(5),beats:[
         '이 도형도 피자 조각처럼 생겼어요. 그런데 꼭짓점이 중심 O가 아니라 점 P예요.',
         'PA, PB는 중심 O에서 나온 선분이 아니라서 <span class="warn">반지름이 아니에요</span>. 그래서 이 도형은 <span class="warn">부채꼴이 아니에요</span>.'],
