@@ -99,6 +99,13 @@ interface HGHooks {
 }
 declare var HG_HOOKS: HGHooks;
 
+/** window.HG_TJ: 교사 화면 '걸음 판정' 모음(js/03j-teacher-judge.js, T91) */
+declare var HG_TJ: {
+  collect(students: { sid: string; data: any }[]): { down: any[]; tr: any[]; ok: any[]; q: any[]; base: Record<string, { pass: any[]; fail: any[]; none: number }> };
+  teacher(box: Element | null, students: any[], nm?: (s: any) => string): void;
+  baseNm(id: string): string;
+};
+
 /** window.HG_BASE: 의미 바탕 다지기(js/02b-base.js, T90) */
 declare var HG_BASE: {
   TOPICS: Record<string, { nm: string; short: string; n: number; need: number; gens: ((r: () => number) => any)[]; why: string }>;
