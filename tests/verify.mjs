@@ -10,14 +10,14 @@ const manifestCtx = { window: {} };
 vm.createContext(manifestCtx);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/00-manifest.js'), 'utf8'), manifestCtx, { filename: 'js/00-manifest.js' });
 const MANIFEST = manifestCtx.window.HG_MANIFEST;
-const jsFiles = MANIFEST.scripts.filter(f => !MANIFEST.domOnly.includes(f));
+const jsFiles = ['js/00-manifest.js', ...MANIFEST.scripts.filter(f => !MANIFEST.domOnly.includes(f))];
 
 // 1. Syntax check every split JS file individually
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit' });
 }
 // 화면에만 붙는 모듈(08-deco.js 등)은 문법만 검사해요
-for (const rel of ['js/00-manifest.js', ...MANIFEST.domOnly]) {
+for (const rel of MANIFEST.domOnly) {
   execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit' });
 }
 console.log(`✓ Syntax check passed for all ${jsFiles.length} JS modules`);
