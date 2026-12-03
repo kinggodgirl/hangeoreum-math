@@ -3,8 +3,9 @@
    입장권: 오늘의 계산을 끝내면 하루 1번 무료 · 그다음은 20포인트로 2번 더(하루 최대 3판)
    방식(RAID_MODES)은 주마다 바꿀 수 있게 나눠 두었어요. 지금은 '폭탄 방어전' 하나예요.
    문제는 js/boss-bank.js(window.BOSS_BANK)에서 가져와요.
-   포인트는 '끝까지 하기 · 다시 맞히기 · 새 도전'에만 조금 주고, 큰 보상은 보물상자(물건)로 줘요. */
-const RAID={COST:20,PAID_MAX:2,POT:10,HP:{normal:650,hard:600},SEC:{normal:40,hard:60},HEARTS:3,GAUGE_MS:1600,GAUGE_PER:650,GOLD:3.5,GOOD:11,PARRY_MS:650,BASE:100,NEED_LES:3};
+   포인트는 '끝까지 하기 · 다시 맞히기 · 새 도전'에 주고, 큰 보상은 보물상자(물건)로 줘요.
+   [T84] 이기면 판마다 승리 보상 RAID.WIN(50)포인트를 꼭 줘요(선생님 2026-12-03: 입장료에 비해 너무 작다 → 적어도 50). 보스 종류와 상관없이 같아요. */
+const RAID={COST:20,WIN:50,PAID_MAX:2,POT:10,HP:{normal:650,hard:600},SEC:{normal:40,hard:60},HEARTS:3,GAUGE_MS:1600,GAUGE_PER:650,GOLD:3.5,GOOD:11,PARRY_MS:650,BASE:100,NEED_LES:3};
 /* [T30] 보스 고르기(선생님 결정): 약화 = 🌱 첫걸음 문제 · 일반 = 🌿 한걸음 문제 · 광폭 = 🌳 두걸음 문제.
    학생이 고른 걸음(길)은 그대로 두고 보스만 골라요. 보상은 같고, 광폭일수록 희귀 아이템 확률만 올라가요 */
 const RAID_BOSS={weak:{nm:'약화 보스',ic:'🩹',lv:1,hp:550,sec:0,parry:800,rare:0.6,star:1,d:'🌱 첫걸음 문제가 나와요'},normal:{nm:'일반 보스',ic:'⚔️',lv:2,hp:650,sec:0,parry:650,rare:1,star:2,d:'🌿 한걸음 문제가 나와요'},rage:{nm:'광폭 보스',ic:'🔥',lv:3,hp:750,sec:10,parry:550,rare:1.8,star:3,d:'🌳 두걸음 문제(복합 문제 포함)가 나와요'}};
@@ -110,7 +111,7 @@ function raidOpen(paid,onClose){
     top.innerHTML=`<b>⚔️ ${esc(boss.nm)} · 준비</b><button type="button" class="btn ghost raid-x">닫기</button>`;$('.raid-x',top).onclick=close;
     const draw=()=>{const need=ptsNeed(),lack=need>balance();
       stage.innerHTML=`<div class="rp-prep"><div class="rp-boss"></div>
-        <h3>어떤 보스와 싸울까요?</h3><p class="rp-note">내 길은 그대로예요. 보스마다 나오는 문제 걸음이 달라요. 보상은 같고, 셀수록 <b>희귀 아이템</b>이 잘 나와요.</p><div class="rp-modes three">${Object.entries(RAID_BOSS).map(([k,m])=>`<button type="button" class="rp-mode ${opt.mode===k?'on':''}" data-t="${k}"><b>${m.ic} ${m.nm}</b><small>${m.d} · 체력 ${m.hp} · 문제마다 ${RAID.SEC.normal+m.sec}초</small><small class="rp-rare">희귀 아이템 ${'★'.repeat(m.star)}${'☆'.repeat(3-m.star)}</small></button>`).join('')}</div>
+        <h3>어떤 보스와 싸울까요?</h3><p class="rp-note">내 길은 그대로예요. 보스마다 나오는 문제 걸음이 달라요. 보상은 같아요. 이기면 <b>${RAID.WIN}포인트</b>와 보물상자, 셀수록 <b>희귀 아이템</b>이 잘 나와요.</p><div class="rp-modes three">${Object.entries(RAID_BOSS).map(([k,m])=>`<button type="button" class="rp-mode ${opt.mode===k?'on':''}" data-t="${k}"><b>${m.ic} ${m.nm}</b><small>${m.d} · 체력 ${m.hp} · 문제마다 ${RAID.SEC.normal+m.sec}초</small><small class="rp-rare">희귀 아이템 ${'★'.repeat(m.star)}${'☆'.repeat(3-m.star)}</small></button>`).join('')}</div>
         <h3>물약 (선택)</h3><div class="rp-pots">
           <button type="button" class="rp-pot ${opt.time?'on':''}" data-p="time">⏳ 시간 연장 +15초 <small>${RAID.POT}포인트</small></button>
           <button type="button" class="rp-pot ${opt.heart?'on':''}" data-p="heart">❤️ 예비 하트 +1 <small>${RAID.POT}포인트</small></button></div>
@@ -192,7 +193,7 @@ function raidOpen(paid,onClose){
     const gold=win&&(G.face===1||G.allCombo),picks=win?(G.face===6?2:1):0,got=[];
     const pts=[];const give=(n,k,why)=>{if(award(n,k,why))pts.push(`+${n} ${why}`)};
     if(!quit){give(5,'boss:'+today()+':raidfin','보스전을 끝까지 했어요')}
-    if(win){give(10,'rboss:'+boss.id,`${boss.nm} 첫 승리 (새 도전)`)}
+    if(win){give(RAID.WIN,null,'보스를 물리쳤어요');give(10,'rboss:'+boss.id,`${boss.nm} 첫 승리 (새 도전)`)}
     if(win)chest(gold,picks,got,()=>summary(win,gold,got,pts,quit));else summary(win,gold,got,pts,quit)}
   function chest(gold,left,got,done){top.innerHTML=`<b>🎁 ${gold?'황금':'은'} 보물상자</b>`;
     const L=[0,1,2].map(()=>raidLoot(gold,boss,G.bm&&G.bm.rare));
