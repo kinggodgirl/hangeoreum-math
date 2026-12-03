@@ -1,6 +1,11 @@
 {
  "js/01-core.js": 55,
- "js/02-unit-solid.js": 79,
+ "js/02-solid-concept.js": 19,
+ "js/02-solid-explore.js": 3,
+ "js/02-solid-login.js": 4,
+ "js/02-solid-sync.js": 8,
+ "js/02-solid-types.js": 7,
+ "js/02-unit-solid.js": 38,
  "js/02c-concept-plus.js": 9,
  "js/02s-split19.js": 1,
  "js/02t-track-engine.js": 66,

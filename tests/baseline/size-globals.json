@@ -5,8 +5,33 @@
   "wrapped": false
  },
  "js/02-unit-solid.js": {
-  "kb": 212,
-  "globals": 151,
+  "kb": 43,
+  "globals": 32,
+  "wrapped": false
+ },
+ "js/02-solid-concept.js": {
+  "kb": 51,
+  "globals": 39,
+  "wrapped": false
+ },
+ "js/02-solid-explore.js": {
+  "kb": 35,
+  "globals": 20,
+  "wrapped": false
+ },
+ "js/02-solid-login.js": {
+  "kb": 27,
+  "globals": 9,
+  "wrapped": false
+ },
+ "js/02-solid-types.js": {
+  "kb": 41,
+  "globals": 20,
+  "wrapped": false
+ },
+ "js/02-solid-sync.js": {
+  "kb": 16,
+  "globals": 31,
   "wrapped": false
  },
  "js/01h-hooks.js": {

@@ -27,7 +27,7 @@ const onRoute=h=>{
   if(!h||h==='home'){file='js/02-unit-solid.js';fn='viewHome'}
   else if(/^unit-/.test(h)){file='js/02-unit-solid.js';fn='viewUnit'}
   else if(h==='me'){file='js/02-unit-solid.js';fn='viewMe'}
-  else if(h==='login'){file='js/02-unit-solid.js';fn='viewLogin'}
+  else if(h==='login'){file='js/02-solid-sync.js';fn='viewLogin'}
   else if(h==='shop'){file='js/08-deco.js';fn='viewShop'}
   else if(h==='dailyrev'){file='js/02t-track-engine.js';fn='viewDailyRev'}
   else if(h==='review'){file='js/02-unit-solid.js';fn='viewReview'}

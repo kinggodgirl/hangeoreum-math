@@ -44,7 +44,7 @@
 | :--- | :--- | :--- | :--- |
 | `arc` · `sector` | `lessons/arc/` · `lessons/sector/` | `lessons/_circle/parts.js` | `js/06c-unit-circle.js` |
 | `cent` | `lessons/cent/` | (폴더 안 `parts.js`) | `js/06c-unit-circle.js` |
-| `poly` · `regular` | `lessons/poly/` · `lessons/regular/` | `lessons/_solid/parts.js` | `js/02-unit-solid.js` |
+| `poly` · `regular` | `lessons/poly/` · `lessons/regular/` | `lessons/_solid/parts.js` | `js/02-solid-types.js` (유형) · `js/02-solid-explore.js` (정다면체) |
 | `rotation` · `rotprop` | `lessons/rotation/` · `lessons/rotprop/` | `lessons/_solid/parts.js` | `js/02r-solid-rot.js` |
 | `area` · `area2` · `volume` · `conearea` · `conearea2` · `cone` | `lessons/<차시>/` | `lessons/_solid/parts.js` | `js/02v-solid-vol.js` |
 | `coord` · `graph` · `prop` · `propg` · `inv` · `invg` | `lessons/<차시>/` | `lessons/_graph/parts.js` | `js/06d-unit-graph.js` |
@@ -61,7 +61,7 @@
 | :--- | :--- |
 | `js/02t-track-engine.js` | 『교과서 한 걸음』 3탭 × 3걸음 **화면 틀**(엔진): 진도 계산 `lessonProgressInfo`, 부엉 쌤 재생기 `mountOwlShow`, 빠른 구별 `renderT1Rapid`, 따라 풀기, 마무리, `[복습 추천]` |
 | `js/01-core.js` | `DB` 저장·정리, 키패드·채점(`answerUI`, `check`), 단계 문제 렌더러, 용어 사전 |
-| 단원 생성기 파일 (`06c`·`06d`·`02-unit-solid`·`02r`·`02v`) | 문제 생성기 `GEN.*`·`PTYPES`. 여러 걸음과 보스전이 같은 생성기를 불러 써요 |
+| 단원 생성기 파일 (`06c`·`06d`·`02-solid-types`·`02r`·`02v`) | 문제 생성기 `GEN.*`·`PTYPES`. 여러 걸음과 보스전이 같은 생성기를 불러 써요 |
 | `js/00-manifest.js` · `index.html` · `styles.css` · `tracks-cent.css` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·공용 스타일 |
 | `tests/verify.mjs` | 자동 검증 본체. 새 파일은 `js/00-manifest.js`에 1줄(여기 아님), 새 검사는 `tests/checks/`에 새 파일 |
 
@@ -69,7 +69,7 @@
 
 ### 2-3. 새 차시·새 기능은 새 파일로
 
-`js/02-unit-solid.js`(200KB 넘음)에 덧붙이지 말고, `(() => { … })()`로 감싼 **독립 파일**을 만들어 `js/00-manifest.js`의 `scripts`에 1줄로 불러요(`index.html`은 고치지 않아요). 전역 이름은 꼭 필요한 것만(`window.xxx`) 내놓아요.
+공용 파일(`js/02-unit-solid.js` 등)에 덧붙이지 말고, `(() => { … })()`로 감싼 **독립 파일**을 만들어 `js/00-manifest.js`의 `scripts`에 1줄로 불러요(`index.html`은 고치지 않아요). 전역 이름은 꼭 필요한 것만(`window.xxx`) 내놓아요.
 
 ---
 

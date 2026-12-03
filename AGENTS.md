@@ -13,7 +13,7 @@
 | `deco.css` | Fluent Emoji 3D 아이콘·축하 연출 보조 스타일 | `styles.css`와 충돌 없도록 분리 유지 |
 | `shop-3d.css` | 꾸미기 상점 3D 아바타·캡슐 뽑기 스타일 | `styles.css`, `deco.css`와 분리 유지 |
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`save`, `tidyDB`), 3D 뷰어, 용어 사전, 키패드(`answerUI`, `check`), 문제 신고(`repMount`)(팝업은 `js/09r-report.js`가 바꿔 끼움), 단계 문제 렌더러 | `localStorage` 키 이름(`STORE_KEY`)과 `DB` 기존 필드 호환성 유지 |
-| `js/02-unit-solid.js` | 입체도형 차시·홈·개념·탐구, 로그인 및 Supabase API 호출(`API.call`), 교과서 유형 | 서버 RPC 이름(`hg_*`) 임의 변경 금지. **새 차시 개발은 아래 분리 파일(`02r`, `02v` 등)에 작성하고 이 파일은 최소 훅만 연결하세요.** |
+| `js/02-unit-solid.js` · `js/02-solid-*.js` | (T79에서 6개로 나눔) `02-unit-solid.js` 차시 정보·홈·단원·내 기록·차시 화면(`viewHome`·`viewUnit`·`viewMe`·`viewLesson`) · `02-solid-concept.js` 개념 카드·탐구 활동 · `02-solid-explore.js` 탐구 화면·정다면체 · `02-solid-login.js` 로그인·서버 연결(`API.call`) · `02-solid-types.js` 교과서 유형·문제 유형(`PTYPES`) · `02-solid-sync.js` 기록 맞추기(`pushDB`·`pullDB`)·로그인 화면(`viewLogin`) | 서버 RPC 이름(`hg_*`) 임의 변경 금지. 새 차시는 `lessons/<차시>/` 폴더로 |
 | `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 30 엔진 |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
@@ -63,7 +63,7 @@
    - **Claude Code 클라우드 앱**: `verify.mjs` 통과 후 `main` 직접 반영 또는 머지가 가능하면 바로 반영합니다. 클라우드 환경 제약으로 `claude/*` 브랜치 PR만 생성할 수 있는 경우, PR 제목 맨 앞에 `[Txx]`를 붙여 올리면 **Antigravity가 교차 검토와 GitHub Actions(`Verify Hangeoreum Math`) 통과를 확인한 뒤 대신 머지**합니다(선생님이 직접 코드를 보고 머지할 필요 없음).
 3. **비전공자 선생님을 위한 3대 안전장치**:
    - **테스트 게이트**: `node tests/verify.mjs` 통과 없이 `main`에 코드를 반영하지 않습니다.
-   - **충돌 방지 (파일 소유권 & 신규 차시 분리)**: 쪽지 `tasks/Txx.md`의 **허용 파일** 만 수정합니다(CI `tests/scope.mjs`가 확인). 새 입체도형 차시는 이미 비대한 `js/02-unit-solid.js`(214KB)에 직접 누적하지 말고 `js/06c-unit-circle.js`처럼 **IIFE(`(() => { ... })()`)로 감싼 독립 파일**(`js/02r-solid-rot.js`, `js/02v-solid-vol.js` 등)로 분리하며, 공용 파일(`js/00-manifest.js`, `js/02-unit-solid.js`, `styles.css`, `tests/verify.mjs`) 수정은 1~3줄 최소 훅으로 제한합니다. 새 파일은 80KB 이하·맨 바깥 이름 8개 이하(자동 검사).
+   - **충돌 방지 (파일 소유권 & 신규 차시 분리)**: 쪽지 `tasks/Txx.md`의 **허용 파일** 만 수정합니다(CI `tests/scope.mjs`가 확인). 새 차시는 공용 파일(`js/02-unit-solid.js` 등)에 직접 누적하지 말고 `js/06c-unit-circle.js`처럼 **IIFE(`(() => { ... })()`)로 감싼 독립 파일**(`js/02r-solid-rot.js`, `js/02v-solid-vol.js` 등)로 분리하며, 공용 파일(`js/00-manifest.js`, `js/02-unit-solid.js`, `styles.css`, `tests/verify.mjs`) 수정은 1~3줄 최소 훅으로 제한합니다. 새 파일은 80KB 이하·맨 바깥 이름 8개 이하(자동 검사).
    - **즉시 롤백 가능한 커밋 단위**: 모든 커밋 메시지와 PR 제목에 `[Txx]` 작업 ID를 명시해(`예: feat(solid): [T04] 기둥·뿔 차시 구현`), 문제 발생 시 해당 작업 커밋만 즉시 되돌릴 수 있게 유지합니다.
 4. **PR/커밋 인계 양식**: PR을 올리거나 커밋을 남길 때 아래 항목을 명확히 적습니다.
    - **작업 ID**: 예) `[T04]`
