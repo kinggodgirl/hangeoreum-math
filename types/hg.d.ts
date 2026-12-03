@@ -98,3 +98,19 @@ interface HGHooks {
   list(slot: string): number[];
 }
 declare var HG_HOOKS: HGHooks;
+
+/** window.HG_JUDGE: 걸음 판정(js/02j-judge.js, T88). 엔진이 끼울 자리에서 불러요 */
+declare var HG_JUDGE: {
+  qualifies(results: { status: string }[]): boolean;
+  stateOf(p: any): '' | 'q' | 'try' | 'ok';
+  isOpen(p: any, unitTrack: number): boolean;
+  pill(lid: string, track: number, host?: Element | null): boolean;
+  locked(lid: string, track: number): boolean;
+  rescue(body: Element, lid: string, cfg: any, item: any): boolean;
+  t2Pass(lid: string, results: any[]): void;
+  canChallenge(lid: string, finishedTrack: number): boolean;
+  canUnit(unit: string, nextTrack: number): boolean;
+  review(lid: string, passed: boolean, date?: string): void;
+  summary(db: any): Record<string, string>;
+  [k: string]: any;
+};
