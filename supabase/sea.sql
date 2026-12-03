@@ -2,9 +2,10 @@
 -- 좌표평면에 배 3척을 숨기고, 번갈아 (x, y)를 불러 상대 배를 모두 맞히면 이겨요.
 -- game.sql(숫자야구)을 먼저 실행한 서버에서 이 파일을 SQL Editor에 붙여 넣고 Run 하세요. 여러 번 실행해도 괜찮아요.
 --
--- 단계: 하 −3~3 · 판을 눌러 쏘기 · 판돈 최대 10 / 중 −3~3 · 좌표를 골라 쏘기 / 상 −4~4 · 좌표를 고르고 위치(사분면·축)까지 맞혀야 쏘기
+-- 단계: 하 −3~3 · 판을 눌러 쏘기 · 판돈 최대 30 / 중 −3~3 · 좌표를 골라 쏘기 / 상 −4~4 · 좌표를 고르고 위치(사분면·축)까지 맞혀야 쏘기
 -- 포인트: 숫자야구와 같은 장부(hg_bb_ledger)를 써요. 건 만큼만 주고받고, 모은 포인트 기록·보스 데미지는 바뀌지 않아요.
 -- 선생님 설정: 숫자야구 켜기/끄기·최대 판돈(hg_class_settings.bb_on, bb_max)을 같이 따라가요.
+-- [T83] 판돈은 0~최대 판돈 사이 아무 자연수, 하 단계는 30까지.
 
 create table if not exists public.hg_sea_games (
   id          bigint generated always as identity primary key,
@@ -225,7 +226,7 @@ begin
       from public.hg_sea_games g where g.status = 'done' and (g.host_sid = v_sid or g.guest_sid = v_sid)
      order by g.id desc limit 6) x;
   return json_build_object('available', public.hg_bb_avail(v_sid), 'ledger', public.hg_bb_ledger_sum(v_sid),
-    'on', c.bb_on, 'max', c.bb_max, 'easy_max', 10, 'today', public.hg_sea_today(v_sid), 'limit', 10,
+    'on', c.bb_on, 'max', c.bb_max, 'easy_max', 30, 'today', public.hg_sea_today(v_sid), 'limit', 10,
     'grade', s.grade, 'klass', s.klass, 'num', s.num, 'mine', v_mine, 'open', v_open, 'record', v_rec, 'recent', v_recent);
 end $$;
 
@@ -238,9 +239,9 @@ begin
   select * into c from public.hg_bb_conf(v_sid);
   if not c.bb_on then return json_build_object('ok', false, 'msg', '선생님이 지금은 대결 게임을 꺼 두었어요.'); end if;
   if p_lv is null or p_lv not in ('easy', 'mid', 'hard') then return json_build_object('ok', false, 'msg', '난이도를 다시 골라 주세요.'); end if;
-  if p_stake is null or p_stake not in (0, 5, 10, 20, 50) then return json_build_object('ok', false, 'msg', '판돈은 0, 5, 10, 20, 50 중에서 골라 주세요.'); end if;
+  if p_stake is null or p_stake < 0 or p_stake > 100 then return json_build_object('ok', false, 'msg', '판돈은 0부터 100까지의 자연수로 정해 주세요.'); end if;
   if p_stake > c.bb_max then return json_build_object('ok', false, 'msg', format('지금은 판돈을 %s포인트까지만 걸 수 있어요.', c.bb_max)); end if;
-  if p_lv = 'easy' and p_stake > 10 then return json_build_object('ok', false, 'msg', '하 단계는 10포인트까지만 걸 수 있어요.'); end if;
+  if p_lv = 'easy' and p_stake > 30 then return json_build_object('ok', false, 'msg', '하 단계는 30포인트까지만 걸 수 있어요.'); end if;
   if public.hg_sea_today(v_sid) >= 10 then return json_build_object('ok', false, 'msg', '오늘은 좌표 해전을 10판 다 했어요. 내일 또 해요!'); end if;
   v_avail := public.hg_bb_avail(v_sid);
   if p_stake > v_avail then return json_build_object('ok', false, 'msg', format('쓸 수 있는 포인트가 %s점이라 %s점을 걸 수 없어요.', greatest(v_avail, 0), p_stake)); end if;
