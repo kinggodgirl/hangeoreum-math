@@ -11,7 +11,11 @@ export function measure(root, files) {
   const out = {};
   for (const rel of files) {
     const src = fs.readFileSync(path.join(root, rel), 'utf8');
-    out[rel] = { kb: Math.round(Buffer.byteLength(src) / 1024), globals: [...src.matchAll(TOP)].length };
+    // (() => { … })() 로 감싼 파일은 window.이름 = … 으로 내놓는 것만 공용 이름으로 세요
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').trim();
+    const wrapped = /^\(\s*(?:\(\s*\)\s*=>|function\s*\()/.test(code) && /\}\s*\)\s*\(\s*\)\s*;?$/.test(code);
+    const globals = wrapped ? new Set([...code.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)].map(m => m[1])).size : [...src.matchAll(TOP)].length;
+    out[rel] = { kb: Math.round(Buffer.byteLength(src) / 1024), globals, wrapped };
   }
   return out;
 }

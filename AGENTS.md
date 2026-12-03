@@ -15,6 +15,7 @@
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`save`, `tidyDB`), 3D 뷰어, 용어 사전, 키패드(`answerUI`, `check`), 문제 신고(`repMount`)(팝업은 `js/09r-report.js`가 바꿔 끼움), 단계 문제 렌더러 | `localStorage` 키 이름(`STORE_KEY`)과 `DB` 기존 필드 호환성 유지 |
 | `js/02-unit-solid.js` | 입체도형 차시·홈·개념·탐구, 로그인 및 Supabase API 호출(`API.call`), 교과서 유형 | 서버 RPC 이름(`hg_*`) 임의 변경 금지. **새 차시 개발은 아래 분리 파일(`02r`, `02v` 등)에 작성하고 이 파일은 최소 훅만 연결하세요.** |
 | `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 30 엔진 |
+| `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
 | `teacher-plus.css` | 교사 화면 편의 기능(📅 이번 주 · 쿠폰 · 표 머리줄 단원 묶음) 보조 스타일 | `styles.css`와 분리 유지 · 교사 화면 로직은 `js/03-teacher.js` |
 | `js/04-games.js` | 오늘의 길잡이 포인트(옛 오늘의 미션 자리, `checkMissions`), 꾸미기 상점(3D 아바타·모자·캡슐 뽑기), 우리 반 보스전, 숫자야구 | `DB._me` 포인트·배지·`DB._shop` 구조 유지 |
@@ -101,7 +102,7 @@
 - **호의 길이 치수선 (교과서식 `arcDim` 표준 — 전 차시 공통)**:
   - 점선(`stroke-dasharray`, 구 `lenBowD`) 사용 금지.
   - 구성: 반지름 연장선 2개(`R` → `R+32~34`, `stroke-width="1.5"`) + 동심 실선 치수 호(`rd = R+24~26`, `stroke-width="1.5"`, `stroke-linecap="round"`) + 연장선에 맞닿는 양끝 스텔스 화살표(`L=9.2, W=3.1, N=7.0`) + 라벨 중앙 여백(일반각 `span/2 > gapDeg + tipDeg + 2.5`일 때 호 가운데를 비워 `pol(C, rd, mid)`에 배치, 좁은 각은 연속 호 바깥 `pol(C, rd+18, mid)`에 배치) + 단독 미지수 `x` 이탤릭(`Times New Roman, serif`).
-  - 참조 구현: `js/02t-tracks-cent.js` · `js/06c-unit-circle.js`의 `arcDim(C, R, a0, a1, label, opt)`. 앞으로 `sector` 등 다른 차시·문항에서 호의 길이를 그릴 때도 동일 함수·규격을 재사용합니다.
+  - 참조 구현: `lessons/cent/parts.js` · `js/06c-unit-circle.js`의 `arcDim(C, R, a0, a1, label, opt)`. 앞으로 `sector` 등 다른 차시·문항에서 호의 길이를 그릴 때도 동일 함수·규격을 재사용합니다.
 - **공통 SVG 원칙 요약**:
   - 색: 주황(`#e08a1e`) = 구할 것(묻는 것), 파랑(`#2a4d9e`) = 주어진 것, 잉크(`#1d2640`) = 기본 도형.
   - 문제 SVG(`quiz: true`)에는 정답 해설 라벨 금지, 원호 `sweep-flag` 방향과 라벨 겹침은 브라우저에서 육안 확인.

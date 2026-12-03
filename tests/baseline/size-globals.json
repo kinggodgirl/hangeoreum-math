@@ -1,114 +1,147 @@
 {
  "js/01-core.js": {
   "kb": 73,
-  "globals": 105
+  "globals": 105,
+  "wrapped": false
  },
  "js/02-unit-solid.js": {
   "kb": 212,
-  "globals": 151
+  "globals": 151,
+  "wrapped": false
  },
  "js/01h-hooks.js": {
   "kb": 2,
-  "globals": 0
+  "globals": 1,
+  "wrapped": true
  },
  "js/03-teacher.js": {
   "kb": 89,
-  "globals": 33
+  "globals": 33,
+  "wrapped": false
  },
  "js/04-games.js": {
   "kb": 100,
-  "globals": 140
+  "globals": 140,
+  "wrapped": false
  },
  "js/04s-sea.js": {
   "kb": 30,
-  "globals": 0
+  "globals": 3,
+  "wrapped": true
  },
  "js/05-calc.js": {
   "kb": 213,
-  "globals": 157
+  "globals": 157,
+  "wrapped": false
  },
  "js/06-unit-int.js": {
   "kb": 77,
-  "globals": 56
+  "globals": 56,
+  "wrapped": false
  },
  "js/06c-unit-circle.js": {
   "kb": 50,
-  "globals": 50
+  "globals": 1,
+  "wrapped": true
  },
  "js/02c-concept-plus.js": {
   "kb": 57,
-  "globals": 24
+  "globals": 4,
+  "wrapped": true
  },
  "js/02r-solid-rot.js": {
   "kb": 36,
-  "globals": 13
+  "globals": 1,
+  "wrapped": true
  },
  "js/02v-solid-vol.js": {
   "kb": 43,
-  "globals": 12
+  "globals": 1,
+  "wrapped": true
  },
  "js/06d-unit-graph.js": {
   "kb": 45,
-  "globals": 12
+  "globals": 1,
+  "wrapped": true
  },
  "js/06g-goal.js": {
   "kb": 9,
-  "globals": 14
+  "globals": 14,
+  "wrapped": false
  },
  "js/boss-bank.js": {
   "kb": 25,
-  "globals": 0
+  "globals": 1,
+  "wrapped": true
  },
  "js/02t-track-engine.js": {
   "kb": 115,
-  "globals": 71
+  "globals": 5,
+  "wrapped": true
  },
- "js/02t-tracks-cent.js": {
-  "kb": 50,
-  "globals": 54
+ "lessons/cent/parts.js": {
+  "kb": 33,
+  "globals": 2,
+  "wrapped": true
+ },
+ "lessons/cent/content.js": {
+  "kb": 17,
+  "globals": 1,
+  "wrapped": true
  },
  "js/02t-tracks-circle.js": {
   "kb": 66,
-  "globals": 34
+  "globals": 0,
+  "wrapped": true
  },
  "js/02t-tracks-solid.js": {
   "kb": 213,
-  "globals": 110
+  "globals": 2,
+  "wrapped": true
  },
  "js/02t-tracks-graph.js": {
   "kb": 122,
-  "globals": 83
+  "globals": 0,
+  "wrapped": true
  },
  "js/09-debug-loc.js": {
   "kb": 12,
-  "globals": 19
+  "globals": 5,
+  "wrapped": true
  },
  "js/09r-report.js": {
   "kb": 8,
-  "globals": 10
+  "globals": 2,
+  "wrapped": true
  },
  "js/09h-howtour.js": {
   "kb": 23,
-  "globals": 0
+  "globals": 1,
+  "wrapped": true
  },
  "js/09w-welcome.js": {
   "kb": 23,
-  "globals": 0
+  "globals": 1,
+  "wrapped": true
  },
  "js/04b-boss-mix.js": {
   "kb": 12,
-  "globals": 25
+  "globals": 1,
+  "wrapped": true
  },
  "js/02s-split19.js": {
   "kb": 5,
-  "globals": 9
+  "globals": 1,
+  "wrapped": true
  },
  "js/07-print-omr-boot.js": {
   "kb": 55,
-  "globals": 52
+  "globals": 52,
+  "wrapped": false
  },
  "js/08-deco.js": {
   "kb": 5,
-  "globals": 9
+  "globals": 9,
+  "wrapped": false
  }
 }

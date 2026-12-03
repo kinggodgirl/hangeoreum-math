@@ -830,11 +830,14 @@ const warnings = [];
 {
   const dir = path.join(root, 'tests/checks');
   const ctx = { root, vm, sandbox, T: sandbox.__T, MANIFEST, read: rel => fs.readFileSync(path.join(root, rel), 'utf8'), warn: w => warnings.push(w) };
-  for (const f of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.mjs')).sort()) {
-    const mod = await import(new URL(`./checks/${f}`, import.meta.url));
+  // 차시 폴더 검사(lessons/<차시>/check.mjs)도 함께 돌아요
+  const lessonChecks = fs.existsSync(path.join(root, 'lessons')) ? fs.readdirSync(path.join(root, 'lessons')).sort()
+    .filter(d => fs.existsSync(path.join(root, 'lessons', d, 'check.mjs'))).map(d => `../lessons/${d}/check.mjs`) : [];
+  for (const f of [...(fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.mjs')).sort().map(f => `./checks/${f}`), ...lessonChecks]) {
+    const mod = await import(new URL(f, import.meta.url));
     try {
       const errs = (await mod.default(ctx)) || [];
-      errs.forEach(e => errors.push(`[${f}] ${e}`));
+      errs.forEach(e => errors.push(`[${f.replace(/^\.\.?\//, '')}] ${e}`));
     } catch (e) {
       errors.push(`[${f}] 검사 자체가 멈췄어요: ${e && e.stack || e}`);
     }

@@ -43,7 +43,7 @@
 | 차시 id | 걸음 내용(🌱🌿🌳, 부엉 쌤 장면, 복합 문제) | 문제 생성기(`GEN`·`PTYPES`) |
 | :--- | :--- | :--- |
 | `arc` · `sector` | `js/02t-tracks-circle.js` | `js/06c-unit-circle.js` |
-| `cent` | `js/02t-tracks-cent.js` | `js/06c-unit-circle.js` |
+| `cent` | `lessons/cent/` (글 `content.js` · 그림·조작 `parts.js`, T77 시범 폴더) | `js/06c-unit-circle.js` |
 | `poly` · `regular` · `area` · `volume` | `js/02t-tracks-solid.js` | `js/02-unit-solid.js` |
 | `rotation` · `rotprop` | `js/02t-tracks-solid.js` | `js/02r-solid-rot.js` |
 | `conearea` · `cone` | `js/02t-tracks-solid.js` | `js/02v-solid-vol.js` |
