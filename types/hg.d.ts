@@ -99,6 +99,12 @@ interface HGHooks {
 }
 declare var HG_HOOKS: HGHooks;
 
+/** window.HG_ROUTINE: 첫 화면 하루 루틴(js/09d-routine.js, T92) */
+declare var HG_ROUTINE: {
+  rows(db: any, curLid: string, mark?: any): { rt: string; done: boolean; more: boolean; t: string; s: string; href: string }[];
+  baseTarget(db: any, curLid: string): { lid: string; any: boolean } | null;
+};
+
 /** window.HG_TJ: 교사 화면 '걸음 판정' 모음(js/03j-teacher-judge.js, T91) */
 declare var HG_TJ: {
   collect(students: { sid: string; data: any }[]): { down: any[]; tr: any[]; ok: any[]; q: any[]; base: Record<string, { pass: any[]; fail: any[]; none: number }> };
