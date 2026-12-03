@@ -37,6 +37,7 @@
       S('#hwWelcome', '처음 왔다면', '이 카드를 위에서부터 따라 하면 돼요. 지금 할 단계에 큰 버튼이 있어요.'),
       S('#goalCard', '나의 길 고르기', '🌱 첫걸음 · 🌿 한걸음 · 🌳 두걸음 중 나에게 맞는 길을 골라요. 잘 모르겠으면 🌿 한걸음이면 돼요. 나중에 내 기록에서 바꿀 수 있어요.'),
       S('#dailyRevBanner', '📅 [복습 추천]', '이게 보이면 가장 먼저 해요. 어제 익힌 유형을 숫자만 바꿔 다시 풀어요. 한 번에 맞히면 <b>숙달 ✓ 도장</b>이 찍혀요.'),
+      S('#gmBand', '🎯 오늘의 목표', '매일 접속해서 <b>차시 1개, 연산 1개</b>를 푸는 게 목표예요. <b>🗺️ 무엇을 왜 하나요?</b>를 누르면 활동을 한눈에 볼 수 있어요.'),
       S('#guide', '오늘의 길잡이', '오늘 할 일이 순서대로 있어요. 무엇을 할지 모르겠으면 <b>여기만 위에서부터</b> 하면 돼요.'),
       S(['#guide li.cur .btn', '#guide .btn'], '시작 버튼', '색칠된 버튼이 <b>지금 할 일</b>이에요. 누르면 바로 그 화면으로 가요.'),
       S('#guide .g-pts', '길잡이 포인트', '한 줄 끝낼 때마다 <b>+3</b>, 다 하면 보너스 <b>+10</b>이에요.'),
@@ -203,11 +204,12 @@
         <button type="button" class="ht-opt ht-auto"><span class="ht-oi">▶</span><span><b>시연 보기</b><small>손가락이 버튼을 누르며 저절로 넘어가요</small></span></button>
       </div>
       <ol class="ht-list">${steps.map(s => `<li>${s.t}</li>`).join('')}</ol>
-      <div class="ht-foot"><label class="ht-voice"><input type="checkbox" ${voiceOn() ? 'checked' : ''}> 🔊 소리로도 듣기</label><a href="#howto" class="ht-more">📖 전체 사용법</a></div></div>`;
+      <div class="ht-foot"><label class="ht-voice"><input type="checkbox" ${voiceOn() ? 'checked' : ''}> 🔊 소리로도 듣기</label><a href="#howto" class="ht-more">📖 전체 사용법</a>${window.HG_MAP ? '<button type="button" class="ht-more ht-map">🗺️ 무엇을 왜 하나요?</button>' : ''}</div></div>`;
     document.body.appendChild(ov);
     const done = () => ov.remove();
     q('.ht-x', ov).onclick = done; ov.onclick = e => { if (e.target === ov) done() };
     q('.ht-more', ov).onclick = done;
+    const mb = /** @type {any} */ (ov.querySelector('.ht-map')); if (mb) mb.onclick = () => { done(); /** @type {any} */ (window).HG_MAP.open() }; /* [T81] 한 걸음 수학 지도 */
     const gb = q('.ht-go', ov); if (gb) gb.onclick = () => { done(); HG_NEXT.show(nextOf(h) || nx) };
     q('.ht-voice input', ov).onchange = e => setVoice(e.target.checked);
     q('.ht-man', ov).onclick = () => { done(); run(steps, false) };

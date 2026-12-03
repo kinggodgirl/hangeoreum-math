@@ -83,6 +83,7 @@ window.HG_MANIFEST = {
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09h-howtour.js',        // 둘러보기
     'js/09w-welcome.js',        // 처음 왔나요? · 다음에 할 일
+    'js/09g-goalmap.js',        // 목표 띠 · 한 걸음 수학 지도 (T81)
     'js/04b-boss-mix.js',       // 보스전 문제 섞기
     'js/02s-split19.js',        // 15→19차시 기록 옮기기
     'js/07-print-omr-boot.js',  // 인쇄·OMR·라우터·첫 실행 (끝에서 두 번째)
