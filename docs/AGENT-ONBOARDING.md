@@ -1,7 +1,7 @@
 # 새 AI 에이전트 안내서 — 한 걸음 수학 (AGENT-ONBOARDING.md)
 
 > 한 걸음 수학에 새로 들어오는 AI 에이전트(코딩 도우미)를 위한 **첫날 안내서**예요.
-> 규칙의 원본은 `AGENTS.md`(공통 규칙·파일 구조), `COLLAB.md`(작업 보드·인계 로그)이고, 이 문서는 그 둘을 **실제로 일하는 순서**와 **선생님의 판단 기준**으로 묶어 둔 것이에요. 서로 다르면 `AGENTS.md` → `COLLAB.md` → 이 문서 순으로 따라요.
+> 규칙의 원본은 `AGENTS.md`(공통 규칙·파일 구조), `COLLAB.md`(작업 보드 안내, 작업마다 쪽지 `tasks/Txx.md`)이고, 이 문서는 그 둘을 **실제로 일하는 순서**와 **선생님의 판단 기준**으로 묶어 둔 것이에요. 서로 다르면 `AGENTS.md` → `COLLAB.md` → 이 문서 순으로 따라요.
 
 ---
 
@@ -12,12 +12,12 @@
 이 저장소는 Antigravity와 Claude Code도 함께 작업해.
 
 1. 작업 전에 main 최신 기준으로 docs/AGENT-ONBOARDING.md, AGENTS.md, COLLAB.md를 읽어.
-2. COLLAB.md 작업 보드에 새 작업 ID(Txx)와 허용 파일(Scope)을 한 줄 적고, 그 파일만 고쳐.
+2. node tests/board.mjs 로 진행 중 작업을 보고, 쪽지 tasks/Txx.md(할 일·허용 파일)를 만들어 그 파일만 고쳐.
    다른 에이전트가 진행 중인 파일(열린 브랜치·PR, 보드의 '진행 중')은 건드리지 마.
 3. 고친 뒤 node tests/verify.mjs 를 통과시키고, 바뀐 화면은 브라우저로 직접 확인해.
 4. 커밋·PR 제목 맨 앞에 [Txx]. 통과하면 선생님 확인을 기다리지 말고 main에 반영(머지)해.
    Supabase SQL 실행처럼 선생님 손이 필요한 단계는 따로, 맨 앞에 알려 줘.
-5. 끝나면 COLLAB.md 상태를 '완료'로 바꾸고 인계 로그에 한 줄 남겨.
+5. 끝나면 쪽지의 상태를 '완료'로 바꾸고 '## 인계'에 한 단락 남겨.
 6. 나에게는 쉬운 한국어로, 결과부터 짧게 말해 줘. 코드 이름은 꼭 필요할 때만.
 
 이번 작업: (여기에 할 일을 적어요)
@@ -51,7 +51,7 @@
 
 - 각 `02t-tracks-*.js`는 `HG_TRACKS.register('차시id', { … })`로 차시를 등록해요. 안에 든 것: `kind`(`'concept'` 개념형 / `'proc'` 절차형), `owlScenes`(🦉 부엉 쌤 그림극), `schemaRapid`(🌱 빠른 구별), `firstGuide`(🌱 따라 풀기), `t1Check`(🌱 마무리), `worked`(🌿 대표 예제), `compoundList`·`genCompound`(🌳 복합).
 - **한 파일에 여러 차시가 들어 있어요**(`circle`=2차시, `solid`=8차시, `graph`=4차시). 같은 파일이라도 **다른 차시 블록**이면 나눠 맡을 수 있지만, 같은 파일을 두 에이전트가 동시에 고치면 합칠 때 충돌이 나기 쉬워요. 작업 보드에 "어느 차시 블록인지"까지 적어 주세요.
-- 위 표는 테스트 계정의 📍 버튼 코드(`js/09-debug-loc.js`의 `SPEC_FILE`·`UNIT_FILE`)와 같아요. 새 차시를 만들면 그 표에도 한 줄 넣어요.
+- 이 지도의 원본은 **`js/00-manifest.js`의 `lessons`** 한 곳이에요(T75). 📍 버튼·자동 검사가 모두 그걸 읽어요. 새 차시는 거기에 한 줄만 넣고, 이 표가 다르면 목록이 맞아요.
 
 ### 2-2. 공용 파일 — 한 번에 한 에이전트만
 
@@ -62,14 +62,14 @@
 | `js/02t-track-engine.js` | 『교과서 한 걸음』 3탭 × 3걸음 **화면 틀**(엔진): 진도 계산 `lessonProgressInfo`, 부엉 쌤 재생기 `mountOwlShow`, 빠른 구별 `renderT1Rapid`, 따라 풀기, 마무리, `[복습 추천]` |
 | `js/01-core.js` | `DB` 저장·정리, 키패드·채점(`answerUI`, `check`), 단계 문제 렌더러, 용어 사전 |
 | 단원 생성기 파일 (`06c`·`06d`·`02-unit-solid`·`02r`·`02v`) | 문제 생성기 `GEN.*`·`PTYPES`. 여러 걸음과 보스전이 같은 생성기를 불러 써요 |
-| `index.html` · `styles.css` · `tracks-cent.css` | 화면 뼈대·스크립트 로드 순서(`01` → … → `07` → `08`)·공용 스타일 |
-| `tests/verify.mjs` | 자동 검증. 새 파일은 `jsFiles` 목록에 1줄, 새 검사는 끝에 덧붙이기 |
+| `js/00-manifest.js` · `index.html` · `styles.css` · `tracks-cent.css` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·공용 스타일 |
+| `tests/verify.mjs` | 자동 검증 본체. 새 파일은 `js/00-manifest.js`에 1줄(여기 아님), 새 검사는 `tests/checks/`에 새 파일 |
 
 그 밖의 화면: 홈·단원·내 기록 `js/02-unit-solid.js`(`viewHome`·`viewUnit`·`viewMe`), 교사 화면 `js/03-teacher.js`, 게임·상점 `js/04-games.js`, 좌표 해전 `js/04s-sea.js`, 기초 연산·오늘의 계산 `js/05-calc.js`, 나의 길 `js/06g-goal.js`, 라우터·인쇄·OMR `js/07-print-omr-boot.js`. 자세한 표는 `AGENTS.md` 1절.
 
 ### 2-3. 새 차시·새 기능은 새 파일로
 
-`js/02-unit-solid.js`(200KB 넘음)에 덧붙이지 말고, `(() => { … })()`로 감싼 **독립 파일**을 만들어 `index.html`에 1줄로 불러요. 전역 이름은 꼭 필요한 것만(`window.xxx`) 내놓아요.
+`js/02-unit-solid.js`(200KB 넘음)에 덧붙이지 말고, `(() => { … })()`로 감싼 **독립 파일**을 만들어 `js/00-manifest.js`의 `scripts`에 1줄로 불러요(`index.html`은 고치지 않아요). 전역 이름은 꼭 필요한 것만(`window.xxx`) 내놓아요.
 
 ---
 
@@ -77,19 +77,19 @@
 
 1. **최신 받기**: `git fetch origin` 후 `origin/main` 기준으로 시작해요.
 2. **누가 무엇을 하는지 보기** (충돌 방지)
-   - `COLLAB.md` 작업 보드에서 상태가 '진행 중'·'대기'인 줄과 그 **허용 파일(Scope)**.
+   - `node tests/board.mjs`: '진행 중'·'대기' 쪽지와 그 **허용 파일**(특정 파일은 `node tests/board.mjs 경로`).
    - 열린 브랜치·PR: `agy/*`(Antigravity), `claude/*`(Claude Code) 등. `git ls-remote --heads origin`, GitHub 열린 PR 목록에서 **내가 고칠 파일을 건드리는 게 있는지** 확인해요. 있으면 그 파일은 피하거나, 그 작업이 머지된 뒤 시작해요.
-3. **보드에 한 줄 올리기**: 새 ID(`T28`, `T29` … 마지막 번호 + 1), 작업 내용, 담당(내 이름), 허용 파일, 상태 `진행 중`. 이 줄만 먼저 커밋해 두면 다른 에이전트가 봐요.
+3. **쪽지 만들기**: `tasks/_양식.md`를 `tasks/Txx.md`로 복사(번호는 `node tests/board.mjs`가 알려 줘요). 할 일, 담당(내 이름), `## 허용 파일`, 상태 `진행 중`. 이 쪽지만 먼저 커밋해 두면 다른 에이전트가 봐요. 같은 번호 파일이 이미 있으면 다음 번호.
 4. **스펙 읽기**: 있으면 `docs/specs/Txx-*.md`. 문제·그림을 만든다면 아래 4절 판단 기준을 먼저 봐요.
-5. **고치기**: 허용 파일만. 범위 밖 파일이 꼭 필요하면 1~3줄 훅으로 줄이고, 인계 메모에 적어요.
+5. **고치기**: 허용 파일만(CI `tests/scope.mjs`가 막아요). 범위 밖 파일이 꼭 필요하면 쪽지에 한 줄 더하고 1~3줄 훅으로 줄여요. 새 검사는 `tests/checks/`에 새 파일로.
 6. **검증**
-   - `node tests/verify.mjs` 통과(GitHub Actions `Verify Hangeoreum Math`도 같은 검사).
+   - `node tests/verify.mjs` 통과. GitHub Actions `Verify Hangeoreum Math`는 여기에 더해 범위 검사·형식 검사(`tests/types.mjs`)·모든 화면 열어 보기(`tests/smoke.mjs`)도 돌려요(로컬에서도 typescript·playwright가 있으면 실행).
    - **브라우저로 눈 확인**: 그림 방향(원호 `sweep-flag`)·글자 겹침·애니메이션 끝 모습·같은 화면에서 버튼 다시 누르기·휴대폰 폭(약 390px). 자동 검사가 통과해도 그림 오류는 못 잡아요.
 7. **반영**: 커밋·PR 제목 맨 앞에 `[Txx]`(예: `fix(tracks): [T28] sector 첫걸음 보기 4개로`). PR 본문에 `작업 ID · 바뀐 파일 · 검증 결과 · 다음 작업자 메모(DB/HTML 훅 변경 여부)`.
 8. **바로 머지**: 검증이 통과하면 **선생님 확인을 기다리지 않고** main에 머지해요. 선생님은 PR 미리보기가 아니라 **실제 사이트(GitHub Pages)에서 Ctrl+Shift+R 새로고침**으로 확인해요.
    - main에 직접 반영할 수 없는 환경이면 `[Txx]` PR만 올려요. 다른 에이전트(Antigravity)가 검증 후 대신 머지해요.
 9. **선생님 손이 필요한 단계는 따로 알리기**: Supabase SQL 실행(`supabase/*.sql`), 운영 DB 설정, 교사 화면 설정처럼 AI가 못 하는 일은 **답장 맨 앞에** "선생님이 하실 일: …"로, 어디서 무엇을 누르는지까지 적어요. 적용 전에도 앱이 깨지지 않게(예: 서버 응답이 없으면 예전 화면) 만들어 두어요.
-10. **마무리**: `COLLAB.md` 상태 `완료`, 인계 로그 맨 위에 날짜·작업 ID·한 단락 요약(무엇을, 왜, 새 DB 필드 여부, 남은 일).
+10. **마무리**: 쪽지 `상태: 완료`, `## 인계`에 날짜·한 단락 요약(무엇을, 왜, 새 DB 필드 여부, 남은 일). `COLLAB.md`는 고치지 않아요.
 
 ---
 

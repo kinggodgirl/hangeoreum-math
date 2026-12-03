@@ -1,0 +1,90 @@
+/* [T75] 한 걸음 수학 공용 약속(타입). 실행되지 않는 설명서예요.
+ * TypeScript 검사기(tests/types.mjs)가 이 약속으로 JS 실수를 찾아요. 빌드·변환은 없어요.
+ * 차시 등록 칸을 새로 만들면 여기와 tests/checks/02-track-spec.mjs 에 한 줄씩 넣어요.
+ */
+
+/** 🦉 부엉 쌤 장면의 박자(화면을 한 번 누를 때마다 한 줄) */
+interface HGOwlBeat {
+  /** 부엉 쌤 말(HTML) */
+  say?: string;
+  /** 과제 키: 조작 그림이 ctl.done(키)를 부를 때까지 다음으로 안 넘어가요 */
+  task?: string;
+  /** 3D 그림에서 이 박자에 칠할 부분(그림이 여럿이면 배열) */
+  hl?: any;
+  /** 이 박자부터 바꿔 보여 줄 그림 함수 */
+  fig?: any;
+  exp?: any;
+}
+
+/** 🦉 부엉 쌤 장면 하나 */
+interface HGOwlScene {
+  /** 장면 제목(예: '장면 ① 수직선 위의 점') */
+  cap: string;
+  /** 걸음: 1 🌱 · 2 🌿 · 3 🌳 (없으면 🌱) */
+  lv?: 1 | 2 | 3;
+  /** 정지 그림(SVG 문자열/함수) 또는 3D 그림 */
+  svg?: any;
+  /** 조작 그림: play(slot, ctl). ctl.done(키)·ctl.log(키, 결과) */
+  play?: (slot: any, ctl: any) => any;
+  beats?: Array<HGOwlBeat | string>;
+  /** 확인 질문(보기 4개, 오답별 hints·key·errs) */
+  ask?: any;
+  say?: string;
+  exp?: any;
+}
+
+/** HG_TRACKS.register('차시id', spec) 의 spec: 3탭 × 3걸음 차시 내용 */
+interface HGTrackSpec {
+  /** 'concept' 개념형(생김새로 구별) · 'proc' 절차형(의미 해석·순서대로 계산) */
+  kind: 'concept' | 'proc';
+  /** 개념 보기의 부엉 쌤 장면들 */
+  owlScenes: HGOwlScene[];
+  /** 개념 보기 끝 핵심 정리 */
+  owlSummary: any;
+  /** 🌱 A 빠른 구별(그림 보고 연달아 고르기) */
+  schemaRapid?: any;
+  /** 🌱 맞을까? 아닐까? 손 문항(검증용으로도 남겨 둠) */
+  schemaQs?: any[];
+  /** 🌱 B 선생님과 따라 풀기 */
+  firstGuide: any[];
+  /** 🌱 차시 마무리 */
+  t1Check?: any;
+  /** 전략표 */
+  stratRows?: any[];
+  /** 🌿 대표 예제 */
+  worked: any;
+  /** 🌳 복합 문제 목록 */
+  compoundList: any;
+  /** 🌳 복합 문제 생성기 {C1(seed), C2(seed), …} */
+  genCompound: Record<string, any>;
+  t3PracticeCids?: any[];
+  t2Order?: any;
+  compoundBridgeNo?: any;
+  /** 🌳 '어느 두 유형?' 고르기(기본 꺼짐) */
+  comboPick?: boolean;
+  t3MetaOpts?: any;
+}
+
+/** js/00-manifest.js */
+interface HGManifest {
+  scripts: string[];
+  domOnly: string[];
+  lessons: Record<string, { track: string; gen: string }>;
+  gens: Record<string, string>;
+}
+
+/** window.HG_TRACKS: 차시 등록과 엔진 도구 */
+interface HGTracks {
+  specs: Record<string, HGTrackSpec>;
+  register(lid: string, spec: HGTrackSpec): void;
+  [tool: string]: any;
+}
+
+interface Window {
+  HG_MANIFEST: HGManifest;
+  HG_TRACKS: HGTracks;
+  /** 그 밖의 window.이름(차차 여기에 약속을 적어요) */
+  [name: string]: any;
+}
+declare var HG_TRACKS: HGTracks;
+declare var HG_MANIFEST: HGManifest;

@@ -2,8 +2,10 @@
 (()=>{
 'use strict';
 
-const SPEC_FILE={cent:'js/02t-tracks-cent.js',arc:'js/02t-tracks-circle.js',sector:'js/02t-tracks-circle.js',poly:'js/02t-tracks-solid.js',regular:'js/02t-tracks-solid.js',rotation:'js/02t-tracks-solid.js',rotprop:'js/02t-tracks-solid.js',area:'js/02t-tracks-solid.js',area2:'js/02t-tracks-solid.js',volume:'js/02t-tracks-solid.js',conearea:'js/02t-tracks-solid.js',conearea2:'js/02t-tracks-solid.js',cone:'js/02t-tracks-solid.js',coord:'js/02t-tracks-graph.js',graph:'js/02t-tracks-graph.js',prop:'js/02t-tracks-graph.js',propg:'js/02t-tracks-graph.js',inv:'js/02t-tracks-graph.js',invg:'js/02t-tracks-graph.js'};
-const UNIT_FILE={arc:'js/06c-unit-circle.js',cent:'js/06c-unit-circle.js',sector:'js/06c-unit-circle.js',poly:'js/02-unit-solid.js',regular:'js/02-unit-solid.js',area:'js/02v-solid-vol.js',area2:'js/02v-solid-vol.js',volume:'js/02v-solid-vol.js',rotation:'js/02r-solid-rot.js',rotprop:'js/02r-solid-rot.js',conearea:'js/02v-solid-vol.js',conearea2:'js/02v-solid-vol.js',cone:'js/02v-solid-vol.js',coord:'js/06d-unit-graph.js',graph:'js/06d-unit-graph.js',prop:'js/06d-unit-graph.js',propg:'js/06d-unit-graph.js',inv:'js/06d-unit-graph.js',invg:'js/06d-unit-graph.js',sign:'js/06-unit-int.js',numline:'js/06-unit-int.js',abs:'js/06-unit-int.js',iadd:'js/06-unit-int.js',isub:'js/06-unit-int.js'};
+/* 차시 → 파일 지도는 js/00-manifest.js 한 곳에 있어요(T75) */
+const MF=window.HG_MANIFEST||{lessons:{},gens:{}};
+const SPEC_FILE={},UNIT_FILE=Object.assign({},MF.gens);
+Object.entries(MF.lessons).forEach(([k,v])=>{SPEC_FILE[k]=v.track;UNIT_FILE[k]=v.gen});
 const TR_NM={1:'🌱 첫걸음',2:'🌿 한걸음',3:'🌳 두걸음'};
 const TAB_NM={concept:'개념 보기',steps:'유형 익히기',practice:'차시 마무리',explore:'더 알아보기'};
 

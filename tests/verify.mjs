@@ -5,40 +5,21 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const jsFiles = [
-  'js/01-core.js',
-  'js/02-unit-solid.js',
-  'js/03-teacher.js',
-  'js/04-games.js',
-  'js/04s-sea.js',
-  'js/05-calc.js',
-  'js/06-unit-int.js',
-  'js/06c-unit-circle.js',
-  'js/02c-concept-plus.js',
-  'js/02r-solid-rot.js',
-  'js/02v-solid-vol.js',
-  'js/06d-unit-graph.js',
-  'js/06g-goal.js',
-  'js/02t-track-engine.js',
-  'js/02t-tracks-cent.js',
-  'js/02t-tracks-circle.js',
-  'js/02t-tracks-solid.js',
-  'js/02t-tracks-graph.js',
-  'js/09-debug-loc.js',
-  'js/09r-report.js',
-  'js/09h-howtour.js',
-  'js/09w-welcome.js',
-  'js/04b-boss-mix.js',
-  'js/02s-split19.js',
-  'js/07-print-omr-boot.js',
-];
+// 파일 목록은 js/00-manifest.js 한 곳에서 읽어요(T75). 새 파일은 그 목록에 한 줄.
+const manifestCtx = { window: {} };
+vm.createContext(manifestCtx);
+vm.runInContext(fs.readFileSync(path.join(root, 'js/00-manifest.js'), 'utf8'), manifestCtx, { filename: 'js/00-manifest.js' });
+const MANIFEST = manifestCtx.window.HG_MANIFEST;
+const jsFiles = ['js/00-manifest.js', ...MANIFEST.scripts.filter(f => !MANIFEST.domOnly.includes(f))];
 
 // 1. Syntax check every split JS file individually
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit' });
 }
-// 꾸미기(08-deco.js)는 화면에만 붙는 모듈이라 문법만 검사해요
-execFileSync(process.execPath, ['--check', path.join(root, 'js/08-deco.js')], { stdio: 'inherit' });
+// 화면에만 붙는 모듈(08-deco.js 등)은 문법만 검사해요
+for (const rel of MANIFEST.domOnly) {
+  execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit' });
+}
 console.log(`✓ Syntax check passed for all ${jsFiles.length} JS modules`);
 
 // 2. Load all modules in exact index.html order inside a Node VM
@@ -842,6 +823,24 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (!/HG_NEXT\.get\(h\)/.test(tour) || !tour.includes("next: 1")) e50.push('둘러보기 끝에 다음 할 일이 없어요');
   if (e50.length) errors.push(`[T50] 처음 온 학생 길 안내: ${e50.join(', ')}`);
 }
+
+// 3. tests/checks/*.mjs 를 이름 순서대로 모두 실행해요(T75). 새 검사는 이 파일이 아니라 새 파일로.
+//    각 파일: export default function (ctx) → 오류 문자열 배열(없으면 []) · ctx.warn(글)은 경고만
+const warnings = [];
+{
+  const dir = path.join(root, 'tests/checks');
+  const ctx = { root, vm, sandbox, T: sandbox.__T, MANIFEST, read: rel => fs.readFileSync(path.join(root, rel), 'utf8'), warn: w => warnings.push(w) };
+  for (const f of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.mjs')).sort()) {
+    const mod = await import(new URL(`./checks/${f}`, import.meta.url));
+    try {
+      const errs = (await mod.default(ctx)) || [];
+      errs.forEach(e => errors.push(`[${f}] ${e}`));
+    } catch (e) {
+      errors.push(`[${f}] 검사 자체가 멈췄어요: ${e && e.stack || e}`);
+    }
+  }
+}
+if (warnings.length) console.warn('⚠ 경고(통과는 해요):\n  - ' + warnings.join('\n  - '));
 
 if (errors.length) {
   console.error('✗ Verification failed:', errors);

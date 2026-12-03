@@ -1720,6 +1720,7 @@ if(typeof document==='object'&&document&&typeof document.addEventListener==='fun
 
 window.HG_TRACKS={
   specs:SPECS,
+  /** 칸 뜻은 types/hg.d.ts (T75) @param {string} lid @param {HGTrackSpec} spec */
   register(lid,spec){SPECS[lid]=spec},
   viewTrackLesson,
   mountOwlShow,
