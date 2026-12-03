@@ -8,7 +8,7 @@ const KEYS = {
 };
 const NEED = ['kind', 'owlScenes', 'owlSummary', 'firstGuide', 'worked', 'compoundList', 'genCompound'];
 const SCENE = new Set(['lv', 'cap', 'svg', 'play', 'beats', 'ask', 'exp', 'say', 'fig', 'hl']);
-const BEAT = new Set(['say', 'task', 'exp', 'hl', 'fig', 'big']);
+const BEAT = new Set(['say', 'task', 'exp', 'hl', 'fig', 'big', 'tag']);
 const typ = v => Array.isArray(v) ? 'array' : typeof v;
 
 export default function ({ T }) {

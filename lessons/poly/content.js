@@ -11,9 +11,9 @@ HG_TRACKS.register('poly',{
   owlScenes:[
     /* [T32] 박자마다 말이 가리키는 부분만 칠하고 깜빡여요(부엉 쌤 기본 원리). */
     {lv:1,cap:'장면 ① 다각형 면으로만 = 다면체',svg:figPolyDuo,beats:[
-      {say:'상자를 보세요. 면이 모두 <span class="kw">다각형</span>(사각형)이에요.',hl:['A',null]},
+      {say:'상자를 보세요. 면이 모두 <span class="kw">다각형</span>(사각형)이에요.',hl:['A',null],tag:{t:'면이 모두 다각형',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
       {say:'이렇게 <span class="kw">다각형인 면으로만</span> 둘러싸인 입체도형이 <b>다면체</b>예요!',hl:['all',null],big:true},
-      {say:'캔(원기둥)의 옆면은 <span class="warn">굽은 면(곡면)</span>이에요.',hl:[null,'side']},
+      {say:'캔(원기둥)의 옆면은 <span class="warn">굽은 면(곡면)</span>이에요.',hl:[null,'side'],tag:{t:'굽은 면',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
       {say:'굽은 면이 <b>하나라도</b> 있으면 다면체가 아니에요. 공(구)도 마찬가지예요.',hl:[null,'side']}
     ]},
     {lv:1,cap:'장면 ② 각뿔대 = 밑면에 평행하게 싹둑',svg:()=>figFrustum3D(4,null,true),beats:[

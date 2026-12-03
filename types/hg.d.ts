@@ -4,6 +4,7 @@
  */
 
 /** 🦉 부엉 쌤 장면의 박자(화면을 한 번 누를 때마다 한 줄) */
+interface HGOwlTag { t: string; on?: string; xy?: [number, number]; at?: 'top' | 'bottom' | 'left' | 'right' | 'center'; dx?: number; dy?: number }
 interface HGOwlBeat {
   /** 부엉 쌤 말(HTML) */
   say?: string;
@@ -11,6 +12,8 @@ interface HGOwlBeat {
   task?: string;
   /** [T94] true면 그림을 흐리게 하고 이 말만 크게 가운데에(이름 붙이는 순간·핵심 한 줄). 과제(task) 박자에는 쓰지 않아요 */
   big?: boolean;
+  /** [T94] 이름표: 말이 가리키는 자리에 붙는 짧은 이름. on = 그림 자리(.owl-fig-slot) 안 선택자, xy = 그림 자리 안 [가로%, 세로%], at = 붙는 쪽 */
+  tag?: HGOwlTag | HGOwlTag[];
   /** 3D 그림에서 이 박자에 칠할 부분(그림이 여럿이면 배열) */
   hl?: any;
   /** 이 박자부터 바꿔 보여 줄 그림 함수 */

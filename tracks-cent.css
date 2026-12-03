@@ -410,7 +410,8 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 
 /* ── [T94] 🦉 부엉극장 무대 다시 짜기: 말이 그림 바로 위(한 상자) · 지금 말 한 줄만 크게 · 아래에 늘 보이는 '다음' 버튼 ── */
 .owl-panel.owl-v2 .owl-stage{position:relative}
-.owl-panel.owl-v2 .owl-stage>.owl-row{position:absolute;top:8px;left:8px;right:8px;z-index:2;margin:0;padding:8px 12px 8px 8px;align-items:center;gap:10px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-lg);box-shadow:0 3px 10px rgba(29,38,64,.10)}
+.owl-panel.owl-v2 .owl-stage{padding-bottom:0}
+.owl-panel.owl-v2 .owl-stage>.owl-row{align-self:stretch;margin:10px -12px 0;padding:10px 14px 12px 10px;align-items:center;gap:10px;text-align:left;background:var(--paper);border-top:1px solid var(--line)}
 .owl-panel.owl-v2 .owl-stage .owl-av svg{width:34px;height:34px;max-width:none}
 .owl-panel.owl-v2 .owl-bub{border:0;background:transparent;padding:0;font-size:var(--fs-18);line-height:1.45}
 .owl-panel.owl-v2 .owl-bub::before{display:none}
@@ -434,10 +435,28 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 /* [T94] 말로 이목 집중: 박자 big:true → 그림은 흐리게, 말만 크게 가운데 */
 .owl-panel.owl-v2 .owl-stage .owl-fig-slot,.owl-panel.owl-v2 .owl-stage .owl-cap{transition:opacity .3s ease}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-fig-slot,.owl-panel.owl-v2 .owl-stage.owl-big .owl-cap{opacity:.12;pointer-events:none}
-.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{top:50%;transform:translateY(-50%);flex-direction:column;gap:8px;padding:18px 16px;text-align:center;border-color:var(--accent);border-width:2px;animation:owlBigIn .35s cubic-bezier(.3,1.5,.6,1) both}
+.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{position:absolute;top:50%;left:8px;right:8px;z-index:3;transform:translateY(-50%);margin:0;flex-direction:column;gap:8px;padding:18px 16px;text-align:center;border:2px solid var(--accent);border-radius:var(--r-lg);box-shadow:0 3px 10px rgba(29,38,64,.10);animation:owlBigIn .35s cubic-bezier(.3,1.5,.6,1) both}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-av{width:56px;height:56px}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-av svg{width:46px;height:46px}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-line.now{font-size:var(--fs-22);font-weight:700;line-height:1.4;text-wrap:balance}
 @keyframes owlBigIn{from{opacity:0;transform:translateY(-50%) scale(.92)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{animation:none}.owl-panel.owl-v2 .owl-stage .owl-fig-slot{transition:none}}
 .owl-panel.owl-v2 .owl-line{word-break:keep-all;overflow-wrap:anywhere}
+/* [T94] 이름표: 말이 가리키는 바로 그 자리에 붙는 짧은 이름. 지금 박자 것은 또렷하게, 앞서 붙인 것은 흐리게 남아요 */
+.owl-tags{position:absolute;inset:0;z-index:1;pointer-events:none}
+.owl-tag{position:absolute;transform:translate(-50%,calc(-100% - 9px));padding:4px 10px;border-radius:var(--r-pill);background:var(--paper);border:1.5px solid var(--line);color:var(--muted);font-size:var(--fs-13);font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px rgba(29,38,64,.10)}
+.owl-tag::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:8px;margin:-4px 0 0 -4px;background:inherit;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+.owl-tag.bottom{transform:translate(-50%,9px)}
+.owl-tag.bottom::after{top:0;transform:rotate(225deg)}
+.owl-tag.left{transform:translate(calc(-100% - 9px),-50%)}
+.owl-tag.left::after{left:100%;top:50%;transform:rotate(-45deg)}
+.owl-tag.right{transform:translate(9px,-50%)}
+.owl-tag.right::after{left:0;top:50%;transform:rotate(135deg)}
+.owl-tag.center{transform:translate(-50%,-50%)}
+.owl-tag.center::after{display:none}
+.owl-tag.now{background:var(--ask);border-color:var(--ask);color:var(--ink);font-size:var(--fs-15);z-index:2;animation:owlTagIn .4s cubic-bezier(.3,1.6,.6,1) both}
+.owl-tag.now::after{border-color:var(--ask)}
+.owl-stage.owl-big .owl-tags{opacity:.12}
+@keyframes owlTagIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.owl-tag.now{animation:none}}
+.owl-wrap{scroll-margin-top:76px}
