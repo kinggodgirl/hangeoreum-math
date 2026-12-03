@@ -22,6 +22,7 @@
 | `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 25 🙋 모르겠어요 목록(T87) · 30 엔진 |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
+| `js/03j-teacher-judge.js` | 교사 화면 **'🌱🌳 걸음 판정' 모음** `HG_TJ`(T91): 🌱로 내려간 학생·차시(안내한 바탕) · 🌳 도전 중 · 확정 · 도전할 수 있는 학생 · 바탕 다지기 통과 여부. `collect(학생들)`은 화면 없이 모으기 | 읽기만 해요(`jd`·`_base`). `js/03-teacher.js`에는 상자(`tJudge`)와 `render()`의 `HG_TJ.teacher` 2줄 훅 |
 | `teacher-plus.css` | 교사 화면 편의 기능(📅 이번 주 · 쿠폰 · 표 머리줄 단원 묶음) 보조 스타일 | `styles.css`와 분리 유지 · 교사 화면 로직은 `js/03-teacher.js` |
 | `js/04-games*.js` | (T79에서 5개로 나눔) `04-games.js` 길잡이 포인트(옛 오늘의 미션 자리, `checkMissions`)·축하·다면체 그림 · `04-games-shop.js` 꾸미기 상점(3D 아바타·모자·캡슐 뽑기) · `04-games-classboss.js` 우리 반 보스전 · `04-games-baseball.js` 숫자야구 · `04-games-raid.js` 오늘의 보스 도전(`raidOpen`) | `DB._me` 포인트·배지·`DB._shop` 구조 유지 |
 | `js/04s-sea.js` · `sea.css` · `supabase/sea.sql` | ⚓ 좌표 해전(T11): 좌표평면 배 찾기 2인 대결(`hg_sea_*`)·컴퓨터 연습. 전역은 `viewSea`·`viewSeaGame`·`viewSeaCpu`만 | 포인트는 숫자야구 장부(`hg_bb_ledger.sea_id`)를 같이 써요 |
