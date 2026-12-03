@@ -409,11 +409,12 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion: reduce){.owl-go-btn,.owl-go-pulse{animation:none}}
 
 /* ── [T94] 🦉 부엉극장 무대 다시 짜기: 말이 그림 바로 위(한 상자) · 지금 말 한 줄만 크게 · 아래에 늘 보이는 '다음' 버튼 ── */
-.owl-panel.owl-v2 .owl-row{border-top:0;border-bottom:1px solid var(--line);padding:12px 12px 10px;align-items:center}
-.owl-panel.owl-v2 .owl-bub{border:0;background:transparent;padding:2px 0 2px 4px;font-size:var(--fs-18);line-height:1.5}
+.owl-panel.owl-v2 .owl-stage{position:relative}
+.owl-panel.owl-v2 .owl-stage>.owl-row{position:absolute;top:8px;left:8px;right:8px;z-index:2;margin:0;padding:8px 12px 8px 8px;align-items:center;gap:10px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-lg);box-shadow:0 3px 10px rgba(29,38,64,.10)}
+.owl-panel.owl-v2 .owl-stage .owl-av svg{width:34px;height:34px;max-width:none}
+.owl-panel.owl-v2 .owl-bub{border:0;background:transparent;padding:0;font-size:var(--fs-18);line-height:1.45}
 .owl-panel.owl-v2 .owl-bub::before{display:none}
 .owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-18);font-weight:500;margin:0}
-.owl-panel.owl-v2 .owl-stage{padding-top:10px}
 .owl-bar{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:8px;margin:12px -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line);border-radius:0 0 var(--r-xl) var(--r-xl)}
 .owl-bar .mini{flex:none;min-width:44px;min-height:44px;padding:0 10px}
 .owl-prog{flex:1;min-width:24px;height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
@@ -430,3 +431,13 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .owl-bar .owl-next{margin-left:auto}
 .owl-bar{flex-wrap:wrap}
 .owl-bar.fin #owlSay{display:none}
+/* [T94] 말로 이목 집중: 박자 big:true → 그림은 흐리게, 말만 크게 가운데 */
+.owl-panel.owl-v2 .owl-stage .owl-fig-slot,.owl-panel.owl-v2 .owl-stage .owl-cap{transition:opacity .3s ease}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-fig-slot,.owl-panel.owl-v2 .owl-stage.owl-big .owl-cap{opacity:.12;pointer-events:none}
+.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{top:50%;transform:translateY(-50%);flex-direction:column;gap:8px;padding:18px 16px;text-align:center;border-color:var(--accent);border-width:2px;animation:owlBigIn .35s cubic-bezier(.3,1.5,.6,1) both}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-av{width:56px;height:56px}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-av svg{width:46px;height:46px}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-line.now{font-size:var(--fs-22);font-weight:700;line-height:1.4;text-wrap:balance}
+@keyframes owlBigIn{from{opacity:0;transform:translateY(-50%) scale(.92)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{animation:none}.owl-panel.owl-v2 .owl-stage .owl-fig-slot{transition:none}}
+.owl-panel.owl-v2 .owl-line{word-break:keep-all;overflow-wrap:anywhere}

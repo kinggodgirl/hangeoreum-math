@@ -335,7 +335,7 @@ function mountOwlShow(host,lid,spec,opt={}){
   const paint=anim=>{
     const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
     {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
-    const svg=$('.owl-stage svg',host);
+    const svg=$('.owl-fig-slot svg',host);   /* [T94] 말풍선(부엉 쌤 얼굴 그림)이 무대 안으로 들어와서 그림 자리만 찾아요 */
     if(svg){
       const gs=$$('[data-b]',svg);
       gs.forEach(g=>{const n=+g.getAttribute('data-b');g.style.display=n<=beat?'':'none'});
@@ -359,6 +359,8 @@ function mountOwlShow(host,lid,spec,opt={}){
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
     if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(bt.say)}</p>`;   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const st=$('.owl-stage',host),rw=$('.owl-stage > .owl-row',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중) */
+      if(st){st.classList.toggle('owl-big',big);if(rw&&!big)st.style.paddingTop=((rw.offsetHeight||64)+18)+'px'}}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
     const ak=$('#owlAskHost',host);
     if(ak){
       ak.innerHTML=showAsk?`<div class="owl-ask">
@@ -406,8 +408,7 @@ function mountOwlShow(host,lid,spec,opt={}){
         <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div>
       </div>
       <div class="owl-panel owl-v2">
-        <div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div>
-        <div class="owl-stage owl-new"><div class="owl-fig-slot"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}</div>
+        <div class="owl-stage owl-new"><div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div><div class="owl-fig-slot"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}</div>
       </div>
       <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
       <div class="owl-hint" hidden></div>
