@@ -9,10 +9,12 @@
 | :--- | :--- | :--- |
 | `js/00-manifest.js` | **파일 목록 한 곳**(T75): JS 불러오는 순서(`scripts`), 차시 → 걸음·생성기 파일(`lessons`). `index.html`·`tests/verify.mjs`·📍 버튼이 모두 이걸 읽어요 | 새 JS 파일 = `scripts`에 한 줄, 새 차시 = `lessons`에 한 줄. 순서 = 실행 순서 |
 | `index.html` | 화면 뼈대, CSS, 목록대로 JS 불러오기 | JS는 직접 적지 않아요(자동 검사가 막아요) |
-| `styles.css` | 전체 스타일시트 | 기존 CSS 변수(`--paper`, `--ink`, `--accent`, `--hi`) 유지 |
+| `tokens.css` | **디자인 값 한 곳**(T80): 색(`--ink`·`--accent`=주어진 것·`--ask`=구할 것·`--hi`=지금 할 것 …)·글자 크기(`--fs-12`~`--fs-24`)·모서리(`--r-xs`~`--r-pill`) | 다른 CSS는 `var(--이름)`만 써요. 이 색들을 CSS에 직접 적으면 자동 검사가 막아요(`tests/checks/08-tokens.mjs`) |
+| `styles.css` | 전체 스타일시트 | 색·글자 크기·둥글기는 `tokens.css`의 `var(--…)`로 |
 | `deco.css` | Fluent Emoji 3D 아이콘·축하 연출 보조 스타일 | `styles.css`와 충돌 없도록 분리 유지 |
 | `shop-3d.css` | 꾸미기 상점 3D 아바타·캡슐 뽑기 스타일 | `styles.css`, `deco.css`와 분리 유지 |
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`save`, `tidyDB`), 3D 뷰어, 용어 사전, 키패드(`answerUI`, `check`), 문제 신고(`repMount`)(팝업은 `js/09r-report.js`가 바꿔 끼움), 단계 문제 렌더러 | `localStorage` 키 이름(`STORE_KEY`)과 `DB` 기존 필드 호환성 유지 |
+| `js/01u-ui.js` | **공용 화면 조각** `HG_UI`(T80): `btn`·`card`·`muted`·`chip`·`crumbs`·`esc`, SVG 색 `HG_UI.C`(`ink`·`given`·`ask`·`ok`·`bad` …, `tokens.css`와 같은 값) | 새로 만들거나 고치는 화면부터 써요(예전 코드는 그대로). 모양은 CSS가 정해요 |
 | `js/02-unit-solid.js` · `js/02-solid-*.js` | (T79에서 6개로 나눔) `02-unit-solid.js` 차시 정보·홈·단원·내 기록·차시 화면(`viewHome`·`viewUnit`·`viewMe`·`viewLesson`) · `02-solid-concept.js` 개념 카드·탐구 활동 · `02-solid-explore.js` 탐구 화면·정다면체 · `02-solid-login.js` 로그인·서버 연결(`API.call`) · `02-solid-types.js` 교과서 유형·문제 유형(`PTYPES`) · `02-solid-sync.js` 기록 맞추기(`pushDB`·`pullDB`)·로그인 화면(`viewLogin`) | 서버 RPC 이름(`hg_*`) 임의 변경 금지. 새 차시는 `lessons/<차시>/` 폴더로 |
 | `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 30 엔진 |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
@@ -104,7 +106,7 @@
   - 구성: 반지름 연장선 2개(`R` → `R+32~34`, `stroke-width="1.5"`) + 동심 실선 치수 호(`rd = R+24~26`, `stroke-width="1.5"`, `stroke-linecap="round"`) + 연장선에 맞닿는 양끝 스텔스 화살표(`L=9.2, W=3.1, N=7.0`) + 라벨 중앙 여백(일반각 `span/2 > gapDeg + tipDeg + 2.5`일 때 호 가운데를 비워 `pol(C, rd, mid)`에 배치, 좁은 각은 연속 호 바깥 `pol(C, rd+18, mid)`에 배치) + 단독 미지수 `x` 이탤릭(`Times New Roman, serif`).
   - 참조 구현: `lessons/cent/parts.js` · `js/06c-unit-circle.js`의 `arcDim(C, R, a0, a1, label, opt)`. 앞으로 `sector` 등 다른 차시·문항에서 호의 길이를 그릴 때도 동일 함수·규격을 재사용합니다.
 - **공통 SVG 원칙 요약**:
-  - 색: 주황(`#e08a1e`) = 구할 것(묻는 것), 파랑(`#2a4d9e`) = 주어진 것, 잉크(`#1d2640`) = 기본 도형.
+  - 색: 주황(`#e08a1e`) = 구할 것(묻는 것), 파랑(`#2a4d9e`) = 주어진 것, 잉크(`#1d2640`) = 기본 도형. 새 코드는 `HG_UI.C.ask`·`.given`·`.ink`, CSS는 `var(--ask)`·`var(--accent)`·`var(--ink)`로 써요(T80).
   - 문제 SVG(`quiz: true`)에는 정답 해설 라벨 금지, 원호 `sweep-flag` 방향과 라벨 겹침은 브라우저에서 육안 확인.
   - 수학 기호(호 `⌒`)는 글꼴/CSS 대신 SVG(`arcSymHTML` / `<span class="arc-sym">`) 사용.
 - **🦉 부엉 쌤 장면 기본 원리 (선생님 결정, `T32`)**: 부엉 쌤 말이 가리키는 대상(면·모서리·꼭짓점·호·각 등)은 **반드시 애니메이션으로 강조**합니다. 장면을 한 줄씩 `beats:[{say, hl}]`로 나누고 그 줄이 말하는 부분만 칠해요. 3D는 박자 `hl`을 주면 엔진이 3번 깜빡이고(지금 말하는 곳 주황 · 이미 말한 곳 파랑), SVG는 `<g data-b>`·`class="dr"` 선 그리기를 씁니다. 자세한 방법과 본보기(다면체 `poly` 3장면)는 `docs/AGENT-ONBOARDING.md` 4-3절.

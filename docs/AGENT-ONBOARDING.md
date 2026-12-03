@@ -62,7 +62,7 @@
 | `js/02t-track-engine.js` | 『교과서 한 걸음』 3탭 × 3걸음 **화면 틀**(엔진): 진도 계산 `lessonProgressInfo`, 부엉 쌤 재생기 `mountOwlShow`, 빠른 구별 `renderT1Rapid`, 따라 풀기, 마무리, `[복습 추천]` |
 | `js/01-core.js` | `DB` 저장·정리, 키패드·채점(`answerUI`, `check`), 단계 문제 렌더러, 용어 사전 |
 | 단원 생성기 파일 (`06c`·`06d`·`02-solid-types`·`02r`·`02v`) | 문제 생성기 `GEN.*`·`PTYPES`. 여러 걸음과 보스전이 같은 생성기를 불러 써요 |
-| `js/00-manifest.js` · `index.html` · `styles.css` · `tracks-cent.css` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·공용 스타일 |
+| `js/00-manifest.js` · `index.html` · `tokens.css` · `styles.css` · `tracks-cent.css` · `js/01u-ui.js` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·디자인 값 한 곳(색·글자 크기·둥글기)·공용 스타일·공용 화면 조각(`HG_UI`) |
 | `tests/verify.mjs` | 자동 검증 본체. 새 파일은 `js/00-manifest.js`에 1줄(여기 아님), 새 검사는 `tests/checks/`에 새 파일 |
 
 그 밖의 화면: 홈·단원·내 기록 `js/02-unit-solid.js`(`viewHome`·`viewUnit`·`viewMe`), 교사 화면 `js/03-teacher.js`, 게임·상점 `js/04-games*.js`(상점 `-shop` · 숫자야구 `-baseball` · 보스 `-classboss`·`-raid`), 좌표 해전 `js/04s-sea.js`, 기초 연산·오늘의 계산 `js/05-calc.js`, 나의 길 `js/06g-goal.js`, 라우터·인쇄·OMR `js/07-print-omr-boot.js`. 자세한 표는 `AGENTS.md` 1절.
