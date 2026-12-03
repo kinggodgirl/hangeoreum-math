@@ -10,6 +10,7 @@ window.HG_MANIFEST = {
   scripts: [
     'js/01-core.js',            // 공용 유틸·DB 저장·키패드·채점
     'js/02-unit-solid.js',      // 입체도형 생성기 + 홈·단원·내 기록·로그인
+    'js/01h-hooks.js',          // 화면 끼울 자리(HG_HOOKS): 홈·내 기록에 기능 덧붙이기
     'js/03-teacher.js',         // 교사 화면
     'js/04-games.js',           // 길잡이 포인트·상점·보스전·숫자야구
     'js/04s-sea.js',            // 좌표 해전

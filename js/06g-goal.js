@@ -61,11 +61,11 @@ function goalMount(){const box=$('#goalCard');if(!box)return;box.innerHTML=goalC
   $$('.goalOk',box).forEach(b=>b.onclick=()=>{if(!pick){toast('길을 하나 골라 주세요.');return}goalChoose(pick);redraw()});
   $$('.goalUp',box).forEach(b=>b.onclick=()=>{goalChoose(b.dataset.k);redraw()})}
 /* [T21] 홈: 아직 길을 고르지 않았을 때만 오늘의 길잡이 위에 '나의 길 고르기' 카드. 고른 뒤에는 내 기록(#me)에서 바꿔요 */
-{const _home=viewHome;viewHome=function(){_home.apply(this,arguments);
-  if(myGoal())return;const gd=$('#guide');if(!gd||$('#goalCard'))return;const c=el('<div class="card guide goal-card" id="goalCard"></div>');gd.parentNode.insertBefore(c,gd);goalMount()}}
+HG_HOOKS.on('home',()=>{
+  if(myGoal())return;const gd=$('#guide');if(!gd||$('#goalCard'))return;const c=el('<div class="card guide goal-card" id="goalCard"></div>');gd.parentNode.insertBefore(c,gd);goalMount()},20);
 /* [T21] 내 기록: 로그인 상자 아래에 '나의 길' 카드(바꾸기 · 올라가기 · 2주 뒤 다시 고르기) */
-{const _me=viewMe;viewMe=function(){_me.apply(this,arguments);
-  const ac=$('.acct',app);if(!ac||$('#goalCard'))return;const c=el('<div class="card panel guide goal-card" id="goalCard"></div>');ac.insertAdjacentElement('afterend',c);goalMount()}}
+HG_HOOKS.on('me',()=>{
+  const ac=$('.acct',app);if(!ac||$('#goalCard'))return;const c=el('<div class="card panel guide goal-card" id="goalCard"></div>');ac.insertAdjacentElement('afterend',c);goalMount()},20);
 /* 기초 연산 화면: 처음 기기에서는 고른 길에 맞춰 시험 모드·문제 수를 정해요 */
 {const _calc=viewCalc;viewCalc=function(){const G=myGoal();if(G)goalApplyPrefs(G.k,false);_calc.apply(this,arguments);
   if(!G||!$('.unit-head',app))return;const g=goalBy(G.k);$('.unit-head',app).insertAdjacentHTML('afterend',`<p class="goal-line">${g.ic} <b>${g.nm}</b> · ${g.aim} <a href="#me">길 바꾸기</a></p>`)}}

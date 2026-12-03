@@ -205,6 +205,6 @@
     app.innerHTML='<div id="seaHost"></div>';show(state())};
 
   /* 처음 화면: 숫자야구 띠 아래에 좌표 해전 띠 */
-  if(typeof viewHome==='function'){const _h=viewHome;viewHome=function(){_h.apply(this,arguments);const b=$('.bb-strip',app);
-    if(b&&!$('.sea-strip',app))b.insertAdjacentElement('afterend',el(`<a class="card bb-strip sea-strip" href="#sea"><span style="font-size:26px">⚓</span><span><b>좌표 해전</b> · 좌표평면에 숨은 배를 (x, y)로 찾아요</span><span class="go">하러 가기 →</span></a>`))}}
+  HG_HOOKS.on('home',()=>{const b=$('.bb-strip',app);
+    if(b&&!$('.sea-strip',app))b.insertAdjacentElement('afterend',el(`<a class="card bb-strip sea-strip" href="#sea"><span style="font-size:26px">⚓</span><span><b>좌표 해전</b> · 좌표평면에 숨은 배를 (x, y)로 찾아요</span><span class="go">하러 가기 →</span></a>`))},10);
 })();
