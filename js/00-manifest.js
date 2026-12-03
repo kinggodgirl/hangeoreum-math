@@ -41,6 +41,7 @@ window.HG_MANIFEST = {
     'js/boss-bank.js',          // 보스 도전 문제 은행
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
     'js/02j-judge.js',          // 걸음 판정: 🌳 도전 문 · 다음 날 확정 · 🌱 바탕 다지기 (T88)
+    'js/02m-map.js',            // 중1 개념 지도: 칸과 필수 바탕 연결의 원본 (T89)
     'lessons/cent/parts.js',    // 차시 cent: 그림·조작·생성기 (T77 시범 폴더)
     'lessons/cent/content.js',  // 차시 cent: 글(장면 말·문제 글) + 등록
     'lessons/_circle/parts.js',  // 차시 arc · sector: 같이 쓰는 그림·조작 (T78)
