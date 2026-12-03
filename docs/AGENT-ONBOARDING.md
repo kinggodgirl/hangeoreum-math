@@ -65,7 +65,7 @@
 | `js/00-manifest.js` · `index.html` · `styles.css` · `tracks-cent.css` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·공용 스타일 |
 | `tests/verify.mjs` | 자동 검증 본체. 새 파일은 `js/00-manifest.js`에 1줄(여기 아님), 새 검사는 `tests/checks/`에 새 파일 |
 
-그 밖의 화면: 홈·단원·내 기록 `js/02-unit-solid.js`(`viewHome`·`viewUnit`·`viewMe`), 교사 화면 `js/03-teacher.js`, 게임·상점 `js/04-games.js`, 좌표 해전 `js/04s-sea.js`, 기초 연산·오늘의 계산 `js/05-calc.js`, 나의 길 `js/06g-goal.js`, 라우터·인쇄·OMR `js/07-print-omr-boot.js`. 자세한 표는 `AGENTS.md` 1절.
+그 밖의 화면: 홈·단원·내 기록 `js/02-unit-solid.js`(`viewHome`·`viewUnit`·`viewMe`), 교사 화면 `js/03-teacher.js`, 게임·상점 `js/04-games*.js`(상점 `-shop` · 숫자야구 `-baseball` · 보스 `-classboss`·`-raid`), 좌표 해전 `js/04s-sea.js`, 기초 연산·오늘의 계산 `js/05-calc.js`, 나의 길 `js/06g-goal.js`, 라우터·인쇄·OMR `js/07-print-omr-boot.js`. 자세한 표는 `AGENTS.md` 1절.
 
 ### 2-3. 새 차시·새 기능은 새 파일로
 

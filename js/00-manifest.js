@@ -17,7 +17,11 @@ window.HG_MANIFEST = {
     'js/02-solid-sync.js',      // 기록 맞추기·로그인 화면
     'js/01h-hooks.js',          // 화면 끼울 자리(HG_HOOKS): 홈·내 기록에 기능 덧붙이기
     'js/03-teacher.js',         // 교사 화면
-    'js/04-games.js',           // 길잡이 포인트·상점·보스전·숫자야구
+    'js/04-games.js',           // 게임 공용: 길잡이 포인트·축하·다면체 그림
+    'js/04-games-shop.js',      // 꾸미기 상점·캡슐 뽑기
+    'js/04-games-classboss.js', // 우리 반 보스전
+    'js/04-games-baseball.js',  // 숫자야구
+    'js/04-games-raid.js',      // 오늘의 보스 도전
     'js/04s-sea.js',            // 좌표 해전
     'js/05-calc.js',            // 기초 연산: 공용 도구·그림·곱셈구구·단계 풀이
     'js/05-calc-base.js',       // 기초 연산 주제 ① 기초 다지기 (글·문제)

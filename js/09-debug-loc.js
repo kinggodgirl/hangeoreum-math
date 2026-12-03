@@ -33,9 +33,9 @@ const onRoute=h=>{
   else if(h==='review'){file='js/02-unit-solid.js';fn='viewReview'}
   else if(h==='calc'||/^calc-/.test(h)){file=h==='calc'?'js/05-calc-list.js':'js/05-calc-drill.js';fn=h==='calc'?'viewCalc':'viewCalcTopic'}
   else if(h==='drill'){file='js/05-calc-drill.js';fn='viewDrill'}
-  else if(/^(baseball|bb-)/.test(h)){file='js/04-games.js';fn='baseball'}
+  else if(/^(baseball|bb-)/.test(h)){file='js/04-games-baseball.js';fn='baseball'}
   else if(/^(sea|sea-)/.test(h)){file='js/04s-sea.js';fn='sea'}
-  else if(/^(boss|bossview-)/.test(h)){file='js/04-games.js';fn='boss'}
+  else if(/^(boss|bossview-)/.test(h)){file='js/04-games-classboss.js';fn='boss'}
   else if(h==='teacher'){file='js/03-teacher.js';fn='viewTeacher'}
   else if(/^(print|scan|howto)/.test(h)){file='js/07-print-omr-boot.js';fn=h.startsWith('print')?'viewPrint':h==='scan'?'viewScan':'viewHowto'}
   else{file='js/02t-track-engine.js';fn='viewLesson'}

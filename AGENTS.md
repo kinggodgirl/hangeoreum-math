@@ -18,13 +18,13 @@
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
 | `teacher-plus.css` | 교사 화면 편의 기능(📅 이번 주 · 쿠폰 · 표 머리줄 단원 묶음) 보조 스타일 | `styles.css`와 분리 유지 · 교사 화면 로직은 `js/03-teacher.js` |
-| `js/04-games.js` | 오늘의 길잡이 포인트(옛 오늘의 미션 자리, `checkMissions`), 꾸미기 상점(3D 아바타·모자·캡슐 뽑기), 우리 반 보스전, 숫자야구 | `DB._me` 포인트·배지·`DB._shop` 구조 유지 |
+| `js/04-games*.js` | (T79에서 5개로 나눔) `04-games.js` 길잡이 포인트(옛 오늘의 미션 자리, `checkMissions`)·축하·다면체 그림 · `04-games-shop.js` 꾸미기 상점(3D 아바타·모자·캡슐 뽑기) · `04-games-classboss.js` 우리 반 보스전 · `04-games-baseball.js` 숫자야구 · `04-games-raid.js` 오늘의 보스 도전(`raidOpen`) | `DB._me` 포인트·배지·`DB._shop` 구조 유지 |
 | `js/04s-sea.js` · `sea.css` · `supabase/sea.sql` | ⚓ 좌표 해전(T11): 좌표평면 배 찾기 2인 대결(`hg_sea_*`)·컴퓨터 연습. 전역은 `viewSea`·`viewSeaGame`·`viewSeaCpu`만 | 포인트는 숫자야구 장부(`hg_bb_ledger.sea_id`)를 같이 써요 |
 | `js/05-calc*.js` | 기초 연산(T79에서 7개로 나눔): `05-calc.js` 공용 도구·그림·곱셈구구·단계 풀이 · **주제 글** `05-calc-base.js`(기초 다지기)·`05-calc-solid.js`(입체도형 계산)·`05-calc-mid.js`(중1 핵심, `CALC`에 이어 붙임) · `05-calc-keys.js` 핵심 낱말(`KEYS`)·`LINKS` · `05-calc-list.js` 문제 풀기·목록(`viewCalc`)·`EXAM_FOCUS`·사다리(`CALC_PATHS`) · `05-calc-drill.js` 주제 화면·시작점 찾기(`DIAG`)·오늘의 계산(`viewDrill`)·길잡이 | 주제 글만 고칠 땐 갈래 파일 하나만 열어요. 시험 범위 변경 시 `EXAM_FOCUS`와 `EXAM_TAG`만 우선 수정 |
 | `js/06-unit-int.js` | 정수와 유리수 단원(`unit: 'int'`) | `LESSONS`, `STEPGEN`, `CALC_FOR`, `TERMS`, `BADGES` 확장 블록 |
 | `js/06c-unit-circle.js` | 원과 부채꼴 단원(`unit: 'circle'`, 차시 `arc` · `cent` · `sector`). 입체도형 사이트에서 함께 열림(`OPEN_UNITS`) | 함수 안에 넣어 전역 이름을 만들지 않음 · 그림은 SVG(`fig.svg`) |
 | `js/06g-goal.js` | 나의 길: 학생이 고르는 목표 3갈래(`GOALS`: 🌱 `calc` · 🌿 `base` · 🌳 `up`), 기록 추천(`goalRec`), 홈 카드·길잡이·기초 연산 화면 연결. 교사 화면은 `goalOf`·`goalBadge`로 표시 | 홈·내 기록은 끼울 자리(`HG_HOOKS` 20번), `viewCalc`는 감싸서 덧붙여요. 추천 규칙을 바꿀 땐 `goalRec`만 고쳐요 |
-| `js/boss-bank.js` · `boss-raid.css` | 오늘의 보스 도전(T05) 문제 은행(`window.BOSS_BANK={normal,hard}`)과 전투 화면 스타일. 게임 로직은 `js/04-games.js` 끝(`raidOpen`) | 문제는 배열 끝에 한 칸씩 덧붙이기 · 규격은 파일 맨 위 주석 |
+| `js/boss-bank.js` · `boss-raid.css` | 오늘의 보스 도전(T05) 문제 은행(`window.BOSS_BANK={normal,hard}`)과 전투 화면 스타일. 게임 로직은 `js/04-games-raid.js`(`raidOpen`) | 문제는 배열 끝에 한 칸씩 덧붙이기 · 규격은 파일 맨 위 주석 |
 | `js/07-print-omr-boot.js` | 단원 필터링, 점검 학습지 인쇄, OMR 사진 채점, 라우터(`route`) 및 초기 실행 | 마지막(`08-deco.js` 직전, 부트 담당)에 로드되어야 함 |
 | `js/08-deco.js` | 화면에 Fluent Emoji 3D 아이콘과 색종이 축하 효과 덧붙이기 | 화면 로직은 건드리지 않고 DOM 후처리만 담당 |
 | `COLLAB.md` · `tasks/` | **작업 보드 안내**(짧음) · **작업 쪽지** `tasks/Txx.md`(할 일·허용 파일·인계, T75부터) | 보드 보기 `node tests/board.mjs`. 옛 보드·인계 로그는 `docs/log/T00-T74.md`(보관본) |

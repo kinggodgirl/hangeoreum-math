@@ -678,7 +678,7 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
 // [T38] 묶음 D: 나의 길 = 걸음 · 올린 단원 지키기 · 차시 마무리 +15 · 미션 카드 → 길잡이 +3/+10 · 3초 자동 이동 없음 · 개념형 🌱 B 잠금 · 장면 걸음 표시
 {
   const src = rel => fs.readFileSync(path.join(root, rel), 'utf8');
-  const eng = src('js/02t-track-engine.js'), home = src('js/02-unit-solid.js'), help = src('js/07-print-omr-boot.js'), games = src('js/04-games.js');
+  const eng = src('js/02t-track-engine.js'), home = src('js/02-unit-solid.js'), help = src('js/07-print-omr-boot.js'), games = ['js/04-games.js', 'js/04-games-shop.js', 'js/04-games-classboss.js', 'js/04-games-baseball.js', 'js/04-games-raid.js'].map(src).join('\n');
   if (/autoNavTimer|setTimeout\([^)]*location\.hash='#calc-'/.test(eng)) errors.push('[T38] 3초 자동 이동이 남아 있어요');
   if (!eng.includes('지금 기초 연산 가기') || !eng.includes('이 차시 먼저 끝내기')) errors.push('[T38] 계산 도움 버튼 두 개');
   for (const k of ['t1', 't2', 't3']) if (!eng.includes(`award(15,lid+':${k}'`)) errors.push(`[T38] 차시 마무리 ${k} +15`);
