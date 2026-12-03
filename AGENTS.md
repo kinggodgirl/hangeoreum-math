@@ -7,7 +7,8 @@
 
 | 파일 | 역할 | 수정 시 주의사항 |
 | :--- | :--- | :--- |
-| `index.html` | 화면 뼈대 및 CSS/JS 로드 순서 정의 | `<script>` 로드 순서(`01` → `07` → `08`)를 바꾸지 마세요. 새 차시 스크립트 추가는 최소 1줄만 반영합니다. |
+| `js/00-manifest.js` | **파일 목록 한 곳**(T75): JS 불러오는 순서(`scripts`), 차시 → 걸음·생성기 파일(`lessons`). `index.html`·`tests/verify.mjs`·📍 버튼이 모두 이걸 읽어요 | 새 JS 파일 = `scripts`에 한 줄, 새 차시 = `lessons`에 한 줄. 순서 = 실행 순서 |
+| `index.html` | 화면 뼈대, CSS, 목록대로 JS 불러오기 | JS는 직접 적지 않아요(자동 검사가 막아요) |
 | `styles.css` | 전체 스타일시트 | 기존 CSS 변수(`--paper`, `--ink`, `--accent`, `--hi`) 유지 |
 | `deco.css` | Fluent Emoji 3D 아이콘·축하 연출 보조 스타일 | `styles.css`와 충돌 없도록 분리 유지 |
 | `shop-3d.css` | 꾸미기 상점 3D 아바타·캡슐 뽑기 스타일 | `styles.css`, `deco.css`와 분리 유지 |
@@ -24,10 +25,12 @@
 | `js/boss-bank.js` · `boss-raid.css` | 오늘의 보스 도전(T05) 문제 은행(`window.BOSS_BANK={normal,hard}`)과 전투 화면 스타일. 게임 로직은 `js/04-games.js` 끝(`raidOpen`) | 문제는 배열 끝에 한 칸씩 덧붙이기 · 규격은 파일 맨 위 주석 |
 | `js/07-print-omr-boot.js` | 단원 필터링, 점검 학습지 인쇄, OMR 사진 채점, 라우터(`route`) 및 초기 실행 | 마지막(`08-deco.js` 직전, 부트 담당)에 로드되어야 함 |
 | `js/08-deco.js` | 화면에 Fluent Emoji 3D 아이콘과 색종이 축하 효과 덧붙이기 | 화면 로직은 건드리지 않고 DOM 후처리만 담당 |
-| `COLLAB.md` | **공용 작업 보드 및 인계장** | 현재 진행 중인 작업 ID(`Txx`), 담당 AI, 허용 파일(`Scope`), 인계 메모 기록 |
+| `COLLAB.md` · `tasks/` | **작업 보드 안내**(짧음) · **작업 쪽지** `tasks/Txx.md`(할 일·허용 파일·인계, T75부터) | 보드 보기 `node tests/board.mjs`. 옛 보드·인계 로그는 `docs/log/T00-T74.md`(보관본) |
 | `docs/AGENT-ONBOARDING.md` | **새 AI 에이전트 첫날 안내서**: 작업 흐름 10단계, 차시별 파일 지도, 공용 파일(한 번에 한 에이전트), 선생님 판단 기준, 위치·코드 보고 읽는 법, 선생님께 답하는 법 | 새 에이전트에게 맡길 때 0절 프롬프트를 붙여 넣어요 |
 | `docs/specs/` | 작업별 교과서 스펙·설계 문서(`Txx-*.md`) | 저작권 원문 대신 요약 스펙·유형·완료 조건을 공유하는 폴더 |
-| `tests/verify.mjs` | 문법 검사 및 전체 연산·연결맵·원과 부채꼴·나의 길 자동 검증 스크립트 | `main` 반영/PR 전 반드시 `node tests/verify.mjs` 실행 |
+| `tests/verify.mjs` · `tests/checks/` | 문법 + 생성기·채점 검사. `tests/checks/*.mjs`는 저절로 함께 돌아요(목록·차시 등록 칸·파일 크기·공용 이름 수) | `main` 반영/PR 전 반드시 실행. **새 검사는 `tests/checks/`에 새 파일로**(verify.mjs에 덧붙이지 않기) |
+| `tests/scope.mjs` · `tests/types.mjs` · `tests/smoke.mjs` | CI가 함께 돌려요: 쪽지 허용 파일 밖 고침 막기 · TypeScript 형식 검사(검사만, 새 지적이 늘면 실패) · 실제 브라우저로 모든 화면 열어 보기 | 로컬에선 typescript·playwright가 있으면 돌고 없으면 건너뛰어요 |
+| `types/hg.d.ts` | 공용 약속(차시 등록 칸 `HGTrackSpec` 등)의 뜻과 모양. 실행되지 않는 설명서 | 엔진에 새 칸을 만들면 여기와 `tests/checks/02-track-spec.mjs`에 한 줄씩 |
 
 ## 2. 공유 데이터 계약 (`DB` JSON)
 
@@ -51,14 +54,14 @@
 
 두 AI가 GitHub 저장소(`kinggodgirl/hangeoreum-math`)를 중심으로 사용자(비전공자 선생님)의 코드 리뷰 부담 없이 **자동 검증 후 자율적으로 반영·머지**하기 위한 규칙입니다.
 
-1. **작업 시작 전 필독**: 작업을 시작하기 전에 반드시 `AGENTS.md`, `COLLAB.md`, 그리고 해당 작업의 스펙 문서(`docs/specs/Txx-*.md`, 있는 경우)를 `main` 최신 기준으로 먼저 읽고, 내 담당 작업과 허용 파일(`Scope`)을 확인하세요.
+1. **작업 시작 전 필독**: `main` 최신 기준으로 `AGENTS.md`, `COLLAB.md`(짧음), 스펙 문서(`docs/specs/Txx-*.md`, 있으면)를 읽고, `node tests/board.mjs`로 진행 중 작업을 본 뒤 내 쪽지 `tasks/Txx.md`(할 일·허용 파일)를 만들어요. 옛 기록(`docs/log/`)은 통째로 읽지 말고 필요한 줄만 찾아요(토큰 아끼기).
 2. **자동 검증 후 AI 자율 반영 (사용자 코드 리뷰 생략)**:
    - 코드 수정 시 반드시 `node tests/verify.mjs` 통과를 먼저 확인한 뒤 `main`에 반영하세요(문서 전용 수정은 즉시 반영 가능).
-   - **Antigravity**: 검증 통과 후 `main`에 직접 반영하고 `COLLAB.md` 상태를 갱신합니다.
+   - **Antigravity**: 검증 통과 후 `main`에 직접 반영하고 쪽지 `tasks/Txx.md` 상태를 갱신합니다.
    - **Claude Code 클라우드 앱**: `verify.mjs` 통과 후 `main` 직접 반영 또는 머지가 가능하면 바로 반영합니다. 클라우드 환경 제약으로 `claude/*` 브랜치 PR만 생성할 수 있는 경우, PR 제목 맨 앞에 `[Txx]`를 붙여 올리면 **Antigravity가 교차 검토와 GitHub Actions(`Verify Hangeoreum Math`) 통과를 확인한 뒤 대신 머지**합니다(선생님이 직접 코드를 보고 머지할 필요 없음).
 3. **비전공자 선생님을 위한 3대 안전장치**:
    - **테스트 게이트**: `node tests/verify.mjs` 통과 없이 `main`에 코드를 반영하지 않습니다.
-   - **충돌 방지 (파일 소유권 & 신규 차시 분리)**: `COLLAB.md`에 지정된 **허용 파일(`Scope`)** 만 수정합니다. 새 입체도형 차시는 이미 비대한 `js/02-unit-solid.js`(214KB)에 직접 누적하지 말고 `js/06c-unit-circle.js`처럼 **IIFE(`(() => { ... })()`)로 감싼 독립 파일**(`js/02r-solid-rot.js`, `js/02v-solid-vol.js` 등)로 분리하며, 공용 파일(`index.html`, `js/02-unit-solid.js`, `styles.css`, `tests/verify.mjs`) 수정은 1~3줄 최소 훅으로 제한합니다.
+   - **충돌 방지 (파일 소유권 & 신규 차시 분리)**: 쪽지 `tasks/Txx.md`의 **허용 파일** 만 수정합니다(CI `tests/scope.mjs`가 확인). 새 입체도형 차시는 이미 비대한 `js/02-unit-solid.js`(214KB)에 직접 누적하지 말고 `js/06c-unit-circle.js`처럼 **IIFE(`(() => { ... })()`)로 감싼 독립 파일**(`js/02r-solid-rot.js`, `js/02v-solid-vol.js` 등)로 분리하며, 공용 파일(`js/00-manifest.js`, `js/02-unit-solid.js`, `styles.css`, `tests/verify.mjs`) 수정은 1~3줄 최소 훅으로 제한합니다. 새 파일은 80KB 이하·맨 바깥 이름 8개 이하(자동 검사).
    - **즉시 롤백 가능한 커밋 단위**: 모든 커밋 메시지와 PR 제목에 `[Txx]` 작업 ID를 명시해(`예: feat(solid): [T04] 기둥·뿔 차시 구현`), 문제 발생 시 해당 작업 커밋만 즉시 되돌릴 수 있게 유지합니다.
 4. **PR/커밋 인계 양식**: PR을 올리거나 커밋을 남길 때 아래 항목을 명확히 적습니다.
    - **작업 ID**: 예) `[T04]`
@@ -69,14 +72,14 @@
    - **Antigravity**: Supabase DB 마이그레이션·어드바이저 점검(MCP 직결), `tests/verify.mjs` 확장·문서·저장소 정비, 교과서 PDF 기반 스펙 작성(`docs/specs/`), Claude Code PR 교차 검증·대리 머지, 독립 차시 구현.
    - **Claude Code 클라우드**: 기존 차시·기초 연산의 선생님 풀이 톤에 맞춘 신규 차시 구현, UI/문제 생성기 고도화, 교차 리뷰.
 6. **공통 기술·문체 원칙**:
-   - **빌드 도구 금지**: Webpack, Vite, TypeScript 컴파일 단계를 추가하지 마세요.
+   - **빌드 도구 금지**: Webpack, Vite, TypeScript 컴파일 단계를 추가하지 마세요. TypeScript는 **검사만**(`tests/types.mjs`, JS 그대로). React·Tailwind도 쓰지 않아요(선생님 결정 2026-12-03).
    - **검증 필수**: 코드 수정 후 반드시 `node tests/verify.mjs`를 실행해 모든 JS 문법과 문제 생성기·채점·오개념 진단이 통과하는지 확인하세요.
    - **어조 유지**: 학생에게 보이는 모든 안내 문구는 따뜻하고 쉬운 한국어 해요체를 사용합니다.
-7. **작업 종료 시 인계**: 작업 반영이 끝나면 `COLLAB.md`의 작업 상태를 `완료`로 바꾸고 인계 로그에 한 줄 요약을 남깁니다.
+7. **작업 종료 시 인계**: 쪽지 `tasks/Txx.md`의 `상태:`를 `완료`로 바꾸고 `## 인계`에 한 단락 남깁니다(`COLLAB.md`는 고치지 않아요).
 
 ## 4. 패치 zip 적용 절차 (오프라인/비상용 구 절차: `hg-patch_*.zip`)
 
-기본 협업 방식은 **3절의 GitHub 자율 반영·머지 + `COLLAB.md`** 입니다. 아래 절차는 오프라인 환경에서 수동 zip 패치를 전달받았을 때만 예외적으로 사용합니다.
+기본 협업 방식은 **3절의 GitHub 자율 반영·머지 + `tasks/` 쪽지** 입니다. 아래 절차는 오프라인 환경에서 수동 zip 패치를 전달받았을 때만 예외적으로 사용합니다.
 
 - **작업 폴더 위치(2026-11 변경)**: 최상위 폴더는 `C:\Users\<계정>\OneDrive - 대청중학교\ai`이고, 한걸음 수학 자료와 패치 zip은 그 안의 `한걸음 수학` 폴더에서 찾아요. 없으면 `~/Downloads/`도 확인해요.
 

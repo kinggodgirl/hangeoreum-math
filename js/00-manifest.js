@@ -1,0 +1,68 @@
+/* ───────── 한 걸음 수학 파일 목록 (T75) ─────────
+ * 앱이 쓰는 파일을 적는 곳은 여기 한 곳뿐이에요.
+ *  - index.html은 scripts를 이 순서대로 불러와요.
+ *  - tests/verify.mjs는 같은 순서로 불러 검사해요.
+ *  - 📍 위치 복사(js/09-debug-loc.js)는 lessons·gens에서 파일 이름을 찾아요.
+ * 새 JS 파일 = scripts에 한 줄. 새 차시 = lessons에 한 줄.
+ * 순서가 곧 실행 순서예요. 앞 파일이 만든 이름을 뒤 파일이 써요.
+ */
+window.HG_MANIFEST = {
+  scripts: [
+    'js/01-core.js',            // 공용 유틸·DB 저장·키패드·채점
+    'js/02-unit-solid.js',      // 입체도형 생성기 + 홈·단원·내 기록·로그인
+    'js/03-teacher.js',         // 교사 화면
+    'js/04-games.js',           // 길잡이 포인트·상점·보스전·숫자야구
+    'js/04s-sea.js',            // 좌표 해전
+    'js/05-calc.js',            // 기초 연산·오늘의 계산
+    'js/06-unit-int.js',        // 정수와 유리수
+    'js/06c-unit-circle.js',    // 원과 부채꼴 생성기
+    'js/02c-concept-plus.js',   // 개념 보기 보완 카드
+    'js/02r-solid-rot.js',      // 회전체 생성기
+    'js/02v-solid-vol.js',      // 겉넓이·부피 생성기
+    'js/06d-unit-graph.js',     // 좌표평면과 그래프 생성기
+    'js/06g-goal.js',           // 나의 길
+    'js/boss-bank.js',          // 보스 도전 문제 은행
+    'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
+    'js/02t-tracks-cent.js',    // 차시 내용: cent
+    'js/02t-tracks-circle.js',  // 차시 내용: arc · sector
+    'js/02t-tracks-solid.js',   // 차시 내용: 입체도형 10차시
+    'js/02t-tracks-graph.js',   // 차시 내용: 좌표평면과 그래프 6차시
+    'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
+    'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
+    'js/09h-howtour.js',        // 둘러보기
+    'js/09w-welcome.js',        // 처음 왔나요? · 다음에 할 일
+    'js/04b-boss-mix.js',       // 보스전 문제 섞기
+    'js/02s-split19.js',        // 15→19차시 기록 옮기기
+    'js/07-print-omr-boot.js',  // 인쇄·OMR·라우터·첫 실행 (끝에서 두 번째)
+    'js/08-deco.js',            // 화면 꾸미기 후처리 (맨 끝)
+  ],
+  /* 화면에만 붙어서 자동 검사에서는 문법만 보는 파일 */
+  domOnly: ['js/08-deco.js'],
+  /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅳ → Ⅵ → Ⅶ) */
+  lessons: {
+    coord:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    graph:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    prop:      { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    propg:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    inv:       { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    invg:      { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
+    arc:       { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
+    cent:      { track: 'js/02t-tracks-cent.js',   gen: 'js/06c-unit-circle.js' },
+    sector:    { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
+    poly:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },
+    regular:   { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },
+    rotation:  { track: 'js/02t-tracks-solid.js',  gen: 'js/02r-solid-rot.js' },
+    rotprop:   { track: 'js/02t-tracks-solid.js',  gen: 'js/02r-solid-rot.js' },
+    area:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    area2:     { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    volume:    { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    conearea:  { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    conearea2: { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    cone:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+  },
+  /* 걸음 내용 없이 생성기만 있는 차시(정수와 유리수) */
+  gens: {
+    sign: 'js/06-unit-int.js', numline: 'js/06-unit-int.js', abs: 'js/06-unit-int.js',
+    iadd: 'js/06-unit-int.js', isub: 'js/06-unit-int.js',
+  },
+};
