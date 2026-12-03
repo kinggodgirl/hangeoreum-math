@@ -104,6 +104,9 @@ interface HGHooks {
 }
 declare var HG_HOOKS: HGHooks;
 
+/** window.HG_PICK: 부엉극장 '골라 보기' 공용 조작(js/02p-pick-play.js, T95). 장면의 play 자리에 넣어요 */
+declare function HG_PICK(cfg: { key: string; at: number; goal?: string; ans: number | string; choices?: string[]; predict?: boolean; ok?: string; no?: string }): (slot: any, ctl: any) => { beat(b: number): void };
+
 /** window.HG_ROUTINE: 첫 화면 하루 루틴(js/09d-routine.js, T92) */
 declare var HG_ROUTINE: {
   rows(db: any, curLid: string, mark?: any): { rt: string; done: boolean; more: boolean; t: string; s: string; href: string }[];

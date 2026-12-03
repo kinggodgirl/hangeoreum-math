@@ -40,6 +40,7 @@ window.HG_MANIFEST = {
     'js/06g-goal.js',           // 나의 길
     'js/boss-bank.js',          // 보스 도전 문제 은행
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
+    'js/02p-pick-play.js',      // 부엉극장 '골라 보기' 공용 조작 HG_PICK (T95)
     'js/02j-judge.js',          // 걸음 판정: 🌳 도전 문 · 다음 날 확정 · 🌱 바탕 다지기 (T88)
     'js/02m-map.js',            // 중1 개념 지도: 칸과 필수 바탕 연결의 원본 (T89)
     'js/02b-base.js',           // 의미 바탕 다지기: 몇 배일까?(곱셈적 추론) (T90)

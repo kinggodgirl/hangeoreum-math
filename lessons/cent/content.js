@@ -102,7 +102,7 @@ const OWL_SCENES=[
   {lv:2,cap:'장면 ⑤ 크기가 다른 원이면 안 돼요',exp:'happy',svg:()=>ctTwoSec({a:60,b:60,diffRadius:true}),beats:[
     '작은 원과 큰 원에 중심각이 똑같이 <span class="num">60°</span>인 부채꼴이 있어요.',
     '중심각은 같아도 큰 원의 호가 더 길어요. 원의 크기가 다르기 때문이에요.',
-    '그래서 정비례는 꼭 <span class="kw">한 원</span> 또는 <span class="kw">크기가 같은 원</span>에서만 써요.']}
+    {say:'그래서 정비례는 꼭 <span class="kw">한 원</span> 또는 <span class="kw">크기가 같은 원</span>에서만 써요.',big:true}]}
 ];
 
 /* [T20] 첫걸음 구별하기(C1): 한 원에서 중심각만 2배로 바꾼 두 부채꼴. 주황 표시가 2배가 되는지 가려요.

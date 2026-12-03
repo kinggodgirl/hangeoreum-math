@@ -339,9 +339,12 @@ function mountOwlShow(host,lid,spec,opt={}){
   const paintTags=()=>{
     const layer=$('.owl-tags',host),st=$('.owl-stage',host),slot=$('.owl-fig-slot',host);
     if(!layer||!st||!slot||!st.getBoundingClientRect)return;
-    const bs=B[idx],S=st.getBoundingClientRect(),F=slot.getBoundingClientRect(),html=[];
+    const bs=B[idx],S=st.getBoundingClientRect(),F=slot.getBoundingClientRect(),html=[],last={};
+    /* [T95] 같은 자리(on·xy·at이 같음)에 이름표를 또 붙이면 나중 것만 남겨요(박자마다 그림이 바뀌는 장면에서 겹치지 않게) */
+    const keyOf=tg=>(tg.on||'')+'|'+(tg.xy||'')+'|'+(tg.at||'top');
+    for(let i=0;i<=beat&&i<bs.length;i++)tagList(bs[i]).forEach(tg=>{if(tg&&tg.t)last[keyOf(tg)]=i});
     for(let i=0;i<=beat&&i<bs.length;i++)tagList(bs[i]).forEach(tg=>{
-      if(!tg||!tg.t)return;
+      if(!tg||!tg.t||last[keyOf(tg)]!==i)return;
       let R=F;
       if(Array.isArray(tg.xy)){const x=F.left+F.width*tg.xy[0]/100,y=F.top+F.height*tg.xy[1]/100;R={left:x,right:x,top:y,bottom:y,width:0,height:0}}
       else if(tg.on){let el=null;try{el=slot.querySelector(tg.on)}catch(e){}if(!el||!el.getBoundingClientRect)return;R=el.getBoundingClientRect();if(!R.width&&!R.height)return}

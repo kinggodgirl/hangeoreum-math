@@ -460,3 +460,16 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 @keyframes owlTagIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){.owl-tag.now{animation:none}}
 .owl-wrap{scroll-margin-top:76px}
+/* ── [T95] 🦉 '골라 보기'(HG_PICK): 그림 속 입체를 누르거나 그림 밑 버튼에서 골라요 ── */
+.owl-pick{align-self:stretch;margin-top:8px;text-align:center}
+.owl-pick[hidden]{display:none}
+.owl-pick .opl-goal{display:inline-block;margin:0 0 6px;padding:6px 14px;border-radius:var(--r-pill);background:var(--hi-soft);border:1.5px solid var(--ask);font-size:var(--fs-15);font-weight:600;color:var(--ink)}
+.owl-pick .owl-pick-ch{justify-content:center;margin-top:4px}
+.owl-pick .owl-pick-ch .choice{min-height:44px;font-size:var(--fs-16)}
+.owl-pick .feedback{margin-top:8px;text-align:left}
+.owl-pick-live .ct-3d-item{cursor:pointer}
+.owl-pick-live .ct-3d-item .ct-3d-stage{outline:2px dashed var(--ask);outline-offset:2px;border-radius:var(--r)}
+.ct-3d-item.pick-ok .ct-3d-stage{outline:3px solid var(--ok);outline-offset:2px;border-radius:var(--r)}
+.ct-3d-item.pick-no .ct-3d-stage{outline:3px solid var(--bad);outline-offset:2px;border-radius:var(--r)}
+.owl-pick .choice.picked{border-color:var(--accent);background:var(--accent-soft)}
+.ct-3d-item.pick-sel .ct-3d-stage{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r)}
