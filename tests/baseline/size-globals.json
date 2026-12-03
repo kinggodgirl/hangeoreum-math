@@ -30,8 +30,38 @@
   "wrapped": true
  },
  "js/05-calc.js": {
-  "kb": 213,
-  "globals": 157,
+  "kb": 27,
+  "globals": 68,
+  "wrapped": false
+ },
+ "js/05-calc-base.js": {
+  "kb": 35,
+  "globals": 1,
+  "wrapped": false
+ },
+ "js/05-calc-solid.js": {
+  "kb": 32,
+  "globals": 0,
+  "wrapped": false
+ },
+ "js/05-calc-mid.js": {
+  "kb": 28,
+  "globals": 0,
+  "wrapped": false
+ },
+ "js/05-calc-keys.js": {
+  "kb": 24,
+  "globals": 16,
+  "wrapped": false
+ },
+ "js/05-calc-list.js": {
+  "kb": 36,
+  "globals": 50,
+  "wrapped": false
+ },
+ "js/05-calc-drill.js": {
+  "kb": 32,
+  "globals": 22,
   "wrapped": false
  },
  "js/06-unit-int.js": {

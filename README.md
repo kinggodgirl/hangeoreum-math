@@ -15,7 +15,7 @@
 | `js/02-unit-solid.js` | 입체도형의 성질 단원(`poly`, `regular`, `area`), 홈·로그인·Supabase 동기화(`mergeDB`) |
 | `js/03-teacher.js` | 교사 대시보드(실시간 손들기·막힘 알림, 방과후 반, 많이 막히는 단계, OMR·엑셀) |
 | `js/04-games.js` | 오늘의 미션, 꾸미기 상점(Kenney 3D 아바타 12종·모자 6종·캡슐 뽑기), 보스전, 숫자야구 |
-| `js/05-calc.js` | 기초 연산 28개 주제, 5갈래 사다리, 41개 연결맵(`CALC_PRE`), 시험 모드, 오늘의 계산·길잡이 |
+| `js/05-calc*.js` (7개) | 기초 연산 28개 주제, 5갈래 사다리, 41개 연결맵(`CALC_PRE`), 시험 모드, 오늘의 계산·길잡이 |
 | `js/06-unit-int.js` | 정수와 유리수 단원(`sign`, `numline`, `abs`, `iadd`, `isub`, 별도 사이트 설정용) |
 | `js/06c-unit-circle.js` | 원과 부채꼴 단원(`arc`, `cent`, `sector`, 입체도형 사이트에서 함께 열림) |
 | `js/06g-goal.js` | 나의 길 3갈래(🌱 계산부터 탄탄히 · 🌿 시험 기본 문제 잡기 · 🌳 시험 점수 더 올리기) |

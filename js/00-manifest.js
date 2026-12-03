@@ -14,7 +14,13 @@ window.HG_MANIFEST = {
     'js/03-teacher.js',         // 교사 화면
     'js/04-games.js',           // 길잡이 포인트·상점·보스전·숫자야구
     'js/04s-sea.js',            // 좌표 해전
-    'js/05-calc.js',            // 기초 연산·오늘의 계산
+    'js/05-calc.js',            // 기초 연산: 공용 도구·그림·곱셈구구·단계 풀이
+    'js/05-calc-base.js',       // 기초 연산 주제 ① 기초 다지기 (글·문제)
+    'js/05-calc-solid.js',      // 기초 연산 주제 ② 입체도형에서 쓰는 계산
+    'js/05-calc-mid.js',        // 기초 연산 주제 ③ 중1 핵심 연산
+    'js/05-calc-keys.js',       // 기초 연산: 핵심 낱말·생각하는 법
+    'js/05-calc-list.js',       // 기초 연산: 문제 풀기·목록 화면·사다리·연결 지도
+    'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
     'js/06-unit-int.js',        // 정수와 유리수
     'js/06c-unit-circle.js',    // 원과 부채꼴 생성기
     'js/02c-concept-plus.js',   // 개념 보기 보완 카드
