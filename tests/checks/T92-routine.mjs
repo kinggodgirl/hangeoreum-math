@@ -18,8 +18,13 @@ export default function ({ sandbox, read }) {
   const g = R.rows({ _goal: { k: 'calc' } }, 'prop', {});
   if (g.length !== 1 || g[0].href !== '#base-mult') E.push('🌱 학생이 정비례를 시작할 때는 뜻 바탕(몇 배일까?)을 먼저 권해요');
   if (R.rows({ _goal: { k: 'calc' }, _base: { mult: { pass: '2026-12-03' } } }, 'prop', {}).length) E.push('🌱 학생이라도 뜻 바탕을 통과했으면 줄을 붙이지 않아요(기초 연산은 오늘의 계산이)');
-  const e = R.rows({}, '', { wb: 'mult' });
+  // [T93] 안내만 받고 다지지 않았으면 '끝남'이 아니에요(다른 차시로 옮겨 가도)
+  if (R.rows({}, '', { wb: 'mult' }).length) E.push("안내한 바탕을 실제로 다지지 않았으면 '끝남' 줄을 만들지 않아요");
+  if (R.rows({}, '', { wb: 'pi' }).length) E.push("기초 연산 바탕도 별이 없으면 '끝남'이 아니에요");
+  const e = R.rows({ _base: { mult: { pass: '2026-12-03' } } }, '', { wb: 'mult' });
   if (e.length !== 1 || !e[0].done) E.push("그날 안내한 바탕을 다 다지면 '끝남' 줄로 남아요");
+  const e2 = R.rows({ _calc: { pi: { stars: 1 } } }, '', { wb: 'pi' });
+  if (e2.length !== 1 || !e2[0].done) E.push("기초 연산 바탕은 별을 받으면 '끝남' 줄로 남아요");
   if (!/guideSteps\s*=\s*function/.test(read('js/09d-routine.js'))) E.push('guideSteps를 감싸서 줄을 덧붙여야 해요');
   return E;
 }
