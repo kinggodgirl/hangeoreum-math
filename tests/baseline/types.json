@@ -4,7 +4,6 @@
  "js/02c-concept-plus.js": 9,
  "js/02s-split19.js": 1,
  "js/02t-track-engine.js": 66,
- "js/02t-tracks-solid.js": 10,
  "js/03-teacher.js": 10,
  "js/04-games.js": 31,
  "js/04b-boss-mix.js": 15,
@@ -20,6 +19,8 @@
  "js/09r-report.js": 17,
  "js/09w-welcome.js": 14,
  "js/boss-bank.js": 2,
+ "lessons/_solid/parts.js": 3,
  "lessons/cent/content.js": 1,
- "lessons/cent/parts.js": 6
+ "lessons/cent/parts.js": 6,
+ "lessons/regular/parts.js": 6
 }

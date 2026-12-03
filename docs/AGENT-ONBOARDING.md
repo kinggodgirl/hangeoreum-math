@@ -40,17 +40,17 @@
 
 ### 2-1. 차시 파일 (내용) — 차시별로 나눠 맡는 곳
 
-| 차시 id | 걸음 내용(🌱🌿🌳, 부엉 쌤 장면, 복합 문제) | 문제 생성기(`GEN`·`PTYPES`) |
-| :--- | :--- | :--- |
-| `arc` · `sector` | `js/02t-tracks-circle.js` | `js/06c-unit-circle.js` |
-| `cent` | `lessons/cent/` (글 `content.js` · 그림·조작 `parts.js`, T77 시범 폴더) | `js/06c-unit-circle.js` |
-| `poly` · `regular` · `area` · `volume` | `js/02t-tracks-solid.js` | `js/02-unit-solid.js` |
-| `rotation` · `rotprop` | `js/02t-tracks-solid.js` | `js/02r-solid-rot.js` |
-| `conearea` · `cone` | `js/02t-tracks-solid.js` | `js/02v-solid-vol.js` |
-| `coord` · `graph` · `prop` · `inv` | `js/02t-tracks-graph.js` | `js/06d-unit-graph.js` |
+| 차시 id | 차시 폴더(글 `content.js` · 그 차시 그림·조작 `parts.js`) | 단원이 같이 쓰는 그림·조작 | 문제 생성기(`GEN`·`PTYPES`) |
+| :--- | :--- | :--- | :--- |
+| `arc` · `sector` | `lessons/arc/` · `lessons/sector/` | `lessons/_circle/parts.js` | `js/06c-unit-circle.js` |
+| `cent` | `lessons/cent/` | (폴더 안 `parts.js`) | `js/06c-unit-circle.js` |
+| `poly` · `regular` | `lessons/poly/` · `lessons/regular/` | `lessons/_solid/parts.js` | `js/02-unit-solid.js` |
+| `rotation` · `rotprop` | `lessons/rotation/` · `lessons/rotprop/` | `lessons/_solid/parts.js` | `js/02r-solid-rot.js` |
+| `area` · `area2` · `volume` · `conearea` · `conearea2` · `cone` | `lessons/<차시>/` | `lessons/_solid/parts.js` | `js/02v-solid-vol.js` |
+| `coord` · `graph` · `prop` · `propg` · `inv` · `invg` | `lessons/<차시>/` | `lessons/_graph/parts.js` | `js/06d-unit-graph.js` |
 
-- 각 `02t-tracks-*.js`는 `HG_TRACKS.register('차시id', { … })`로 차시를 등록해요. 안에 든 것: `kind`(`'concept'` 개념형 / `'proc'` 절차형), `owlScenes`(🦉 부엉 쌤 그림극), `schemaRapid`(🌱 빠른 구별), `firstGuide`(🌱 따라 풀기), `t1Check`(🌱 마무리), `worked`(🌿 대표 예제), `compoundList`·`genCompound`(🌳 복합).
-- **한 파일에 여러 차시가 들어 있어요**(`circle`=2차시, `solid`=8차시, `graph`=4차시). 같은 파일이라도 **다른 차시 블록**이면 나눠 맡을 수 있지만, 같은 파일을 두 에이전트가 동시에 고치면 합칠 때 충돌이 나기 쉬워요. 작업 보드에 "어느 차시 블록인지"까지 적어 주세요.
+- 각 `lessons/<차시>/content.js`는 `HG_TRACKS.register('차시id', { … })`로 차시를 등록해요(T77·T78, 자세히 `lessons/README.md`). 안에 든 것: `kind`(`'concept'` 개념형 / `'proc'` 절차형), `owlScenes`(🦉 부엉 쌤 그림극), `schemaRapid`(🌱 빠른 구별), `firstGuide`(🌱 따라 풀기), `t1Check`(🌱 마무리), `worked`(🌿 대표 예제), `compoundList`·`genCompound`(🌳 복합).
+- **차시마다 폴더가 따로예요**(T78). 다른 차시는 여러 에이전트가 동시에 맡아도 부딪히지 않아요. 단원이 같이 쓰는 `lessons/_단원/parts.js`는 공용 파일이라 한 번에 한 에이전트만, 쪽지 허용 파일에 꼭 적어요. 글만 고치는 일이면 `content.js`만 열어요(토큰 절약).
 - 이 지도의 원본은 **`js/00-manifest.js`의 `lessons`** 한 곳이에요(T75). 📍 버튼·자동 검사가 모두 그걸 읽어요. 새 차시는 거기에 한 줄만 넣고, 이 표가 다르면 목록이 맞아요.
 
 ### 2-2. 공용 파일 — 한 번에 한 에이전트만
@@ -127,14 +127,14 @@
 - 호의 길이 치수선은 교과서식 `arcDim`(점선 금지). 호 기호 `⌒AB` 등 수학 기호는 글꼴이 아니라 SVG(`<span class="arc-sym">AB</span>`). 자세한 규격은 `AGENTS.md` 6절.
 - **움직임은 개념 보기에만, 문제 화면은 정지 그림.** 축하 연출(폭죽 등)은 다 푼 뒤에만.
 - **🦉 부엉 쌤 기본 원리 (선생님 결정, 2026-11-28 `T32`)**: 부엉 쌤 말이 가리키는 대상(면·모서리·꼭짓점·호·각 등)은 **반드시 움직임으로 강조**해요. 장면마다 한 줄씩 `beats:[{say, …}]`로 나누고, 그 줄이 말하는 부분만 칠해요.
-  - 3D 그림: 박자에 `hl`(그림이 여럿이면 `[그림별 값]`)을 주면 학생이 돌려 놓은 방향 그대로 표시만 바뀌고 **3번 깜빡여요**(엔진 `owlPulse`). 지금 말하는 곳 = 주황, 이미 말한 곳 = 파랑으로 남기기(예: `02t-tracks-solid.js`의 `floorHL`). 가려지는 면은 모서리(`ecol`)로 보여 주기(예: `baseEdgesHL`).
+  - 3D 그림: 박자에 `hl`(그림이 여럿이면 `[그림별 값]`)을 주면 학생이 돌려 놓은 방향 그대로 표시만 바뀌고 **3번 깜빡여요**(엔진 `owlPulse`). 지금 말하는 곳 = 주황, 이미 말한 곳 = 파랑으로 남기기(예: `lessons/poly/parts.js`의 `floorHL`). 가려지는 면은 모서리(`ecol`)로 보여 주기(예: `baseEdgesHL`).
   - SVG 그림: 박자마다 `<g data-b="n">`가 나타나고 `class="dr"` 선은 그려지듯, `ob-pop`·`ob-rot`(T21).
   - 박자 `hl`이 없는 예전 3D 장면도 장면 첫 박자에 칠한 부분이 깜빡이지만, 그건 최소한이에요. 새로 만들거나 고칠 때는 박자별로 가리키는 대상을 정해 주세요.
   - **장면 안에서 여러 그림 비교**(선생님 결정 2026-11-29, T42): 해당하는 것 ↔ 닮았지만 아닌 것을 나란히(정육면체 ↔ 직육면체 → 정육면체 ↔ 육각기둥). 박자에 `fig`를 주면 그 박자부터 그림이 바뀌어요.
-  - **만들어지는 과정은 실제 움직임으로**(선생님 결정 2026-11-29, T46: "돌려 볼 수 있는 입체를 놔두고 말로 설명하면 개념이 약해요"): 회전체 = 평면도형이 축 둘레로 실제로 도는 모습(지나간 자리가 입체로 남기), 원뿔대 = 평행한 평면이 내려와 자르고 위쪽을 들어 올리기, 회전체 ↔ 다면체 = 축 둘레로 돌려 모양이 그대로인지. 코드 본보기: `02t-tracks-solid.js`의 `revMesh`·`rotSweepFig`·`rotCutFig`·`rotSpin`(그림 item `hl` 함수에서 `v.tick`으로 프레임마다 그림을 바꿔요). 펴기·잘라 붙이기·쌓기도 같은 방식으로.
+  - **만들어지는 과정은 실제 움직임으로**(선생님 결정 2026-11-29, T46: "돌려 볼 수 있는 입체를 놔두고 말로 설명하면 개념이 약해요"): 회전체 = 평면도형이 축 둘레로 실제로 도는 모습(지나간 자리가 입체로 남기), 원뿔대 = 평행한 평면이 내려와 자르고 위쪽을 들어 올리기, 회전체 ↔ 다면체 = 축 둘레로 돌려 모양이 그대로인지. 코드 본보기: `lessons/rotation/parts.js`의 `revMesh`·`rotSweepFig`·`rotCutFig`·`rotSpin`(그림 item `hl` 함수에서 `v.tick`으로 프레임마다 그림을 바꿔요). 펴기·잘라 붙이기·쌓기도 같은 방식으로.
   - **세는 방법·푸는 방법은 선생님 수업 방식 그대로**(꼭짓점·모서리는 겹쳐 세기 ÷2가 아니라 층으로 세기, T42·T43).
 - **🦉 부엉극장 = 직접 해 보는 곳** (선생님 요청·결정 2026-12-02, T49~T58). 총정리 2-1 다 12~16과 같은 내용이에요.
-  - **직접 해 보기**: 장면 `play(slot, ctl)`이 그림 자리에 조작 그림(점 끌기·찍기·막대·값 버튼)을 올리고, 하나를 바꾸면 그림·표·식·그래프가 함께 바뀌어요. 먼저 짐작해서 해 보고, 부엉 쌤 길로 확인해요. 과제 박자 `task:'키'`는 `ctl.done(키)` 전까지 안 넘어가요(조작 그림 안 누름은 넘기기 아님). 본보기 `02t-tracks-graph.js`의 `playNumLine`·`playPair`·`playQuad`·`playWalk`·`playBottle`·`playTableSlide`·`playRect`·`playPlot`·`playA`.
+  - **직접 해 보기**: 장면 `play(slot, ctl)`이 그림 자리에 조작 그림(점 끌기·찍기·막대·값 버튼)을 올리고, 하나를 바꾸면 그림·표·식·그래프가 함께 바뀌어요. 먼저 짐작해서 해 보고, 부엉 쌤 길로 확인해요. 과제 박자 `task:'키'`는 `ctl.done(키)` 전까지 안 넘어가요(조작 그림 안 누름은 넘기기 아님). 본보기 `lessons/coord/parts.js`의 `playNumLine`·`playPair`·`playQuad`·`playWalk`·`playBottle`·`playTableSlide`·`playRect`·`playPlot`·`playA`.
   - **순서 원칙**: 학생이 **스스로 알아낼 수 있는 것**(위치·그래프 모양·몇 배 관계·곱이 일정함)은 **조작 먼저 → 이름 붙이기**, **정해진 약속**(순서쌍은 가로 먼저·사분면 번호·기호)은 **뜻 먼저 → 해 보기**. 어느 쪽이든 낱말이 뜻보다 먼저 나오면 안 돼요(T51·T52).
   - **틀린 까닭별 힌트 + 기록**: 오답마다 다른 힌트(정답 비공개), 틀린 자리는 회색 ✕로 남기고 다른 수·점으로 다시. 시도는 `ctl.log` → `DB[lid].owlPlay`, 확인 질문은 `ask.hints`·`key`·`errs`.
   - **비사례도 조작으로**(정비례 ↔ 봉투 값 +100, 반비례 ↔ 합이 같은 사탕).
@@ -164,7 +164,7 @@
 [한 걸음 수학 위치·코드 보고]
 • 계정/주소: 1-20-50 · #arc-practice
 • 화면 경로: 원과 부채꼴 › 1차시 원과 부채꼴 › 🌱 첫걸음 › 차시 마무리
-• 실행 코드: js/02t-track-engine.js → renderT1Practice() | 규격: js/02t-tracks-circle.js
+• 실행 코드: js/02t-track-engine.js → renderT1Practice() | 규격: lessons/arc/content.js
 • 세부 위치: 구별/체크 1/6 (id=r2_815 → 빠른 구별 kind=2)
 • 문제 코드: js/06c-unit-circle.js → GEN.secArc | ptype=… | seed=… | mode=… | 단계=…
 • 문제 글: 원 O에서 주황색으로 표시한 것은 무엇일까요?

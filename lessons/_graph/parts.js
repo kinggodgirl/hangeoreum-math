@@ -1,0 +1,253 @@
+/* [T78] graph 단원 차시들이 같이 쓰는 그림·조작·생성기. 원래 js/02t-tracks-graph.js ([T18] 교과서 한 걸음 — Ⅳ. 좌표평면과 그래프 전 4차시 3×3 트랙 · 부엉 쌤 · 두걸음 복합)
+ * 차시 하나에만 쓰는 그림·조작은 lessons/<차시>/parts.js, 글(장면 말·문제 글·등록)은 lessons/<차시>/content.js.
+ * 내주는 것: window.HG_LES._graph */
+(()=>{
+'use strict';
+
+const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#e08a1e',HLs='#fde3c3',RD='#b83a3a',OK='#2b7a4b',GY='#94a3b8';
+const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
+const f1=n=>Math.round(n*10)/10,neg=n=>n<0?'−'+(-n):String(n);
+const gB=(w,h,s,lab)=>`<svg viewBox="0 0 ${w} ${h}" class="ct-svg" role="img" aria-label="${lab||'좌표 그래프'}" style="font-family:${MF}">${s}</svg>`;
+
+function owlPlane(opt={}){
+  const W=250,H=220,rng=4,cx=W/2,cy=H/2,step=22;
+  const X=v=>f1(cx+v*step),Y=v=>f1(cy-v*step);
+  let s='';
+  for(let i=-rng;i<=rng;i++){
+    s+=`<line x1="${X(-rng)}" y1="${Y(i)}" x2="${X(rng)}" y2="${Y(i)}" stroke="${i===0?INK:'#dce3ef'}" stroke-width="${i===0?1.8:0.8}"/>`;
+    s+=`<line x1="${X(i)}" y1="${Y(-rng)}" x2="${X(i)}" y2="${Y(rng)}" stroke="${i===0?INK:'#dce3ef'}" stroke-width="${i===0?1.8:0.8}"/>`;
+  }
+  s+=`<text x="${X(rng)+8}" y="${cy+4}" font-size="13" font-style="italic" fill="${INK}">x</text><text x="${cx+6}" y="${Y(rng)-4}" font-size="13" font-style="italic" fill="${INK}">y</text>`;
+  if(opt.qHL){const q={1:[cx,cy-rng*step,rng*step,rng*step],2:[cx-rng*step,cy-rng*step,rng*step,rng*step],3:[cx-rng*step,cy,rng*step,rng*step],4:[cx,cy,rng*step,rng*step]}[opt.qHL];if(q)s=`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" fill="${HLs}" fill-opacity=".6"/>`+s}
+  if(opt.a!=null){s+=`<line x1="${X(-3)}" y1="${Y(-3*opt.a)}" x2="${X(3)}" y2="${Y(3*opt.a)}" stroke="${BL}" stroke-width="2.6"/>`}
+  if(opt.inv!=null){[-1,1].forEach(sg=>{const pts=[];for(let k=1;k<=24;k++){const x=sg*(0.4+k*3.6/24),y=opt.inv/x;if(Math.abs(y)<=rng)pts.push(`${X(x)},${Y(y)}`)}s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${BL}" stroke-width="2.5"/>`})}
+  (opt.pts||[]).forEach(p=>{s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${RD}"/><text x="${X(p.x)+8}" y="${Y(p.y)-8}" font-size="12" font-weight="700" fill="${RD}">${p.lab||''}</text>`});
+  return gB(W,H,s);
+}
+
+/* ── [T49] 🦉 부엉 쌤 '직접 해 보기' — 좌표평면 조작 그림 ──
+   장면 play(slot, ctl): 점을 끌거나 찍으면 바로 반응해요. 엔진이 박자마다 beat(b, anim)를 불러요.
+   ctl.done(키) = 그 박자의 과제 끝(다음으로 넘어가기 열림), ctl.log(키, 맞음, 까닭) = 시도 기록. */
+/* 숫자 뒤 조사: 끝자리가 0·1·3·6·7·8이면 받침 있음 */
+const plJo=(n,a,b)=>/[013678]$/.test(String(n))?a:b;
+const PL_MSG=(cls,h)=>`<div class="opl-msg ${cls}">${h}</div>`;
+const plPos=(svg,e)=>{const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(m.inverse())};
+/* 끌기·찍기: on()이 참일 때만, 손가락을 떼면 end() */
+function plPointer(svg,on,toVal,move,end){
+  let drag=false;
+  svg.addEventListener('pointerdown',e=>{if(!on())return;const p=plPos(svg,e);if(!p)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();move(toVal(p))});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=plPos(svg,e);if(p)move(toVal(p))});
+  const fin=()=>{if(!drag)return;drag=false;end()};
+  svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+}
+function plFrame(slot,svgHTML){
+  slot.innerHTML=`<div class="opl-goal" hidden></div>${svgHTML}<div class="opl-abar"></div><div class="opl-tw"></div><div class="opl-read"></div><div class="opl-msgs"></div>`;
+  return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs'),tbl:slot.querySelector('.opl-tw'),bar:slot.querySelector('.opl-abar')};
+}
+const plSetGoal=(F,h)=>{if(h){F.goal.hidden=false;F.goal.innerHTML=h}else{F.goal.hidden=true;F.goal.innerHTML=''}};
+const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
+const pairTxt=(x,y)=>`(${neg(x)}, ${neg(y)})`;
+const ppPt=(cls,col,show)=>`<g class="${cls}"${show?'':' style="display:none"'}><circle r="8" fill="${col}"/><text class="opl-lab" x="10" y="-11" font-size="13" font-weight="700" fill="${col}"></text></g>`;
+
+
+/* ── [T54] 2차시 graph 부엉 쌤 조작 그림 ──
+   선생님 기준(T52): 정해진 약속(가로 = 시간, 세로 = 거리)은 뜻 먼저, 스스로 알아낼 수 있는 것(선 모양 ↔ 움직임)은 조작 먼저 → 이름 붙이기. */
+const plSlide=(svg,on,toT,move,end)=>plPointer(svg,on,p=>toT(p.x),move,end||(()=>{}));
+
+
+/* ── [T56] 정비례·반비례 4차시 부엉 쌤 조작 그림 ──
+   선생님 기준(T52): 정해진 약속(문자 x, y의 뜻·식 꼴)은 먼저 알려 주고, 알아낼 수 있는 규칙(2배 → 2배, 곱이 같음, 점을 이으면 직선·곡선)은
+   직접 바꿔 본 뒤 이름을 붙여요. 표·식·그림이 같이 움직여요(여러 표현 연동). */
+const fracH=(n,d)=>`<span class="opl-fr"><span>${n}</span><span>${d}</span></span>`;
+const eqLine=a=>`y = ${a===1?'':a===-1?'−':neg(a)}x`;
+const eqInv=a=>`y = ${a<0?'−':''}${fracH(Math.abs(a),'x')}`;
+/* 표 그리기: xs 칸 중 seen(Set)만 y를 보여요. hi = 지금 칸, mark = 강조할 칸들 */
+function plTable(xs,f,seen,hi,mark,lab){
+  const td=(x,v,cls)=>`<td class="${cls}">${v}</td>`;
+  const c=x=>(x===hi?'hi':'')+(mark&&mark.includes(x)?' mk':'');
+  return `<table class="opl-tbl"><tr><th>${lab[0]}</th>${xs.map(x=>td(x,neg(x),c(x))).join('')}</tr><tr><th>${lab[1]}</th>${xs.map(x=>td(x,seen.has(x)?neg(f(x)):'',c(x))).join('')}</tr></table>`;
+}
+const plFrameT=plFrame;
+
+/* 표 + 끌기 막대: 그림 줄(icon) · 막대 위 빨간 점 · 아래 표. cfg = {xs, f, icon(x), lab, rule:[x1,x2,문장], eq(x)} */
+function playTableSlide(slot,ctl,cfg){
+  const W=320,H=128,x0=40,x1=290,ty=104,xs=cfg.xs,n=xs.length,TX=i=>f1(x0+i*(x1-x0)/(n-1));
+  let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-ic"></g><line x1="${x0-10}" y1="${ty}" x2="${x1+10}" y2="${ty}" stroke="${INK}" stroke-width="2"/>`;
+  xs.forEach((x,i)=>{s+=`<line x1="${TX(i)}" y1="${ty-6}" x2="${TX(i)}" y2="${ty+6}" stroke="${INK}" stroke-width="1.4"/><text x="${TX(i)}" y="${ty+21}" text-anchor="middle" font-size="12.5" fill="${INK}">${x}</text>`});
+  s+=`<g class="opl-pt"><circle r="9" fill="${RD}"/></g>`;
+  const F=plFrameT(slot,gB(W,H+10,s,cfg.aria||'막대를 끌어 수를 바꿔 보세요'));
+  const ic=F.svg.querySelector('.opl-ic'),pt=F.svg.querySelector('.opl-pt');
+  let b=0,i=0;const seen=new Set();
+  const live=()=>b===cfg.taskBeat;
+  const show=()=>{const x=xs[i];pt.setAttribute('transform',`translate(${TX(i)},${ty})`);ic.innerHTML=cfg.icon(x);
+    if(b>=cfg.taskBeat)seen.add(x);
+    const rule=b===cfg.ruleBeat&&cfg.rule?cfg.rule:null;
+    F.tbl.innerHTML=b>=1?plTable(xs,cfg.f,seen,rule?null:x,rule?rule.cols:null,cfg.lab):'';
+    F.read.innerHTML=b>=1?(rule?rule.html:cfg.eq(x,b)):'';
+    if(b===cfg.taskBeat&&!ctl.isDone(cfg.key)){
+      if(seen.size>=cfg.need){ctl.log(cfg.key,true);ctl.done(cfg.key);plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',cfg.okMsg)}
+      else F.msg.innerHTML=`<div class="opl-list">표 채우기: ${seen.size} / ${cfg.need}칸</div>`}};
+  plSlide(F.svg,live,x=>Math.max(0,Math.min(n-1,Math.round((x-x0)/((x1-x0)/(n-1))))),ni=>{i=ni;show()});
+  return{beat(nb){b=nb;plTouch(F.svg,live());
+    if(b<cfg.taskBeat){i=0;seen.clear()}
+    plSetGoal(F,b===cfg.taskBeat&&!ctl.isDone(cfg.key)?cfg.goal:'');
+    if(b!==cfg.taskBeat)F.msg.innerHTML='';
+    show();}};
+}
+
+/* 좌표평면(범위 R) 만들기 */
+function mkPl(R,st){
+  const W=2*R*st+46,H=2*R*st+36,cx=W/2,cy=H/2,X=v=>f1(cx+v*st),Y=v=>f1(cy-v*st),k=R>4?2:1;
+  let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-qs"></g>`;
+  for(let i=-R;i<=R;i++)if(i)s+=`<line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" stroke="#e3e8f1" stroke-width="0.8"/><line x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}" stroke="#e3e8f1" stroke-width="0.8"/>`;
+  s+=`<line x1="${X(-R)-10}" y1="${cy}" x2="${X(R)+10}" y2="${cy}" stroke="${INK}" stroke-width="1.8"/><line x1="${cx}" y1="${Y(-R)+10}" x2="${cx}" y2="${Y(R)-10}" stroke="${INK}" stroke-width="1.8"/>`+
+    `<text x="${X(R)+12}" y="${cy+5}" font-size="14" font-style="italic" fill="${INK}">x</text><text x="${cx+6}" y="${Y(R)-8}" font-size="14" font-style="italic" fill="${INK}">y</text><text x="${cx-13}" y="${cy+15}" font-size="12" font-style="italic" fill="${INK}">O</text>`;
+  for(let i=-R;i<=R;i++)if(i&&i%k===0)s+=`<text x="${X(i)}" y="${cy+14}" text-anchor="middle" font-size="9.5" fill="${GY}">${neg(i)}</text><text x="${cx-4}" y="${Y(i)+3.5}" text-anchor="end" font-size="9.5" fill="${GY}">${neg(i)}</text>`;
+  const shade=(svg,qs)=>{const g=svg.querySelector('.opl-qs'),L=R*st;g.innerHTML=(qs||[]).map(q=>{const r={1:[cx,cy-L],2:[cx-L,cy-L],3:[cx-L,cy],4:[cx,cy]}[q];return`<rect x="${r[0]}" y="${r[1]}" width="${L}" height="${L}" fill="${HLs}" fill-opacity=".55"/>`}).join('')};
+  const linePts=a=>{const xm=Math.min(R,R/Math.abs(a));return`${X(-xm)},${Y(-xm*a)} ${X(xm)},${Y(xm*a)}`};
+  const invPts=(a,sg)=>{const pts=[],x0=Math.abs(a)/R;for(let i=0;i<=48;i++){const x=sg*(x0+(R-x0)*i/48);pts.push(`${X(x)},${Y(a/x)}`)}return pts.join(' ')};
+  const val=p=>({x:Math.round((p.x-cx)/st),y:Math.round((cy-p.y)/st)});
+  return{W,H,cx,cy,X,Y,R,st,base:s,shade,linePts,invPts,val};
+}
+const curveSVG=(P,kind,a,col,cls,w)=>kind==='line'?`<polyline ${cls?`class="${cls}"`:''} points="${P.linePts(a)}" fill="none" stroke="${col}" stroke-width="${w||3}" stroke-linecap="round"/>`:
+  [1,-1].map(sg=>`<polyline ${cls?`class="${cls}"`:''} points="${P.invPts(a,sg)}" fill="none" stroke="${col}" stroke-width="${w||3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+
+/* 표의 순서쌍을 직접 찍기 → 촘촘히 찍기 → 선 이름 붙이기. cfg = {kind, a, xs} */
+function playPlot(slot,ctl,cfg){
+  const P=mkPl(4,26),f=x=>cfg.kind==='line'?cfg.a*x:cfg.a/x,T=cfg.xs.map(x=>[x,f(x)]);
+  const dense=[];if(cfg.kind==='line'){for(let x=-2;x<=2.001;x+=0.25)dense.push(x)}else{[0.5,0.8,1.25,1.6,2.5,3,3.5,4,1.5,1.2,0.6].forEach(x=>{dense.push(x);dense.push(-x)})}
+  const F=plFrameT(slot,gB(P.W,P.H,P.base+`<g class="opl-dn"></g><g data-b="3">${curveSVG(P,cfg.kind,cfg.a,BL,'dr')}</g><g class="opl-done"></g>`+ppPt('opl-ghost',GY),'표의 점을 좌표평면에 찍어 보세요'));
+  const dn=F.svg.querySelector('.opl-dn'),dd=F.svg.querySelector('.opl-done'),gh=F.svg.querySelector('.opl-ghost');
+  const ppM=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${P.X(x)},${P.Y(y)})`);const t=g.querySelector('.opl-lab');if(t)t.textContent=lab};
+  let b=0,timers=[];const got=new Set();
+  const live=()=>b===1;
+  const show=()=>{dd.innerHTML=[...got].map(i=>`<circle cx="${P.X(T[i][0])}" cy="${P.Y(T[i][1])}" r="6" fill="${RD}"/>`).join('');
+    F.tbl.innerHTML=b>=0?plTable(cfg.xs,f,new Set(cfg.xs),null,cfg.xs.filter((x,i)=>got.has(i)),['x','y']):'';};
+  const tapAt=v=>{
+    if(b!==1||ctl.isDone('plot'))return;
+    const i=T.findIndex(([x,y])=>x===v.x&&y===v.y);
+    if(i>=0){if(!got.has(i)){got.add(i);ctl.log('plot',true)}gh.style.display='none';
+      if(got.size===T.length){ctl.done('plot');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','표의 점을 다 찍었어요! 점들이 어떻게 놓여 있나요?')}
+      else F.msg.innerHTML=`<div class="opl-list">찍은 점: ${got.size} / ${T.length}개</div>`;show();return}
+    let why,err;const sw=T.findIndex(([x,y])=>x===v.y&&y===v.x);
+    if(sw>=0&&!got.has(sw)){err='swap';why=`x와 y를 바꿔 찍었어요. 앞의 수가 x(가로)예요.`}
+    else{const j=cfg.xs.indexOf(v.x);if(j>=0){err='y';why=`x가 ${neg(v.x)}일 때 y는 표에서 ${neg(T[j][1])}이에요.`}else{err='x';why='표에 있는 x 값으로 찍어 봐요.'}}
+    ctl.log('plot',false,err);ppM(gh,v.x,v.y,pairTxt(v.x,v.y)+' ✕');F.msg.innerHTML=PL_MSG('bad','💡 '+why)};
+  plPointer(F.svg,live,P.val,()=>{},()=>{});
+  F.svg.addEventListener('pointerup',e=>{if(!live())return;const p=plPos(F.svg,e);if(p)tapAt(P.val(p))});
+  return{beat(nb,anim){b=nb;plTouch(F.svg,live());timers.forEach(clearTimeout);timers=[];
+    if(b===0){got.clear();gh.style.display='none'}
+    if(b>=2){T.forEach((_,i)=>got.add(i));gh.style.display='none'}
+    const draw=k=>{dn.innerHTML=dense.slice(0,k).map(x=>`<circle cx="${P.X(x)}" cy="${P.Y(f(x))}" r="3.4" fill="${RD}" opacity=".8"/>`).join('')};
+    if(b===2&&anim&&!ctl.reduce){draw(0);dense.forEach((_,k)=>timers.push(setTimeout(()=>draw(k+1),110*(k+1))))}else draw(b>=2?dense.length:0);
+    plSetGoal(F,b===1&&!ctl.isDone('plot')?'🎯 표의 순서쌍을 좌표평면에 <b>모두 찍어</b> 보세요':'');
+    if(b!==1)F.msg.innerHTML='';
+    F.read.innerHTML=b>=1?`<b class="opl-big">${cfg.kind==='line'?eqLine(cfg.a):eqInv(cfg.a)}</b>`:'';
+    show();}};
+}
+
+/* a 바꾸기: 버튼으로 a를 고르면 그래프·식·지나는 사분면이 바로 바뀌어요.
+   cfg = {kind, as, start, R, st, task:'sign'|'hit', target:[x, y, a]} */
+function playA(slot,ctl,cfg){
+  const P=mkPl(cfg.R,cfg.st);
+  const tgt=cfg.target;
+  const F=plFrame(slot,gB(P.W,P.H,P.base+`<g class="opl-cv"></g>${tgt?`<g transform="translate(${P.X(tgt[0])},${P.Y(tgt[1])})"><circle r="7" fill="${RD}"/><text x="11" y="5" font-size="13" font-weight="700" fill="${RD}">${pairTxt(tgt[0],tgt[1])}</text></g>`:''}`,'a를 바꿔 그래프를 보세요'));
+  const bar=F.bar;
+  const cv=F.svg.querySelector('.opl-cv');
+  let b=0,a=cfg.start;const tried=new Set();
+  const live=()=>b===1;
+  const qsOf=a=>a>0?[1,3]:[2,4];
+  const eq=a=>cfg.kind==='line'?eqLine(a):eqInv(a);
+  const show=()=>{cv.innerHTML=curveSVG(P,cfg.kind,a,BL,'',3.2);P.shade(F.svg,b>=1&&cfg.task==='sign'?qsOf(a):[]);
+    bar.innerHTML=`<span class="opl-alab">a =</span>`+cfg.as.map(v=>`<button type="button" class="opl-ab${v===a?' on':''}" data-a="${v}"${live()?'':' disabled'}>${neg(v)}</button>`).join('');
+    bar.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{a=+bt.dataset.a;pick()});
+    F.read.innerHTML=`<b class="opl-big">${eq(a)}</b>`+(cfg.task==='sign'&&b>=1?` · 지나는 곳: <b>제${qsOf(a).join('·제')}사분면</b>`:'');};
+  const pick=()=>{
+    if(cfg.task==='sign'){tried.add(a>0?'+':'-');if(b===1&&!ctl.isDone('sign')){
+      if(tried.size===2){ctl.log('sign',true);ctl.done('sign');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','a가 양수일 때와 음수일 때 그래프가 지나는 사분면이 달랐지요?')}
+      else F.msg.innerHTML=`<div class="opl-list">해 본 a: <span class="${tried.has('+')?'on':''}">양수</span><span class="${tried.has('-')?'on':''}">음수</span></div>`}}
+    else if(b===1&&!ctl.isDone('hit')){
+      const yy=cfg.kind==='line'?a*tgt[0]:a/tgt[0];
+      if(a===tgt[2]){ctl.log('hit',true);ctl.done('hit');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',`딱 지나가요! a = ${tgt[2]}일 때 그래프가 점 ${pairTxt(tgt[0],tgt[1])}${plJo(tgt[1],'을','를')} 지나요.`)}
+      else{ctl.log('hit',false,yy>tgt[1]?'high':'low');F.msg.innerHTML=PL_MSG('bad',`💡 x = ${tgt[0]}일 때 그래프는 y = ${f1(yy)}${plJo(f1(yy),'을','를')} 지나요. 점(y = ${tgt[1]})보다 ${yy>tgt[1]?'<b>위</b>예요. a를 더 작게':'<b>아래</b>예요. a를 더 크게'} 해 봐요.`)}}
+    show()};
+  return{beat(nb){b=nb;plTouch(F.svg,false);if(b===0){a=cfg.start;tried.clear()}if(b>=2&&cfg.task==='hit')a=tgt[2];
+    plSetGoal(F,b===1&&!ctl.isDone(cfg.task)?cfg.goal:'');if(b!==1)F.msg.innerHTML='';show();}};
+}
+
+if(typeof HG_TRACKS!=='object')return;
+
+/* ── [T39] 정비례·반비례 '생김새 구별' 빠른 구별 (설계 총정리 2-1 아 ③) ──
+   식·표·그래프 그림만 보고 고르게 해요(문제 글에 판단 근거를 쓰지 않음). 판단할 것 = 주황.
+   보기는 실제로 헷갈리는 생각 수만큼, 늘 같은 순서. 🌱 숫자: 정비례 a = −3~4(0 빼고, 음수 꼭 포함). */
+const rRnd=seed=>typeof mulberry==='function'?mulberry(seed):(()=>{let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)})();
+const rPick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+const itx=s=>String(s).replace(/([xy])/g,'<tspan font-style="italic">$1</tspan>');
+/* 식 카드: parts = 문자열 또는 {fr:[분자, 분모]} */
+function rEqSVG(parts){
+  let x=0,body='';const fs=34,cy=82;
+  const w=t=>String(t).replace(/<[^>]+>/g,'').length*fs*0.5;
+  parts.forEach(p=>{
+    if(typeof p==='string'){body+=`<text x="${x}" y="${cy+12}" font-size="${fs}" fill="${HL}">${itx(p)}</text>`;x+=w(p)}
+    else{const [n,d]=p.fr,ww=Math.max(w(n),w(d))+10;
+      body+=`<text x="${x+ww/2}" y="${cy-8}" text-anchor="middle" font-size="${fs-4}" fill="${HL}">${itx(n)}</text>`+
+        `<line x1="${x}" y1="${cy+1}" x2="${x+ww}" y2="${cy+1}" stroke="${HL}" stroke-width="2.4"/>`+
+        `<text x="${x+ww/2}" y="${cy+34}" text-anchor="middle" font-size="${fs-4}" fill="${HL}">${itx(d)}</text>`;x+=ww+6}
+  });
+  const W=280,ox=(W-x)/2;
+  if(parts.length===1&&typeof parts[0]==='string')body=`<text x="${W/2}" y="${cy+12}" text-anchor="middle" font-size="${fs}" fill="${HL}">${itx(parts[0])}</text>`;
+  return gB(W,160,`<rect x="8" y="8" width="${W-16}" height="144" rx="16" fill="${HLs}" fill-opacity=".45" stroke="${HL}" stroke-width="2.4"/><g transform="translate(${parts.length===1&&typeof parts[0]==='string'?0:f1(ox)},0)">${body}</g>`,'관계식 카드');
+}
+/* 표 카드: xs, ys (4칸) */
+function rTabSVG(xs,ys){
+  const W=290,c0=56,cw=54,y0=40,rh=44;
+  let s=`<rect x="${c0-46}" y="${y0}" width="${46+cw*xs.length}" height="${rh*2}" fill="#fff" stroke="${HL}" stroke-width="2.4"/>`+
+    `<line x1="${c0-46}" y1="${y0+rh}" x2="${c0+cw*xs.length}" y2="${y0+rh}" stroke="${HL}" stroke-width="1.6"/>`;
+  for(let i=0;i<=xs.length;i++)s+=`<line x1="${c0+cw*i}" y1="${y0}" x2="${c0+cw*i}" y2="${y0+rh*2}" stroke="${HL}" stroke-width="${i?1.2:2}"/>`;
+  s+=`<text x="${c0-23}" y="${y0+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${c0-23}" y="${y0+rh+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">y</text>`;
+  xs.forEach((v,i)=>{s+=`<text x="${c0+cw*i+cw/2}" y="${y0+29}" text-anchor="middle" font-size="21" fill="${INK}">${neg(v)}</text><text x="${c0+cw*i+cw/2}" y="${y0+rh+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${HL}">${neg(ys[i])}</text>`});
+  if(xs.length>1)s+=`<text x="${c0+cw*xs.length+8}" y="${y0+rh+29}" font-size="18" fill="${GY}">…</text>`;
+  return gB(W,140,s,'x와 y의 표');
+}
+/* [T58] 몇 배 비교 표: x칸 두 개(x1 → x2), y칸(y1 → ?) 위아래에 '× ?' 화살표. 주어진 수 = 파랑, 구할 것 = 주황 */
+function timesTabSVG(x1,x2,y1,yOp){
+  /* [T60] yOp='÷'이면 y 쪽 화살표를 '÷ ?'로(반비례) */
+  const W=290,c0=86,cw=80,y0=46,rh=44,cx=i=>c0+cw*i+cw/2;
+  let s=`<rect x="${c0-50}" y="${y0}" width="${50+cw*2}" height="${rh*2}" fill="#fff" stroke="${INK}" stroke-width="2"/>`+
+    `<line x1="${c0-50}" y1="${y0+rh}" x2="${c0+cw*2}" y2="${y0+rh}" stroke="${INK}" stroke-width="1.4"/>`+
+    [0,1].map(i=>`<line x1="${c0+cw*i}" y1="${y0}" x2="${c0+cw*i}" y2="${y0+rh*2}" stroke="${INK}" stroke-width="${i?1.2:1.8}"/>`).join('')+
+    `<text x="${c0-25}" y="${y0+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${c0-25}" y="${y0+rh+29}" text-anchor="middle" font-size="22" font-style="italic" fill="${INK}">y</text>`+
+    `<text x="${cx(0)}" y="${y0+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(x1)}</text><text x="${cx(1)}" y="${y0+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(x2)}</text>`+
+    `<text x="${cx(0)}" y="${y0+rh+29}" text-anchor="middle" font-size="21" font-weight="700" fill="${BL}">${neg(y1)}</text><text x="${cx(1)}" y="${y0+rh+29}" text-anchor="middle" font-size="22" font-weight="700" fill="${HL}">?</text>`;
+  const arc=(yA,up)=>{const yC=up?yA-26:yA+26,yT=up?yA-30:yA+44,x0=cx(0)+6,x1_=cx(1)-6;
+    return`<path d="M${x0} ${yA} Q${(x0+x1_)/2} ${yC} ${x1_} ${yA}" fill="none" stroke="${GY}" stroke-width="2"/>`+
+      `<path d="M${x1_-8} ${yA+(up?-6:6)} L${x1_} ${yA} L${x1_-9} ${yA+(up?2:-2)}" fill="none" stroke="${GY}" stroke-width="2"/>`+
+      `<text x="${(x0+x1_)/2}" y="${yT}" text-anchor="middle" font-size="17" font-weight="700" fill="${GY}">${up?'×':(yOp||'×')} ?</text>`};
+  s+=arc(y0-3,true)+arc(y0+rh*2+3,false);
+  return gB(W,186,`<g transform="translate(0,6)">${s}</g>`,'x와 y의 표, 몇 배인지 비교');
+}
+/* 그래프 카드: g = {line:[a,b]} | {inv:a} | {para:k} — 판단할 그래프를 주황으로 */
+function rPlaneSVG(g){
+  const W=240,H=220,rng=4,cx=W/2,cy=H/2,st=24,X=v=>f1(cx+v*st),Y=v=>f1(cy-v*st);
+  let s='';
+  for(let i=-rng;i<=rng;i++){s+=`<line x1="${X(-rng)}" y1="${Y(i)}" x2="${X(rng)}" y2="${Y(i)}" stroke="${i===0?INK:'#e3e8f1'}" stroke-width="${i===0?1.8:0.8}"/><line x1="${X(i)}" y1="${Y(-rng)}" x2="${X(i)}" y2="${Y(rng)}" stroke="${i===0?INK:'#e3e8f1'}" stroke-width="${i===0?1.8:0.8}"/>`}
+  s+=`<text x="${X(rng)+6}" y="${cy+5}" font-size="14" font-style="italic" fill="${INK}">x</text><text x="${cx+6}" y="${Y(rng)-4}" font-size="14" font-style="italic" fill="${INK}">y</text><text x="${cx-14}" y="${cy+16}" font-size="13" font-style="italic" fill="${INK}">O</text>`;
+  const pl=pts=>`<polyline points="${pts.join(' ')}" fill="none" stroke="${HL}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const clip=(fn,x0,x1)=>{const pts=[];for(let k=0;k<=60;k++){const x=x0+(x1-x0)*k/60,y=fn(x);if(Math.abs(y)<=rng+0.05&&Math.abs(x)<=rng)pts.push(`${X(x)},${Y(y)}`)}return pts};
+  if(g.line){const[a,b]=g.line;s+=pl(clip(x=>a*x+b,-rng,rng))}
+  if(g.inv!=null){s+=pl(clip(x=>g.inv/x,0.2,rng))+pl(clip(x=>g.inv/x,-rng,-0.2))}
+  if(g.para!=null){s+=pl(clip(x=>g.para*x*x,-rng,rng))}
+  return gB(W,H,s,'좌표평면 위의 그래프');
+}
+const PROP_A=[-3,-2,-1,2,3,4],PROP_AP=[2,3,4],PROP_AN=[-3,-2,-1];
+const INV_A=[4,6,8,12],ax_=a=>a===1?'x':a===-1?'−x':neg(a)+'x';
+const R_EQ=['정비례예요','정비례가 아니에요'],R_PI=['정비례','반비례','둘 다 아니에요'];
+/* 🌱 마무리: 구별 문제 + 교과서 크기 숫자 1문제(대입, 계산은 쉽게) */
+const t1FromSchema=qs=>qs.map(q=>({id:'t1'+q.id,kind:q.id,q:q.q,fig:q.fig,choices:q.choices,ans:q.ans,hint:q.hint,why:q.why}));
+/* [T39] 정비례·반비례 4차시: 빠른 구별 + 🌱 마무리(구별 문제 + 교과서 크기 숫자 1문제, 대입으로) */
+const big=(id,q,fig,choices,ans,hint,why)=>({id,kind:id,q,fig,choices,ans,hint,why});
+function pick_(r,arr){return arr[r%arr.length]}
+
+window.HG_LES=window.HG_LES||{};
+window.HG_LES._graph={BL,GY,HL,HLs,INK,INV_A,OK,PL_MSG,PROP_A,PROP_AN,PROP_AP,RD,R_EQ,R_PI,SF,ax_,big,f1,gB,neg,owlPlane,pairTxt,pick_,plFrame,plFrameT,plJo,plPointer,plSetGoal,plSlide,plTable,plTouch,playA,playPlot,playTableSlide,ppPt,rEqSVG,rPick,rPlaneSVG,rRnd,rTabSVG,t1FromSchema,timesTabSVG};
+})();

@@ -503,7 +503,7 @@ Object.assign(PTYPE_NM,{
   'prop:graph':'4차시 · 정비례 그래프','prop:findA':'4차시 · 정비례 a 구하기','inv:graph':'6차시 · 반비례 그래프','inv:findA':'6차시 · 반비례 a 구하기'
 });
 
-/* [T35] 옛 단원 화면(미리 보기·개념·탐구)은 나누기 전 내용을 그래프 차시에서도 같이 보여 줘요. 차시 학습은 엔진(02t-tracks-graph.js)이 따로 그려요. */
+/* [T35] 옛 단원 화면(미리 보기·개념·탐구)은 나누기 전 내용을 그래프 차시에서도 같이 보여 줘요. 차시 학습은 엔진(lessons/<차시>/ — 옛 02t-tracks-graph.js)이 따로 그려요. */
 [['propg','prop'],['invg','inv']].forEach(([n,o])=>{
   [typeof PREVIEW==='object'?PREVIEW:null,typeof PV_CARDS==='object'?PV_CARDS:null,typeof CONCEPT==='object'?CONCEPT:null,typeof EXPLORE==='object'?EXPLORE:null,window.CONCEPT_QUIZ].forEach(R=>{if(R&&R[o]&&!R[n])R[n]=R[o]});
 });

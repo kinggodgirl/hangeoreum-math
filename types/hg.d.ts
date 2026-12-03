@@ -70,7 +70,7 @@ interface HGManifest {
   scripts: string[];
   domOnly: string[];
   /** track: HG_TRACKS.register가 있는 파일(차시 폴더면 content.js) · parts: 그림·조작·생성기(먼저 불러요) · gen: 단원 문제 생성기 */
-  lessons: Record<string, { track: string; gen: string; parts?: string }>;
+  lessons: Record<string, { track: string; gen: string; parts?: string; /** 단원이 같이 쓰는 그림·조작(lessons/_단원/parts.js) */ shared?: string }>;
   gens: Record<string, string>;
 }
 
