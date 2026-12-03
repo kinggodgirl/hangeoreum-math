@@ -10,7 +10,7 @@
 | 파일 / 폴더 | 하는 일 |
 | :--- | :--- |
 | `index.html`, `config.js` | 메인 화면 뼈대 및 서버/단원 설정 (`config.js`를 비워 두면 체험 모드) |
-| `styles.css`, `deco.css`, `shop-3d.css` | 기본 스타일, 3D 이모지·축하 효과 스타일, 3D 상점 스타일 |
+| `tokens.css`, `styles.css`, `deco.css`, `shop-3d.css` | 디자인 값 한 곳(색·글자 크기·둥글기), 기본 스타일, 3D 이모지·축하 효과 스타일, 3D 상점 스타일 |
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`tidyDB`), 3D 뷰어, 용어 사전, 키패드, 문제 신고(`repMount`) |
 | `js/02-unit-solid.js` · `js/02-solid-*.js` (6개) | 입체도형의 성질 단원(`poly`, `regular`, `area`), 홈·로그인·Supabase 동기화(`mergeDB`) |
 | `js/03-teacher.js` | 교사 대시보드(실시간 손들기·막힘 알림, 방과후 반, 많이 막히는 단계, OMR·엑셀) |

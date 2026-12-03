@@ -4,6 +4,11 @@
   "globals": 105,
   "wrapped": false
  },
+ "js/01u-ui.js": {
+  "kb": 3,
+  "globals": 1,
+  "wrapped": true
+ },
  "js/02-unit-solid.js": {
   "kb": 43,
   "globals": 32,

@@ -9,6 +9,7 @@
 window.HG_MANIFEST = {
   scripts: [
     'js/01-core.js',            // 공용 유틸·DB 저장·키패드·채점
+    'js/01u-ui.js',             // 공용 화면 조각(HG_UI): 단추·카드·안내 글·위치 줄·SVG 색
     'js/02-unit-solid.js',      // 차시 정보 + 홈·단원·내 기록·차시 화면
     'js/02-solid-concept.js',   // 입체도형 개념 카드·탐구 활동
     'js/02-solid-explore.js',   // 입체도형 탐구 화면·정다면체
