@@ -407,3 +407,26 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .owl-go-pulse{animation:owlGoGlow 0.8s ease-in-out 3;position:relative;z-index:1}
 @keyframes owlGoGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,0)}50%{box-shadow:0 0 0 7px rgba(224,138,30,.38)}}
 @media (prefers-reduced-motion: reduce){.owl-go-btn,.owl-go-pulse{animation:none}}
+
+/* ── [T94] 🦉 부엉극장 무대 다시 짜기: 말이 그림 바로 위(한 상자) · 지금 말 한 줄만 크게 · 아래에 늘 보이는 '다음' 버튼 ── */
+.owl-panel.owl-v2 .owl-row{border-top:0;border-bottom:1px solid var(--line);padding:12px 12px 10px;align-items:center}
+.owl-panel.owl-v2 .owl-bub{border:0;background:transparent;padding:2px 0 2px 4px;font-size:var(--fs-18);line-height:1.5}
+.owl-panel.owl-v2 .owl-bub::before{display:none}
+.owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-18);font-weight:500;margin:0}
+.owl-panel.owl-v2 .owl-stage{padding-top:10px}
+.owl-bar{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:8px;margin:12px -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line);border-radius:0 0 var(--r-xl) var(--r-xl)}
+.owl-bar .mini{flex:none;min-width:44px;min-height:44px;padding:0 10px}
+.owl-prog{flex:1;min-width:24px;height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.owl-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:var(--r-pill);transition:width .25s ease}
+.owl-bar .owl-pg{flex:none;font-size:var(--fs-13);font-variant-numeric:tabular-nums}
+.owl-bar .owl-next{flex:none;min-height:48px;padding:0 20px;font-size:var(--fs-17)}
+.owl-bar .owl-next.wait{font-size:var(--fs-14);padding:0 12px}
+.owl-wrap .owl-hint[hidden]{display:none}
+.owl-bar [hidden]{display:none!important}
+.owl-wrap .owl-hint{margin:10px 0 0}
+.owl-top .owl-title{font-size:var(--fs-14);font-weight:600}
+@media (prefers-reduced-motion:reduce){.owl-prog i{transition:none}}
+.owl-bar.fin .owl-prog,.owl-bar.fin .owl-pg{display:none}
+.owl-bar .owl-next{margin-left:auto}
+.owl-bar{flex-wrap:wrap}
+.owl-bar.fin #owlSay{display:none}
