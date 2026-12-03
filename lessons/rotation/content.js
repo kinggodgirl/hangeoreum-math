@@ -10,10 +10,12 @@ const {ROT_OX,rotCutFig,rotCutGo,rotRapid,rotShow,rotSpin,rotSweepFig}=window.HG
 HG_TRACKS.register('rotation',{
   kind:'concept',
   owlScenes:[
-    {lv:1,cap:'장면 ① 한 바퀴 빙글! 평면도형이 입체가 돼요',svg:()=>rotSweepFig('rect',{auto:false}),beats:[
-      {say:'<b>직사각형</b>의 한 변에 기준이 되는 직선 <span class="kw">회전축 <i>l</i></span>을 대요.',hl:rotShow('face')},
+    {lv:1,cap:'장면 ① 한 바퀴 빙글! 평면도형이 입체가 돼요',svg:()=>rotSweepFig('rect',{auto:false}),
+      play:HG_PICK({key:'sweep',at:1,predict:true,choices:['원기둥','원뿔','구'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'원기둥',ok:'좋은 예상이에요! 정말 그런지 돌려 볼게요.',no:'이제 돌려서 확인해 볼게요.'}),beats:[
+      {say:'<b>직사각형</b>의 한 변에 기준이 되는 직선 <span class="kw">회전축 <i>l</i></span>을 대요.',hl:rotShow('face'),tag:{t:'회전축',xy:[50,30],at:'left'}},
+      {say:'이 직사각형을 회전축 둘레로 <b>한 바퀴</b> 돌리면 어떤 입체가 될까요? 예상해 보세요.',hl:rotShow('face'),task:'sweep'},   /* [T95] 예상 먼저 */
       {say:'회전축 둘레로 <b>한 바퀴</b> 돌려 볼까요? 지나간 자리가 입체로 남아요.',hl:rotShow('',true)},
-      {say:'짠! 직사각형이 한 바퀴 돌아 <b>원기둥</b>이 됐어요. 이렇게 평면도형을 한 직선 둘레로 돌려 만든 입체가 <span class="kw">회전체</span>예요.',hl:rotShow('')},
+      {say:'짠! 직사각형이 한 바퀴 돌아 <b>원기둥</b>이 됐어요. 이렇게 평면도형을 한 직선 둘레로 돌려 만든 입체가 <span class="kw">회전체</span>예요.',hl:rotShow(''),big:true},
       {say:'이번엔 <b>직각삼각형</b>을 돌려요. 꼭대기가 뾰족한 <b>원뿔</b>이 돼요.',fig:()=>rotSweepFig('tri')},
       {say:'직각이 두 개인 <b>사다리꼴</b>을 돌리면? 위아래 원의 크기가 다른 <b>원뿔대</b>!',fig:()=>rotSweepFig('trap')},
       {say:'<b>반원</b>을 지름 둘레로 돌리면 공 모양 <b>구</b>가 돼요. 반구가 아니라 온전한 구예요!',fig:()=>rotSweepFig('semi',{pad:0.36})}
@@ -29,10 +31,11 @@ HG_TRACKS.register('rotation',{
       {say:'잘린 자리(단면)는 <b>원</b>이에요. 밑면보다 작은 원이죠.',hl:rotCutGo('plane')},
       {say:'위쪽 작은 원뿔을 들어 올리면, 아래에 남은 입체가 <span class="kw">원뿔대</span>예요. 두 밑면은 평행하지만 크기가 달라요.',hl:rotCutGo('lift')}
     ],ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥','구'],ans:'원뿔대',hint:'원뿔을 자르면 위쪽은 작은 원뿔, 아래쪽은 위아래 원의 크기가 다른 입체가 남아요.',ok:'정확해요! 위아래 원의 크기가 다른 원뿔대예요.'}},
-    {lv:1,cap:'장면 ④ 돌려도 모양이 그대로일까?',svg:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.8)},{mesh:TYPE.prism.mk(6),cap:'육각기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.7)}]}),beats:[
-      {say:'두 입체를 가운데 축 둘레로 빙글빙글 돌려 봐요.'},
-      {say:'원기둥은 돌려도 모양이 그대로예요. 한 바퀴 돌려 만든 <b>회전체</b>라서 그래요.'},
-      {say:'육각기둥은 모서리가 왔다 갔다 하며 모양이 바뀌어요. 면이 모두 평평한 다각형인 <b>다면체</b>이고, 회전체가 아니에요.'}
+    {lv:1,cap:'장면 ④ 돌려도 모양이 그대로일까?',svg:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.8)},{mesh:TYPE.prism.mk(6),cap:'육각기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.7)}]}),
+      play:HG_PICK({key:'spin',at:0,goal:'돌아도 모양이 그대로인 입체를 눌러 보세요',ans:0,ok:'맞아요! 원기둥은 돌아도 그대로예요.',no:'그 입체는 모서리가 왔다 갔다 해요. 다른 쪽을 눌러 봐요.'}),beats:[
+      {say:'두 입체가 가운데 축 둘레로 돌고 있어요. 돌아도 모양이 <b>그대로</b>인 것은 어느 쪽일까요?',task:'spin'},   /* [T95] 보고 직접 고르기 */
+      {say:'원기둥은 돌려도 모양이 그대로예요. 한 바퀴 돌려 만든 <b>회전체</b>라서 그래요.',tag:{t:'회전체',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
+      {say:'육각기둥은 모서리가 왔다 갔다 하며 모양이 바뀌어요. 면이 모두 평평한 다각형인 <b>다면체</b>이고, 회전체가 아니에요.',tag:{t:'다면체',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}}
     ]},
     {lv:1,cap:'장면 ⑤ 축에서 떨어진 도형을 돌리면',svg:()=>rotSweepFig('gap',{auto:false}),beats:[
       {say:'이번엔 직사각형이 회전축에서 <b>떨어져</b> 있어요.',hl:rotShow('face')},

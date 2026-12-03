@@ -56,7 +56,7 @@ if(typeof W.guideSteps==='function'){
 if(W.HG_HOOKS)W.HG_HOOKS.on('home',app=>{
   const root=app||document.querySelector('#app');if(!root)return;
   const g=root.querySelector('#guide'),hero=root.querySelector('.hero');
-  if(g&&hero&&hero.parentNode===g.parentNode)hero.parentNode.insertBefore(g,hero);
+  if(g&&hero&&hero.parentNode&&hero.parentNode===g.parentNode)hero.parentNode.insertBefore(g,hero);
 },35);
 W.HG_ROUTINE={rows,baseTarget,baseDone};
 })();

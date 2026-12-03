@@ -10,7 +10,9 @@ HG_TRACKS.register('poly',{
   kind:'concept',
   owlScenes:[
     /* [T32] 박자마다 말이 가리키는 부분만 칠하고 깜빡여요(부엉 쌤 기본 원리). */
-    {lv:1,cap:'장면 ① 다각형 면으로만 = 다면체',svg:figPolyDuo,beats:[
+    {lv:1,cap:'장면 ① 다각형 면으로만 = 다면체',svg:figPolyDuo,
+      play:HG_PICK({key:'curve',at:0,goal:'굽은 면이 있는 입체를 눌러 보세요',ans:1,ok:'맞아요! 캔은 옆면이 굽어 있어요.',no:'그 입체는 면이 모두 평평해요. 다른 쪽을 눌러 봐요.'}),beats:[
+      {say:'두 입체 중 <b>굽은 면</b>이 있는 것은 어느 쪽일까요?',task:'curve'},   /* [T95] 말해 주기 전에 먼저 골라 보기 */
       {say:'상자를 보세요. 면이 모두 <span class="kw">다각형</span>(사각형)이에요.',hl:['A',null],tag:{t:'면이 모두 다각형',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
       {say:'이렇게 <span class="kw">다각형인 면으로만</span> 둘러싸인 입체도형이 <b>다면체</b>예요!',hl:['all',null],big:true},
       {say:'캔(원기둥)의 옆면은 <span class="warn">굽은 면(곡면)</span>이에요.',hl:[null,'side'],tag:{t:'굽은 면',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
@@ -23,7 +25,9 @@ HG_TRACKS.register('poly',{
       {say:'옆면은 모두 <span class="num">사다리꼴</span>이에요.',hl:'side'}
     ]},
     /* [T31] 선생님 의견: 지금 무엇을 세는지 보이게 박자마다 그 부분만 주황으로 깜빡이고, 센 곳은 파랑으로 남겨요. */
-    {lv:1,cap:'장면 ③ 층 건물로 세기 (1층·2층·층사이)',exp:'happy',svg:figPolyFloors,beats:[
+    {lv:1,cap:'장면 ③ 층 건물로 세기 (1층·2층·층사이)',exp:'happy',svg:figPolyFloors,
+      play:HG_PICK({key:'vmore',at:0,predict:true,goal:'꼭짓점이 더 많을 것 같은 입체를 눌러 보세요',ans:0,ok:'좋은 예상이에요! 층마다 세어서 확인해 봐요.',no:'이제 층마다 세어서 확인해 봐요.'}),beats:[
+      {say:'오각기둥과 오각뿔 중 <b>꼭짓점</b>이 더 많은 것은 어느 쪽일까요? 예상해 보세요.',task:'vmore'},   /* [T95] 예상 먼저 */
       {say:'입체도형을 <span class="kw">층 건물</span>처럼 봐요. 먼저 <b>꼭짓점</b>! 아래 밑면, <span class="kw">1층</span>에 꼭짓점이 <span class="num">5</span>개 있어요.',hl:[floorHL('v',['lo']),floorHL('v',['lo'])]},
       {say:'이번엔 <span class="kw">2층</span>! 오각기둥은 2층에도 <span class="num">5</span>개라 5 + 5 = <span class="num">2n</span>. 오각뿔은 꼭대기 점 <span class="num">1</span>개뿐이라 5 + 1 = <span class="num">n+1</span>이에요.',hl:[floorHL('v',['hi'],['lo']),floorHL('v',['hi'],['lo'])]},
       {say:'<b>모서리</b>는 <span class="kw">1층 둘레</span> <span class="num">5</span>개부터 세요.',hl:[floorHL('e',['lo']),floorHL('e',['lo'])]},

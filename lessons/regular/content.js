@@ -12,21 +12,25 @@ HG_TRACKS.register('regular',{
     /* [T42] 선생님 요청: 🌱 A에서 비교한 사례 그대로 부엉 쌤이 설명해요. 장면 ①은 박자마다 그림이 바뀌어요(박자 fig).
        ① 정육면체 vs 직육면체 → 정육면체 vs 육각기둥(면이 모두 정다각형이어도 합동이 아니면 ✕) → 조건 ①
        ② 정팔면체 vs 삼각쌍뿔: 꼭짓점 하나에 모인 면을 세어요 → 조건 ② */
-    {lv:1,cap:'장면 ① 조건 하나 · 면을 비교해요',svg:()=>({items:[regMesh(SOLIDS.cube.mk(),'A','정육면체'),regMesh(cuboid(),'A','직육면체')]}),beats:[
+    {lv:1,cap:'장면 ① 조건 하나 · 면을 비교해요',svg:()=>({items:[regMesh(SOLIDS.cube.mk(),'A','정육면체'),regMesh(cuboid(),'A','직육면체')]}),
+      play:HG_PICK({key:'same',at:0,goal:'면이 모두 똑같은 모양인 입체를 눌러 보세요',ans:0,ok:'맞아요! 여섯 면이 모두 똑같아요.',no:'그 입체는 길쭉한 면과 작은 면이 섞여 있어요. 다른 쪽을 눌러 봐요.'}),beats:[
+      {say:'두 입체 중 면이 <b>모두 똑같은 모양</b>인 것은 어느 쪽일까요? 돌려 보고 골라요.',hl:['A','A'],task:'same'},   /* [T95] 말해 주기 전에 먼저 골라 보기 */
       {say:'<b>정육면체</b>와 <b>직육면체</b>를 비교해 봐요. 둘 다 면이 6개이고, 꼭짓점마다 면이 3개씩 모여요.',hl:['A','A']},
-      {say:'정육면체의 면은 모두 <span class="kw">정사각형</span>이에요. 크기도 모양도 똑같아요. 이걸 <b>합동</b>이라고 해요.',hl:[regFaceHL,null]},
-      {say:'직육면체의 면은 <span class="warn">직사각형</span>이에요. 네 변의 길이가 같지 않아서 정다각형이 아니에요. 색이 다른 면은 모양도 달라요.',hl:[regFaceHL,regFaceHL]},
+      {say:'정육면체의 면은 모두 <span class="kw">정사각형</span>이에요. 크기도 모양도 똑같아요. 이걸 <b>합동</b>이라고 해요.',hl:[regFaceHL,null],tag:{t:'모든 면이 합동',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
+      {say:'직육면체의 면은 <span class="warn">직사각형</span>이에요. 네 변의 길이가 같지 않아서 정다각형이 아니에요. 색이 다른 면은 모양도 달라요.',hl:[regFaceHL,regFaceHL],tag:{t:'정다각형이 아님',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
       {fig:()=>({items:[regMesh(SOLIDS.cube.mk(),regFaceHL,'정육면체'),regMesh(hexPrismEq(),'A','육각기둥')]}),say:'이번엔 <b>육각기둥</b>! 면이 <span class="kw">정육각형</span>과 <span class="kw">정사각형</span>이라 모두 정다각형이에요.',hl:[null,'A']},
-      {say:'그런데 모양이 <span class="warn">두 가지</span>예요. 모든 면이 합동이 아니라서 정다면체가 아니에요.',hl:[regFaceHL,regFaceHL]},
-      {say:'조건 ① 모든 면이 <span class="kw">합동인 정다각형</span>이어야 해요!',hl:[regFaceHL,null]}
+      {say:'그런데 모양이 <span class="warn">두 가지</span>예요. 모든 면이 합동이 아니라서 정다면체가 아니에요.',hl:[regFaceHL,regFaceHL],tag:{t:'면 모양이 두 가지',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
+      {say:'조건 ① 모든 면이 <span class="kw">합동인 정다각형</span>이어야 해요!',hl:[regFaceHL,null],big:true}
     ]},
-    {lv:1,cap:'장면 ② 조건 둘 · 꼭짓점에 모인 면을 세어요',svg:()=>({items:[regMesh(SOLIDS.oct.mk(),'A','정팔면체'),regMesh(bipM(bipyramid()),'A','삼각쌍뿔')]}),beats:[
+    {lv:1,cap:'장면 ② 조건 둘 · 꼭짓점에 모인 면을 세어요',svg:()=>({items:[regMesh(SOLIDS.oct.mk(),'A','정팔면체'),regMesh(bipM(bipyramid()),'A','삼각쌍뿔')]}),
+      play:HG_PICK({key:'vsame',at:1,predict:true,goal:'어느 꼭짓점이나 모인 면의 수가 같을 것 같은 입체를 눌러 보세요',ans:0,ok:'좋은 예상이에요! 하나씩 세어서 확인해 봐요.',no:'이제 하나씩 세어서 확인해 봐요.'}),beats:[
       {say:'<b>정팔면체</b>와 <b>삼각쌍뿔</b>은 면이 모두 똑같은 <span class="kw">정삼각형</span>이에요. 조건 ①은 둘 다 맞아요.',hl:['A','A']},
+      {say:'그럼 <b>꼭짓점마다 모인 면의 수</b>가 어디서나 같은 것은 어느 쪽일까요? 돌려 보고 예상해 보세요.',hl:['A','A'],task:'vsame'},   /* [T95] 예상 먼저 */
       {say:'정팔면체 꼭대기 꼭짓점에 모인 면을 세어 봐요. 하나, 둘, 셋, 넷! <span class="num">4개</span>예요.',hl:['V:4',null]},
-      {say:'정팔면체는 <b>어느 꼭짓점이든</b> 4개씩 모여요. 같은 색 점 = 모인 면의 수가 같은 꼭짓점이에요.',hl:[regVertHL,null]},
+      {say:'정팔면체는 <b>어느 꼭짓점이든</b> 4개씩 모여요. 같은 색 점 = 모인 면의 수가 같은 꼭짓점이에요.',hl:[regVertHL,null],tag:{t:'어디서나 4개',on:'.ct-3d-item:nth-child(1) .ct-3d-stage',at:'top',dy:42}},
       {say:'삼각쌍뿔 꼭대기 꼭짓점에는 면이 <span class="num">3개</span> 모여요.',hl:[null,'V:3']},
-      {say:'그런데 옆 꼭짓점에는 <span class="num">4개</span>가 모여요. 3개인 곳과 4개인 곳이 <span class="warn">섞여 있어요</span>!',hl:[null,regFanHL(4)]},
-      {say:'조건 ② 각 꼭짓점에 <span class="kw">모인 면의 수가 같아야</span> 해요. 두 조건을 모두 지켜야 정다면체예요!',hl:[regVertHL,regVertHL]}
+      {say:'그런데 옆 꼭짓점에는 <span class="num">4개</span>가 모여요. 3개인 곳과 4개인 곳이 <span class="warn">섞여 있어요</span>!',hl:[null,regFanHL(4)],tag:{t:'3개와 4개가 섞임',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}},
+      {say:'조건 ② 각 꼭짓점에 <span class="kw">모인 면의 수가 같아야</span> 해요. 두 조건을 모두 지켜야 정다면체예요!',hl:[regVertHL,regVertHL],big:true}
     ],
       ask:{q:'모든 면이 합동인 정삼각형이지만, 꼭짓점마다 모인 면이 3개·4개로 다른 삼각쌍뿔은 정다면체일까요?',choices:['아니요 · 꼭짓점마다 모인 면의 수가 달라요','아니요 · 면이 합동이 아니에요','네 · 면이 모두 정삼각형이에요','네 · 꼭짓점이 5개뿐이에요'],ans:'아니요 · 꼭짓점마다 모인 면의 수가 달라요',hint:'두 번째 조건 "각 꼭짓점에 모인 면의 개수가 같다"를 확인해요!',ok:'맞아요! 두 조건 중 하나라도 어기면 정다면체가 아니에요.'}},
     /* [T42] 선생님 수업 방식: 겹쳐 세기(÷2) 대신 층으로 세요. */
