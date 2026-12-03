@@ -122,7 +122,7 @@ function rescue(body,lid,cfg,item){
     keep();
     const M=/** @type {any} */(window).HG_CMAP,wb=M?M.weakBase(lid,DB):null;   /* [T89] 개념 지도에서 아직 다지지 않은 가장 가까운 바탕 */
     body.innerHTML=`<div class="ct-rescue"><h3>🌱 바탕 다지기가 열렸어요</h3><p>${wb?`먼저 바탕인 <b>${wb.nm}</b>부터 다지고, 이 차시는 🌱 첫걸음으로 다시 가요.`:'이 차시를 🌱 첫걸음부터 차근차근 다시 가요.'}</p>
-      <div class="next-row" style="justify-content:flex-start">${wb?`<a class="btn primary" id="jdBase" href="${wb.href}">${wb.kind==='calc'?'🧮':'📘'} ${wb.nm} 다지러 가기 →</a><button type="button" class="btn ghost" id="jdDown">🌱 이 차시 첫걸음으로</button>`:'<button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button>'}</div></div>`;
+      <div class="next-row" style="justify-content:flex-start">${wb?`<a class="btn primary" id="jdBase" href="${wb.href}">${wb.kind==='calc'?'🧮':wb.kind==='mean'?'🌱':'📘'} ${wb.nm} 다지러 가기 →</a><button type="button" class="btn ghost" id="jdDown">🌱 이 차시 첫걸음으로</button>`:'<button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button>'}</div></div>`;
     if(wb){rec(p).wb=wb.id;keep()}
     $('#jdDown',body).onclick=()=>go(lid,'');
     return true;

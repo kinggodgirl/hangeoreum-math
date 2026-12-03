@@ -27,9 +27,11 @@ export default function ({ sandbox, MANIFEST, read, T }) {
   if (!B.mean.includes('mult')) E.push("baseOf('prop')에 의미 바탕 'mult'(곱셈적 추론)가 있어야 해요");
   if (!M.baseOf('cent').les.includes('prop')) E.push("baseOf('cent')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
   if (!M.baseOf('inv').les.includes('prop')) E.push("baseOf('inv')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
-  const w0 = M.weakBase('prop', {}), all = {}; B.calc.forEach(c => { all[c] = { stars: 1 }; });
+  const all = {}; B.calc.forEach(c => { all[c] = { stars: 1 }; });
+  const done = { _base: { mult: { pass: '2026-12-03' } } };
+  const w0 = M.weakBase('prop', done);
   if (!w0 || w0.kind !== 'calc' || w0.href !== '#calc-' + w0.id) E.push('weakBase: 별이 없으면 가장 가까운 기초 연산 주제를 돌려줘야 해요');
-  const w1 = M.weakBase('prop', { _calc: all });
+  const w1 = M.weakBase('prop', Object.assign({ _calc: all }, done));
   if (w1 && w1.kind === 'calc') E.push('weakBase: 기초 연산을 다 다졌으면 연산 주제를 다시 권하지 않아요');
   if (!read('js/02j-judge.js').includes('HG_CMAP')) E.push("걸음 판정의 '바탕 다지기' 화면이 HG_CMAP.weakBase를 써야 해요");
   return E;
