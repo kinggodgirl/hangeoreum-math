@@ -103,6 +103,7 @@ declare var HG_HOOKS: HGHooks;
 declare var HG_ROUTINE: {
   rows(db: any, curLid: string, mark?: any): { rt: string; done: boolean; more: boolean; t: string; s: string; href: string }[];
   baseTarget(db: any, curLid: string): { lid: string; any: boolean } | null;
+  baseDone(db: any, id: string): boolean;
 };
 
 /** window.HG_TJ: 교사 화면 '걸음 판정' 모음(js/03j-teacher-judge.js, T91) */

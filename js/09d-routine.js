@@ -16,6 +16,15 @@ function baseTarget(dbObj,curLid){
   if(curLid&&typeof info==='function'&&info(curLid,d).track===1)return{lid:curLid,any:false};
   return null;
 }
+/** 그 바탕을 실제로 다졌나: 뜻 바탕은 통과, 기초 연산은 별 1개 이상, 차시는 마침 */
+function baseDone(dbObj,id){
+  const d=obj(dbObj)||{},B=W.HG_BASE;
+  if(B&&B.has(id))return B.passed(d,id);
+  const c=obj(obj(d._calc)&&d._calc[id]);
+  if(typeof CALC!=='undefined'&&Array.isArray(CALC)&&CALC.some(t=>t.id===id))return!!(c&&Number(c.stars)>=1);
+  if(c)return Number(c.stars)>=1;
+  return!!(lesOf(id)&&typeof W.lessonProgressInfo==='function'&&W.lessonProgressInfo(id,d).isDone);
+}
 /** 길잡이 앞에 붙일 줄(화면 없이). mark: 그날 표시(DB._rt). 복습 추천은 엔진이 이미 길잡이 위에 띠로 보여 줘서 여기서는 만들지 않아요 */
 function rows(dbObj,curLid,mark){
   const out=[],M=obj(mark)||{};
@@ -24,7 +33,7 @@ function rows(dbObj,curLid,mark){
   if(wb&&(T.any||wb.kind==='mean')){
     M.wb=wb.id;const L=lesOf(T.lid);
     out.push({rt:'base',done:false,more:true,t:'바탕 다지기 · '+wb.nm,s:L?`『${L.title}』의 바탕이에요`:'먼저 바탕부터 다져요',href:wb.href});
-  }else if(M.wb)out.push({rt:'base',done:true,more:false,t:'바탕 다지기',s:'오늘 바탕을 다졌어요',href:'#home'});
+  }else if(M.wb&&baseDone(dbObj,M.wb))out.push({rt:'base',done:true,more:false,t:'바탕 다지기',s:'오늘 바탕을 다졌어요',href:'#home'});   /* [T93] 실제로 다졌을 때만 '끝남'(다른 차시로 옮겨 가기만 해도 끝난 걸로 치던 것을 고침) */
   return out;
 }
 function mark(){
@@ -49,5 +58,5 @@ if(W.HG_HOOKS)W.HG_HOOKS.on('home',app=>{
   const g=root.querySelector('#guide'),hero=root.querySelector('.hero');
   if(g&&hero&&hero.parentNode===g.parentNode)hero.parentNode.insertBefore(g,hero);
 },35);
-W.HG_ROUTINE={rows,baseTarget};
+W.HG_ROUTINE={rows,baseTarget,baseDone};
 })();
