@@ -16,7 +16,7 @@
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`save`, `tidyDB`), 3D 뷰어, 용어 사전, 키패드(`answerUI`, `check`), 문제 신고(`repMount`)(팝업은 `js/09r-report.js`가 바꿔 끼움), 단계 문제 렌더러 | `localStorage` 키 이름(`STORE_KEY`)과 `DB` 기존 필드 호환성 유지 |
 | `js/01u-ui.js` | **공용 화면 조각** `HG_UI`(T80): `btn`·`card`·`muted`·`chip`·`crumbs`·`esc`, SVG 색 `HG_UI.C`(`ink`·`given`·`ask`·`ok`·`bad` …, `tokens.css`와 같은 값) | 새로 만들거나 고치는 화면부터 써요(예전 코드는 그대로). 모양은 CSS가 정해요 |
 | `js/02-unit-solid.js` · `js/02-solid-*.js` | (T79에서 6개로 나눔) `02-unit-solid.js` 차시 정보·홈·단원·내 기록·차시 화면(`viewHome`·`viewUnit`·`viewMe`·`viewLesson`) · `02-solid-concept.js` 개념 카드·탐구 활동 · `02-solid-explore.js` 탐구 화면·정다면체 · `02-solid-login.js` 로그인·서버 연결(`API.call`) · `02-solid-types.js` 교과서 유형·문제 유형(`PTYPES`) · `02-solid-sync.js` 기록 맞추기(`pushDB`·`pullDB`)·로그인 화면(`viewLogin`) | 서버 RPC 이름(`hg_*`) 임의 변경 금지. 새 차시는 `lessons/<차시>/` 폴더로 |
-| `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 30 엔진 |
+| `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 25 🙋 모르겠어요 목록(T87) · 30 엔진 |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
 | `teacher-plus.css` | 교사 화면 편의 기능(📅 이번 주 · 쿠폰 · 표 머리줄 단원 묶음) 보조 스타일 | `styles.css`와 분리 유지 · 교사 화면 로직은 `js/03-teacher.js` |
@@ -52,6 +52,7 @@
 - `DB._split19`: 15→19차시 기록 옮기기 표시와 원본 백업(`bak`, T35) — 한 번만 옮겨요
 - `DB._unitTrack[unitId]`: 갈림길에서 그 단원만 올린 걸음(1~3). 나의 길을 바꿔도 새 길보다 높은 단원은 지켜요(T38)
 - `DB[lid].owlPlay[키]`: 부엉 쌤 '직접 해 보기' 시도 기록(`{n 시도, ok1 처음에 맞힘, ok, e:{틀린 까닭:횟수}}`, 예: coord `nl`·`pair`(`swap` x·y 바꿔 찍음, `sign`, `far`)·`visit`·`axis`·`axisQ`, T49). 장면에 `play(slot, ctl)`, 박자에 `task:'키'`, 확인 질문에 `hints`(오답별 힌트)·`key`·`errs`를 주면 엔진이 처리해요
+- `DB._ask[id]`: 🙋 모르겠어요 기록(T87, `js/09a-ask.js`). `{t 만든 시각 ms, l 차시, g 생성기, s seed, k 고른 칩, m 메모, c 📍 위치 짧은 판(400자), ok 학생이 '이제 알겠어요' ms, x 지움 ms}`. id로 묶은 객체라 기기 병합에서 지워지지 않고, 40개를 넘으면 오래된 끝난 것부터 정리. 교사 '✓ 같이 풀었어요'는 교사 기기 `hangeoreum-t-asks`에만
 - `DB._mis`: 오늘의 길잡이를 다 한 날 연속(`streak`, `last`). 길잡이 줄 +3은 `_me.once['mis:날짜:les|drill']`, 다 하면 +10은 `'misall:날짜'`(T38, 옛 오늘의 미션 카드 대신)
 
 ## 3. Antigravity ↔ Claude Code 클라우드 협업 프로토콜
