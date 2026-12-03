@@ -124,6 +124,7 @@ function viewTeacher(){
      <div class="t-pane" data-p="now">
       <div class="card panel tLive"><div class="t-head"><h2>🙋 지금 도울 학생</h2></div>
        <p class="muted t-lead">손든 학생, 단계 정답을 보고 넘어간 학생, 같은 유형을 3번 연속 틀린 학생, ${STALL_MIN}분 넘게 답을 내지 않은 학생이 모여요. 도와준 뒤 [✓ 도왔어요]를 누르면 정리돼요.</p><div class="together tTogether"></div><div class="tHelp"></div></div>
+      <div class="card panel tAsk"></div>
       <div class="card panel tNow"><div class="t-head"><h2>오늘 학생 현황</h2><span class="muted tNowSum"></span></div><div class="lvgrid tNowGrid"></div>
        <p class="muted t-lead" style="margin:10px 0 0">점: <i class="lvk o"></i>처음에 맞힘 <i class="lvk t"></i>틀린 뒤 맞힘 <i class="lvk x"></i>틀림·정답 확인 (최근 12문제)</p></div></div>
      <div class="t-pane" data-p="week">
@@ -202,7 +203,7 @@ function viewTeacher(){
     try{GROUPS=(await API.call('hg_t_groups',{p_token:tTok()})||[]).map(g=>({id:g.id,name:g.name,sids:g.sids||[]}));groupsOff=false}
     catch(e){if(isMissingFn(e)){groupsOff=true;GROUPS=[]}else{fail(e);return}}
     render();loadLive();loadStats();loadReports()}
-  function render(){fixScope();renderScope();renderSide();renderRoster();renderWeek();renderRaid();renderPeople();$$('.tScopeNm',app).forEach(x=>x.textContent='· '+scopeNm());if(TAB==='game')loadGames()}
+  function render(){fixScope();renderScope();renderSide();renderRoster();renderWeek();renderRaid();renderPeople();{const A=/** @type {any} */(window).HG_ASK;if(A)A.teacher($('.tAsk',app),curList(),nameT)}/*[T87]*/$$('.tScopeNm',app).forEach(x=>x.textContent='· '+scopeNm());if(TAB==='game')loadGames()}
 
   /* ── 왼쪽 학생 목록 ── */
   function renderSide(){const L=curList(),now=Date.now(),ul=$('.tStu',app);

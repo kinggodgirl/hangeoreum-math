@@ -81,6 +81,7 @@ window.HG_MANIFEST = {
     'lessons/invg/content.js',
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
+    'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
     'js/09h-howtour.js',        // 둘러보기
     'js/09w-welcome.js',        // 처음 왔나요? · 다음에 할 일
     'js/09g-goalmap.js',        // 목표 띠 · 한 걸음 수학 지도 (T81)
