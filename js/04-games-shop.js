@@ -3,7 +3,7 @@
 const MINI_BASE='assets/mini-characters';
 const RAR_NM={common:'일반',rare:'반짝',legend:'전설'};
 const RAR_W={common:60,rare:30,legend:10};
-const GACHA_COST=400,GACHA_MAX_DAY=2;
+const GACHA_COST=400,GACHA_MAX_DAY=2,GACHA_DUP_BACK=Math.floor(GACHA_COST/5); /* [T82] 중복이면 뽑기 값의 1/5을 돌려줘요(나누어떨어지지 않으면 버림) */
 const SHOP=[
  {cat:'mini',nm:'3D 캐릭터',items:[
    {id:'fa',nm:'민지',f:'character-female-a',r:'common',p:0},
@@ -134,7 +134,7 @@ function mountAvatar(host,getEq,size=210){let curKey='',token=0;
     if(mv&&hat)hatGLB(it.f,hat).then(u=>{if(token===myTok&&mv.isConnected)mv.src=u}).catch(()=>{})}
   sync();return sync}
 
-/* 캡슐 뽑기: 포인트 뽑기는 중복 없음 · 오늘의 계산 완료 시 무료 1회(무료는 이미 가진 캐릭터도 나올 수 있음) · 하루 최대 2회 */
+/* 캡슐 뽑기: 포인트 뽑기는 중복 없음 · 오늘의 계산 완료 시 무료 1회(무료는 이미 가진 캐릭터도 나올 수 있음 → T82: 뽑기 값의 1/5 돌려줌) · 하루 최대 2회 */
 function gachaInfo(){const S=shopState(),t=today(),pool=shopCat('mini').items.filter(it=>it.p>0&&!owns('mini',it.id));
   const used=S.gachaDay===t?NUM(S.gachaCnt):0,drillDone=NUM(dayState().c.drill)>0||OBJ(DB._drill).last===t;
   const free=drillDone&&S.freeGachaDay!==t&&pool.length>0&&used<GACHA_MAX_DAY;
@@ -153,7 +153,10 @@ function pullGacha(useTix){const g=gachaInfo();if(!g.pool.length)return{err:'all
   const pool=g.free?shopCat('mini').items.filter(it=>it.p>0):g.pool;
   const ws=pool.map(it=>RAR_W[it.r]||30);let roll=Math.random()*ws.reduce((a,b)=>a+b,0),won=pool[pool.length-1];
   for(let i=0;i<pool.length;i++){roll-=ws[i];if(roll<=0){won=pool[i];break}}
-  const dup=owns('mini',won.id);S.own['mini:'+won.id]=1;save();return{won,free:g.free,dup}}
+  const dup=owns('mini',won.id);S.own['mini:'+won.id]=1;save();
+  /* [T82] 중복(지금은 무료 뽑기에서만 나옴) → 포인트 돌려주기. 하루 무료 1회라 날짜 열쇠로 한 번만 */
+  const back=dup&&award(GACHA_DUP_BACK,'gdup:'+t+':'+S.gachaCnt,'이미 있는 캐릭터라 포인트를 돌려받았어요')?GACHA_DUP_BACK:0;
+  return{won,free:g.free,dup,back}}
 
 function viewShop(){
   crumbs.innerHTML=`<span class="sep">›</span><a href="#me">내 기록</a><span class="sep">›</span><span>꾸미기 상점</span>`;
@@ -168,14 +171,14 @@ function viewShop(){
     const btnTxt=!g.pool.length?'모든 3D 캐릭터를 모았어요 🎉':g.left<=0?`오늘 뽑기 완료 (${GACHA_MAX_DAY}/${GACHA_MAX_DAY})`:g.free?'🎁 오늘의 계산 무료 뽑기!':`🎁 캡슐 뽑기 (${GACHA_COST}포인트)`;
     const dis=!g.pool.length||g.left<=0||(!g.free&&balance()<GACHA_COST)||gachaBusy;
     box.innerHTML=`<div class="gacha-head"><h2>🎁 3D 미니 캐릭터 캡슐 뽑기</h2><button type="button" class="btn primary gachaGo" ${dis?'disabled':''}>${btnTxt}</button>${g.tix&&g.pool.length?`<button type="button" class="btn gachaTix" ${gachaBusy?'disabled':''}>🎟️ 보스 뽑기권 쓰기 (${g.tix}장)</button>`:''}</div>
-      <p class="gacha-meta"><b>포인트 뽑기는 중복 없음!</b> 아직 없는 캐릭터만 나와요 · 무료 뽑기는 가진 캐릭터가 또 나올 수도 있어요 · 모은 캐릭터 <b class="rm">${got}/${g.total}</b> · 오늘 남은 횟수 <b class="rm">${g.left}/${GACHA_MAX_DAY}</b>${g.free?' · <b style="color:var(--ok)">오늘의 계산 완료 무료권 사용 가능!</b>':' · 오늘의 계산을 끝내면 하루 1회 무료!'}</p>
+      <p class="gacha-meta"><b>포인트 뽑기는 중복 없음!</b> 아직 없는 캐릭터만 나와요 · 무료 뽑기는 가진 캐릭터가 또 나올 수도 있어요(그때는 <b class="rm">${GACHA_DUP_BACK}포인트</b>를 돌려받아요) · 모은 캐릭터 <b class="rm">${got}/${g.total}</b> · 오늘 남은 횟수 <b class="rm">${g.left}/${GACHA_MAX_DAY}</b>${g.free?' · <b style="color:var(--ok)">오늘의 계산 완료 무료권 사용 가능!</b>':' · 오늘의 계산을 끝내면 하루 1회 무료!'}</p>
       ${resHTML?`<div class="gacha-stage">${resHTML}</div>`:''}`;
     const gb=$('.gachaGo',box),gt=$('.gachaTix',box);
     const go=useTix=>{if(gachaBusy)return;gachaBusy=true;drawGacha('<div class="gacha-cap" aria-hidden="true">💊</div><p class="muted" style="margin:6px 0 0">캡슐이 열리고 있어요…</p>');
       setTimeout(()=>{const r=pullGacha(useTix);gachaBusy=false;
         if(r.err){drawGacha(`<p class="muted">${r.err==='pts'?`포인트가 ${r.need}만큼 모자라요.`:r.err==='limit'?'오늘 뽑기 횟수를 다 썼어요. 내일 다시 뽑아요!':r.err==='tix'?'보스 뽑기권이 없어요.':'이미 모든 캐릭터를 모았어요!'}</p>`);return}
-        const w=r.won;if(r.dup)toast(`앗, 이미 가진 ‘${w.nm}’가 나왔어요. 내일 또 도전해요!`);else celebrate(`${RAR_NM[w.r]} 캐릭터 ‘${w.nm}’를 얻었어요!`);
-        drawGacha(`<div class="gacha-res"><span class="rar ${w.r}">${RAR_NM[w.r]}</span><h3 style="margin:4px 0 8px">${w.nm}${r.dup?' <small class="muted">(이미 있어요)</small>':''}</h3>${mini3DHTML(w,170,shopItem('frame',myEq().frame).cls)}<p style="margin:10px 0 0"><button type="button" class="btn primary gEquip">바로 장착하기</button></p></div>`);
+        const w=r.won;if(r.dup)toast(`앗, 이미 가진 ‘${w.nm}’가 나왔어요. 대신 ${r.back||GACHA_DUP_BACK}포인트를 돌려받았어요!`);else celebrate(`${RAR_NM[w.r]} 캐릭터 ‘${w.nm}’를 얻었어요!`);
+        drawGacha(`<div class="gacha-res"><span class="rar ${w.r}">${RAR_NM[w.r]}</span><h3 style="margin:4px 0 8px">${w.nm}${r.dup?' <small class="muted">(이미 있어요)</small>':''}</h3>${mini3DHTML(w,170,shopItem('frame',myEq().frame).cls)}${r.dup?`<p class="gacha-back" style="margin:8px 0 0;font-weight:700;color:var(--ok)">💰 이미 있는 캐릭터라 ${r.back||GACHA_DUP_BACK}포인트를 돌려받았어요</p>`:''}<p style="margin:10px 0 0"><button type="button" class="btn primary gEquip">바로 장착하기</button></p></div>`);
         const ge=$('.gEquip',box);if(ge)ge.onclick=()=>{equipItem('mini',w.id);setPreview(null);toast(`${w.nm} 캐릭터로 바꿨어요!`);drawGacha('')};
         draw()},reduced?0:650)};
     if(gb)gb.onclick=()=>go(false);if(gt)gt.onclick=()=>go(true)}
