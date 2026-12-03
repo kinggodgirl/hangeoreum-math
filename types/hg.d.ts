@@ -99,13 +99,24 @@ interface HGHooks {
 }
 declare var HG_HOOKS: HGHooks;
 
+/** window.HG_BASE: 의미 바탕 다지기(js/02b-base.js, T90) */
+declare var HG_BASE: {
+  TOPICS: Record<string, { nm: string; short: string; n: number; need: number; gens: ((r: () => number) => any)[]; why: string }>;
+  has(id: string): boolean;
+  passed(db: any, id: string): boolean;
+  record(db: any, id: string, ok: number, n: number, d: string): boolean;
+  make(id: string, k: number, seed: number): any;
+  view(id: string): void;
+  summary(db: any): Record<string, any>;
+};
+
 /** window.HG_CMAP: 중1 개념 지도(js/02m-map.js, T89). 칸과 필수 바탕 연결의 원본 */
 declare var HG_CMAP: {
   UNITS: string[];
   NODES: Record<string, { id: string; nm: string; u: number; pre: string[]; les: string; calc: string; mean: boolean }>;
   ofLesson(lid: string): string[];
   baseOf(lid: string): { calc: string[]; les: string[]; mean: string[] };
-  weakBase(lid: string, db: any): { kind: 'calc' | 'les'; id: string; nm: string; href: string } | null;
+  weakBase(lid: string, db: any): { kind: 'mean' | 'calc' | 'les'; id: string; nm: string; href: string } | null;
   [k: string]: any;
 };
 

@@ -110,7 +110,7 @@ const ROWS=[
   ['exsum','다각형 외각의 합',6,'insum',''],
   ['regp','정다각형의 한 내각·외각',6,'insum exsum',''],
   ['arc','호·현·부채꼴·활꼴',6,'angle','L:arc'],
-  ['cent','중심각과 호·넓이',6,'arc ratio p1','L:cent'],
+  ['cent','중심각과 호·넓이',6,'arc mult p1','L:cent'],
   ['chord','중심각과 현',6,'cent','L:cent'],
   ['seclen','부채꼴 호의 길이',6,'cent pi frac','L:sector'],
   ['secarea','부채꼴의 넓이',6,'cent pi frac','L:sector'],
@@ -165,12 +165,15 @@ function baseOf(lid){
   }
   return{calc,les,mean};
 }
-/** 아직 다지지 않은 가장 가까운 바탕 하나: {kind:'calc'|'les', id, nm, href} 또는 null
- * @returns {{kind:'calc'|'les',id:string,nm:string,href:string}|null} */
+/** 아직 다지지 않은 가장 가까운 바탕 하나: {kind:'mean'|'calc'|'les', id, nm, href} 또는 null
+ * @returns {{kind:'mean'|'calc'|'les',id:string,nm:string,href:string}|null} */
 function weakBase(lid,dbObj){
   const d=dbObj&&typeof dbObj==='object'?dbObj:{},B=baseOf(lid);
   const cs=d._calc&&typeof d._calc==='object'?d._calc:{};
   const hasTopic=id=>typeof CALC==='undefined'||!Array.isArray(CALC)||CALC.some(t=>t.id===id);
+  const HB=/** @type {any} */(window).HG_BASE;   /* [T90] 뜻을 보는 바탕이 먼저예요(문항이 있는 칸만) */
+  const m=HB?B.mean.find(id=>HB.has(id)&&!HB.passed(d,id)):null;
+  if(m)return{kind:'mean',id:m,nm:HB.TOPICS[m].short,href:'#base-'+m};
   const c=B.calc.find(id=>hasTopic(id)&&!(cs[id]&&Number(cs[id].stars)>=1));
   if(c){const T=typeof CALC!=='undefined'&&Array.isArray(CALC)?CALC.find(t=>t.id===c):null;return{kind:'calc',id:c,nm:(T&&T.nm)||(NODES[c]||{}).nm||c,href:'#calc-'+c}}   /* 이름은 학생이 보는 기초 연산 주제 이름으로 */
   const info=/** @type {any} */(window).lessonProgressInfo;
