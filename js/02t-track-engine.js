@@ -332,10 +332,31 @@ function mountOwlShow(host,lid,spec,opt={}){
   const canJump=i=>tr>=2||seenS.has(scenes[i]);
   const plain=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 
+  /* [T94] 이름표: 박자에 tag:{t:'글', on:'그림 안 선택자', at:'top|bottom|left|right|center', dx, dy}(여러 개면 배열)를 주면
+     말이 가리키는 바로 그 자리에 이름표가 붙어요. 그 장면에서 이미 붙인 이름표는 남고(흐리게), 지금 박자 것만 또렷하게 튀어나와요.
+     on이 없으면 그림 전체, xy:[가로%,세로%]를 주면 그림 자리 안 그 지점(3D처럼 안에 고를 것이 없을 때). 고를 것이 아직 화면에 없으면 그 이름표만 건너뛰어요. */
+  const tagList=bt=>{const t=bt&&bt.tag;return!t?[]:Array.isArray(t)?t:[t]};
+  const paintTags=()=>{
+    const layer=$('.owl-tags',host),st=$('.owl-stage',host),slot=$('.owl-fig-slot',host);
+    if(!layer||!st||!slot||!st.getBoundingClientRect)return;
+    const bs=B[idx],S=st.getBoundingClientRect(),F=slot.getBoundingClientRect(),html=[];
+    for(let i=0;i<=beat&&i<bs.length;i++)tagList(bs[i]).forEach(tg=>{
+      if(!tg||!tg.t)return;
+      let R=F;
+      if(Array.isArray(tg.xy)){const x=F.left+F.width*tg.xy[0]/100,y=F.top+F.height*tg.xy[1]/100;R={left:x,right:x,top:y,bottom:y,width:0,height:0}}
+      else if(tg.on){let el=null;try{el=slot.querySelector(tg.on)}catch(e){}if(!el||!el.getBoundingClientRect)return;R=el.getBoundingClientRect();if(!R.width&&!R.height)return}
+      const at=tg.at||'top',cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2;
+      let x=cx,y=R.top;
+      if(at==='bottom')y=R.bottom;else if(at==='left'){x=R.left;y=cy}else if(at==='right'){x=R.right;y=cy}else if(at==='center')y=cy;
+      x+=(tg.dx||0)-S.left;y+=(tg.dy||0)-S.top;
+      html.push(`<span class="owl-tag ${at}${i===beat?' now':''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${arcSymHTML(String(tg.t))}</span>`);
+    });
+    layer.innerHTML=html.join('');
+  };
   const paint=anim=>{
     const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
     {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
-    const svg=$('.owl-stage svg',host);
+    const svg=$('.owl-fig-slot svg',host);   /* [T94] 말풍선(부엉 쌤 얼굴 그림)이 무대 안으로 들어와서 그림 자리만 찾아요 */
     if(svg){
       const gs=$$('[data-b]',svg);
       gs.forEach(g=>{const n=+g.getAttribute('data-b');g.style.display=n<=beat?'':'none'});
@@ -358,7 +379,10 @@ function mountOwlShow(host,lid,spec,opt={}){
       if(anim&&(bt.hl!==undefined||beat===0))views.forEach(o=>owlPulse(o.v));}
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
-    if(bub)bub.innerHTML=bs.slice(0,beat+1).map((x,i)=>`<p class="owl-line${i===beat?' now':''}">${arcSymHTML(x.say)}</p>`).join('');
+    if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(bt.say)}</p>`;   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const st=$('.owl-stage',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중). 자막이 가운데로 떠도 무대 높이는 그대로 */
+      if(st){if(big&&!st.classList.contains('owl-big'))st.style.minHeight=(st.offsetHeight||0)+'px';if(!big)st.style.minHeight='';st.classList.toggle('owl-big',big)}
+      paintTags();if(typeof setTimeout==='function')setTimeout(paintTags,380)}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
     const ak=$('#owlAskHost',host);
     if(ak){
       ak.innerHTML=showAsk?`<div class="owl-ask">
@@ -376,7 +400,9 @@ function mountOwlShow(host,lid,spec,opt={}){
       sum.innerHTML=(finished&&Array.isArray(spec.owlSummary)&&spec.owlSummary.length?`<div class="owl-sum"><b>📌 부엉 쌤 핵심 정리</b><ul>${spec.owlSummary.map(x=>`<li>${arcSymHTML(x)}</li>`).join('')}</ul></div>`:'')
         +(ml?`<div class="owl-more"><button type="button" class="btn primary" id="owlMore">${LV_IC[ml]} 더 알아보기 · 장면 ${mk}개</button><small>${LV_NM[ml]}에서 쓰는 내용이에요. 하고 싶을 때 봐요.</small></div>`:'');
       const mb=$('#owlMore',sum);if(mb)mb.onclick=()=>{const first=ALL.find(x=>lvOf(x)===ml);maxLv=ml;pick();idx=Math.max(0,scenes.indexOf(first));beat=0;finished=false;extra=true;enter()}}
-    const pg=$('.owl-pg',host);if(pg)pg.innerHTML=`장면 ${idx+1} / ${scenes.length}${bs.length>1?` <span class="owl-bdots">${bs.map((_,i)=>`<i class="${i<=beat?'on':''}"></i>`).join('')}</span>`:''}`;
+    {const tot=B.reduce((a,x)=>a+x.length,0),cur=B.slice(0,idx).reduce((a,x)=>a+x.length,0)+beat+1;   /* [T94] 전체에서 어디쯤인지 한 줄로 */
+      const pg=$('.owl-pg',host);if(pg)pg.textContent=`${finished?tot:cur} / ${tot}`;
+      const pb=$('.owl-prog i',host);if(pb)pb.style.width=Math.round((finished?tot:cur)/tot*100)+'%'}
     const pv=$('#owlPrev',host);if(pv)pv.disabled=idx===0&&beat===0;
     $$('.owl-dot',host).forEach((d,i)=>{d.className='owl-dot lv'+lvOf(scenes[i])+(i<idx||(finished&&i===idx)?' done':i===idx?' on':'');d.disabled=!canJump(i)});
     paintHint();
@@ -387,11 +413,13 @@ function mountOwlShow(host,lid,spec,opt={}){
     const h=$('.owl-hint',host);if(!h)return;
     const sc=scenes[idx],atEnd=beat>=B[idx].length-1,needAsk=!!sc.ask&&atEnd&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1,needTask=!finished&&needTaskNow();
     h.className='owl-hint'+(finished?' fin':(needAsk||needTask)?' ask':'');
-    h.innerHTML=finished?'✓ 개념을 끝까지 봤어요. 화면을 누르면 다음 활동을 알려 줘요. (장면 점을 누르면 다시 볼 수 있어요.)'
-      :needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.'
-      :needAsk?'✋ 질문에 답하면 다음으로 넘어가요.'
-      :isLast&&atEnd?'👆 화면을 누르면 핵심 정리가 나와요.'
-      :'👆 화면 빈 곳을 누르면 다음으로 넘어가요.';
+    h.hidden=!(needTask||needAsk);   /* [T94] 안내 글은 꼭 필요할 때만. 나머지는 '다음' 버튼이 말해요 */
+    h.innerHTML=needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.':needAsk?'✋ 질문에 답하면 다음으로 넘어가요.':'';
+    const nb=$('#owlNext',host);
+    if(nb){nb.className='btn owl-next '+((needTask||needAsk)?'ghost wait':'primary');
+      nb.textContent=finished?'다음 활동으로 →':needTask?'✋ 그림에서 해 봐요':needAsk?'✋ 질문에 답해요':isLast&&atEnd?'핵심 정리 보기 →':'다음 ▶'}
+    const rp=$('#owlReplay',host);if(rp)rp.hidden=!finished;
+    const br=$('.owl-bar',host);if(br)br.classList.toggle('fin',finished);
   };
   const enter=()=>{
     const sc=scenes[idx],hadFocus=typeof host.contains==='function'&&typeof document==='object'&&host.contains(document.activeElement);
@@ -401,16 +429,17 @@ function mountOwlShow(host,lid,spec,opt={}){
         <span class="owl-title">🦉 부엉 쌤의 개념 그림극 <span class="owl-lv l${lvOf(sc)}" title="이 장면은 ${LV_NM[lvOf(sc)]} 내용이에요">${LV_NM[lvOf(sc)]}</span></span>
         <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div>
       </div>
-      <div class="owl-panel">
-        <div class="owl-stage owl-new"><div class="owl-fig-slot"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}</div>
-        <div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div>
+      <div class="owl-panel owl-v2">
+        <div class="owl-stage owl-new"><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}<div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div>
       </div>
       <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
-      <div class="owl-ctrl">
-        <div><button type="button" class="btn ghost mini" id="owlPrev">◀ 이전</button> <button type="button" class="btn ghost mini" id="owlReplay">↺ 처음부터</button>${typeof canSpeak!=='undefined'&&canSpeak&&typeof speak==='function'?' <button type="button" class="btn ghost mini say" id="owlSay" aria-label="자막 읽어 주기">🔊 듣기</button>':''}</div>
-        <span class="owl-pg muted"></span>
+      <div class="owl-hint" hidden></div>
+      <div class="owl-bar">
+        <button type="button" class="btn ghost mini" id="owlPrev" aria-label="이전 말로">◀</button>${typeof canSpeak!=='undefined'&&canSpeak&&typeof speak==='function'?'<button type="button" class="btn ghost mini say" id="owlSay" aria-label="자막 읽어 주기">🔊</button>':''}
+        <button type="button" class="btn ghost mini" id="owlReplay" hidden>↺ 다시 보기</button>
+        <span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
+        <button type="button" class="btn primary owl-next" id="owlNext">다음 ▶</button>
       </div>
-      <div class="owl-hint"></div>
     </div>`;
     mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl){sl._figK=-1;
       if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}}}
@@ -419,6 +448,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;finished=false;extra=false;enter()}});
     $('#owlPrev',host).onclick=prev;
+    $('#owlNext',host).onclick=next;   /* [T94] 학생은 버튼을 눌러요. 빈 곳 누르기도 그대로 돼요 */
     $('#owlReplay',host).onclick=()=>{idx=0;beat=0;finished=false;extra=false;enter()};
     {const gb=$('#owlGoHost',host);if(gb)gb._n=0}
     const sy=$('#owlSay',host);if(sy)sy.onclick=()=>{const bt=B[idx][beat];speak(plain(bt&&bt.say),sy)};
@@ -467,6 +497,15 @@ function mountOwlShow(host,lid,spec,opt={}){
   const det=host.closest&&host.closest('details');
   if(det&&det.addEventListener)det.addEventListener('toggle',()=>{if(det.open&&!finished){beat=0;enter()}});
   enter();
+  if(typeof window==='object'&&window.addEventListener){   /* [T94] 이름표 자리: 화면 크기가 바뀌거나 조작으로 그림이 바뀌면 다시 잡아요 */
+    const re=()=>{if($('.owl-tags',host))paintTags()};
+    window.addEventListener('resize',re);
+    if(host.addEventListener){host.addEventListener('pointerup',()=>setTimeout(re,60));host.addEventListener('keyup',()=>setTimeout(re,60))}
+  }
+  /* [T94] 개념 보기를 열면 무대가 화면 맨 위에 오게(탭·목표 상자에 밀려 그림이 안 보이던 것). 접힌 상자 안이거나 이미 내려 봤으면 그대로 */
+  if(!det&&opt.autoTop!==false&&typeof setTimeout==='function'&&typeof window==='object')setTimeout(()=>{
+    try{const w=$('.owl-wrap',host);if(w&&w.scrollIntoView&&(window.scrollY||0)<60&&w.getBoundingClientRect().top>120)w.scrollIntoView({block:'start'})}catch(e){}
+  },150);
 }
 
 /* ── 4. 🌱 첫걸음 렌더러 ── */

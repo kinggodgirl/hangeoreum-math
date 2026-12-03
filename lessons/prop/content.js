@@ -28,8 +28,8 @@ HG_TRACKS.register('prop',{
     {lv:1,cap:'장면 ① 사과 수와 값',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),play:playApple,beats:[
       {say:'사과 한 개는 200원이에요. 사과 수를 <span class="kw">x</span>, 값을 <span class="kw">y</span>라고 할게요.'},
       {say:'빨간 점을 끌어 사과 수를 바꿔 보세요. 값은 어떻게 바뀌나요?',task:'apples'},
-      {say:'x가 2배, 3배가 될 때 y도 2배, 3배가 되는 관계를 <span class="kw">정비례</span>라고 해요.',exp:'happy'},
-      {say:'값 = 200 × 사과 수, 그래서 <b>y = 200x</b>예요. x가 1일 때의 y(200)가 바로 a예요. 이렇게 <span class="kw">y = ax</span> 꼴이면 정비례예요.'}]},
+      {say:'x가 2배, 3배가 될 때 y도 2배, 3배가 되는 관계를 <span class="kw">정비례</span>라고 해요.',exp:'happy',big:true},
+      {say:'값 = 200 × 사과 수, 그래서 <b>y = 200x</b>예요. x가 1일 때의 y(200)가 바로 a예요. 이렇게 <span class="kw">y = ax</span> 꼴이면 정비례예요.',tag:{t:'a',on:'.opl-tbl tr:nth-child(2) td:nth-child(2)',at:'bottom'}}]},
     {lv:1,cap:'장면 ② 봉투 값이 더해지면?',svg:()=>owlPlane({a:2}),play:playBag,beats:[
       {say:'이번엔 사과 값에 <b>봉투 값 100원</b>이 더해져요.'},
       {say:'사과 수를 바꿔 보세요. x가 2배일 때 y도 2배가 되나요?',task:'bag'},
