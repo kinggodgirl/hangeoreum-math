@@ -5,12 +5,26 @@ const bbLedKey=()=>'hangeoreum-bbled:'+(AUTH?AUTH.sid:'');
 const bbLedger=()=>isStudent()?(Number(lsGet(bbLedKey(),0))||0):0;
 function setBBLedger(v){if(isStudent()&&Number.isFinite(+v))lsSet(bbLedKey(),+v)}
 async function refreshLedger(){if(!isStudent()||GAME.off)return null;try{const L=await API.call('hg_bb_lobby',{p_token:AUTH.token});setBBLedger(L.ledger);return L}catch(e){if(isAuthErr(e))authExpired();return null}}
-/* [T10] 선생님 숫자야구 앱과 같은 4단계. 하·중은 자리별 힌트(○△×), 중상·상은 진짜 야구처럼 S·B 개수만. 하는 판돈 최대 10포인트 */
+/* [T10] 선생님 숫자야구 앱과 같은 4단계. 하·중은 자리별 힌트(○△×), 중상·상은 진짜 야구처럼 S·B 개수만. 하는 판돈 최대 30포인트(T83) */
 const BB_LV={easy:{k:'easy',nm:'하',len:2,min:1,max:6,oxa:true,d:'1~6 · 2자리 · ○△× 힌트',cap:10},
   mid:{k:'mid',nm:'중',len:3,min:1,max:9,oxa:true,d:'1~9 · 3자리 · ○△× 힌트'},
   mh:{k:'mh',nm:'중상',len:3,min:1,max:6,oxa:false,d:'1~6 · 3자리 · S/B'},
   hard:{k:'hard',nm:'상',len:3,min:0,max:9,oxa:false,d:'0~9 · 3자리 · S/B'}};
-const BB_EASY_MAX=10;
+const BB_EASY_MAX=30;
+/* [T83] 판돈 직접 정하기(숫자야구·좌표 해전 같이 씀): 0(친선)~top 사이 아무 자연수. top = 선생님 최대·하 단계 최대·쓸 수 있는 포인트 중 가장 작은 것 */
+function bbStakeUI(box,o){const top=Math.max(0,Math.floor(Math.min(NUM(o.cap),NUM(o.avail)))),fix=x=>Math.max(0,Math.min(top,Math.floor(NUM(x))));o.set(fix(o.get()));
+  const Q=[...new Set([0,5,10,20,50].filter(q=>q<top).concat(top?[top]:[]))];
+  box.innerHTML=`<div class="bb-stake" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost bbSDn" aria-label="1포인트 줄이기" style="min-width:46px;padding:6px 0">−</button><input class="inp bbStakeIn" type="number" inputmode="numeric" min="0" max="${top}" step="1" aria-label="걸 포인트" style="width:5.5em;text-align:center;font-size:var(--fs-20);font-weight:700"><button type="button" class="btn ghost bbSUp" aria-label="1포인트 늘리기" style="min-width:46px;padding:6px 0">+</button><span>포인트</span></div>
+   ${top?`<div class="chips" style="margin-top:8px">${Q.map(q=>`<button type="button" class="chip bbSQ" data-v="${q}">${!q?'친선(0)':q===top?`최대 ${q}`:q}</button>`).join('')}</div>`:''}
+   <p class="muted bbSNote" style="margin:6px 0 0;font-size:14px"></p>`;
+  const inp=box.querySelector('.bbStakeIn'),note=box.querySelector('.bbSNote'),dn=box.querySelector('.bbSDn'),up=box.querySelector('.bbSUp');
+  const show=w=>{const v=o.get();if(w!==false)inp.value=v;box.querySelectorAll('.bbSQ').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));dn.disabled=v<=0;up.disabled=v>=top;
+    note.textContent=!top?(NUM(o.cap)>0?'쓸 수 있는 포인트가 없어서 친선 경기만 할 수 있어요.':'지금은 친선 경기만 할 수 있어요.'):`0~${top}포인트 중에서 마음대로 정해요. 0이면 친선 경기예요.${v?` 이기면 +${v}, 지면 −${v}`:''}`};
+  const put=(x,w)=>{o.set(fix(x));show(w)};
+  inp.oninput=()=>{if(inp.value.trim()==='')return;const x=Math.floor(Number(inp.value));if(Number.isFinite(x))put(x,x<0||x>top)};
+  inp.onchange=inp.onblur=()=>show();inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+  dn.onclick=()=>put(o.get()-1);up.onclick=()=>put(o.get()+1);
+  box.querySelectorAll('.bbSQ').forEach(b=>b.onclick=()=>put(+b.dataset.v));show()}
 /* 경기 정보로 단계 찾기: lv가 없으면 예전 방식(1~9, 3·4자리, S/B) */
 const bbLv=st=>(st&&BB_LV[st.lv])||{k:'',nm:`${NUM(st&&st.digits)||3}자리`,len:NUM(st&&st.digits)||3,min:1,max:9,oxa:false,d:''};
 const bbRange=lv=>{const a=[];for(let k=lv.min;k<=lv.max;k++)a.push(k);return a};
@@ -42,7 +56,7 @@ const BB_RULES=`<ul class="bb-rule">
   <li><b>중상·상</b>은 진짜 야구 규칙이에요. 자리별 힌트 없이 <b>스트라이크(S)</b>·<b>볼(B)</b> 개수만 알려 줘요. 하나도 없으면 <b>아웃</b>.<br><span class="muted">예) 같은 경우 1S 1B</span></li>
   <li>방장이 먼저 불러요. 방장이 맞혀도 상대에게 같은 횟수만큼 기회가 있어서, 둘 다 맞히면 비겨요.</li>
   <li>한 번에 90초 안에 불러야 해요. 두 번 연속 시간을 넘기면 져요.</li>
-  <li>이기면 건 포인트의 2배를 받고, 지면 건 포인트를 잃어요. 비기면 돌려받아요. <b>하</b> 단계는 <b>10포인트까지만</b> 걸 수 있어요. <b>모은 포인트 기록과 보스 데미지는 바뀌지 않아요.</b></li>
+  <li>이기면 건 포인트의 2배를 받고, 지면 건 포인트를 잃어요. 비기면 돌려받아요. 판돈은 <b>0~최대 판돈 사이에서 마음대로</b> 정해요. <b>하</b> 단계는 <b>30포인트까지만</b> 걸 수 있어요. <b>모은 포인트 기록과 보스 데미지는 바뀌지 않아요.</b></li>
   <li>하루 10판까지 할 수 있어요.</li></ul>`;
 const bbOffHTML=()=>`<div class="card panel"><p style="margin:0">친구와 대결은 선생님이 서버에 게임 설정을 추가하면 열려요. 그동안 컴퓨터와 연습할 수 있어요.</p></div>`;
 const bbPracticeHTML=()=>`<div class="card panel"><h2>컴퓨터와 연습</h2><p class="muted" style="margin-top:0">포인트 없이 혼자 연습해요. 인터넷이 없어도 돼요.</p><div class="next-row" style="justify-content:flex-start;margin:0">${Object.values(BB_LV).map(l=>`<a class="btn" href="#bb-cpu-${l.k}">${l.nm} <small class="muted">${l.d}</small></a>`).join('')}</div></div>`;
@@ -58,14 +72,14 @@ function viewBaseball(){
   let stake=null,digits=3,lvk='easy';
   const load=async()=>{try{const L=await API.call('hg_bb_lobby',{p_token:AUTH.token});if(!host.isConnected)return;setBBLedger(L.ledger);render(L)}
     catch(e){if(!host.isConnected)return;if(isMissingFn(e)){GAME.off=true;host.innerHTML=bbOffHTML()+bbPracticeHTML()}else if(isAuthErr(e))authExpired();else host.innerHTML=`<div class="card panel"><p style="margin:0">${esc(e.message)}</p></div>`}};
-  function render(L){const LVS=!!L.lvs,stakes=[0,5,10,20,50].filter(v=>v<=NUM(L.max)&&!(LVS&&lvk==='easy'&&v>BB_EASY_MAX));if(stake==null||!stakes.includes(stake)||stake>NUM(L.available))stake=0;
+  function render(L){const LVS=!!L.lvs,cap=()=>Math.min(NUM(L.max),LVS&&lvk==='easy'?BB_EASY_MAX:1e9);if(stake==null)stake=0;
     const rec=L.record||{},R=Array.isArray(L.recent)?L.recent:[],O=Array.isArray(L.open)?L.open:[],me={grade:L.grade,klass:L.klass};
     const left=Math.max(0,NUM(L.limit)-NUM(L.today));
     host.innerHTML=`${L.mine?`<div class="card panel bb-mine"><b>진행 중인 경기</b> · 방 ${esc(L.mine.code)} · ${({waiting:'친구를 기다리는 중',setup:'비밀 숫자 정하는 중',playing:'경기 중'})[L.mine.status]||''} <a class="btn primary" href="#bb-${NUM(L.mine.id)}">돌아가기</a></div>`:''}
      <div class="card panel bb-wallet"><div class="stat"><small>쓸 수 있는 포인트</small><b class="rm">${Math.max(0,Number(L.available)||0)}</b></div><div class="stat"><small>오늘 남은 경기</small><b>${left}판</b></div><div class="stat"><small>내 전적</small><b>${NUM(rec.w)}승 ${NUM(rec.l)}패 ${NUM(rec.d)}무</b></div></div>
      ${!L.on?`<div class="card panel"><p style="margin:0"><b>선생님이 지금은 숫자야구를 꺼 두었어요.</b> 나중에 다시 와 주세요.</p></div>`:`
      <div class="bb-grid">
-      <div class="card panel"><h2>방 만들기</h2><div class="cap">판돈 <span class="muted" style="font-weight:400">(포인트)</span></div><div class="seg bbStake">${stakes.map(v=>`<button type="button" data-v="${v}" class="${v===stake?'on':''}" ${v>Number(L.available)?'disabled':''}>${v?v:'친선'}</button>`).join('')}</div>
+      <div class="card panel"><h2>방 만들기</h2><div class="cap">판돈 <span class="muted" style="font-weight:400">(포인트)</span></div><div class="bbStakeBox"></div>
         ${LVS?`<div class="cap" style="margin-top:12px">난이도</div><div class="seg bbLv">${Object.values(BB_LV).map(l=>`<button type="button" data-v="${l.k}" class="${lvk===l.k?'on':''}">${l.nm}</button>`).join('')}</div><p class="muted bbLvD" style="margin:6px 0 0;font-size:14px">${BB_LV[lvk].d}${lvk==='easy'?` · 판돈 최대 ${BB_EASY_MAX}포인트`:''}</p>`
          :`<div class="cap" style="margin-top:12px">숫자 개수</div><div class="seg bbDig"><button type="button" data-v="3" class="${digits===3?'on':''}">3자리 · 쉬움</button><button type="button" data-v="4" class="${digits===4?'on':''}">4자리 · 어려움</button></div>`}
         <p style="margin:14px 0 0"><button type="button" class="btn primary bbMake" ${left?'':'disabled'}>방 만들기</button></p><div class="flmsg bbMakeMsg" role="status"></div></div>
@@ -75,10 +89,10 @@ function viewBaseball(){
      ${R.length?`<div class="card panel"><h2>최근 경기</h2><ul class="bb-recent">${R.map(g=>{const res=g.winner==='draw'?'무':g.winner===g.me?'승':'패';return`<li><span class="bb-res ${res==='승'?'w':res==='패'?'l':'d'}">${res}</span><span>${josa(bbWho(g.opp,me),'과','와')} ${bbLv(g).nm}${BB_LV[g.lv]?' 단계':''}${NUM(g.stake)?` · 판돈 ${NUM(g.stake)}`:' · 친선'}</span><span class="rm ${Number(g.delta)>0?'up':Number(g.delta)<0?'down':''}">${Number(g.delta)>0?'+':''}${Number(g.delta)||0}</span></li>`}).join('')}</ul></div>`:''}
      ${L.on?bbPracticeHTML():''}`;
     if(!L.on)return;
-    $$('.bbStake button',host).forEach(b=>b.onclick=()=>{stake=+b.dataset.v;$$('.bbStake button',host).forEach(x=>x.classList.toggle('on',x===b))});
+    bbStakeUI($('.bbStakeBox',host),{cap:cap(),avail:L.available,get:()=>stake,set:v=>{stake=v}});
     $$('.bbDig button',host).forEach(b=>b.onclick=()=>{digits=+b.dataset.v;$$('.bbDig button',host).forEach(x=>x.classList.toggle('on',x===b))});
-    $$('.bbLv button',host).forEach(b=>b.onclick=()=>{lvk=b.dataset.v;if(lvk==='easy'&&stake>BB_EASY_MAX)stake=BB_EASY_MAX;render(L)});
-    $('.bbMake',host).onclick=async e=>{const m=$('.bbMakeMsg',host);e.currentTarget.disabled=true;m.textContent='방을 만드는 중…';
+    $$('.bbLv button',host).forEach(b=>b.onclick=()=>{lvk=b.dataset.v;render(L)});
+    $('.bbMake',host).onclick=async e=>{const m=$('.bbMakeMsg',host);stake=Math.max(0,Math.min(stake,cap(),NUM(L.available)));e.currentTarget.disabled=true;m.textContent='방을 만드는 중…';
       try{await settleSync();const r=await API.call('hg_bb_create',LVS?{p_token:AUTH.token,p_stake:stake,p_digits:BB_LV[lvk].len,p_lv:lvk}:{p_token:AUTH.token,p_stake:stake,p_digits:digits});if(r&&r.ok)location.hash='#bb-'+r.game;else{m.textContent=(r&&r.msg)||'방을 만들지 못했어요.';if(r&&r.game)m.innerHTML+=` <a href="#bb-${NUM(r.game)}">경기로 가기</a>`;e.target.disabled=false}}
       catch(er){m.textContent=er.message;e.target.disabled=false}};
     const join=async(code,reset)=>{const m=$('.bbJoinMsg',host);m.textContent='들어가는 중…';
@@ -87,7 +101,7 @@ function viewBaseball(){
     const pad=digitPad({len:4,zero:true,auto:true,onSubmit:(v,reset)=>join(v,reset)});$('.bbCodePad',host).appendChild(pad);bbKeys(pad);
     $$('.bbJoin',host).forEach(b=>b.onclick=()=>{b.disabled=true;join(b.dataset.code,()=>{b.disabled=false})})}
   load();clearInterval(bbLobbyT);bbLobbyT=setInterval(()=>{if(!host.isConnected){clearInterval(bbLobbyT);return}if(document.visibilityState!=='visible')return;
-    if(host.contains(document.activeElement)&&document.activeElement.closest('.dpad'))return;const s=$('.dslot.on',host);if(s)return;load()},9000)}
+    if(host.contains(document.activeElement)&&document.activeElement.closest('.dpad,.bbStakeIn'))return;const s=$('.dslot.on',host);if(s)return;load()},9000)}
 
 /* 경기 화면 */
 const BB={id:null,timer:null,tick:null,st:null,busy:false,deadline:0,shown:null,cpu:null,memo:{}};

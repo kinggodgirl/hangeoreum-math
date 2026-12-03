@@ -1,12 +1,12 @@
 /* ───────── 좌표 해전 (T11): 좌표평면에 배를 숨기고 (x, y)를 불러 맞히는 2인 대결 ─────────
    서버 함수는 supabase/sea.sql(hg_sea_*). 포인트는 숫자야구와 같은 장부(쓸 수 있는 포인트)를 써요.
-   단계: 하 −3~3 · 판을 눌러 쏘기 · 판돈 최대 10 / 중 −3~3 · x, y를 골라 쏘기 / 상 −4~4 · 고른 점의 위치(사분면·축)까지 맞혀야 쏘기
+   단계: 하 −3~3 · 판을 눌러 쏘기 · 판돈 최대 30 / 중 −3~3 · x, y를 골라 쏘기 / 상 −4~4 · 고른 점의 위치(사분면·축)까지 맞혀야 쏘기
    전역 이름은 viewSea · viewSeaGame · viewSeaCpu 세 개만 만들어요(라우터: js/07-print-omr-boot.js). */
 (() => {
   const LV={easy:{k:'easy',nm:'하',n:3,lens:[3,2,2],tap:true,where:false,rounds:25,cap:10,d:'−3~3 · 판을 눌러 쏘기'},
     mid:{k:'mid',nm:'중',n:3,lens:[3,2,2],tap:false,where:false,rounds:25,d:'−3~3 · x, y를 골라 쏘기'},
     hard:{k:'hard',nm:'상',n:4,lens:[4,3,2],tap:false,where:true,rounds:30,d:'−4~4 · 좌표 + 위치 맞히기'}};
-  const EASY_MAX=10;
+  const EASY_MAX=30;
   const WHERE={q1:'제1사분면',q2:'제2사분면',q3:'제3사분면',q4:'제4사분면',x:'x축 위',y:'y축 위',o:'원점'};
   const whereOf=(x,y)=>x===0&&y===0?'o':y===0?'x':x===0?'y':x>0&&y>0?'q1':x<0&&y>0?'q2':x<0?'q3':'q4';
   const sn=v=>v<0?'−'+(-v):String(v);
@@ -46,7 +46,7 @@
     <li><b>하</b> −3~3, 판을 눌러 쏘기 · <b>중</b> −3~3, x와 y를 골라 쏘기 · <b>상</b> −4~4, 고른 점이 <b>어느 사분면(또는 축)</b>인지까지 맞혀야 쏠 수 있어요(틀리면 그 차례는 넘어가요).</li>
     <li>방장이 먼저 쏴요. 방장이 먼저 끝내도 상대에게 같은 횟수만큼 기회가 있어서, 둘 다 끝내면 비겨요. 정한 횟수(하·중 25번, 상 30번)가 끝나면 더 많이 맞힌 사람이 이겨요.</li>
     <li>한 번에 60초 안에 쏴야 해요. 두 번 연속 시간을 넘기면 져요.</li>
-    <li>이기면 건 포인트의 2배를 받고, 지면 건 포인트를 잃어요. 비기면 돌려받아요. <b>하</b> 단계는 <b>10포인트까지만</b> 걸 수 있어요. 숫자야구와 같은 '쓸 수 있는 포인트'를 쓰고, 모은 포인트 기록과 보스 데미지는 바뀌지 않아요.</li>
+    <li>이기면 건 포인트의 2배를 받고, 지면 건 포인트를 잃어요. 비기면 돌려받아요. 판돈은 <b>0~최대 판돈 사이에서 마음대로</b> 정해요. <b>하</b> 단계는 <b>30포인트까지만</b> 걸 수 있어요. 숫자야구와 같은 '쓸 수 있는 포인트'를 쓰고, 모은 포인트 기록과 보스 데미지는 바뀌지 않아요.</li>
     <li>하루 10판까지 할 수 있어요.</li></ul>`;
   const practiceHTML=()=>`<div class="card panel"><h2>컴퓨터와 연습</h2><p class="muted" style="margin-top:0">포인트 없이 혼자 연습해요. 인터넷이 없어도 돼요.</p><div class="next-row" style="justify-content:flex-start;margin:0">${Object.values(LV).map(l=>`<a class="btn" href="#sea-cpu-${l.k}">${l.nm} <small class="muted">${l.d}</small></a>`).join('')}</div></div>`;
   const offHTML=()=>`<div class="card panel"><p style="margin:0">친구와 대결은 선생님이 서버에 좌표 해전 설정을 추가하면 열려요. 그동안 컴퓨터와 연습할 수 있어요.</p></div>`;
@@ -65,7 +65,7 @@
     let stake=null,lvk='easy';
     const load=async()=>{try{const L=await API.call('hg_sea_lobby',{p_token:AUTH.token});if(!host.isConnected)return;setBBLedger(L.ledger);render(L)}
       catch(e){if(!host.isConnected)return;if(isMissingFn(e)){SEA.off=true;host.innerHTML=offHTML()+practiceHTML()}else if(isAuthErr(e))authExpired();else host.innerHTML=`<div class="card panel"><p style="margin:0">${esc(e.message)}</p></div>`}};
-    function render(L){const stakes=[0,5,10,20,50].filter(v=>v<=NUM(L.max)&&!(lvk==='easy'&&v>EASY_MAX));if(stake==null||!stakes.includes(stake)||stake>NUM(L.available))stake=0;
+    function render(L){const cap=()=>Math.min(NUM(L.max),lvk==='easy'?EASY_MAX:1e9);if(stake==null)stake=0;
       const rec=L.record||{},R=Array.isArray(L.recent)?L.recent:[],O=Array.isArray(L.open)?L.open:[],me={grade:L.grade,klass:L.klass},left=Math.max(0,NUM(L.limit)-NUM(L.today));
       host.innerHTML=`${L.mine?`<div class="card panel bb-mine"><b>진행 중인 경기</b> · 방 ${esc(L.mine.code)} · ${({waiting:'친구를 기다리는 중',setup:'배를 숨기는 중',playing:'경기 중'})[L.mine.status]||''} <a class="btn primary" href="#sea-${NUM(L.mine.id)}">돌아가기</a></div>`:''}
        <div class="card panel bb-wallet"><div class="stat"><small>쓸 수 있는 포인트</small><b class="rm">${Math.max(0,NUM(L.available))}</b></div><div class="stat"><small>오늘 남은 경기</small><b>${left}판</b></div><div class="stat"><small>내 전적</small><b>${NUM(rec.w)}승 ${NUM(rec.l)}패 ${NUM(rec.d)}무</b></div></div>
@@ -73,7 +73,7 @@
        <div class="bb-grid">
         <div class="card panel"><h2>방 만들기</h2><div class="cap">난이도</div><div class="seg seaLv">${Object.values(LV).map(l=>`<button type="button" data-v="${l.k}" class="${lvk===l.k?'on':''}">${l.nm}</button>`).join('')}</div>
           <p class="muted" style="margin:6px 0 0;font-size:14px">${LV[lvk].d}${lvk==='easy'?` · 판돈 최대 ${EASY_MAX}포인트`:''}</p>
-          <div class="cap" style="margin-top:12px">판돈 <span class="muted" style="font-weight:400">(포인트)</span></div><div class="seg seaStake">${stakes.map(v=>`<button type="button" data-v="${v}" class="${v===stake?'on':''}" ${v>NUM(L.available)?'disabled':''}>${v?v:'친선'}</button>`).join('')}</div>
+          <div class="cap" style="margin-top:12px">판돈 <span class="muted" style="font-weight:400">(포인트)</span></div><div class="bbStakeBox"></div>
           <p style="margin:14px 0 0"><button type="button" class="btn primary seaMake" ${left?'':'disabled'}>방 만들기</button></p><div class="flmsg seaMakeMsg" role="status"></div></div>
         <div class="card panel"><h2>방 번호로 들어가기</h2><p class="muted" style="margin-top:0">친구가 알려 준 방 번호 4자리를 누르세요.</p><div class="seaCodePad"></div><div class="flmsg seaJoinMsg" role="status"></div></div>
        </div>
@@ -81,9 +81,9 @@
        ${R.length?`<div class="card panel"><h2>최근 경기</h2><ul class="bb-recent">${R.map(g=>{const res=g.winner==='draw'?'무':g.winner===g.me?'승':'패';return`<li><span class="bb-res ${res==='승'?'w':res==='패'?'l':'d'}">${res}</span><span>${josa(bbWho(g.opp,me),'과','와')} ${esc((LV[g.lv]||LV.easy).nm)} 단계${NUM(g.stake)?` · 판돈 ${NUM(g.stake)}`:' · 친선'}</span><span class="rm ${Number(g.delta)>0?'up':Number(g.delta)<0?'down':''}">${Number(g.delta)>0?'+':''}${Number(g.delta)||0}</span></li>`}).join('')}</ul></div>`:''}
        ${practiceHTML()}`;
       if(!L.on)return;
-      $$('.seaLv button',host).forEach(b=>b.onclick=()=>{lvk=b.dataset.v;if(lvk==='easy'&&stake>EASY_MAX)stake=EASY_MAX;render(L)});
-      $$('.seaStake button',host).forEach(b=>b.onclick=()=>{stake=+b.dataset.v;$$('.seaStake button',host).forEach(x=>x.classList.toggle('on',x===b))});
-      $('.seaMake',host).onclick=async e=>{const m=$('.seaMakeMsg',host),bt=e.currentTarget;bt.disabled=true;m.textContent='방을 만드는 중…';
+      $$('.seaLv button',host).forEach(b=>b.onclick=()=>{lvk=b.dataset.v;render(L)});
+      bbStakeUI($('.bbStakeBox',host),{cap:cap(),avail:L.available,get:()=>stake,set:v=>{stake=v}});
+      $('.seaMake',host).onclick=async e=>{const m=$('.seaMakeMsg',host),bt=e.currentTarget;stake=Math.max(0,Math.min(stake,cap(),NUM(L.available)));bt.disabled=true;m.textContent='방을 만드는 중…';
         try{await settleSync();const r=await API.call('hg_sea_create',{p_token:AUTH.token,p_stake:stake,p_lv:lvk});if(r&&r.ok)location.hash='#sea-'+r.game;else{m.textContent=(r&&r.msg)||'방을 만들지 못했어요.';if(r&&r.game)m.innerHTML+=` <a href="#sea-${NUM(r.game)}">경기로 가기</a>`;bt.disabled=false}}
         catch(er){m.textContent=er.message;bt.disabled=false}};
       const join=async(code,reset)=>{const m=$('.seaJoinMsg',host);m.textContent='들어가는 중…';
@@ -92,7 +92,7 @@
       const pad=digitPad({len:4,zero:true,auto:true,onSubmit:(v,reset)=>join(v,reset)});$('.seaCodePad',host).appendChild(pad);bbKeys(pad);
       $$('.seaJoin',host).forEach(b=>b.onclick=()=>{b.disabled=true;join(b.dataset.code,()=>{b.disabled=false})})}
     load();clearInterval(SEA.lobT);SEA.lobT=setInterval(()=>{if(!host.isConnected){clearInterval(SEA.lobT);return}if(document.visibilityState!=='visible')return;
-      if($('.dslot.on',host))return;load()},9000)};
+      if($('.dslot.on',host)||document.activeElement&&document.activeElement.classList.contains('bbStakeIn'))return;load()},9000)};
 
   /* 경기 (서버) */
   window.viewSeaGame=function(id){head('경기');stop();pinKeyHandler=null;

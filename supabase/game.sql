@@ -142,7 +142,7 @@ grant execute on function public.hg_add_points(text, int, date), public.hg_class
 -- ── 숫자야구: 포인트(쓸 수 있는 포인트)를 걸고 친구와 대결 ──────────
 -- 이긴 사람이 판돈을 가져가요. 모은 포인트(학습 기록)와 보스 데미지는 바뀌지 않아요.
 alter table public.hg_class_settings add column if not exists bb_on  boolean not null default true;
-alter table public.hg_class_settings add column if not exists bb_max int     not null default 20;
+alter table public.hg_class_settings add column if not exists bb_max int     not null default 100;
 
 create table if not exists public.hg_bb_games (
   id          bigint generated always as identity primary key,
@@ -226,10 +226,10 @@ $$;
 create or replace function public.hg_bb_conf(p_sid text, out bb_on boolean, out bb_max int)
 language plpgsql stable security definer set search_path = public, extensions as $$
 begin
-  select coalesce(cs.bb_on, true), coalesce(cs.bb_max, 20) into bb_on, bb_max
+  select coalesce(cs.bb_on, true), coalesce(cs.bb_max, 100) into bb_on, bb_max
     from public.hg_students s left join public.hg_class_settings cs on cs.grade = s.grade and cs.klass = s.klass
    where s.sid = p_sid;
-  bb_on := coalesce(bb_on, true); bb_max := coalesce(bb_max, 20);
+  bb_on := coalesce(bb_on, true); bb_max := coalesce(bb_max, 100);
 end $$;
 
 create or replace function public.hg_bb_today(p_sid text) returns int
@@ -407,7 +407,7 @@ begin
       from public.hg_bb_games g where g.status = 'done' and (g.host_sid = v_sid or g.guest_sid = v_sid)
      order by g.id desc limit 8) x;
   return json_build_object('available', public.hg_bb_avail(v_sid), 'ledger', public.hg_bb_ledger_sum(v_sid),
-    'on', c.bb_on, 'max', c.bb_max, 'lvs', true, 'easy_max', 10, 'today', public.hg_bb_today(v_sid), 'limit', 10,
+    'on', c.bb_on, 'max', c.bb_max, 'lvs', true, 'easy_max', 30, 'today', public.hg_bb_today(v_sid), 'limit', 10,
     'grade', s.grade, 'klass', s.klass, 'num', s.num,
     'mine', v_mine, 'open', v_open, 'record', v_rec, 'recent', v_recent);
 end $$;
@@ -421,10 +421,10 @@ begin
   v_sid := public.hg_sid_of(p_token);
   select * into c from public.hg_bb_conf(v_sid);
   if not c.bb_on then return json_build_object('ok', false, 'msg', '선생님이 지금은 숫자야구를 꺼 두었어요.'); end if;
-  if p_stake is null or p_stake not in (0, 5, 10, 20, 50) then return json_build_object('ok', false, 'msg', '판돈은 0, 5, 10, 20, 50 중에서 골라 주세요.'); end if;
+  if p_stake is null or p_stake < 0 or p_stake > 100 then return json_build_object('ok', false, 'msg', '판돈은 0부터 100까지의 자연수로 정해 주세요.'); end if;
   if p_stake > c.bb_max then return json_build_object('ok', false, 'msg', format('지금은 판돈을 %s포인트까지만 걸 수 있어요.', c.bb_max)); end if;
   if p_lv is not null and p_lv not in ('easy', 'mid', 'mh', 'hard') then return json_build_object('ok', false, 'msg', '난이도를 다시 골라 주세요.'); end if;
-  if p_lv = 'easy' and p_stake > 10 then return json_build_object('ok', false, 'msg', '하 단계는 10포인트까지만 걸 수 있어요.'); end if;
+  if p_lv = 'easy' and p_stake > 30 then return json_build_object('ok', false, 'msg', '하 단계는 30포인트까지만 걸 수 있어요.'); end if;
   v_d := case when p_lv = 'easy' then 2 when p_lv is not null then 3 when p_digits = 4 then 4 else 3 end;
   if public.hg_bb_today(v_sid) >= 10 then return json_build_object('ok', false, 'msg', '오늘은 숫자야구를 10판 다 했어요. 내일 또 해요!'); end if;
   v_avail := public.hg_bb_avail(v_sid);
@@ -556,8 +556,8 @@ language plpgsql stable security definer set search_path = public, extensions as
 declare v_on boolean; v_max int; v_games json; v_students json; v_active int; v_today int;
 begin
   perform public.hg_require_teacher(p_token);
-  select coalesce(bb_on, true), coalesce(bb_max, 20) into v_on, v_max from public.hg_class_settings where grade = p_grade and klass = p_klass;
-  v_on := coalesce(v_on, true); v_max := coalesce(v_max, 20);
+  select coalesce(bb_on, true), coalesce(bb_max, 100) into v_on, v_max from public.hg_class_settings where grade = p_grade and klass = p_klass;
+  v_on := coalesce(v_on, true); v_max := coalesce(v_max, 100);
   with mem as (select sid from public.hg_students where grade = p_grade and klass = p_klass),
        gs as (select g.* from public.hg_bb_games g where g.host_sid in (select sid from mem) or g.guest_sid in (select sid from mem))
   select (select count(*) from gs where status in ('setup', 'playing')),
@@ -584,8 +584,8 @@ create or replace function public.hg_t_bb_set(p_token text, p_grade int, p_klass
 language plpgsql volatile security definer set search_path = public, extensions as $$
 begin
   perform public.hg_require_teacher(p_token);
-  if p_grade not between 1 and 3 or p_klass not between 1 and 20 or p_max not in (0, 5, 10, 20, 50) then
-    raise exception '최대 판돈은 0, 5, 10, 20, 50 중에서 골라 주세요.';
+  if p_grade not between 1 and 3 or p_klass not between 1 and 20 or p_max is null or p_max not between 0 and 100 then
+    raise exception '최대 판돈은 0부터 100까지로 정해 주세요.';
   end if;
   insert into public.hg_class_settings (grade, klass, bb_on, bb_max) values (p_grade, p_klass, coalesce(p_on, true), p_max)
   on conflict (grade, klass) do update set bb_on = excluded.bb_on, bb_max = excluded.bb_max;
