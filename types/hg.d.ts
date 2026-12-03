@@ -88,3 +88,12 @@ interface Window {
 }
 declare var HG_TRACKS: HGTracks;
 declare var HG_MANIFEST: HGManifest;
+
+/** window.HG_HOOKS: 화면 끼울 자리(js/01h-hooks.js, T76) */
+interface HGHooks {
+  /** slot: 'home' | 'me' · order: 작을수록 먼저(지금 home 10·20·30·40, me 20·30) */
+  on(slot: 'home' | 'me' | string, fn: (app: any) => void, order?: number): void;
+  run(slot: string, app: any): void;
+  list(slot: string): number[];
+}
+declare var HG_HOOKS: HGHooks;

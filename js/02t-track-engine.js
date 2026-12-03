@@ -1598,10 +1598,8 @@ if(typeof viewUnit==='function'){
   };
 }
 
-if(typeof viewMe==='function'){
-  const prevMe=viewMe;
-  viewMe=function(){
-    prevMe.apply(this,arguments);
+/* [T76] 내 기록 끼울 자리 30: 교과서 한 걸음 진도표 */
+HG_HOOKS.on('me',()=>{
     if(typeof app==='undefined'||!app)return;
     const h2=Array.from(app.querySelectorAll('.card.panel h2')).find(el=>el.textContent.trim()==='차시별 진행');
     const panel=h2&&h2.closest?h2.closest('.card.panel'):null;
@@ -1620,13 +1618,10 @@ if(typeof viewMe==='function'){
         <span class="ct-unit-prog">${b.trHtml}</span>
       </a>`;
     }).join('');
-  };
-}
+},30);
 
-if(typeof viewHome==='function'){
-  const prevHome=viewHome;
-  viewHome=function(){
-    prevHome.apply(this,arguments);
+/* [T76] 홈 끼울 자리 30: 교과서 한 걸음 머리말·복습 추천 */
+HG_HOOKS.on('home',()=>{
     if(typeof app!=='undefined'&&app){
       const RL=typeof LESSONS!=='undefined'?LESSONS.filter(l=>l.ready&&!l.hidden):[];
       const doneCnt=RL.filter(l=>window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone).length;
@@ -1660,8 +1655,7 @@ if(typeof viewHome==='function'){
         if(sb)sb.onclick=()=>{if(typeof DB==='object'&&DB){DB._drevSkip=t;if(typeof save==='function')save()}card.remove()};
       }
     }
-  };
-}
+},30);
 
 /* [T21] 오늘의 길잡이의 『교과서 한 걸음』 칸: 순서를 정해 두었어요.
    ① 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시를 이어서 ② 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시.

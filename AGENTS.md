@@ -14,6 +14,7 @@
 | `shop-3d.css` | 꾸미기 상점 3D 아바타·캡슐 뽑기 스타일 | `styles.css`, `deco.css`와 분리 유지 |
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`save`, `tidyDB`), 3D 뷰어, 용어 사전, 키패드(`answerUI`, `check`), 문제 신고(`repMount`)(팝업은 `js/09r-report.js`가 바꿔 끼움), 단계 문제 렌더러 | `localStorage` 키 이름(`STORE_KEY`)과 `DB` 기존 필드 호환성 유지 |
 | `js/02-unit-solid.js` | 입체도형 차시·홈·개념·탐구, 로그인 및 Supabase API 호출(`API.call`), 교과서 유형 | 서버 RPC 이름(`hg_*`) 임의 변경 금지. **새 차시 개발은 아래 분리 파일(`02r`, `02v` 등)에 작성하고 이 파일은 최소 훅만 연결하세요.** |
+| `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 40 처음 왔나요, me 20 나의 길 · 30 엔진 |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
 | `teacher-plus.css` | 교사 화면 편의 기능(📅 이번 주 · 쿠폰 · 표 머리줄 단원 묶음) 보조 스타일 | `styles.css`와 분리 유지 · 교사 화면 로직은 `js/03-teacher.js` |
 | `js/04-games.js` | 오늘의 길잡이 포인트(옛 오늘의 미션 자리, `checkMissions`), 꾸미기 상점(3D 아바타·모자·캡슐 뽑기), 우리 반 보스전, 숫자야구 | `DB._me` 포인트·배지·`DB._shop` 구조 유지 |
@@ -21,7 +22,7 @@
 | `js/05-calc.js` | 기초 연산 28개 주제(`CALC`, 5갈래 사다리 `CALC_PATHS`), `EXAM_FOCUS`, `KEYS`, `LINKS`, `DIAG`, 5/10문제 미니 모드, 오늘의 계산(`viewDrill`), 오늘의 길잡이 | 시험 범위 변경 시 `EXAM_FOCUS`와 `EXAM_TAG`만 우선 수정 |
 | `js/06-unit-int.js` | 정수와 유리수 단원(`unit: 'int'`) | `LESSONS`, `STEPGEN`, `CALC_FOR`, `TERMS`, `BADGES` 확장 블록 |
 | `js/06c-unit-circle.js` | 원과 부채꼴 단원(`unit: 'circle'`, 차시 `arc` · `cent` · `sector`). 입체도형 사이트에서 함께 열림(`OPEN_UNITS`) | 함수 안에 넣어 전역 이름을 만들지 않음 · 그림은 SVG(`fig.svg`) |
-| `js/06g-goal.js` | 나의 길: 학생이 고르는 목표 3갈래(`GOALS`: 🌱 `calc` · 🌿 `base` · 🌳 `up`), 기록 추천(`goalRec`), 홈 카드·길잡이·기초 연산 화면 연결. 교사 화면은 `goalOf`·`goalBadge`로 표시 | `viewHome`·`viewCalc`·`guideSteps`를 감싸서 덧붙여요. 추천 규칙을 바꿀 땐 `goalRec`만 고쳐요 |
+| `js/06g-goal.js` | 나의 길: 학생이 고르는 목표 3갈래(`GOALS`: 🌱 `calc` · 🌿 `base` · 🌳 `up`), 기록 추천(`goalRec`), 홈 카드·길잡이·기초 연산 화면 연결. 교사 화면은 `goalOf`·`goalBadge`로 표시 | 홈·내 기록은 끼울 자리(`HG_HOOKS` 20번), `viewCalc`는 감싸서 덧붙여요. 추천 규칙을 바꿀 땐 `goalRec`만 고쳐요 |
 | `js/boss-bank.js` · `boss-raid.css` | 오늘의 보스 도전(T05) 문제 은행(`window.BOSS_BANK={normal,hard}`)과 전투 화면 스타일. 게임 로직은 `js/04-games.js` 끝(`raidOpen`) | 문제는 배열 끝에 한 칸씩 덧붙이기 · 규격은 파일 맨 위 주석 |
 | `js/07-print-omr-boot.js` | 단원 필터링, 점검 학습지 인쇄, OMR 사진 채점, 라우터(`route`) 및 초기 실행 | 마지막(`08-deco.js` 직전, 부트 담당)에 로드되어야 함 |
 | `js/08-deco.js` | 화면에 Fluent Emoji 3D 아이콘과 색종이 축하 효과 덧붙이기 | 화면 로직은 건드리지 않고 DOM 후처리만 담당 |

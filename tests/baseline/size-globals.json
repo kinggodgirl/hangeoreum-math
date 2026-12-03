@@ -7,6 +7,10 @@
   "kb": 212,
   "globals": 151
  },
+ "js/01h-hooks.js": {
+  "kb": 2,
+  "globals": 0
+ },
  "js/03-teacher.js": {
   "kb": 89,
   "globals": 33
@@ -88,7 +92,7 @@
   "globals": 0
  },
  "js/09w-welcome.js": {
-  "kb": 24,
+  "kb": 23,
   "globals": 0
  },
  "js/04b-boss-mix.js": {

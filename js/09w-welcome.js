@@ -165,7 +165,7 @@
     q('.hw-wtour', c).onclick = () => { if (window.HG_TOUR) HG_TOUR.start('home') };
     q('.hw-woff', c).onclick = () => { lsSet(LS_OFF, '1'); c.remove(); if (typeof toast === 'function') toast('숨겼어요. 막히면 맨 위 <b>?</b> 버튼을 눌러요.') };
   }
-  if (typeof viewHome === 'function') { const _h = viewHome; viewHome = function () { _h.apply(this, arguments); try { mountWelcome() } catch (e) { } } }
+  HG_HOOKS.on('home', () => mountWelcome(), 40);
 
   /* ── ② 화면마다 처음 들어오면 말풍선 ── */
   const WHAT = {
