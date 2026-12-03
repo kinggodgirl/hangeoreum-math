@@ -31,8 +31,8 @@ const onRoute=h=>{
   else if(h==='shop'){file='js/08-deco.js';fn='viewShop'}
   else if(h==='dailyrev'){file='js/02t-track-engine.js';fn='viewDailyRev'}
   else if(h==='review'){file='js/02-unit-solid.js';fn='viewReview'}
-  else if(h==='calc'||/^calc-/.test(h)){file='js/05-calc.js';fn=h==='calc'?'viewCalc':'viewCalcTopic'}
-  else if(h==='drill'){file='js/05-calc.js';fn='viewDrill'}
+  else if(h==='calc'||/^calc-/.test(h)){file=h==='calc'?'js/05-calc-list.js':'js/05-calc-drill.js';fn=h==='calc'?'viewCalc':'viewCalcTopic'}
+  else if(h==='drill'){file='js/05-calc-drill.js';fn='viewDrill'}
   else if(/^(baseball|bb-)/.test(h)){file='js/04-games.js';fn='baseball'}
   else if(/^(sea|sea-)/.test(h)){file='js/04s-sea.js';fn='sea'}
   else if(/^(boss|bossview-)/.test(h)){file='js/04-games.js';fn='boss'}
@@ -176,7 +176,7 @@ if(typeof updateWho==='function'){
 if(typeof viewCalcTopic==='function'){
   const prevCT=viewCalcTopic;
   window.viewCalcTopic=function(id){
-    HG_LOC.set({file:'js/05-calc.js',fn:'viewCalcTopic',calcTopic:id});
+    HG_LOC.set({file:'js/05-calc-drill.js',fn:'viewCalcTopic',calcTopic:id});
     return prevCT.apply(this,arguments);
   };
   viewCalcTopic=window.viewCalcTopic;
