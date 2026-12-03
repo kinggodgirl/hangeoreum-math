@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
+const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=false', ...a], { cwd: root, encoding: 'utf8' }).trim();
 const base = process.argv[2] || 'origin/main';
 let changed, subjects, branch;
 try {
