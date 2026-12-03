@@ -99,6 +99,16 @@ interface HGHooks {
 }
 declare var HG_HOOKS: HGHooks;
 
+/** window.HG_CMAP: 중1 개념 지도(js/02m-map.js, T89). 칸과 필수 바탕 연결의 원본 */
+declare var HG_CMAP: {
+  UNITS: string[];
+  NODES: Record<string, { id: string; nm: string; u: number; pre: string[]; les: string; calc: string; mean: boolean }>;
+  ofLesson(lid: string): string[];
+  baseOf(lid: string): { calc: string[]; les: string[]; mean: string[] };
+  weakBase(lid: string, db: any): { kind: 'calc' | 'les'; id: string; nm: string; href: string } | null;
+  [k: string]: any;
+};
+
 /** window.HG_JUDGE: 걸음 판정(js/02j-judge.js, T88). 엔진이 끼울 자리에서 불러요 */
 declare var HG_JUDGE: {
   qualifies(results: { status: string }[]): boolean;

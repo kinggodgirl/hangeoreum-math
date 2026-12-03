@@ -1,7 +1,7 @@
 /* [T88] 걸음 판정 — 🌳 도전 문 열기 · 다음 날 확정 · 🌱 바탕 다지기 자동 열기
    '쉬웠나요?' 자기 보고 대신 수행 증거로 걸음을 오가요. 엔진(js/02t-track-engine.js)이 끼울 자리에서 불러요.
    기록: DB[차시].jd = { q 당일 기준을 채운 날, c 'try' 도전 중 | 'ok' 확정, cd 도전을 연 날, okd 확정한 날,
-                        cn·cok 확정 확인(푼 수·한 번에 맞힌 수), vn·vok 한걸음 지연 확인, r:{d,n} 그날 '2번 연속 틀림' 횟수, dn 첫걸음으로 내린 날 }
+                        cn·cok 확정 확인(푼 수·한 번에 맞힌 수), vn·vok 한걸음 지연 확인, r:{d,n} 그날 '2번 연속 틀림' 횟수, dn 첫걸음으로 내린 날, wb 그때 안내한 바탕(T89) }
    규칙의 까닭과 숫자: 프로젝트 문서 「설계 결정 - 걸음 판정 규칙」(2026-12-03). 숫자는 출발값이라 기록을 보고 고쳐요. */
 (()=>{
 'use strict';
@@ -120,8 +120,10 @@ function rescue(body,lid,cfg,item){
   }
   if(tr===2&&onRescue(p,d)){
     keep();
-    body.innerHTML=`<div class="ct-rescue"><h3>🌱 바탕 다지기가 열렸어요</h3><p>이 차시를 🌱 첫걸음부터 차근차근 다시 가요.</p>
-      <div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button></div></div>`;
+    const M=/** @type {any} */(window).HG_CMAP,wb=M?M.weakBase(lid,DB):null;   /* [T89] 개념 지도에서 아직 다지지 않은 가장 가까운 바탕 */
+    body.innerHTML=`<div class="ct-rescue"><h3>🌱 바탕 다지기가 열렸어요</h3><p>${wb?`먼저 바탕인 <b>${wb.nm}</b>부터 다지고, 이 차시는 🌱 첫걸음으로 다시 가요.`:'이 차시를 🌱 첫걸음부터 차근차근 다시 가요.'}</p>
+      <div class="next-row" style="justify-content:flex-start">${wb?`<a class="btn primary" id="jdBase" href="${wb.href}">${wb.kind==='calc'?'🧮':'📘'} ${wb.nm} 다지러 가기 →</a><button type="button" class="btn ghost" id="jdDown">🌱 이 차시 첫걸음으로</button>`:'<button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button>'}</div></div>`;
+    if(wb){rec(p).wb=wb.id;keep()}
     $('#jdDown',body).onclick=()=>go(lid,'');
     return true;
   }
