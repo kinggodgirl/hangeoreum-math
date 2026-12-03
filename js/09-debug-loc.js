@@ -13,7 +13,7 @@ const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const resolveGen=(gen,lid)=>{
   const m=/^ty_([a-z]+)_(\d+)$/.exec(gen||'');
   if(m&&typeof PTYPES==='object'&&PTYPES[m[1]]){const T=PTYPES[m[1]].find(x=>x.no===+m[2]);if(T&&T.src&&T.src[0])return`${gen} → GEN.${T.src[0]}`}
-  if(gen&&/^compound_/.test(gen)&&lid)return`${SPEC_FILE[lid]||'js/02t-tracks-*.js'} → genCompound.${gen.slice(9)}`;
+  if(gen&&/^compound_/.test(gen)&&lid)return`${SPEC_FILE[lid]||'lessons/*/content.js'} → genCompound.${gen.slice(9)}`;
   return gen?`GEN.${gen}`:'';
 };
 

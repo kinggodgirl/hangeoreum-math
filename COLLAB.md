@@ -7,7 +7,7 @@
 - 작업 하나 = 쪽지 하나: `tasks/Txx.md`. 양식은 `tasks/_양식.md`를 복사해요.
 - 쪽지에는 **할 일 · 담당 · 상태 · 허용 파일 · 인계**를 적어요. 예전 '보드에 한 줄 적기'와 '인계 로그 한 줄'이 이 쪽지 하나로 바뀌었어요(각자 자기 파일이라 서로 부딪히지 않아요).
 - **지금 누가 무엇을 하는지**: `node tests/board.mjs` (진행 중 작업과 허용 파일, 다음 작업 번호)
-- **내가 고칠 파일을 누가 쓰는 중인지**: `node tests/board.mjs js/02t-tracks-solid.js`
+- **내가 고칠 파일을 누가 쓰는 중인지**: `node tests/board.mjs lessons/poly/content.js`
 - 작업이 끝나면 쪽지의 `상태:`를 `완료`로 바꾸고 `## 인계`에 한 단락 남겨요. 쪽지는 지우지 않아요.
 - 자동 검사(GitHub Actions)가 **커밋 제목의 `[Txx]` → `tasks/Txx.md`의 허용 파일 밖을 고쳤는지** 확인해요(`node tests/scope.mjs`).
 - T00~T74의 옛 보드·인계 로그: `docs/log/T00-T74.md`(보관본, 고치지 않음. 필요한 줄만 `grep`으로).

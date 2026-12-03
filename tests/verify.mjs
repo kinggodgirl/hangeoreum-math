@@ -839,7 +839,7 @@ const warnings = [];
       const errs = (await mod.default(ctx)) || [];
       errs.forEach(e => errors.push(`[${f.replace(/^\.\.?\//, '')}] ${e}`));
     } catch (e) {
-      errors.push(`[${f}] 검사 자체가 멈췄어요: ${e && e.stack || e}`);
+      errors.push(`[${f.replace(/^\.\.?\//, '')}] 검사 자체가 멈췄어요: ${e && e.stack || e}`);
     }
   }
 }

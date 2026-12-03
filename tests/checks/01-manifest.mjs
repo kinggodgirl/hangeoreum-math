@@ -31,6 +31,7 @@ export default function ({ root, MANIFEST, T, read }) {
     if (!scripts.includes(v.track)) E.push(`${id}의 걸음 파일이 scripts에 없어요: ${v.track}`);
     if (!scripts.includes(v.gen)) E.push(`${id}의 생성기 파일이 scripts에 없어요: ${v.gen}`);
     if (v.parts && !(scripts.indexOf(v.parts) >= 0 && scripts.indexOf(v.parts) < scripts.indexOf(v.track))) E.push(`${id}: parts(${v.parts})는 scripts에서 track보다 앞에 있어야 해요`);
+    if (v.shared && !(scripts.indexOf(v.shared) >= 0 && scripts.indexOf(v.shared) <= scripts.indexOf(v.parts || v.track))) E.push(`${id}: shared(${v.shared})는 scripts에서 parts·track보다 앞에 있어야 해요`);
     if (has(v.track) && !read(v.track).includes(`register('${id}'`)) E.push(`${v.track}에 register('${id}')가 없어요`);
   }
   Object.keys(specs).forEach(id => { if (!lessons[id]) E.push(`등록된 차시 ${id}가 js/00-manifest.js lessons에 없어요`); });

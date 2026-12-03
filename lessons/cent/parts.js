@@ -270,7 +270,7 @@ function plFrame(slot,svgHTML){
 const plSetGoal=(F,h)=>{F.goal.hidden=!h;F.goal.innerHTML=h||''};
 const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
 const angOf=(C,p)=>{let a=Math.atan2(C[1]-p.y,p.x-C[0])*180/Math.PI;return(a+360)%360};
-window.HG_OPL={PL_MSG,plPointer,plFrame,plSetGoal,plTouch,angOf};/* [T63] 원과 부채꼴 다른 차시(02t-tracks-circle.js)도 같이 써요 */
+window.HG_OPL={PL_MSG,plPointer,plFrame,plSetGoal,plTouch,angOf};/* [T63] 원과 부채꼴 다른 차시(lessons/sector 등)도 같이 써요 */
 const PLC=[170,128],PLR=92;
 const plCircle=()=>`<rect width="340" height="250" fill="#fff" fill-opacity="0"/><circle cx="${PLC[0]}" cy="${PLC[1]}" r="${PLR}" fill="none" stroke="#b5bece" stroke-width="1.8"/>`;
 

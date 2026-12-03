@@ -26,9 +26,43 @@ window.HG_MANIFEST = {
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
     'lessons/cent/parts.js',    // 차시 cent: 그림·조작·생성기 (T77 시범 폴더)
     'lessons/cent/content.js',  // 차시 cent: 글(장면 말·문제 글) + 등록
-    'js/02t-tracks-circle.js',  // 차시 내용: arc · sector
-    'js/02t-tracks-solid.js',   // 차시 내용: 입체도형 10차시
-    'js/02t-tracks-graph.js',   // 차시 내용: 좌표평면과 그래프 6차시
+    'lessons/_circle/parts.js',  // 차시 arc · sector: 같이 쓰는 그림·조작 (T78)
+    'lessons/arc/parts.js',
+    'lessons/arc/content.js',
+    'lessons/sector/parts.js',
+    'lessons/sector/content.js',
+    'lessons/_solid/parts.js',   // 입체도형 10차시: 같이 쓰는 그림·조작 (T78)
+    'lessons/poly/parts.js',
+    'lessons/poly/content.js',
+    'lessons/regular/parts.js',
+    'lessons/regular/content.js',
+    'lessons/rotation/parts.js',
+    'lessons/rotation/content.js',
+    'lessons/rotprop/parts.js',
+    'lessons/rotprop/content.js',
+    'lessons/area/parts.js',
+    'lessons/area/content.js',
+    'lessons/area2/parts.js',
+    'lessons/area2/content.js',
+    'lessons/volume/parts.js',
+    'lessons/volume/content.js',
+    'lessons/conearea/parts.js',
+    'lessons/conearea/content.js',
+    'lessons/conearea2/parts.js',
+    'lessons/conearea2/content.js',
+    'lessons/cone/parts.js',
+    'lessons/cone/content.js',
+    'lessons/_graph/parts.js',   // 좌표평면과 그래프 6차시: 같이 쓰는 그림·조작 (T78)
+    'lessons/coord/parts.js',
+    'lessons/coord/content.js',
+    'lessons/graph/parts.js',
+    'lessons/graph/content.js',
+    'lessons/prop/parts.js',
+    'lessons/prop/content.js',
+    'lessons/propg/content.js',
+    'lessons/inv/parts.js',
+    'lessons/inv/content.js',
+    'lessons/invg/content.js',
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09h-howtour.js',        // 둘러보기
@@ -42,25 +76,25 @@ window.HG_MANIFEST = {
   domOnly: ['js/08-deco.js'],
   /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅳ → Ⅵ → Ⅶ) */
   lessons: {
-    coord:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    graph:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    prop:      { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    propg:     { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    inv:       { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    invg:      { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
-    arc:       { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
+    coord:     { track: 'lessons/coord/content.js', parts: 'lessons/coord/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    graph:     { track: 'lessons/graph/content.js', parts: 'lessons/graph/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    prop:      { track: 'lessons/prop/content.js', parts: 'lessons/prop/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    propg:     { track: 'lessons/propg/content.js', parts: 'lessons/_graph/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    inv:       { track: 'lessons/inv/content.js', parts: 'lessons/inv/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    invg:      { track: 'lessons/invg/content.js', parts: 'lessons/_graph/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
+    arc:       { track: 'lessons/arc/content.js', parts: 'lessons/arc/parts.js', shared: 'lessons/_circle/parts.js', gen: 'js/06c-unit-circle.js' },
     cent:      { track: 'lessons/cent/content.js', parts: 'lessons/cent/parts.js', gen: 'js/06c-unit-circle.js' },
-    sector:    { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
-    poly:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },
-    regular:   { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },
-    rotation:  { track: 'js/02t-tracks-solid.js',  gen: 'js/02r-solid-rot.js' },
-    rotprop:   { track: 'js/02t-tracks-solid.js',  gen: 'js/02r-solid-rot.js' },
-    area:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
-    area2:     { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
-    volume:    { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
-    conearea:  { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
-    conearea2: { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
-    cone:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02v-solid-vol.js' },
+    sector:    { track: 'lessons/sector/content.js', parts: 'lessons/sector/parts.js', shared: 'lessons/_circle/parts.js', gen: 'js/06c-unit-circle.js' },
+    poly:      { track: 'lessons/poly/content.js', parts: 'lessons/poly/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-unit-solid.js' },
+    regular:   { track: 'lessons/regular/content.js', parts: 'lessons/regular/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-unit-solid.js' },
+    rotation:  { track: 'lessons/rotation/content.js', parts: 'lessons/rotation/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02r-solid-rot.js' },
+    rotprop:   { track: 'lessons/rotprop/content.js', parts: 'lessons/rotprop/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02r-solid-rot.js' },
+    area:      { track: 'lessons/area/content.js', parts: 'lessons/area/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
+    area2:     { track: 'lessons/area2/content.js', parts: 'lessons/area2/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
+    volume:    { track: 'lessons/volume/content.js', parts: 'lessons/volume/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
+    conearea:  { track: 'lessons/conearea/content.js', parts: 'lessons/conearea/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
+    conearea2: { track: 'lessons/conearea2/content.js', parts: 'lessons/conearea2/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
+    cone:      { track: 'lessons/cone/content.js', parts: 'lessons/cone/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },
   },
   /* 걸음 내용 없이 생성기만 있는 차시(정수와 유리수) */
   gens: {

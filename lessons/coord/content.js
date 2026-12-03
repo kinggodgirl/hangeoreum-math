@@ -1,0 +1,104 @@
+/* [T78] 차시 coord — 글(내용): 부엉 쌤 장면 말, 문항, 따라 풀기, 대표 예제, 핵심 정리 + 등록(HG_TRACKS.register).
+ * 그림·조작·생성기는 lessons/_graph/parts.js · 같은 폴더 parts.js (먼저 불러요). 숫자를 바꾸면 옆 그림(fig) 숫자도 같이 바꿔요.
+ */
+(()=>{
+'use strict';
+const {owlPlane}=window.HG_LES._graph;
+const {nlStatic,playNumLine,playPair,playQuad}=window.HG_LES.coord;
+
+/* ── 1차시 coord ── */
+HG_TRACKS.register('coord',{
+  kind:'proc',
+  /* [T49] 선생님 요청(2026-12-02): 읽고 넘기는 장면 대신 직접 끌고 찍어 보며 확인해요(play). */
+  owlScenes:[
+    {lv:1,cap:'장면 ① 수직선 위의 점',svg:nlStatic,play:playNumLine,beats:[
+      {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
+      {say:'0에서 <b>오른쪽으로 가면 +</b>, <span class="warn">왼쪽으로 가면 −</span>예요. 점 A가 걸어가는 걸 봐요.'},
+      {say:'이번엔 직접 점 A를 끌어 보세요. 점이 있는 곳의 수가 어떻게 바뀌나요?',task:'free'},
+      {say:'점 A가 3에 살고 있어요. 이렇게 <b>점이 사는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
+      {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요. 좌표가 어떻게 바뀌나요?',task:'nl'},
+      {say:'점 A가 −3에 살면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
+    {lv:1,cap:'장면 ② 순서쌍 (x, y) — 가로 먼저, 세로 나중',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
+      {say:'좌표평면은 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 원점 O에서 만나요.'},
+      {say:'점 P에서 x축으로 내려간 수 2가 <b>x좌표</b>, y축으로 간 수 3이 <b>y좌표</b>예요. 이 두 수를 순서대로 짝지은 <span class="kw">(2, 3)</span>을 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(2, 3)</b>처럼 써요.'},
+      {say:'이제 직접 해 봐요. 🎯 점은 어디일까요? 그림에 찍어 보세요.',task:'pair'},
+      {say:'부엉 쌤 길: 원점 O에서 <span class="kw">가로로 먼저</span> x만큼, 그다음 <b>세로로</b> y만큼 가요.'},
+      {say:'순서를 바꾼 <b style="color:#2a4d9e">파란 점</b>은 전혀 다른 곳이에요. 순서쌍은 <span class="warn">순서가 중요해요</span>!',exp:'warn'}]},
+    {lv:1,cap:'장면 ③ 네 개의 방 = 사분면',svg:()=>owlPlane({qHL:2,pts:[{x:-2,y:2,lab:'제2 (−,+)'}]}),play:playQuad,beats:[
+      {say:'두 축이 평면을 네 칸으로 나눠요. 오른쪽 위부터 시곗바늘 반대 방향으로 <span class="kw">제1·제2·제3·제4사분면</span>이에요.'},
+      {say:'점을 끌고 다니며 네 칸을 모두 가 보세요. 칸이 바뀌면 부호가 어떻게 바뀌나요?',task:'visit'},
+      {say:'이번엔 점을 <b>축 위</b>에 올려 보세요. 칸 색이 어떻게 되나요?',task:'axis'},
+      {say:'<span class="warn">축 위의 점</span>(좌표에 0이 있는 점)은 어느 사분면에도 속하지 않아요!',exp:'warn'}],
+      ask:{key:'axisQ',q:'점 (0, −4)는 어느 사분면에 속할까요?',choices:['제1사분면','제3사분면','제4사분면','어느 사분면에도 속하지 않아요'],ans:'어느 사분면에도 속하지 않아요',
+        hint:'x좌표가 0이면 y축 위에 놓여 있어요!',
+        hints:{'제1사분면':'y좌표 −4는 아래쪽이에요. 그리고 x좌표 0도 다시 봐요. 0은 양수도 음수도 아니에요.','제3사분면':'−4만 보고 고른 것 같아요. x좌표 0도 봐야 해요. 0은 양수도 음수도 아니에요.','제4사분면':'(+, −)는 x좌표가 양수일 때예요. x좌표가 0이면 점은 어디에 있나요?'},
+        errs:{'제1사분면':'q1','제3사분면':'neg','제4사분면':'q4'},
+        ok:'맞아요! 0이 들어간 축 위의 점은 어느 사분면에도 속하지 않아요.'}}
+  ],
+  owlSummary:['수직선 위 점: 오른쪽 +, 왼쪽 −','좌표평면 순서쌍 (x, y): 가로(x) 먼저, 세로(y) 나중','사분면: 1(+,+), 2(−,+), 3(−,−), 4(+,−) · 축 위의 점(0 포함)은 사분면 아님!'],
+  schemaQs:[
+    {id:'cdq1',q:'점 <b>(2, 3)</b>과 점 <b>(3, 2)</b>는 좌표평면에서 같은 위치일까요?',fig:()=>owlPlane({pts:[{x:2,y:3,lab:'(2,3)'},{x:3,y:2,lab:'(3,2)'}]}),choices:['다른 위치예요','같은 위치예요'],ans:'다른 위치예요',hint:'순서쌍은 순서(앞=x, 뒤=y)가 중요해요.',why:'아니에요! 앞이 가로(x), 뒤가 세로(y)이므로 순서가 바뀌면 다른 점이에요.'},
+    {id:'cdq2',q:'점 <b>(4, 0)</b>은 제1사분면에 속할까요?',fig:()=>owlPlane({pts:[{x:4,y:0,lab:'(4,0)'}]}),choices:['아니요, x축 위라 어느 사분면도 아니에요','제1사분면에 속해요'],ans:'아니요, x축 위라 어느 사분면도 아니에요',hint:'좌표축은 네 사분면을 가르는 경계선이에요.',why:'아니에요! 좌표 중 하나라도 0이면 축 위의 점이에요.'},
+    {id:'cdq3',q:'점 <b>(−2, 3)</b>은 몇 사분면 위의 점인가요?',fig:()=>owlPlane({qHL:2,pts:[{x:-2,y:3,lab:'(−2,3)'}]}),choices:['제2사분면','제1사분면','제4사분면'],ans:'제2사분면',hint:'x는 음수(왼쪽), y는 양수(위)예요.',why:'맞아요! 왼쪽 위 칸은 제2사분면(−, +)이에요.'}
+  ],
+  firstGuide:[
+    {id:'cdfg1',tyNo:2,title:'유형 2 · 좌표평면 점 읽기',problem:'원점 O에서 <b>왼쪽으로 3칸, 위로 2칸</b> 이동한 점 P의 x좌표를 구하시오.',fig:()=>owlPlane({pts:[{x:-3,y:2,lab:'P'}]}),
+      wantChips:['점 P의 x좌표','점 P의 y좌표','사분면'],wantAns:'점 P의 x좌표',wantHl:[],
+      givenChips:[{k:'a',t:'왼쪽 3칸 → x = −3',ok:true},{k:'b',t:'위로 2칸 → y = +2',ok:true},{k:'t',t:'오른쪽 3칸',ok:false}],
+      teacherEq:'왼쪽(−) 3칸, 위(+) 2칸 → P(−3, 2)',pairQ:'왼쪽으로 3칸은 양수와 음수 중 무엇인가요?',pairChoices:['음수 (−3)','양수 (+3)'],pairAns:'음수 (−3)',
+      calcPrompt:'점 P(−3, 2)의 x좌표는?',calcAns:-3,calcTopic:'signed',calcExplain:'왼쪽이므로 x좌표는 <b>−3</b>이에요.'},
+    {id:'cdfg2',tyNo:3,title:'유형 3 · 사분면과 부호',problem:'x좌표가 <b>음수(−)</b>이고 y좌표가 <b>음수(−)</b>인 점은 제 몇 사분면인가요?',fig:()=>owlPlane({qHL:3,pts:[{x:-2,y:-2,lab:'(−,−)'}]}),
+      wantChips:['몇 사분면 (숫자)','원점 거리','기울기'],wantAns:'몇 사분면 (숫자)',wantHl:[],
+      givenChips:[{k:'a',t:'x < 0 (왼쪽)',ok:true},{k:'b',t:'y < 0 (아래)',ok:true},{k:'t',t:'제1사분면 (+,+)',ok:false}],
+      teacherEq:'(−, −) = 왼쪽 아래 = 제3사분면',pairQ:'1사분면(+,+)에서 반시계 방향으로 2→3사분면은 어디인가요?',pairChoices:['왼쪽 아래 (−, −)','오른쪽 아래 (+, −)'],pairAns:'왼쪽 아래 (−, −)',
+      calcPrompt:'제 몇 사분면인가요? (숫자만)',calcAns:3,calcTopic:'signed',calcExplain:'왼쪽 아래는 <b>제3사분면</b>이에요.'},
+    {id:'cdfg3',tyNo:4,title:'유형 4 · x축 위의 점 조건',problem:'점 (5, a − 4)가 <b>x축 위</b>의 점일 때 a의 값을 구하시오.',fig:()=>owlPlane({pts:[{x:3,y:0,lab:'x축 위 (y=0)'}]}),
+      wantChips:['a의 값','b의 값','x좌표'],wantAns:'a의 값',wantHl:[],
+      givenChips:[{k:'a',t:'x축 위 → y좌표 = 0',ok:true},{k:'b',t:'y좌표 = a − 4',ok:true},{k:'t',t:'x좌표 = 0',ok:false}],
+      teacherEq:'a − 4 = 0 → a = 4',pairQ:'점 (5, a−4)가 x축 위에 있으려면 어느 좌표가 0이어야 하나요?',pairChoices:['y좌표 (a−4)','x좌표 (5)'],pairAns:'y좌표 (a−4)',
+      calcPrompt:'a − 4 = 0 → a = ?',calcAns:4,calcTopic:'eq',calcExplain:'a − 4 = 0 → <b>a = 4</b>예요.'}
+  ],
+  stratRows:[
+    ['수직선 좌표','0 기준 거리','오른쪽 +, 왼쪽 − (분수는 간격 확인)'],
+    ['순서쌍 (x, y)','가로 먼저 세로 나중','앞이 x축, 뒤가 y축'],
+    ['사분면 판별','부호 확인 + 0 주의','1(+,+) 2(−,+) 3(−,−) 4(+,−) · 0 있으면 축 위!']
+  ],
+  worked:{
+    1:{no:1,nm:'수직선 위 점의 좌표',prob:'수직선 위 점의 좌표 읽기',fig:()=>owlPlane({pts:[{x:-2,y:0,lab:'A(-2)'}]}),steps:[{t:'① 기준 0 찾기',hl:[],body:'원점 O(0)에서 출발해요.'},{t:'② 방향 확인',hl:[],body:'오른쪽은 +, 왼쪽은 −'},{t:'③ A(좌표) 쓰기',hl:[],body:'원래 점 이름 괄호 안에 써요.'}],pitfall:'⚠️ 음수는 0에서 왼쪽으로 갈수록 절댓값이 커져요(−1, −2, −3…)!'},
+    2:{no:2,nm:'좌표평면 점 (x, y) 읽기',prob:'점 P의 순서쌍과 x, y좌표 구하기',fig:()=>owlPlane({pts:[{x:2,y:3,lab:'P(2,3)'}]}),steps:[{t:'① x좌표 (가로)',hl:[],body:'P에서 x축으로 똑바로 내려다본 숫자'},{t:'② y좌표 (세로)',hl:[],body:'P에서 y축으로 똑바로 옆을 본 숫자'},{t:'③ (x, y) 순서 확인',hl:[],body:'가로 먼저, 세로 나중!'}],pitfall:'⚠️ y좌표를 앞에 쓰면 전혀 다른 위치가 돼요!'},
+    3:{no:3,nm:'사분면과 축 위의 점',prob:'점이 어느 사분면에 있는지 구하기',fig:()=>owlPlane({qHL:4,pts:[{x:3,y:-2,lab:'제4 (+,−)'}]}),steps:[{t:'① 0이 있는지 먼저 보기',hl:[],body:'x=0 또는 y=0이면 축 위(사분면 아님!)'},{t:'② 부호 짝 확인',hl:[],body:'1(+,+), 2(−,+), 3(−,−), 4(+,−)'},{t:'③ 사분면 답하기',hl:[],body:'기호를 떠올려 결정'}],pitfall:'⚠️ (0, 3), (−5, 0) 같은 축 위 점을 사분면으로 고르지 마세요!'},
+    4:{no:4,nm:'축 위의 점 조건',prob:'x축·y축 위의 점으로 미지수 구하기',fig:()=>owlPlane({pts:[{x:3,y:0,lab:'y=0'}]}),steps:[{t:'① 어떤 축 위인가?',hl:[],body:'x축 위 → y=0 / y축 위 → x=0'},{t:'② 방정식 세우기',hl:[],body:'그 좌표 식 = 0'},{t:'③ 값 구하기',hl:[],body:'일차방정식으로 미지수 구하기'}],pitfall:'⚠️ "x축 위면 y=0, y축 위면 x=0" — 문자 반대로 기억하지 않기!'}
+  },
+  compoundList:[
+    {id:'C1',nm:'복합 ① · 점 P(a, b) 사분면 → 바뀐 점의 사분면 찾기',sub:'부호 +, −를 결정해 (b, a), (a−b, ab)의 사분면 찾기'},
+    {id:'C2',nm:'복합 ② · 세 점으로 만든 삼각형 넓이 구하기',sub:'축 위 또는 평행한 두 점 거리를 밑변으로 삼각형 넓이 구하기'}
+  ],
+  genCompound:{
+    C1:seed=>{
+      const r=(seed*1664525+1013904223)>>>0,qd=[1,2,3,4][r%4];
+      const sa=(qd===1||qd===4)?1:-1,sb=qd<=2?1:-1;
+      const qName=sa>0?(sb>0?'제1사분면':'제4사분면'):(sb>0?'제2사분면':'제3사분면');
+      const newQ=(sb>0&&(-sa)>0)?'제1사분면':(sb<0&&(-sa)>0)?'제2사분면':(sb<0&&(-sa)<0)?'제3사분면':'제4사분면';
+      return{id:'C1',combo:[3,2],comboWhy:'① 주어진 사분면에서 a, b의 부호를 찾고(유형 3) → ② 새 순서쌍의 부호 확인(유형 2)',ptype:'coord:c1',
+        title:`점 P(a, b)가 <b>${qName}</b> 위의 점일 때, 점 <b>Q(b, −a)</b>는 몇 사분면 위의 점인지 구하시오.`,
+        fig:{svg:()=>owlPlane({qHL:qd,pts:[{x:sa*2,y:sb*2,lab:'P(a,b)'}]})},finalQ:'점 Q(b, −a)가 속하는 사분면은?',
+        steps:[
+          {tag:'1단계 · a, b 부호 확인',q:`${qName} 위의 점 P(a, b)에서 b의 부호는?`,type:'choice',choices:['양수 (+)','음수 (−)'],ans:sb>0?'양수 (+)':'음수 (−)',hint:'y좌표의 부호(위쪽 +, 아래쪽 −)를 봐요.'},
+          {tag:'2단계 · −a의 부호 확인',q:`−a의 부호는? (a가 ${sa>0?'양수':'음수'}이므로 부호가 반대!)`,type:'choice',choices:['양수 (+)','음수 (−)'],ans:(-sa)>0?'양수 (+)':'음수 (−)',hint:'음수 기호 −가 붙으면 부호가 반대로 바뀌어요.'},
+          {tag:'3단계 · Q(b, −a)의 사분면',q:`따라서 점 Q(b, −a)는 몇 사분면인가요?`,type:'choice',choices:['제1사분면','제2사분면','제3사분면','제4사분면'],ans:newQ,hint:`부호 (${sb>0?'+':'−'}, ${-sa>0?'+':'−'})`,ok:`Q(b, −a)는 ${newQ}에 있어요!`}
+        ]};
+    },
+    C2:seed=>{
+      const r=(seed*22695477+1)>>>0,a=[2,4,6][r%3],b=2+(r>>>3)%5,area=a*b/2;
+      return{id:'C2',combo:[2,4],comboWhy:'① 좌표평면 위 축 위의 점 위치를 찾고(유형 2) → ② 축 위 거리로 삼각형 넓이(유형 4)',ptype:'coord:c2',
+        title:`세 점 O(0, 0), A(${a}, 0), B(0, ${b})를 꼭짓점으로 하는 삼각형 OAB의 <b>넓이</b>를 구하시오.`,
+        fig:{svg:()=>owlPlane({pts:[{x:0,y:0,lab:'O'},{x:a>4?4:a,y:0,lab:`A(${a},0)`},{x:0,y:b>4?4:b,lab:`B(0,${b})`}]})},finalQ:'삼각형 OAB의 넓이는?',
+        steps:[
+          {tag:'1단계 · 밑변과 높이',q:`밑변 OA의 길이 = ${a}, 높이 OB의 길이 = ?`,type:'num',ans:b,hint:'y축 위의 점 B(0, '+b+')까지 원점에서의 거리예요.'},
+          {tag:'2단계 · 삼각형 넓이 (÷ 2)',q:`넓이 = (${a} × ${b}) ÷ 2 = ?`,type:'num',ans:area,hint:`${a*b} ÷ 2`,ok:`삼각형 넓이 = ${area}`}
+        ]};
+    }
+  },
+  t3PracticeCids:['C1','C2']
+});
+})();
