@@ -327,7 +327,8 @@ begin
   else
     v_opp := case when v_me = 'host' then g.guest_ships else g.host_ships end;
     for sh in select value from jsonb_array_elements(v_opp) loop
-      if sh @> jsonb_build_array(jsonb_build_array(p_x, p_y)) then v_ship := sh; end if;
+      -- [T86] @> 는 순서·중복을 따지지 않아서 (2, 1)이 (1, 2) 배에, (2, 2)가 (2, 0) 배에 맞았어요. x, y를 하나씩 비교해요.
+      if exists (select 1 from jsonb_array_elements(sh) c where (c ->> 0)::int = p_x and (c ->> 1)::int = p_y) then v_ship := sh; end if;
     end loop;
     if v_ship is not null then
       v_res := 'hit';
