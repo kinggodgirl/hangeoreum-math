@@ -14,4 +14,5 @@
 - 두 파일 모두 `(() => { … })()`로 감싸요(공용 이름을 만들지 않아요).
 - 글(`content.js`)에는 설계 용어(비사례·역산·오개념·쌍둥이·Step·스키마)를 쓰지 않아요(자동 검사 `tests/checks/06-student-words.mjs`).
 - 숫자를 바꾸면 바로 옆 그림(`fig: … ctTwoSec({a:40, …})`)의 숫자도 같이 바꿔요.
+- **부엉 쌤 장면 박자에 쓸 수 있는 칸**(`content.js`): `say` 말 · `hl` 강조할 곳 · `fig` 이 박자부터 바꿀 그림 · `exp` 표정 · `task:'키'` 직접 해 보기(해낼 때까지 안 넘어감) · `tag:{t, on, at}` 그림 옆 **이름표** · `big:true` **말로 이목 집중**. 3D 장면의 직접 해 보기는 장면에 `play:HG_PICK({…})`. 쓰는 규칙은 `AGENTS.md` 6절 '🦉 부엉극장 규칙', 자세한 방법은 `docs/AGENT-ONBOARDING.md` 4-3절.
 - 새 차시를 만들 때: `lessons/<새 id>/content.js`(+ 필요하면 `parts.js`), 목록 `js/00-manifest.js`에 줄 추가. 차시 하나에만 쓰는 그림은 그 차시 `parts.js`에, 두 차시 이상이 쓰면 `_단원/parts.js`로 옮겨요.
