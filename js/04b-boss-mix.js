@@ -10,7 +10,7 @@
    - [T37] 보스전에서 숙달 ✓ 유형을 놓치면 '다시 확인'을 붙여요(HG_TRACKS.markRecheck → 다음 날 [복습 추천]).
    - 전투 중에는 '복습'이라는 말을 쓰지 않고, 끝난 뒤 결과 화면에서만 "오늘 n개 차시를 복습했어요"라고 알려 줘요.
    - 📍 위치 보고(HG_LOC)와 ⚑ 이 문제 이상해요(HG_REPORT)를 보스전 화면에도 붙여요.
-   js/04-games.js의 오늘의 보스 도전(raidOpen)이 부르는 이름: window.BOSS_MIX.{pick, bankSrc, show, miss, summary, reset} */
+   js/04-games-raid.js의 오늘의 보스 도전(raidOpen)이 부르는 이름: window.BOSS_MIX.{pick, bankSrc, show, miss, summary, reset} */
 (()=>{
 'use strict';
 
@@ -74,7 +74,7 @@ function genFor(lid,eff){const TL=(typeof PTYPES==='object'&&PTYPES[lid])||[],sp
     const q=fromProb(P,lid,info);if(q)return q}
   return null}
 
-/* 보스전 문제 하나 고르기. null이면 04-games.js가 보스 문제 은행에서 골라요 */
+/* 보스전 문제 하나 고르기. null이면 04-games-raid.js가 보스 문제 은행에서 골라요 */
 function pick(tier,G){
   try{
     if(typeof raidSolved!=='function'||typeof GEN!=='object')return null;
@@ -105,7 +105,7 @@ function show(stage,q,G){if(!stage||!q)return;const box=$('.rb-q',stage),m=q.mix
   if(m.up){const meta=$('.rb-meta',stage);if(meta&&meta.firstElementChild)meta.firstElementChild.insertAdjacentHTML('afterend','<span class="bx-up">⭐ 한 단계 위 도전!</span>')}
   const L=lesOf(m.lid||q.les),n=G?G.shots:0;
   try{if(typeof HG_LOC==='object'&&HG_LOC){
-    HG_LOC.set({file:m.kind==='bank'?'js/boss-bank.js':'js/04-games.js',fn:m.kind==='bank'?`BOSS_BANK.${m.tier}[${m.idx}]`:'raidOpen',lesson:L?L.id:null,track:null,tab:null,subtab:null,
+    HG_LOC.set({file:m.kind==='bank'?'js/boss-bank.js':'js/04-games-raid.js',fn:m.kind==='bank'?`BOSS_BANK.${m.tier}[${m.idx}]`:'raidOpen',lesson:L?L.id:null,track:null,tab:null,subtab:null,
       section:`오늘의 보스 도전${G&&G.bm?` (${G.bm.nm})`:''} › ${L?`${L.no}차시 ${L.title} · `:''}폭탄 ${n}번째${m.kind==='bank'?` (보스 문제 은행 ${m.tier} ${m.idx}번)`:m.cid?` (차시 복합 ${m.cid})`:m.tyNo?` (차시 유형 ${m.tyNo})`:''}${m.eff?` · 걸음 ${m.eff}`:''}`});
     HG_LOC.setProb({lesson:L?L.id:null,gen:m.kind==='gen'?m.gen:null,seed:m.seed,ptype:m.kind==='gen'?m.prob.ptype:'boss-bank',mode:'final',step:0,totalSteps:1,title:m.kind==='gen'?m.prob.title+' '+(q.ask||''):q.q})}}catch(e){}
   const card=$('.rb-card',stage);

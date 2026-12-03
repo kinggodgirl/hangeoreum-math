@@ -45,8 +45,28 @@
   "wrapped": false
  },
  "js/04-games.js": {
-  "kb": 100,
-  "globals": 140,
+  "kb": 8,
+  "globals": 17,
+  "wrapped": false
+ },
+ "js/04-games-shop.js": {
+  "kb": 22,
+  "globals": 30,
+  "wrapped": false
+ },
+ "js/04-games-classboss.js": {
+  "kb": 15,
+  "globals": 29,
+  "wrapped": false
+ },
+ "js/04-games-baseball.js": {
+  "kb": 27,
+  "globals": 38,
+  "wrapped": false
+ },
+ "js/04-games-raid.js": {
+  "kb": 29,
+  "globals": 26,
   "wrapped": false
  },
  "js/04s-sea.js": {
