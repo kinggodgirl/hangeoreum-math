@@ -12,8 +12,9 @@ export default function ({ root, MANIFEST, T, read }) {
   domOnly.forEach(f => { if (!scripts.includes(f)) E.push(`domOnly 파일이 scripts에 없어요: ${f}`); });
 
   // js/ 아래 모든 .js는 목록에 있어야 해요(빠뜨리면 화면에서 안 불려요)
-  for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'))) {
-    const rel = `js/${f}`;
+  const lessonJs = fs.existsSync(path.join(root, 'lessons')) ? fs.readdirSync(path.join(root, 'lessons')).flatMap(d =>
+    fs.statSync(path.join(root, 'lessons', d)).isDirectory() ? fs.readdirSync(path.join(root, 'lessons', d)).filter(f => f.endsWith('.js')).map(f => `lessons/${d}/${f}`) : []) : [];
+  for (const rel of [...fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).map(f => `js/${f}`), ...lessonJs]) {
     if (rel !== 'js/00-manifest.js' && !scripts.includes(rel)) E.push(`js/00-manifest.js scripts에 없는 파일: ${rel}`);
   }
 
@@ -29,6 +30,7 @@ export default function ({ root, MANIFEST, T, read }) {
     if (!specs[id]) E.push(`목록의 차시 ${id}가 HG_TRACKS에 등록되지 않았어요`);
     if (!scripts.includes(v.track)) E.push(`${id}의 걸음 파일이 scripts에 없어요: ${v.track}`);
     if (!scripts.includes(v.gen)) E.push(`${id}의 생성기 파일이 scripts에 없어요: ${v.gen}`);
+    if (v.parts && !(scripts.indexOf(v.parts) >= 0 && scripts.indexOf(v.parts) < scripts.indexOf(v.track))) E.push(`${id}: parts(${v.parts})는 scripts에서 track보다 앞에 있어야 해요`);
     if (has(v.track) && !read(v.track).includes(`register('${id}'`)) E.push(`${v.track}에 register('${id}')가 없어요`);
   }
   Object.keys(specs).forEach(id => { if (!lessons[id]) E.push(`등록된 차시 ${id}가 js/00-manifest.js lessons에 없어요`); });

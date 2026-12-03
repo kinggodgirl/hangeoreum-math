@@ -24,7 +24,8 @@ window.HG_MANIFEST = {
     'js/06g-goal.js',           // 나의 길
     'js/boss-bank.js',          // 보스 도전 문제 은행
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
-    'js/02t-tracks-cent.js',    // 차시 내용: cent
+    'lessons/cent/parts.js',    // 차시 cent: 그림·조작·생성기 (T77 시범 폴더)
+    'lessons/cent/content.js',  // 차시 cent: 글(장면 말·문제 글) + 등록
     'js/02t-tracks-circle.js',  // 차시 내용: arc · sector
     'js/02t-tracks-solid.js',   // 차시 내용: 입체도형 10차시
     'js/02t-tracks-graph.js',   // 차시 내용: 좌표평면과 그래프 6차시
@@ -48,7 +49,7 @@ window.HG_MANIFEST = {
     inv:       { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
     invg:      { track: 'js/02t-tracks-graph.js',  gen: 'js/06d-unit-graph.js' },
     arc:       { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
-    cent:      { track: 'js/02t-tracks-cent.js',   gen: 'js/06c-unit-circle.js' },
+    cent:      { track: 'lessons/cent/content.js', parts: 'lessons/cent/parts.js', gen: 'js/06c-unit-circle.js' },
     sector:    { track: 'js/02t-tracks-circle.js', gen: 'js/06c-unit-circle.js' },
     poly:      { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },
     regular:   { track: 'js/02t-tracks-solid.js',  gen: 'js/02-unit-solid.js' },

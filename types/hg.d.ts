@@ -69,7 +69,8 @@ interface HGTrackSpec {
 interface HGManifest {
   scripts: string[];
   domOnly: string[];
-  lessons: Record<string, { track: string; gen: string }>;
+  /** track: HG_TRACKS.register가 있는 파일(차시 폴더면 content.js) · parts: 그림·조작·생성기(먼저 불러요) · gen: 단원 문제 생성기 */
+  lessons: Record<string, { track: string; gen: string; parts?: string }>;
   gens: Record<string, string>;
 }
 
