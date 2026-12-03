@@ -9,7 +9,12 @@
 window.HG_MANIFEST = {
   scripts: [
     'js/01-core.js',            // 공용 유틸·DB 저장·키패드·채점
-    'js/02-unit-solid.js',      // 입체도형 생성기 + 홈·단원·내 기록·로그인
+    'js/02-unit-solid.js',      // 차시 정보 + 홈·단원·내 기록·차시 화면
+    'js/02-solid-concept.js',   // 입체도형 개념 카드·탐구 활동
+    'js/02-solid-explore.js',   // 입체도형 탐구 화면·정다면체
+    'js/02-solid-login.js',     // 로그인·서버 연결
+    'js/02-solid-types.js',     // 입체도형 교과서 유형·문제 유형
+    'js/02-solid-sync.js',      // 기록 맞추기·로그인 화면
     'js/01h-hooks.js',          // 화면 끼울 자리(HG_HOOKS): 홈·내 기록에 기능 덧붙이기
     'js/03-teacher.js',         // 교사 화면
     'js/04-games.js',           // 길잡이 포인트·상점·보스전·숫자야구
@@ -91,8 +96,8 @@ window.HG_MANIFEST = {
     arc:       { track: 'lessons/arc/content.js', parts: 'lessons/arc/parts.js', shared: 'lessons/_circle/parts.js', gen: 'js/06c-unit-circle.js' },
     cent:      { track: 'lessons/cent/content.js', parts: 'lessons/cent/parts.js', gen: 'js/06c-unit-circle.js' },
     sector:    { track: 'lessons/sector/content.js', parts: 'lessons/sector/parts.js', shared: 'lessons/_circle/parts.js', gen: 'js/06c-unit-circle.js' },
-    poly:      { track: 'lessons/poly/content.js', parts: 'lessons/poly/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-unit-solid.js' },
-    regular:   { track: 'lessons/regular/content.js', parts: 'lessons/regular/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-unit-solid.js' },
+    poly:      { track: 'lessons/poly/content.js', parts: 'lessons/poly/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-solid-types.js' },
+    regular:   { track: 'lessons/regular/content.js', parts: 'lessons/regular/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02-solid-types.js' },
     rotation:  { track: 'lessons/rotation/content.js', parts: 'lessons/rotation/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02r-solid-rot.js' },
     rotprop:   { track: 'lessons/rotprop/content.js', parts: 'lessons/rotprop/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02r-solid-rot.js' },
     area:      { track: 'lessons/area/content.js', parts: 'lessons/area/parts.js', shared: 'lessons/_solid/parts.js', gen: 'js/02v-solid-vol.js' },

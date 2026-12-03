@@ -12,7 +12,7 @@
 | `index.html`, `config.js` | 메인 화면 뼈대 및 서버/단원 설정 (`config.js`를 비워 두면 체험 모드) |
 | `styles.css`, `deco.css`, `shop-3d.css` | 기본 스타일, 3D 이모지·축하 효과 스타일, 3D 상점 스타일 |
 | `js/01-core.js` | 공통 유틸, `DB` 저장/정리(`tidyDB`), 3D 뷰어, 용어 사전, 키패드, 문제 신고(`repMount`) |
-| `js/02-unit-solid.js` | 입체도형의 성질 단원(`poly`, `regular`, `area`), 홈·로그인·Supabase 동기화(`mergeDB`) |
+| `js/02-unit-solid.js` · `js/02-solid-*.js` (6개) | 입체도형의 성질 단원(`poly`, `regular`, `area`), 홈·로그인·Supabase 동기화(`mergeDB`) |
 | `js/03-teacher.js` | 교사 대시보드(실시간 손들기·막힘 알림, 방과후 반, 많이 막히는 단계, OMR·엑셀) |
 | `js/04-games.js` | 오늘의 미션, 꾸미기 상점(Kenney 3D 아바타 12종·모자 6종·캡슐 뽑기), 보스전, 숫자야구 |
 | `js/05-calc*.js` (7개) | 기초 연산 28개 주제, 5갈래 사다리, 41개 연결맵(`CALC_PRE`), 시험 모드, 오늘의 계산·길잡이 |
