@@ -119,21 +119,45 @@
   function logHTML(st,who){const L=(st.shots||[]).filter(s=>s.who===who);if(!L.length)return'<li class="empty muted">아직 없어요</li>';
     return L.slice().reverse().map(s=>`<li class="r-${s.res}"><span class="rn">${NUM(s.rnd)}</span><span class="rm">${s.x!=null?pt(s.x,s.y):''}</span><b>${RES[s.res]||''}</b>${s.res==='wrong'&&s.x!=null?`<small class="muted">정답: ${WHERE[whereOf(s.x,s.y)]}</small>`:''}</li>`).join('')}
 
+  /* [T85] 내 배 직접 놓기: 배를 고르고 → 가로/세로 → 판에서 시작점을 눌러요(가로는 오른쪽, 세로는 위쪽으로 놓여요).
+     놓인 배를 누르면 다시 들어 올려요. 🔀 아무렇게나 놓기도 돼요. SEA.ships = 배마다 칸 목록(안 놓았으면 null) */
+  function setupDraw(host,st,lv,leave){
+    if(!st.my_ships&&(!Array.isArray(SEA.ships)||SEA.ships.length!==lv.lens.length)){SEA.ships=lv.lens.map(()=>null);SEA.pickI=0;SEA.hor=true;SEA.smsg=''}
+    const slots=st.my_ships||SEA.ships,done=!!st.my_ships,all=slots.every(Boolean);
+    if(!done&&(SEA.pickI==null||slots[SEA.pickI]))SEA.pickI=slots.findIndex(x=>!x);
+    const pi=SEA.pickI,shipTxt=c=>c?`${pt(c[0][0],c[0][1])} ~ ${pt(c[c.length-1][0],c[c.length-1][1])}`:'아직 안 놓았어요';
+    host.innerHTML=`<div class="card panel">${vsHead(st)}<h2 style="margin-top:14px">내 배 놓기</h2>
+      ${done?'':`<p style="margin-top:0">배 ${lv.lens.length}척(${lv.lens.map(l=>l+'칸').join(' · ')})을 바다에 놓아요. <b>① 배 고르기 → ② 가로·세로 → ③ 판에서 시작점 누르기</b>. 가로는 오른쪽으로, 세로는 위쪽으로 놓여요. 놓은 배를 누르면 다시 옮길 수 있어요. 상대에게는 보이지 않아요. <span class="muted">3분 안에 숨겨야 해요.</span></p>
+      <div class="sea-pick" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px">
+        <div class="chips seaShips">${lv.lens.map((L,i)=>`<button type="button" class="chip${i===pi?' on':''}" data-i="${i}">⛵ ${L}칸${slots[i]?' ✓':''}</button>`).join('')}</div>
+        <div class="seg seaDir"><button type="button" data-h="1" class="${SEA.hor?'on':''}">↔ 가로</button><button type="button" data-h="0" class="${SEA.hor?'':'on'}">↕ 세로</button></div></div>`}
+      <div class="sea-one seaPlace">${boardSVG(lv,{ships:slots.filter(Boolean),pick:!done})}</div>
+      <ul class="sea-log" style="margin-top:10px;max-height:none">${lv.lens.map((L,i)=>`<li><b>⛵ ${L}칸</b><span class="rm">${shipTxt(slots[i])}</span></li>`).join('')}</ul>
+      ${done?`<p class="bb-secret">숨기기 끝 ${CHECK}</p><p class="muted">${st.opp_ready?'상대도 숨겼어요. 곧 시작해요!':'상대가 배를 숨기는 중이에요…'}</p>`
+        :`<p class="flmsg seaSetMsg" role="status" style="min-height:1.4em">${esc(SEA.smsg||(pi>=0?`⛵ ${lv.lens[pi]}칸 배를 놓을 시작점을 눌러요.`:'다 놓았어요! 이대로 숨기기를 눌러요.'))}</p>
+         <p class="next-row" style="justify-content:flex-start"><button type="button" class="btn seaShuffle">🔀 아무렇게나 놓기</button><button type="button" class="btn ghost seaClear" ${slots.some(Boolean)?'':'disabled'}>모두 치우기</button><button type="button" class="btn primary seaHide" ${all?'':'disabled'}>이대로 숨기기</button></p>`}
+      <p style="margin-bottom:0">${leave('나가기')}</p></div>`;
+    wireLeave(host,false);if(done)return;
+    const redo=msg=>{SEA.smsg=msg||'';setupDraw(host,SEA.st||st,lv,leave)};
+    $$('.seaShips button',host).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(SEA.ships[i])SEA.ships[i]=null;SEA.pickI=i;redo()});
+    $$('.seaDir button',host).forEach(b=>b.onclick=()=>{SEA.hor=b.dataset.h==='1';redo()});
+    $$('.seaPlace .spt',host).forEach(g=>g.onclick=()=>{const x=+g.dataset.x,y=+g.dataset.y,own=SEA.ships.findIndex(c=>c&&c.some(p=>p[0]===x&&p[1]===y));
+      if(own>=0){SEA.ships[own]=null;SEA.pickI=own;redo(`⛵ ${lv.lens[own]}칸 배를 들어 올렸어요. 놓을 시작점을 다시 눌러요.`);return}
+      const i=SEA.pickI;if(i==null||i<0){redo('다 놓았어요. 옮기려면 놓인 배를 눌러요.');return}
+      const L=lv.lens[i],cells=[];for(let k=0;k<L;k++)cells.push(SEA.hor?[x+k,y]:[x,y+k]);
+      if(cells.some(([a,b])=>Math.abs(a)>lv.n||Math.abs(b)>lv.n)){redo(`${pt(x,y)}에서 ${SEA.hor?'오른쪽':'위쪽'}으로 ${L}칸을 놓으면 바다 밖으로 나가요. 다른 점을 골라요.`);return}
+      if(cells.some(([a,b])=>SEA.ships.some(c=>c&&c.some(p=>p[0]===a&&p[1]===b)))){redo('다른 배와 겹쳐요. 다른 점을 골라요.');return}
+      SEA.ships[i]=cells;SEA.pickI=null;redo()});
+    $('.seaShuffle',host).onclick=()=>{SEA.ships=randomShips(lv);SEA.pickI=null;redo('아무렇게나 놓았어요. 배를 눌러 옮길 수도 있어요.')};
+    $('.seaClear',host).onclick=()=>{SEA.ships=lv.lens.map(()=>null);SEA.pickI=0;redo()};
+    const hd=$('.seaHide',host);hd.onclick=async()=>{if(!SEA.ships.every(Boolean))return;hd.disabled=true;const m=$('.seaSetMsg',host);m.textContent='숨기는 중…';
+      try{const r=await SEA.act.ships(SEA.ships);if(r&&r.ok===false){m.textContent=r.msg;hd.disabled=false;return}SEA.sig='';SEA.smsg='';if(SEA.cpu)show(SEA.cpu.state());else poll()}catch(e){m.textContent=e.message;hd.disabled=false}}}
   function show(st){const host=$('#seaHost');if(!host)return;const sig=JSON.stringify(st,(k,v)=>k==='turn_left'?undefined:v);
     SEA.deadline=Date.now()+(NUM(st.turn_left)||0)*1000;const prev=SEA.st;SEA.st=st;if(sig===SEA.sig)return;SEA.sig=sig;draw(host,st,prev)}
   function draw(host,st,prev){clearInterval(SEA.tick);const lv=lvOf(st),leave=t=>`<button type="button" class="btn ghost seaLeave">${t}</button>`;
     if(st.status==='waiting'){host.innerHTML=`<div class="card panel bb-wait"><div class="muted">방 번호</div><div class="bb-code rm">${bbSpaced(st.code)}</div>
       <p>친구에게 방 번호를 알려 주세요. 친구가 「방 번호로 들어가기」에서 이 번호를 누르면 시작해요.</p><p class="muted">${NUM(st.stake)?`판돈 ${NUM(st.stake)}포인트`:'친선 경기'} · 난이도 ${lv.nm}(${lv.d}) · 15분 동안 아무도 안 들어오면 방이 닫혀요</p>${leave('방 닫기')}</div>`;wireLeave(host,false);return}
-    if(st.status==='setup'){if(!st.my_ships&&!SEA.ships)SEA.ships=randomShips(lv);const ships=st.my_ships||SEA.ships;
-      host.innerHTML=`<div class="card panel">${vsHead(st)}<h2 style="margin-top:14px">내 배 숨기기</h2>
-        <p style="margin-top:0">배 ${lv.lens.length}척(${lv.lens.map(l=>l+'칸').join(' · ')})이 바다에 놓였어요. 마음에 들 때까지 섞고 <b>이대로 숨기기</b>를 눌러요. 상대에게는 보이지 않아요.</p>
-        <div class="sea-one">${boardSVG(lv,{ships})}</div>
-        ${st.my_ships?`<p class="bb-secret">숨기기 끝 ${CHECK}</p><p class="muted">${st.opp_ready?'상대도 숨겼어요. 곧 시작해요!':'상대가 배를 숨기는 중이에요…'}</p>`
-          :`<p class="next-row" style="justify-content:flex-start"><button type="button" class="btn seaShuffle">🔀 다시 섞기</button><button type="button" class="btn primary seaHide">이대로 숨기기</button></p><div class="flmsg seaSetMsg" role="status"></div>`}
-        <p style="margin-bottom:0">${leave('나가기')}</p></div>`;
-      const sh=$('.seaShuffle',host);if(sh)sh.onclick=()=>{SEA.ships=randomShips(lv);SEA.sig='';show(st)};
-      const hd=$('.seaHide',host);if(hd)hd.onclick=async()=>{hd.disabled=true;const m=$('.seaSetMsg',host);try{const r=await SEA.act.ships(SEA.ships);if(r&&r.ok===false){m.textContent=r.msg;hd.disabled=false;return}SEA.sig='';if(SEA.cpu)show(SEA.cpu.state());else poll()}catch(e){m.textContent=e.message;hd.disabled=false}};
-      wireLeave(host,false);return}
+    if(st.status==='setup'){setupDraw(host,st,lv,leave);return}
     if(st.status==='playing'){const opp=st.me==='host'?'guest':'host',mine=marksFor(st,st.me),oppSunk=sunkShips(st,st.me);
       Object.keys(mine).forEach(k=>{if(oppSunk.some(s=>s.some(p=>key(p[0],p[1])===k)))mine[k]='sunk'});
       const myShips=(st.my_ships||[]).map(s=>Object.assign(s.slice(),{sunk:s.every(p=>marksFor(st,opp)[key(p[0],p[1])])}));
