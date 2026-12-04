@@ -42,14 +42,12 @@ function ld1Goal(seed){const{a,p,k,xs,ys}=tabNums(seed);
   return{ptype:'prop:table',title:'y가 x에 <b>정비례</b>할 때, 표의 빈칸 ①, ②에 알맞은 수를 구하시오.',fig:tabFig(xs.map((v,i)=>i===2?'②':v),ys.map((v,i)=>i===0?'①':v)),finalQ:'②에 알맞은 수는?',steps:[
     {q:'①에 알맞은 수는?',type:'sn',ans:a*-p,ansText:neg(a*-p),hint:TRY_HINT,ok:`x = 1일 때 y = ${neg(a)}이니 a = ${neg(a)}. ① = ${neg(a)} × (${neg(-p)}) = ${neg(a*-p)}`},
     {q:'②에 알맞은 수는?',type:'num',ans:k,hint:TRY_HINT,ok:`${neg(a*k)} = ${neg(a)} × ②, 그래서 ② = ${k}`}]}}
-/* 차시 마무리에 섞는 꼴: 같은 표, 빈칸은 하나(y 또는 x) */
+/* 차시 마무리 · '목표 꼴 하나 더'에 섞는 꼴: 같은 표, 빈칸은 하나(y 또는 x).
+   [T110] 혼자 푸는지 보는 자리라 안내 단계 없이 답 하나. 틀렸을 때 힌트도 '무엇부터'까지만 */
 function ld1Mix(seed){const{a,p,k,xs,ys}=tabNums(seed),askX=seed%2===1;
-  return askX?{ptype:'prop:table',title:'y가 x에 <b>정비례</b>할 때, 표의 빈칸에 알맞은 수를 구하시오.',fig:tabFig(xs.map((v,i)=>i===2?'?':v),ys),finalQ:'빈칸에 알맞은 수는?',steps:[
-      {tag:'a 구하기',q:`x = 1일 때 y = ${neg(a)}예요. y = ax의 a는?`,type:'sn',ans:a,ansText:neg(a),hint:'x = 1일 때의 y 값이 바로 a예요.'},
-      {tag:'빈칸 채우기',q:`${neg(a*k)} = ${neg(a)} × □ 에서 □는?`,type:'num',ans:k,hint:`${neg(a*k)} ÷ (${neg(a)})`,ok:`빈칸은 ${k}`}]}
-    :{ptype:'prop:table',title:'y가 x에 <b>정비례</b>할 때, 표의 빈칸에 알맞은 수를 구하시오.',fig:tabFig(xs,ys.map((v,i)=>i===0?'?':v)),finalQ:'빈칸에 알맞은 수는?',steps:[
-      {tag:'a 구하기',q:`x = 1일 때 y = ${neg(a)}예요. y = ax의 a는?`,type:'sn',ans:a,ansText:neg(a),hint:'x = 1일 때의 y 값이 바로 a예요.'},
-      {tag:'빈칸 채우기',q:`y = ${neg(a)} × (${neg(-p)}) = ?`,type:'sn',ans:a*-p,ansText:neg(a*-p),hint:`${neg(a)} × (${neg(-p)})`,ok:`빈칸은 ${neg(a*-p)}`}]}}
+  return{ptype:'prop:table',title:'y가 x에 <b>정비례</b>할 때, 표의 빈칸에 알맞은 수를 구하시오.',fig:tabFig(askX?xs.map((v,i)=>i===2?'?':v):xs,askX?ys:ys.map((v,i)=>i===0?'?':v)),finalQ:'빈칸에 알맞은 수는?',steps:[
+    askX?{q:'빈칸에 알맞은 수는?',type:'num',ans:k,hint:'먼저 a를 구해 보세요.',ok:`a = ${neg(a)}, ${neg(a*k)} = ${neg(a)} × ${k}`}
+        :{q:'빈칸에 알맞은 수는?',type:'sn',ans:a*-p,ansText:neg(a*-p),hint:'먼저 a를 구해 보세요.',ok:`a = ${neg(a)}, y = ${neg(a)} × (${neg(-p)}) = ${neg(a*-p)}`}]}}
 /* ① 빈칸 예제: 가장 쉬운 꼴(x = 1에서 출발). [T106] 빈칸은 계산이 아니라 '넣기'에 둬요:
    2x = 2 × x임을 보여 주고 → x 자리에 넣은 식을 고르고(25 · 2 + 5는 실제로 많이 하는 실수) → 계산 → '몇 배'로 한 번 더 확인 */
 const SLOT=v=>`<b style="display:inline-block;min-width:1.5em;text-align:center;border:2px solid var(--hi);border-radius:6px;padding:0 5px;line-height:1.35">${v}</b>`;

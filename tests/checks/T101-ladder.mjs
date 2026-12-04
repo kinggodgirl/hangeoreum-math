@@ -45,7 +45,7 @@ export default function ({ sandbox, read, T }) {
           if (P.fig && !P.fig.mesh && (typeof P.fig.svg !== 'function' || !/<svg/.test(P.fig.svg(true, 0))))   /* [T104] 3D 그림(mesh)은 문제 화면이 그려요 */ { E.push(`${at}: 그림이 안 그려져요`); break; }
           if (st === 'ex' && !((P.steps.length <= 3 && P.steps.slice(0, -1).every(x => x.type === 'choice' && x.gate)) && /□/.test(P.steps[P.steps.length - 1].q))) { E.push(`${at}: 빈칸 예제는 마지막 줄 □ 하나(앞에 '고르기'는 두 번까지, 다음 줄을 미리 보여 주지 않게 gate — T106 · T108)`); break; }
           if (st === 'rev' && (P.steps.length !== 1 || P.calc)) { E.push(`${at}: 거꾸로 구하기는 답 하나, 계산 도움 없음`); break; }
-          if (st === 'goal' && P.steps.some(s => s.tag)) { E.push(`${at}: 목표 문제는 안내 단계 없이`); break; }
+          if ((st === 'goal' || st === 'mix') && P.steps.some(s => s.tag)) { E.push(`${at}: 목표 문제 · 섞어 풀기(마무리 · 하나 더)는 안내 단계 없이(T110)`); break; }
           if ((st === 'ex' || /^s2/.test(st)) && !(P.calc && P.calc.explain && (P.calc.base || P.calc.topic))) { E.push(`${at}: 예제·혼자 풀기에는 '계산이 어렵나요?' 바탕(calc)이 있어야 해요`); break; }
           if (P.calc && P.calc.base && !(sandbox.HG_BASE && sandbox.HG_BASE.TOPICS[P.calc.base])) { E.push(`${at}: 바탕 다지기 칸 '${P.calc.base}'이 없어요`); break; }
           if (P.calc && P.calc.topic && !T.CALC.some(c => c.id === P.calc.topic)) { E.push(`${at}: 기초 연산 칸 '${P.calc.topic}'이 없어요`); break; }
@@ -85,7 +85,7 @@ export default function ({ sandbox, read, T }) {
   const mk = lid => (T.PTYPES[lid] || []).map(t => ({ key: 'ty' + t.no, tyNo: t.no, genKey: T.tyKey(lid, t.no), seed: 5, makeProb: sd => GEN[T.tyKey(lid, t.no)](sd) }));
   const ip = H.practice('prop', S.prop, mk('prop'));
   if (ip.filter(x => x.key === 'odd').length !== 1 || ip[0].key === 'odd' || ip.length !== 3) E.push('정비례 마무리: 유형 2개 + 정비례가 아닌 문제 1개(맨 앞은 아님)');
-  if (ip.find(x => x.tyNo === 1).genKey !== 'ld_prop_1_mix' || ip.find(x => x.tyNo === 1).makeProb(3).steps.length < 2) E.push('정비례 마무리 유형 1: 목표 꼴(표 빈칸 하나) + 단계로 나누어 풀기');
+  if (ip.find(x => x.tyNo === 1).genKey !== 'ld_prop_1_mix' || ip.find(x => x.tyNo === 1).makeProb(3).steps.length !== 1) E.push('정비례 마무리 유형 1: 목표 꼴(표 빈칸 하나), 안내 단계 없이 답 하나(T110)');
   H.practice('prop', S.prop, ip);
   if (ip.filter(x => x.key === 'odd').length !== 1) E.push('그 개념이 아닌 문제는 두 번 넣지 않아요');
   const ic = H.practice('cent', S.cent, mk('cent'));

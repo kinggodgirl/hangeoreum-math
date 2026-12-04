@@ -211,5 +211,7 @@ declare var HG_JUMP: {
   parse(hash: string): { lid: string; tr: number; tab: string; no: number; st: string } | null;
   ladderState(L: any, st: string): { st: number; done?: string } | null;
   takeType(lid: string): number;
+  /** [T110] 서버 기록 합친 뒤 바로 가기 차시의 걸음·계단 칸을 이 기기 값으로 */
+  keepLocal(before: any): void;
   go(): boolean;
 };

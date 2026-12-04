@@ -23,6 +23,20 @@ function ladderState(L,st){
   const i=S.indexOf(want);return i<0?null:{st:i};
 }
 let pendingType=null;
+/* [T110] 서버 기록과 합칠 때(mergeDB) 숫자는 큰 값, 글은 뒤 글자가 이겨서 바로 가기로 낮춘 걸음 · 계단 칸이 '이미 끝냄'으로 되돌아가요.
+   바로 가기 뒤 30분 동안은 그 차시의 걸음(track)과 그 유형 계단 기록(ld[유형])만 합치기 전 이 기기 값으로 되돌려요. 그 사이 학생이 나아간 것도 이 기기 값이라 지켜져요 */
+let hold=null;const HOLD_MS=30*60*1000;
+function keepLocal(before){
+  if(!hold||Date.now()-hold.at>HOLD_MS||typeof DB!=='object'||!DB)return;
+  const D=/** @type {any} */(DB),p=D[hold.lid];if(!p||typeof p!=='object')return;
+  p.track=before.track;if(hold.no&&before.ld){p.ld=p.ld&&typeof p.ld==='object'?p.ld:{};p.ld[hold.no]=before.ld}
+  if(typeof save==='function')save();
+}
+function snap(){if(!hold||typeof DB!=='object'||!DB)return null;const p=/** @type {any} */(DB)[hold.lid]||{};return{track:p.track,ld:hold.no&&p.ld&&p.ld[hold.no]?JSON.parse(JSON.stringify(p.ld[hold.no])):null}}
+function wrapPull(){const W=/** @type {any} */(window);if(typeof W.pullDB!=='function'||W.pullDB._hgJump)return;const orig=W.pullDB;
+  const f=async function(...a){const b=snap(),r=await orig.apply(this,a);if(b)keepLocal(b);return r};f._hgJump=1;
+  W.pullDB=f}   /* 맨 바깥 function 선언은 window 속성이라 이것만 바꿔도 기록 맞추기 안의 호출까지 바뀌어요 */
+wrapPull();
 /** 엔진이 유형 익히기를 열 때 물어봐요: 바로 열 유형 번호(없으면 0). 화면이 두 번 그려질 수 있어서 3초 동안은 같은 답을 줘요 */
 function takeType(lid){if(pendingType&&pendingType.lid===lid&&Date.now()-pendingType.at<3000)return pendingType.no;return 0}
 const isTest=()=>{const L=/** @type {any} */(window).HG_LOC;return!!(L&&typeof L.isTestAccount==='function'&&L.isTestAccount())};
@@ -40,6 +54,7 @@ function go(){
     if(ns){p.ld=p.ld&&typeof p.ld==='object'?p.ld:{};const gs=p.ld[J.no]&&p.ld[J.no].gs;p.ld[J.no]=Object.assign(gs?{gs}:{},ns)}
     pendingType={lid:J.lid,no:J.no,at:Date.now()};
   }
+  hold={lid:J.lid,no:J.no,at:Date.now()};
   if(typeof save==='function')save();
   tell(`🧭 ${Les.no}차시 ${Les.title}${J.no?` · 유형 ${J.no}`:''} 화면이에요.`);
   location.replace('#'+J.lid+'-'+J.tab);
@@ -50,5 +65,5 @@ if(typeof addEventListener==='function')addEventListener('hashchange',()=>{try{g
 let tries=0;const first=()=>{try{if(typeof route==='function'&&typeof LESSONS!=='undefined'){go();return}}catch(e){return}if(++tries<40)setTimeout(first,150)};
 if(typeof setTimeout==='function')setTimeout(first,0);
 
-window.HG_JUMP={parse,ladderState,takeType,go};
+window.HG_JUMP={parse,ladderState,takeType,go,keepLocal};
 })();
