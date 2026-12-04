@@ -87,6 +87,7 @@ window.HG_MANIFEST = {
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
+    'js/03m-teacher-map.js',     // 교사 화면 우리 반 개념 지도: 반 기록을 개념 지도 위에 (T100)
     'js/09h-howtour.js',        // 둘러보기
     'js/09w-welcome.js',        // 처음 왔나요? · 다음에 할 일
     'js/09d-routine.js',        // 첫 화면 하루 루틴: 길잡이를 맨 위로 · 복습 → 바탕 → 차시 (T92)
