@@ -43,7 +43,14 @@ export default function ({ sandbox, read, T }) {
     const w = M.weakBase(l, {});
     if (!w || w.kind !== 'mean' || w.id !== 'mult' || w.href !== '#base-mult') E.push(`weakBase('${l}')는 기록이 없으면 '몇 배일까?'(#base-mult)를 먼저 권해야 해요`);
     const w2 = M.weakBase(l, D);
-    if (w2 && w2.kind === 'mean') E.push(`weakBase('${l}'): 통과한 뜻 바탕은 다시 권하지 않아요`);
+    if (w2 && w2.kind === 'mean' && w2.id === 'mult') E.push(`weakBase('${l}'): 통과한 뜻 바탕은 다시 권하지 않아요`);
+  }
+  // [T98] 새 뜻 바탕 세 칸이 지도에서 이어져요
+  for (const [l, id] of [['numline', 'fracmag'], ['prop', 'boxvar']]) if (!M.baseOf(l).mean.includes(id)) E.push(`${l}의 뜻 바탕에 ${id}가 있어야 해요`);
+  for (const id of ['eqsign', 'fracmag', 'boxvar']) if (!B.TOPICS[id]) E.push(`${id} 바탕 다지기가 없어요`);
+  for (const id of Object.keys(B.TOPICS)) for (let k = 0; k < B.TOPICS[id].gens.length; k++) {
+    const p = B.make(id, k, 11), txt = p.title + JSON.stringify(p.steps);
+    if (/\d(를|예요|가 )/.test(txt.replace(/<[^>]+>/g, '')) && /[0136789](를|예요|가 )/.test(txt.replace(/<[^>]+>/g, ''))) E.push(`${id} ${k + 1}번: 수 뒤 조사가 어색해요`);
   }
   if (!read('js/07-print-omr-boot.js').includes('HG_BASE.view(')) E.push('라우터에 #base-칸 화면 연결이 없어요(js/07-print-omr-boot.js)');
   return E;

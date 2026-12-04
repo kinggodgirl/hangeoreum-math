@@ -28,7 +28,7 @@ export default function ({ sandbox, MANIFEST, read, T }) {
   if (!M.baseOf('cent').les.includes('prop')) E.push("baseOf('cent')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
   if (!M.baseOf('inv').les.includes('prop')) E.push("baseOf('inv')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
   const all = {}; B.calc.forEach(c => { all[c] = { stars: 1 }; });
-  const done = { _base: { mult: { pass: '2026-12-03' } } };
+  const done = { _base: { mult: { pass: '2026-12-03' }, boxvar: { pass: '2026-12-04' } } };   // [T98] 뜻 바탕을 모두 통과한 기록
   const w0 = M.weakBase('prop', done);
   if (!w0 || w0.kind !== 'calc' || w0.href !== '#calc-' + w0.id) E.push('weakBase: 별이 없으면 가장 가까운 기초 연산 주제를 돌려줘야 해요');
   const w1 = M.weakBase('prop', Object.assign({ _calc: all }, done));

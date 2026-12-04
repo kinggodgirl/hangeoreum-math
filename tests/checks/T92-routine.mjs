@@ -17,7 +17,10 @@ export default function ({ sandbox, read }) {
   // 지금 할 차시가 🌱(나의 길 🌱)이면 뜻 바탕만 권해요
   const g = R.rows({ _goal: { k: 'calc' } }, 'prop', {});
   if (g.length !== 1 || g[0].href !== '#base-mult') E.push('🌱 학생이 정비례를 시작할 때는 뜻 바탕(몇 배일까?)을 먼저 권해요');
-  if (R.rows({ _goal: { k: 'calc' }, _base: { mult: { pass: '2026-12-03' } } }, 'prop', {}).length) E.push('🌱 학생이라도 뜻 바탕을 통과했으면 줄을 붙이지 않아요(기초 연산은 오늘의 계산이)');
+  // [T98] 정비례의 뜻 바탕은 '몇 배일까?' 다음에 '□는 어떤 수일까?'(관계식 y = ax ← 문자로 식)
+  const g2 = R.rows({ _goal: { k: 'calc' }, _base: { mult: { pass: '2026-12-03' } } }, 'prop', {});
+  if (g2.length !== 1 || g2[0].href !== '#base-boxvar') E.push('🌱 학생이 몇 배일까?를 통과했으면 다음 뜻 바탕(□는 어떤 수일까?)을 권해요');
+  if (R.rows({ _goal: { k: 'calc' }, _base: { mult: { pass: '2026-12-03' }, boxvar: { pass: '2026-12-04' } } }, 'prop', {}).length) E.push('🌱 학생이라도 뜻 바탕을 모두 통과했으면 줄을 붙이지 않아요(기초 연산은 오늘의 계산이)');
   // [T93] 안내만 받고 다지지 않았으면 '끝남'이 아니에요(다른 차시로 옮겨 가도)
   if (R.rows({}, '', { wb: 'mult' }).length) E.push("안내한 바탕을 실제로 다지지 않았으면 '끝남' 줄을 만들지 않아요");
   if (R.rows({}, '', { wb: 'pi' }).length) E.push("기초 연산 바탕도 별이 없으면 '끝남'이 아니에요");
