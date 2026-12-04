@@ -1392,6 +1392,7 @@ function viewTrackLesson(id,tab){
   if(typeof DB==='object'&&DB){DB._last={id,tab:activeTab};if(typeof save==='function')save()}
   if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:id,track:tr,tab:activeTab,subtab:'',section:'',file:'js/02t-track-engine.js',fn:'viewTrackLesson',owlScene:0,rapidIdx:0,schemaId:'',guideId:'',tyNo:0,cid:'',inSolo:false,prob:null});
   const body=$('#ctBody',app);
+  if(window.HG_PLACE)HG_PLACE.offer(id,app,body);   /* [T99] 처음 배치: 걸음을 정한 적 없는 차시면 출발점 찾기 카드 */
   if(tr===1){
     if(activeTab==='steps')renderT1Steps(body,id,spec);
     else if(activeTab==='concept')renderT1Concept(body,id,spec);

@@ -21,6 +21,7 @@
 | `js/02m-map.js` | **중1 개념 지도** `HG_CMAP`(T89): 칸(개념) 122개와 필수 바탕 연결의 원본. 한 줄 = `[칸 id, 이름, 단원, '바탕 칸들', 꼬리표]`(`L:차시` · `C` 기초 연산 주제 · `M` 의미 바탕 · `''` 내용 없음). `baseOf(차시)` · `weakBase(차시, 기록)` | 연결을 고칠 땐 이 파일의 줄만(선생님 확정 연결은 `tests/checks/T89-map.mjs`가 지켜요). 새 차시를 만들면 그 칸에 `L:차시id`를 붙여요(자동 검사). 바탕은 칸마다 3개 이하 · 순환 금지. `HG_MAP`(한 걸음 수학 지도, `js/09g-goalmap.js`)과 다른 것 |
 | `js/02b-base.js` | **의미 바탕 다지기** `HG_BASE`(T90): 계산 절차가 아니라 뜻을 아는지 보는 짧은 활동 `#base-칸id`. 첫 칸 `mult` '몇 배일까?'(곱셈적 추론, 6문제 중 5문제 한 번에 맞히면 통과). 개념 지도의 `M` 칸과 짝 | 새 칸은 `TOPICS`에 한 묶음. 문제는 표·그림 먼저, 말은 짧게, 계산 없이 판단·틀린 풀이 찾기·까닭 고르기. 답은 `choice`·`num`만(자동 검사 `tests/checks/T90-base.mjs`) |
 | `js/01h-hooks.js` | **화면 끼울 자리** `HG_HOOKS`(T76): 홈·내 기록에 기능을 덧붙이는 곳. `HG_HOOKS.on('home', fn, 순서)` · `on('me', …)`. 하나가 오류를 내도 나머지는 그려져요 | `viewHome`·`viewMe`를 덮어쓰지 않아요(자동 검사가 막아요). 지금 순서: home 10 좌표 해전 · 20 나의 길 · 30 엔진 · 35 길잡이를 맨 위로(T92) · 40 처음 왔나요, me 20 나의 길 · 25 🙋 모르겠어요 목록(T87) · 30 엔진 |
+| `js/09p-place.js` | **처음 배치** `HG_PLACE`(T99): 걸음을 정한 적도 시작한 적도 없는 차시에 들어오면 제목 밑에 '🧭 어디서 시작할까요?' 카드. 선수 개념 2개(뜻 바탕 → 기초 연산 → 앞 차시 순) 4문항 + 이 차시 기본 유형 2문항 → 🌱(선수 60% 미만 또는 한 개념 2문항 모두 틀림) · 🌳(선수 전부 + 기본 2문항을 단계 없이) · 🌿(그 밖). '그냥 시작할게요'도 있어요 | 규칙은 `decide`(화면 없음)와 `tests/checks/T99-place.mjs`만. 엔진 `viewTrackLesson`에 `HG_PLACE.offer` 1줄 |
 | `js/09d-routine.js` | **첫 화면 하루 루틴** `HG_ROUTINE`(T92): 홈에서 '오늘의 길잡이'를 큰 소개글 위로 올리고(home 35번), 길잡이 앞에 '바탕 다지기' 줄을 붙여요(🌱로 내려간 차시의 바탕, 또는 🌱 학생이 시작할 차시의 뜻 바탕). 순서는 복습 추천 띠 → 바탕 다지기 → 오늘의 계산·차시 | `guideSteps`를 `window.guideSteps`로 감싸요. 줄을 정하는 규칙은 `rows`·`baseTarget`(화면 없는 함수) |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
@@ -61,6 +62,7 @@
 - `DB._ask[id]`: 🙋 모르겠어요 기록(T87, `js/09a-ask.js`). `{t 만든 시각 ms, l 차시, g 생성기, s seed, k 고른 칩, m 메모, c 📍 위치 짧은 판(400자), ok 학생이 '이제 알겠어요' ms, x 지움 ms}`. id로 묶은 객체라 기기 병합에서 지워지지 않고, 40개를 넘으면 오래된 끝난 것부터 정리. 교사 '✓ 같이 풀었어요'는 교사 기기 `hangeoreum-t-asks`에만
 - `DB[lid].jd`: 걸음 판정 기록(T88, `js/02j-judge.js`). `{q 당일 기준을 채운 날, c 'try' 도전 중|'ok' 확정, cd 도전을 연 날, okd 확정한 날, cn·cok 확정 확인(푼 수·한 번에 맞힌 수), vd 한걸음을 마친 날, vn·vok 한걸음 지연 확인, r:{d,n} 그날 '2번 연속 틀림' 횟수, dn 첫걸음으로 내린 날, wb 그때 안내한 바탕 id(T89)}`. 교사 화면은 `HG_JUDGE.summary(data)`로 차시별 `ok`·`try`·`q`·`down`
 - `DB._base[칸id]`: 의미 바탕 다지기 기록(T90, `js/02b-base.js`). `{d 마지막으로 한 날, ok 한 번에 맞힌 수, n 문항 수, t 시도 횟수, pass 통과한 날}`. 교사 화면은 `HG_BASE.summary(data)`
+- `DB[lid].place`: 처음 배치(T99, `js/09p-place.js`). `{d 날짜, tr 정한 걸음, pre [한 번에 맞힌 수, 선수 문항 수], std [맞힌 수, 기본 문항 수], weak 흔들린 바탕 id}` 또는 건너뛰면 `{d, skip:1}`. 결과는 `DB[lid].track`에도 넣어요
 - `DB._rt`: 하루 루틴 그날 표시(T92, `js/09d-routine.js`). `{d 날짜, wb 오늘 안내한 바탕 id}`. 날이 바뀌면 새로 써요
 - `DB._mis`: 오늘의 길잡이를 다 한 날 연속(`streak`, `last`). 길잡이 줄 +3은 `_me.once['mis:날짜:les|drill']`, 다 하면 +10은 `'misall:날짜'`(T38, 옛 오늘의 미션 카드 대신)
 

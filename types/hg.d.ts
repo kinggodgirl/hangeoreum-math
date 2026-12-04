@@ -114,6 +114,17 @@ declare var HG_ROUTINE: {
   baseDone(db: any, id: string): boolean;
 };
 
+/** window.HG_PLACE: 처음 배치 — 차시 출발점 찾기(js/09p-place.js, T99) */
+declare var HG_PLACE: {
+  concepts(lid: string): { kind: 'mean' | 'calc' | 'les'; id: string; nm: string }[];
+  items(lid: string, seed: number): { kind: 'pre' | 'std'; c: string; nm: string; prob: any }[];
+  decide(res: { kind: string; c: string; ok: boolean }[]): { tr: 1 | 2 | 3; pre: [number, number]; std: [number, number]; weak: string };
+  want(lid: string, db: any): boolean;
+  record(db: any, lid: string, dec: any, d: string): any;
+  offer(lid: string, app: any, body: any): void;
+  summary(db: any): Record<string, any>;
+};
+
 /** window.HG_TJ: 교사 화면 '걸음 판정' 모음(js/03j-teacher-judge.js, T91) */
 declare var HG_TJ: {
   collect(students: { sid: string; data: any }[]): { down: any[]; tr: any[]; ok: any[]; q: any[]; base: Record<string, { pass: any[]; fail: any[]; none: number }> };
