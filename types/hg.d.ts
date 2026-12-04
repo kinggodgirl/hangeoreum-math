@@ -198,4 +198,7 @@ declare var HG_LADDER: {
   practice(lid: string, spec: any, items: any[]): any[];
   mount(host: Element, lid: string, spec: any, no: number, ctx: any): boolean;
   summary(p: any): Record<string, any>;
+  revKey(lid: string, no: number | string): string;
+  collectAll(students: any[]): { direct: number; ladder: number; help: any[]; mid: any[] };
+  teacherHTML(students: any[], nm?: (s: any) => string): string;
 };

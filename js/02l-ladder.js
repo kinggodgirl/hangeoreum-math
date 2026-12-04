@@ -63,6 +63,43 @@ function practice(lid,spec,items){
   return items;
 }
 
+/** [T102] [복습 추천]·🌳 확정 확인에 낼 생성기 이름: 계단 유형은 목표 꼴(mix). 계단이 없거나 mix:false면 '' (예전 생성기 그대로) */
+function revKey(lid,no){
+  const sp=window.HG_TRACKS&&isObj(HG_TRACKS.specs)?HG_TRACKS.specs[lid]:null,L=ladderOf(sp,no);
+  if(!L||L.mix===false)return'';
+  const k=key(lid,no,'mix');return typeof GEN==='object'&&fn(GEN[k])?k:'';
+}
+/** [T102] 교사 화면용: 학생들 기록에서 계단 기록 모으기(화면 없음). students: [{sid, data}] */
+function collectAll(students){
+  const out={direct:0,ladder:0,help:[],mid:[]};
+  (students||[]).forEach(s=>{
+    const d=isObj(s&&s.data)?s.data:{};
+    Object.keys(d).forEach(l=>{
+      if(l[0]==='_'||!isObj(d[l])||!isObj(d[l].ld))return;
+      Object.keys(d[l].ld).forEach(no=>{
+        const R=d[l].ld[no];if(!isObj(R))return;
+        if(R.done==='d')out.direct++;else if(R.done==='l')out.ladder++;
+        if(Number(R.h)>0)out.help.push({s,l,no,h:Number(R.h),done:R.done||''});
+        if(!R.done&&Number(R.st)>=1)out.mid.push({s,l,no,st:Number(R.st)});
+      });
+    });
+  });
+  out.help.sort((a,b)=>b.h-a.h);
+  return out;
+}
+/** [T102] 교사 화면 '걸음 판정' 상자에 덧붙일 글(없으면 '') */
+function teacherHTML(students,nm){
+  const C=collectAll(students);if(!(C.direct+C.ladder+C.help.length+C.mid.length))return'';
+  nm=fn(nm)?nm:(s=>s.sid);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const lesNm=l=>{const L=typeof LESSONS!=='undefined'&&Array.isArray(LESSONS)&&LESSONS.find(x=>x.id===l);return L?`${L.no}차시 ${L.title}`:l};
+  const stNm=(l,no,st)=>{const sp=window.HG_TRACKS&&HG_TRACKS.specs[l],L=ladderOf(sp,no);return L?labOf(L,stages(L)[Math.min(st,stages(L).length-1)]):''};
+  const ul=rows=>`<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${rows.slice(0,30).join('')}${rows.length>30?`<li class="muted">… 그 밖에 ${rows.length-30}건</li>`:''}</ul>`;
+  return`<div style="margin-top:14px"><b>🌿 유형 익히기 계단</b><div class="muted" style="font-size:14px">목표 문제를 한 번에 풀어 끝낸 유형 ${C.direct}건 · 계단을 밟아 거꾸로 구하기까지 끝낸 유형 ${C.ladder}건</div>
+    ${C.help.length?`<div style="margin-top:8px"><b>🤔 '계산이 어렵나요?'를 누른 학생 <span class="muted">${C.help.length}</span></b>${ul(C.help.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${r.h}번${r.done?'':' <span class="muted">· 아직 푸는 중</span>'}</li>`))}</div>`:''}
+    ${C.mid.length?`<div style="margin-top:8px"><b>계단을 밟는 중 <span class="muted">${C.mid.length}</span></b>${ul(C.mid.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · 지금 ${esc(stNm(r.l,r.no,r.st))}</li>`))}</div>`:''}</div>`;
+}
+
 /* ── 화면 ── */
 const LAB={goal:'🎯 목표',ex:'① 예제 채우기',rev:'③ 거꾸로 구하기'};
 const labOf=(L,st)=>LAB[st]||(L.s2.length>1?`② 혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'② 혼자 풀기');
@@ -181,6 +218,6 @@ function mount(host,lid,spec,no,ctx){
 /** 교사 화면용: 차시 기록 → 유형별 { done, st, h } */
 function summary(p){const o={};if(isObj(p)&&isObj(p.ld))Object.keys(p.ld).forEach(no=>{const R=p.ld[no];if(isObj(R))o[no]={done:R.done||'',st:R.st||0,h:R.h||0}});return o}
 
-window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary};
+window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML};
 sync();
 })();

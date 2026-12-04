@@ -53,7 +53,8 @@ function teacher(box,students,nm){
   const baseH=Object.keys(C.base).map(id=>{const b=C.base[id];
     return`<div style="margin-top:14px"><b>🌱 바탕 다지기 · ${esc(baseNm(id))}</b><div class="muted" style="font-size:14px">통과 ${b.pass.length}명 · 해 봤지만 아직 ${b.fail.length}명 · 안 해 봄 ${b.none}명</div>
       ${b.fail.length?`<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${b.fail.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${r.n}문제 중 ${r.ok}문제 한 번에 · ${r.t}번 해 봄 <span class="muted">· ${md(r.d)}</span></li>`).join('')}</ul>`:''}</div>`}).join('');
-  const any=C.down.length+C.tr.length+C.ok.length+C.q.length+Object.keys(C.base).reduce((a,id)=>a+C.base[id].pass.length+C.base[id].fail.length,0);
+  const LD=/** @type {any} */(window).HG_LADDER,LH=LD&&typeof LD.teacherHTML==='function'?LD.teacherHTML(students,nm):'';
+  const any=(LH?1:0)+C.down.length+C.tr.length+C.ok.length+C.q.length+Object.keys(C.base).reduce((a,id)=>a+C.base[id].pass.length+C.base[id].fail.length,0);
   box.innerHTML=`<div class="t-head"><h2>🌱🌳 걸음 판정 <span class="muted" style="font-size:15px">${n?`학생 ${n}명`:''}</span></h2></div>
     <p class="muted t-lead">걸음은 '쉬웠나요?'가 아니라 푼 기록으로 오르내려요. <b>🌱로 내려간 학생</b>은 바탕을 같이 봐 주면 좋고, <b>🌳 도전 중</b>인 학생은 다음 날 뒤 [복습 추천]에서 3문제 중 2문제를 맞히면 확정돼요.</p>
     ${any?'':'<p class="muted t-empty" style="margin:0">아직 걸음이 바뀐 학생이 없어요. 한걸음 차시 마무리를 풀면 여기에 모여요.</p>'}
@@ -61,7 +62,7 @@ function teacher(box,students,nm){
     ${sec('🌳 도전 중','당일 기준을 채우고 두걸음 문을 열었어요. 아직 확정 전이에요.',few(C.tr.map(r=>li(r,r.cn?` · 확인 ${r.cok}/${r.cn}`:'')),30))}
     ${sec('🌳 확정','며칠 뒤에도 한 번에 맞혀서 두걸음이 확정됐어요.',few(C.ok.map(r=>li(r)),30))}
     ${sec('🌿 도전할 수 있어요','기준을 채웠지만 아직 도전을 누르지 않았어요.',few(C.q.map(r=>li(r)),30))}
-    ${any?baseH:''}`;
+    ${any?baseH:''}${LH}`;   /* [T102] 🌿 유형 익히기 계단 기록 */
 }
 window.HG_TJ={collect,teacher,baseNm};
 })();
