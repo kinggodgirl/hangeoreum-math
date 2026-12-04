@@ -22,11 +22,11 @@ function i1Goal(seed){const{a,d,k,m}=invNums(seed),xs=[-d,1,k,'②'],ys=['①',a
   return{ptype:'inv:table',title:'y가 x에 <b>반비례</b>할 때, 표의 빈칸 ①, ②에 알맞은 수를 구하시오.',fig:tabFig(xs,ys),finalQ:'②에 알맞은 수는?',steps:[
     {q:'①에 알맞은 수는?',type:'sn',ans:-a/d,ansText:neg(-a/d),hint:TRY_HINT,ok:`x = 1일 때 y = ${a}이니 x × y = ${a}. ① = ${a} ÷ (${neg(-d)}) = ${neg(-a/d)}`},
     {q:'②에 알맞은 수는?',type:'num',ans:m,hint:TRY_HINT,ok:`② × ${a/m} = ${a}, 그래서 ② = ${m}`}]}}
+/* [T110] 마무리 · '하나 더'는 안내 단계 없이 답 하나 */
 function i1Mix(seed){const{a,d,k,m}=invNums(seed),askX=seed%2===1,xs=[-d,1,k,askX?'?':m],ys=[askX?-a/d:'?',a,a/k,a/m];
   return{ptype:'inv:table',title:'y가 x에 <b>반비례</b>할 때, 표의 빈칸에 알맞은 수를 구하시오.',fig:tabFig(xs,ys),finalQ:'빈칸에 알맞은 수는?',steps:[
-    {tag:'일정한 곱 구하기',q:`x = 1일 때 y = ${a}예요. x × y는 늘 얼마인가요?`,type:'num',ans:a,hint:`1 × ${a}`},
-    askX?{tag:'빈칸 채우기',q:`□ × ${a/m} = ${a} 에서 □는?`,type:'num',ans:m,hint:`${a} ÷ ${a/m}`,ok:`빈칸은 ${m}`}
-        :{tag:'빈칸 채우기',q:`(${neg(-d)}) × □ = ${a} 에서 □는?`,type:'sn',ans:-a/d,ansText:neg(-a/d),hint:`${a} ÷ (${neg(-d)})`,ok:`빈칸은 ${neg(-a/d)}`}]}}
+    askX?{q:'빈칸에 알맞은 수는?',type:'num',ans:m,hint:'먼저 x × y가 늘 얼마인지 구해 보세요.',ok:`x × y = ${a}, □ × ${a/m} = ${a}`}
+        :{q:'빈칸에 알맞은 수는?',type:'sn',ans:-a/d,ansText:neg(-a/d),hint:'먼저 x × y가 늘 얼마인지 구해 보세요.',ok:`x × y = ${a}, (${neg(-d)}) × □ = ${a}`}]}}
 function i1Ex(seed){const{a,k}=invNums(seed);
   return{ptype:'inv:table',title:`y가 x에 <b>반비례</b>하고, x = <b>1</b>일 때 y = <b>${a}</b>예요. x = <b>${k}</b>일 때 y의 값을 구하시오.`,fig:tabFig([1,k],[a,'?']),
     calc:{topic:'div',explain:`${a} ÷ ${k} = <b>${a/k}</b>예요.`},steps:[
