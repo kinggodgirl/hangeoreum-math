@@ -11,10 +11,10 @@ export default function ({ sandbox, T }) {
     for (const [k, g, shape] of PAIRS) {
       const A = GEN[k + '_goal'](seed), B = GEN[g](seed), lastB = B.steps[B.steps.length - 1];
       if (A.title !== B.title || A.steps.length !== 1 || A.steps[0].ans !== lastB.ans || A.steps[0].type !== lastB.type) { E.push(`${k}_goal(seed ${seed}): 예전 생성기와 같은 문제를 안내 없이`); return E; }
-      const X = GEN[k + '_ex'](seed), m = X.steps[0].q.match(/(\d+)π? [×÷] (\d+) = <b>□/);
+      const X = GEN[k + '_ex'](seed), XL = X.steps[X.steps.length - 1], m = XL.q.match(/(\d+)π? [×÷] (\d+) = □/);   /* [T112] 마지막 칸이 계산 */
       if (!m) { E.push(`${k}_ex(seed ${seed}): 마지막 줄이 '수 × 수 = □' 또는 '수 ÷ 3 = □' 꼴이어야 해요`); return E; }
-      const want = /÷/.test(X.steps[0].q.match(/\d+π? [×÷] \d+ = <b>□/)[0]) ? +m[1] / +m[2] : +m[1] * +m[2];
-      if (X.steps[0].ans !== want) { E.push(`${k}_ex(seed ${seed}): 빈칸의 답(${X.steps[0].ans})이 마지막 줄 계산(${want})과 달라요`); return E; }
+      const want = /÷/.test(XL.q.match(/\d+π? [×÷] \d+ = □/)[0]) ? +m[1] / +m[2] : +m[1] * +m[2];
+      if (XL.ans !== want) { E.push(`${k}_ex(seed ${seed}): 빈칸의 답(${XL.ans})이 마지막 줄 계산(${want})과 달라요`); return E; }
       const Rv = GEN[k + '_rev'](seed);
       if (!/높이/.test(Rv.title) || !/부피가/.test(Rv.title) || Rv.steps[0].suffix !== 'cm' || !shape.test(Rv.title)) { E.push(`${k}_rev(seed ${seed}): 거꾸로는 같은 입체의 부피를 주고 높이(cm)를 구해요`); return E; }
     }

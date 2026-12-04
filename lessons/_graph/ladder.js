@@ -28,9 +28,13 @@ function i1Mix(seed){const{a,d,k,m}=invNums(seed),askX=seed%2===1,xs=[-d,1,k,ask
     askX?{q:'빈칸에 알맞은 수는?',type:'num',ans:m,hint:'먼저 x × y가 늘 얼마인지 구해 보세요.',ok:`x × y = ${a}, □ × ${a/m} = ${a}`}
         :{q:'빈칸에 알맞은 수는?',type:'sn',ans:-a/d,ansText:neg(-a/d),hint:'먼저 x × y가 늘 얼마인지 구해 보세요.',ok:`x × y = ${a}, (${neg(-d)}) × □ = ${a}`}]}}
 function i1Ex(seed){const{a,k}=invNums(seed);
-  return{ptype:'inv:table',title:`y가 x에 <b>반비례</b>하고, x = <b>1</b>일 때 y = <b>${a}</b>예요. x = <b>${k}</b>일 때 y의 값을 구하시오.`,fig:tabFig([1,k],[a,'?']),
-    calc:{topic:'div',explain:`${a} ÷ ${k} = <b>${a/k}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① 반비례는 x × y가 늘 같아요: 1 × ${a} = <b>${a}</b><br>② 그래서 ${k} × y = ${a}<br>③ y = ${a} ÷ ${k} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a/k,hint:`${a} ÷ ${k}의 값을 구해요.`,ok:`${k} × ${a/k} = ${a}`}]}}
+  return{ptype:'inv:table',exForm:true,title:`y가 x에 <b>반비례</b>하고, x = <b>1</b>일 때 y = <b>${a}</b>예요. x = <b>${k}</b>일 때 y의 값을 구하시오.`,fig:tabFig([1,k],[a,'?']),
+    calc:{topic:'div',explain:`${a} ÷ ${k} = <b>${a/k}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+    {rows:[['①','<b>반비례</b> → x가 2배면 y는 반(1/2배)']],ask:['②','그래서 늘 같은 것은?'],right:'x × y',wrong:['y ÷ x','x + y'],
+      hint:'x가 2배, y가 반이 되면 곱은 그대로예요.',ok:`x × y = 1 × ${a} = <b>${a}</b> (늘 ${a})`},
+    {rows:[['③',`x × y = <b>${a}</b>`]],ask:['④',`x 자리에 ${k}를 넣은 식은?`],right:`${k} × y = ${a}`,wrong:[`${k} + y = ${a}`,`y = ${a} × ${k}`],
+      hint:`x × y = ${a}에서 x가 있던 자리에 ${k}를 그대로 넣어요.`}],
+    {ask:['⑤',`y = ${a} ÷ ${k} = □`],ans:a/k,hint:`${a} ÷ ${k}의 값을 구해요.`,ok:`확인: ${k} × ${a/k} = ${a}`})}}
 function i1S2(seed){const{a,d,k}=invNums(seed),x1=d,y1=a/d,x2=k,y2=a/k;
   return{ptype:'inv:table',title:`y가 x에 <b>반비례</b>하고, x = <b>${x1}</b>일 때 y = <b>${y1}</b>이에요. x = <b>${x2}</b>일 때 y의 값을 구하시오.`,fig:tabFig([x1,x2],[y1,'?']),
     calc:{topic:'div',explain:`x × y = ${x1} × ${y1} = <b>${a}</b>, 그래서 y = ${a} ÷ ${x2} = <b>${y2}</b>예요.`},steps:[
@@ -53,9 +57,13 @@ function i2Goal(seed,hint){const{C,G,a,x2,y2}=useInv(seed);
     {q:`${josa(C.askY(x2),'은','는')}?`,type:'num',ans:y2,suffix:C.uy,hint:hint?`y = ${a}/x에 x = ${x2}를 넣어요: ${a} ÷ ${x2}`:TRY_HINT,ok:`y = ${a} ÷ ${x2} = ${y2}`}]}}
 const i2S2=seed=>i2Goal(seed,'먼저 x와 y를 곱한 값이 늘 같은지, 같다면 얼마인지 찾아요.');
 function i2Ex(seed){const r=R_(seed),a=pick(r,[24,36,48]),x=pick(r,[3,4,6]);
-  return{ptype:'inv:formula',title:`넓이가 <b>${a}</b> cm²인 직사각형의 가로의 길이를 x cm, 세로의 길이를 y cm라 할 때, 가로의 길이가 <b>${x}</b> cm일 때 세로의 길이를 구하시오.`,fig:null,
-    calc:{topic:'div',explain:`${a} ÷ ${x} = <b>${a/x}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① 가로 × 세로는 늘 넓이와 같아요: x × y = <b>${a}</b><br>② 그래서 관계식은 <b>y = ${a}/x</b><br>③ x = ${x}를 넣으면 y = ${a} ÷ ${x} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a/x,suffix:'cm',hint:`${a} ÷ ${x}의 값을 구해요.`,ok:`y = ${a} ÷ ${x} = ${a/x} cm`}]}}
+  return{ptype:'inv:formula',exForm:true,title:`넓이가 <b>${a}</b> cm²인 직사각형의 가로의 길이를 x cm, 세로의 길이를 y cm라 할 때, 가로의 길이가 <b>${x}</b> cm일 때 세로의 길이를 구하시오.`,fig:null,
+    calc:{topic:'div',explain:`${a} ÷ ${x} = <b>${a/x}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+    {rows:[['①',`가로 × 세로 = 넓이 → <b>x × y = ${a}</b>`],['','곱이 늘 같으면 <b>반비례</b>']],ask:['②','관계식은?'],right:`y = ${a}/x`,wrong:[`y = ${a}x`,`y = x/${a}`],
+      hint:`x × y = ${a}에서 y는 ${a}를 x로 나눈 값이에요.`,ok:`${a}/x는 <b>${a} ÷ x</b>라는 뜻이에요`},
+    {rows:[['③',`<b>y = ${a} ÷ x</b>`]],ask:['④',`x 자리에 ${x}를 넣은 식은?`],right:`y = ${a} ÷ ${x}`,wrong:[`y = ${a} × ${x}`,`y = ${x} ÷ ${a}`],
+      hint:`x가 있던 자리에 ${x}를 그대로 넣어요. 나누는 수가 x예요.`}],
+    {ask:['⑤',`y = ${a} ÷ ${x} = □`],ans:a/x,suffix:'cm',hint:`${a} ÷ ${x}의 값을 구해요.`,ok:`확인: ${x} × ${a/x} = ${a}`})}}
 function i2Rev(seed){const{C,G,a,x2,y2}=useInv(seed+5);
   return{ptype:'inv:formula',title:`${G.give}, ${josa(C.askX(y2),'을','를')} 구하시오.`,fig:null,steps:[
     {q:`${josa(C.askX(y2),'은','는')}?`,type:'num',ans:x2,suffix:C.ux,hint:`이번에는 y(${C.uy})가 주어졌고, 구하는 것은 x예요.`,ok:`x × y = ${a}이므로 x × ${y2} = ${a}, x = ${x2}`}]}}
@@ -72,8 +80,12 @@ const posSeed=(base,seed)=>{for(let s=seed,i=0;i<400;i++,s=(s*7+3)%99991){const[
 const pgGoal=seed=>pointProb(GEN.propFindA,seed,TRY_HINT);
 const pgS2=seed=>pointProb(GEN.propFindA,seed,'점의 좌표를 y = ax에 넣어요. 앞의 수가 x, 뒤의 수가 y예요.',(P,s)=>{const[px,py]=nums(P.title);return{topic:'signmul',explain:`${neg(py)} = a × (${neg(px)}), 그래서 a = (${neg(py)}) ÷ (${neg(px)}) = <b>${neg(s.ans)}</b>예요.`}});
 function pgEx(seed){const P=GEN.propFindA(posSeed(GEN.propFindA,seed)),[px,py]=nums(P.title),a=py/px;
-  return{ptype:P.ptype,title:P.title,fig:P.fig,calc:{topic:'div',explain:`${py} ÷ ${px} = <b>${a}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① 점 (${px}, ${py})를 지나요 → x = ${px}, y = ${py}<br>② y = ax에 넣으면 ${py} = a × ${px}<br>③ a = ${py} ÷ ${px} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a,hint:`${py} ÷ ${px}의 값을 구해요.`,ok:`y = ${a}x`}]}}
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'div',explain:`${py} ÷ ${px} = <b>${a}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+    {rows:[['①',`점 (${px}, ${py})를 지나요`],['',`→ <b>x = ${px}, y = ${py}</b>`],['','정비례 식 y = ax는 <b>y = a × x</b>']],ask:['②','이 점을 넣은 식은?'],right:`${py} = a × ${px}`,wrong:[`${px} = a × ${py}`,`${py} = a + ${px}`,`a = ${px} × ${py}`],
+      hint:`점 (${px}, ${py})에서 앞의 수가 x, 뒤의 수가 y예요. y는 식의 왼쪽이에요.`},
+    {rows:[['③',`<b>${py} = a × ${px}</b>`]],ask:['④','a를 구하는 식은?'],right:`a = ${py} ÷ ${px}`,wrong:[`a = ${px} ÷ ${py}`,`a = ${py} × ${px}`,`a = ${py} − ${px}`],
+      hint:`a에 ${px}를 곱해서 ${py}가 됐어요. 거꾸로 ${py}를 ${px}로 나눠요.`}],
+    {ask:['⑤',`a = ${py} ÷ ${px} = □`],ans:a,hint:`${py} ÷ ${px}의 값을 구해요.`,ok:`관계식은 y = ${a}x`})}}
 function pgRev(seed){const r=R_(seed),a=pick(r,[-4,-3,-2,2,3,4]),p=pick(r,[-3,-2,2,3]),q=a*p,askX=seed%2===1;
   return{ptype:'propg:findA',title:`정비례 관계 y = ${neg(a)}x의 그래프가 점 <b>(${askX?'□':neg(p)}, ${askX?neg(q):'□'})</b>를 지날 때, □에 알맞은 수를 구하시오.`,fig:null,steps:[
     {q:'□에 알맞은 수는?',type:'sn',ans:askX?p:q,ansText:neg(askX?p:q),hint:`이번에는 a가 주어졌고, 구하는 것은 점의 ${askX?'x':'y'}좌표예요.`,ok:askX?`${neg(q)} = ${neg(a)} × □, □ = ${neg(p)}`:`y = ${neg(a)} × (${neg(p)}) = ${neg(q)}`}]}}
@@ -81,8 +93,10 @@ function pgRev(seed){const r=R_(seed),a=pick(r,[-4,-3,-2,2,3,4]),p=pick(r,[-3,-2
 const igGoal=seed=>pointProb(GEN.invFindA,seed,TRY_HINT);
 const igS2=seed=>pointProb(GEN.invFindA,seed,'점의 좌표를 y = a/x에 넣어요. a는 x와 y를 곱한 값이에요.',(P,s)=>{const[px,py]=nums(P.title);return{topic:'signmul',explain:`a = x × y = (${neg(px)}) × (${neg(py)}) = <b>${neg(s.ans)}</b>예요.`}});
 function igEx(seed){const P=GEN.invFindA(posSeed(GEN.invFindA,seed)),[px,py]=nums(P.title),a=px*py;
-  return{ptype:P.ptype,title:P.title,fig:P.fig,calc:{topic:'mul',explain:`${px} × ${py} = <b>${a}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① 점 (${px}, ${py})를 지나요 → x = ${px}, y = ${py}<br>② 반비례는 x × y = a예요<br>③ a = ${px} × ${py} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a,hint:`${px} × ${py}의 값을 구해요.`,ok:`y = ${a}/x`}]}}
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'mul',explain:`${px} × ${py} = <b>${a}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+    {rows:[['①',`점 (${px}, ${py})를 지나요`],['',`→ <b>x = ${px}, y = ${py}</b>`],['','반비례 y = a/x는 <b>x × y = a</b>']],ask:['②','a를 구하는 식은?'],right:`a = ${px} × ${py}`,wrong:[`a = ${py} ÷ ${px}`,`a = ${px} + ${py}`],
+      hint:'반비례는 x와 y를 곱한 값이 늘 a예요.'}],
+    {ask:['③',`a = ${px} × ${py} = □`],ans:a,hint:`${px} × ${py}의 값을 구해요.`,ok:`관계식은 y = ${a}/x`})}}
 function igRev(seed){const r=R_(seed),p=pick(r,[-3,-2,2,3]),q=pick(r,[-4,-2,2,4]),a=p*q,askX=seed%2===1;
   return{ptype:'invg:findA',title:`반비례 관계 y = ${neg(a)}/x의 그래프가 점 <b>(${askX?'□':neg(p)}, ${askX?neg(q):'□'})</b>를 지날 때, □에 알맞은 수를 구하시오.`,fig:null,steps:[
     {q:'□에 알맞은 수는?',type:'sn',ans:askX?p:q,ansText:neg(askX?p:q),hint:`이번에는 a가 주어졌고, 구하는 것은 점의 ${askX?'x':'y'}좌표예요.`,ok:`x × y = ${neg(a)}이므로 □ = (${neg(a)}) ÷ (${neg(askX?q:p)}) = ${neg(askX?p:q)}`}]}}

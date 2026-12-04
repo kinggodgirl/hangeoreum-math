@@ -136,6 +136,16 @@ body:has(.ld-in) header.top{position:static}
 function exCSS(){if(typeof document==='undefined'||document.getElementById('hg-ldx-css'))return;const t=document.createElement('style');t.id='hg-ldx-css';t.textContent=EX_CSS;document.head.appendChild(t)}
 const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h])=>`<span class="ldx-n">${n||''}</span><div>${h}</div>`).join('')}</div>`:'')+
   (ask?`<div class="ldx-q"><span class="ldx-n">${ask[0]||''}</span><div>${ask[1]}</div></div>`:'');
+/* [T112] 빈칸 예제 칸 만들기: 고르기 칸들(핵심 판단) + 마지막 계산 칸.
+   parts=[{rows, ask, right, wrong:[후보…], hint, ok}] · fin={rows?, ask, type?, ans, ansText?, suffix?, hint, ok}
+   틀린 보기는 후보 가운데 정답 · 서로와 겹치지 않는 앞의 두 개를 써요. 보기 순서는 seed로 돌려요 */
+function exParts(seed,parts,fin){const k=seed>>>0;
+  const st=parts.map((p,i)=>{const w=[];(p.wrong||[]).forEach(x=>{if(w.length<2&&x!==p.right&&!w.includes(x))w.push(x)});
+    const c=[p.right].concat(w),r=(k>>>(2*i))%c.length;
+    return{gate:true,q:exHTML(p.rows||null,p.ask),type:'choice',choices:c.slice(r).concat(c.slice(0,r)),ans:p.right,hint:p.hint||'',ok:p.ok||''}});
+  const f={q:exHTML(fin.rows||null,fin.ask),type:fin.type||'num',ans:fin.ans,hint:fin.hint||'',ok:fin.ok||''};
+  if(fin.suffix)f.suffix=fin.suffix;if(fin.ansText)f.ansText=fin.ansText;
+  st.push(f);return st}
 function mount(host,lid,spec,no,ctx){
   const L=ladderOf(spec,no);
   ctx=ctx||{};
@@ -251,6 +261,6 @@ function mount(host,lid,spec,no,ctx){
 /** 교사 화면용: 차시 기록 → 유형별 { done, st, h } */
 function summary(p){const o={};if(isObj(p)&&isObj(p.ld))Object.keys(p.ld).forEach(no=>{const R=p.ld[no];if(isObj(R))o[no]={done:R.done||'',st:R.st||0,h:R.h||0}});return o}
 
-window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML,njProb,exHTML};
+window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML,njProb,exHTML,exParts};
 sync();
 })();
