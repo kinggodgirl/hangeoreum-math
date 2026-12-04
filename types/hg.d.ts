@@ -125,6 +125,16 @@ declare var HG_PLACE: {
   summary(db: any): Record<string, any>;
 };
 
+/** window.HG_TMAP: 교사 화면 '우리 반 개념 지도'(js/03m-teacher-map.js, T100) */
+declare var HG_TMAP: {
+  cells(): { key: string; kind: 'mean' | 'calc' | 'les'; nm: string; u: number; cells: string[] }[];
+  stateOf(db: any): Record<string, 'weak' | 'ok'>;
+  collect(students: { sid: string; data: any }[]): Record<string, { weak: any[]; ok: any[] }>;
+  tone(c: { weak: any[]; ok: any[] }, n: number): string;
+  links(key: string): { pre: string[]; next: string[] };
+  teacher(box: Element | null, students: any[], nm?: (s: any) => string): void;
+};
+
 /** window.HG_TJ: 교사 화면 '걸음 판정' 모음(js/03j-teacher-judge.js, T91) */
 declare var HG_TJ: {
   collect(students: { sid: string; data: any }[]): { down: any[]; tr: any[]; ok: any[]; q: any[]; base: Record<string, { pass: any[]; fail: any[]; none: number }> };
