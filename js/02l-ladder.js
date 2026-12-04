@@ -63,6 +63,10 @@ function practice(lid,spec,items){
   return items;
 }
 
+/** [T103] 숫자 뒤 조사 맞추기: 12이에요 → 12예요, 3를 → 3을 (숫자를 읽었을 때 받침이 있는지로). 차시 계단 문제가 같이 써요 */
+const nj=s=>String(s).replace(/(\d)((?:<\/b>)?)(이에요|예요|으로|로|을|를|은|는|이|가)(?![가-힣])/g,(m,d,t,p)=>{const bat=/[013678]/.test(d),rl=/[178]/.test(d);
+  const o=/요$/.test(p)?(bat?'이에요':'예요'):/로$/.test(p)?(bat&&!rl?'으로':'로'):/[을를]/.test(p)?(bat?'을':'를'):/[은는]/.test(p)?(bat?'은':'는'):(bat?'이':'가');return d+t+o});
+function njProb(P){if(!P)return P;P.title=nj(P.title);if(P.finalQ)P.finalQ=nj(P.finalQ);P.steps.forEach(s=>{s.q=nj(s.q);if(s.hint)s.hint=nj(s.hint);if(s.ok)s.ok=nj(s.ok)});if(P.calc&&P.calc.explain)P.calc.explain=nj(P.calc.explain);return P}
 /** [T102] [복습 추천]·🌳 확정 확인에 낼 생성기 이름: 계단 유형은 목표 꼴(mix). 계단이 없거나 mix:false면 '' (예전 생성기 그대로) */
 function revKey(lid,no){
   const sp=window.HG_TRACKS&&isObj(HG_TRACKS.specs)?HG_TRACKS.specs[lid]:null,L=ladderOf(sp,no);
@@ -218,6 +222,6 @@ function mount(host,lid,spec,no,ctx){
 /** 교사 화면용: 차시 기록 → 유형별 { done, st, h } */
 function summary(p){const o={};if(isObj(p)&&isObj(p.ld))Object.keys(p.ld).forEach(no=>{const R=p.ld[no];if(isObj(R))o[no]={done:R.done||'',st:R.st||0,h:R.h||0}});return o}
 
-window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML};
+window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML,njProb};
 sync();
 })();

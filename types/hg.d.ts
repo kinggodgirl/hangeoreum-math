@@ -201,4 +201,5 @@ declare var HG_LADDER: {
   revKey(lid: string, no: number | string): string;
   collectAll(students: any[]): { direct: number; ladder: number; help: any[]; mid: any[] };
   teacherHTML(students: any[], nm?: (s: any) => string): string;
+  njProb(P: any): any;
 };

@@ -5,6 +5,7 @@
 'use strict';
 const {INV_A,PROP_A,R_PI,ax_,big,owlPlane,pick_,rEqSVG,rPick,rRnd,rTabSVG,t1FromSchema,timesTabSVG}=window.HG_LES._graph;
 const {playCandy,playRect}=window.HG_LES.inv;
+const LD=window.HG_LES._graphLadder;
 
 /* inv: 정비례 / 반비례 / 둘 다 아님 */
 const invRapid={n:10,kinds:10,title:'정비례? 반비례? 생김새로 구별해요',q:'주황색 관계는 무엇일까요?',choices:R_PI,check:[2,7,8],
@@ -88,7 +89,10 @@ HG_TRACKS.register('inv',{
         ]};
     }
   },
-  t3PracticeCids:['C1','C4']
+  t3PracticeCids:['C1','C4'],
+  /* [T103] 🌿 유형 익히기: 목표 문제 → 직행 또는 계단. 문제는 lessons/_graph/ladder.js */
+  ladder:LD.inv,
+  ladderOdd:LD.invOdd
 });
 HG_TRACKS.specs.inv.schemaRapid=invRapid;
 HG_TRACKS.specs.inv.t1Check=t1FromSchema(HG_TRACKS.specs.inv.schemaQs).concat([big('t1ivbig','y가 x에 반비례하고 x = <b>12</b>일 때 y = <b>3</b>이에요. y = a/x의 a는?',()=>rTabSVG([12],[3]),['36','4','15','1/4'],'36','y = a/x에 넣어요 → 3 = a ÷ 12','y = a/x에 넣으면 3 = a ÷ 12, 그래서 a = 3 × 12 = 36이에요.')]);

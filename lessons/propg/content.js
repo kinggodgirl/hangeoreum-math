@@ -88,7 +88,9 @@ HG_TRACKS.register('propg',{
         ]};
     }
   },
-  t3PracticeCids:['C2','C3']
+  t3PracticeCids:['C2','C3'],
+  /* [T103] 🌿 유형 2(지나는 점으로 a 구하기)만 계단. 유형 1(사분면)은 판단형이라 예전 그대로. 문제는 lessons/_graph/ladder.js */
+  ladder:window.HG_LES._graphLadder.propg
 });
 HG_TRACKS.specs.propg.schemaRapid=propgRapid;
 HG_TRACKS.specs.propg.t1Check=t1FromSchema(HG_TRACKS.specs.propg.schemaQs).concat([big('t1pgbig','y = ax의 그래프가 점 <b>(10, −30)</b>을 지나요. a는?',()=>rPlaneSVG({line:[-3,0]}),['−3','3','−20','−300'],'−3','y = ax에 x = 10, y = −30을 넣어요 → −30 = a × 10','−30 = a × 10, 그래서 a = −3이에요. 오른쪽 아래로 내려가는 그래프와도 맞아요.')]);
