@@ -86,7 +86,9 @@ HG_TRACKS.register('invg',{
         ]};
     }
   },
-  t3PracticeCids:['C2','C3']
+  t3PracticeCids:['C2','C3'],
+  /* [T103] 🌿 유형 2(지나는 점으로 a 구하기)만 계단. 유형 1(사분면)은 판단형이라 예전 그대로. 문제는 lessons/_graph/ladder.js */
+  ladder:window.HG_LES._graphLadder.invg
 });
 HG_TRACKS.specs.invg.schemaRapid=invgRapid;
 HG_TRACKS.specs.invg.t1Check=t1FromSchema(HG_TRACKS.specs.invg.schemaQs).concat([big('t1igbig','y = a/x의 그래프가 점 <b>(10, 6)</b>을 지나요. a는?',()=>rPlaneSVG({inv:4}),['60','16','4','0.6'],'60','y = a/x에 x = 10, y = 6을 넣어요 → 6 = a ÷ 10','6 = a ÷ 10, 그래서 a = 6 × 10 = 60이에요.')]);

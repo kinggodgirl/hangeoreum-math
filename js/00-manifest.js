@@ -78,6 +78,7 @@ window.HG_MANIFEST = {
     'lessons/graph/parts.js',
     'lessons/graph/content.js',
     'lessons/prop/parts.js',
+    'lessons/_graph/ladder.js',  // 좌표평면과 그래프 단원 🌿 계단 문제: inv · propg · invg (T103, prop/parts.js 뒤)
     'lessons/prop/content.js',
     'lessons/propg/content.js',
     'lessons/inv/parts.js',
