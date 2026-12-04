@@ -126,13 +126,30 @@ const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
 .ld-goal summary{cursor:pointer;font-weight:700}.ld-goal[open] summary{margin-bottom:6px}
 .ld-sm .prob-fig{padding:8px}.ld-sm .prob-fig svg{display:block;max-width:300px;margin:0 auto}
 @media (min-width:700px){.ld-sm .prob-body{grid-template-columns:minmax(220px,.7fr) 1.3fr}}
-@media (max-width:600px){
-body:has(.ld-in) header.top{position:static}
-.ld-in .ct-hit-row{flex-wrap:nowrap;gap:6px}.ld-in .ct-hit-row .chip{white-space:nowrap;padding:4px 10px;font-size:var(--fs-14)}
-.ld-in .ct-hit-row .chip:not(.on) .ldc-t,.ld-in .ldc-g{display:none}.ld-in .ld-goal{padding:6px 10px;margin:6px 0}
-.ld-sm .prob-fig svg{max-width:230px}.ld-in .prob-q{font-size:var(--fs-17)}
-.ld-in .ldx .step.done .ldx-r{display:none}.ld-in .ldx .step.done{padding:8px 14px}
-}.ldx .step .ans,.ldx .step .expl{margin-left:30px}.ld{padding-bottom:88px}`;
+/* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대 · 아래 고정 막대 */
+.ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding-bottom:150px}
+body:has(.ld-fs){overflow:hidden}
+body:has(.ld-fs) .helpbtn,body:has(.ld-fs) .dbgloc-btn{bottom:76px}
+.ld-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ld-back{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
+.ld-tt{flex:1;min-width:0;font-size:var(--fs-14);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-pts{flex:none;padding:4px 10px;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:var(--card);font-size:var(--fs-14);font-weight:700}
+.ld-body{max-width:960px;margin:0 auto;padding:12px 16px 0}
+.ld-prog{display:flex;gap:6px;margin:0 0 10px}
+.ld-seg{flex:1 1 0;min-width:0}.ld-seg i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.ld-seg span{display:block;margin-top:4px;font-size:var(--fs-12);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-seg.done i{background:var(--ok)}.ld-seg.done span{color:var(--ok)}.ld-seg.on i{background:var(--ink)}.ld-seg.on span{color:var(--ink);font-weight:700}.ld-seg.dim{opacity:.45}
+.ld-fs .rep-row{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0;padding:10px 16px 14px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ld .choices button.ld-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.ld .choices button.ld-wrong::after{content:"✕";margin-left:12px;font-weight:700}
+.ld-fin{border:1.5px solid var(--ok);background:var(--ok-soft);border-radius:var(--r);padding:20px 18px;margin:6px 0 14px}
+.ld-fin small{display:block;font-size:var(--fs-13);font-weight:700;color:var(--ok)}.ld-fin h3{margin:6px 0 0;font-family:var(--display);font-size:var(--fs-24);line-height:1.35}
+.ld-acts{display:flex;flex-direction:column;gap:10px;max-width:420px}.ld-acts .btn{min-height:50px;justify-content:center;text-align:center}
+.ld-note{margin:14px 0 0;font-size:var(--fs-14);color:var(--ink-soft)}
+.ld-peek{border:1.5px solid var(--ink);background:var(--hi-soft);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;max-width:420px}
+.ld-fs .ld-goal{padding:6px 10px;margin:0 0 10px;background:var(--card)}
+.ld-fs .ldx .step.done .ldx-r{display:none}.ld-fs .ldx .step.done{padding:8px 14px}
+@media (max-width:600px){.ld-sm .prob-fig svg{max-width:230px}.ld-fs .prob-q{font-size:var(--fs-17)}.ld-fs .ld-goal .ldc-g{display:none}}
+.ldx .step .ans,.ldx .step .expl{margin-left:30px}`;
 function exCSS(){if(typeof document==='undefined'||document.getElementById('hg-ldx-css'))return;const t=document.createElement('style');t.id='hg-ldx-css';t.textContent=EX_CSS;document.head.appendChild(t)}
 const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h])=>`<span class="ldx-n">${n||''}</span><div>${h}</div>`).join('')}</div>`:'')+
   (ask?`<div class="ldx-q"><span class="ldx-n">${ask[0]||''}</span><div>${ask[1]}</div></div>`:'');
@@ -146,23 +163,25 @@ function exParts(seed,parts,fin){const k=seed>>>0;
   const f={q:exHTML(fin.rows||null,fin.ask),type:fin.type||'num',ans:fin.ans,hint:fin.hint||'',ok:fin.ok||''};
   if(fin.suffix)f.suffix=fin.suffix;if(fin.ansText)f.ansText=fin.ansText;
   st.push(f);return st}
+const hEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mount(host,lid,spec,no,ctx){
   const L=ladderOf(spec,no);
   ctx=ctx||{};
   if(!L||!host||!isObj(ctx.p)||typeof renderProblem!=='function'||typeof GEN!=='object')return false;
   if(!fn(GEN[key(lid,no,'goal')]))sync();
   const p=ctx.p,R=recOf(p,no),S=stages(L);   /* p: 엔진이 넘겨 주는 이 차시 기록(DB[차시]) */
-  let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false,drawn=false;
+  let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false,peek=false,justDone=false;
   if(!R.gs){R.gs=seed;if(typeof save==='function')save()}
   const TL=Array.isArray(ctx.TL)?ctx.TL:[],pos=TL.findIndex(t=>t.no===no),nx=pos>=0?TL[pos+1]:null;
   const bump=()=>{seed=(seed*17+31)%99999+1};
   const loc=st=>{if(window.HG_LOC)window.HG_LOC.set({lesson:lid,track:2,tab:'steps',subtab:`유형 ${no} · ${st}`,section:'',file:'js/02l-ladder.js',fn:'HG_LADDER.mount',tyNo:no})};
-  const nextRow=()=>`<div class="next-row" style="justify-content:flex-start"><button type="button" class="btn" id="ldMore">목표 문제 꼴 하나 더</button>${nx?`<button type="button" class="btn primary" id="ldNext">유형 ${nx.no} →</button>`:`<a class="btn primary" href="#${lid}-practice">차시 마무리 하러 가기 →</a>`}</div>`;
+  const nextRow=()=>`<div class="ld-acts">${nx?`<button type="button" class="btn primary" id="ldNext">다음: 유형 ${nx.no}${nx.nm?' · '+hEsc(nx.nm):''} →</button>`:`<a class="btn primary" href="#${lid}-practice">차시 마무리 하러 가기 →</a>`}<button type="button" class="btn" id="ldMore">목표 문제 꼴 하나 더</button></div>`;
   const bindNext=box=>{
     const m=box.querySelector('#ldMore');if(m)m.onclick=()=>{more=true;bump();draw()};
     const n=box.querySelector('#ldNext');if(n)n.onclick=()=>{if(fn(ctx.go))ctx.go(nx.no)};
   };
   const finish=how=>{
+    justDone=true;
     if(how==='d')direct(R,typeof today==='function'?today():'');
     p.steps=(Number(p.steps)||0)+1;p.tyS=p.tyS||{};p.tyS[no]=(p.tyS[no]||0)+1;
     if(typeof today==='function')p.tday=today();
@@ -175,19 +194,27 @@ function mount(host,lid,spec,no,ctx){
     const st=more?'mix':R.done?'done':trying?'goal':S[Math.min(R.st,S.length-1)];
     loc(st);
     const goalP=GEN[key(lid,no,'goal')](R.gs);
-    const chips=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st&&i>0)||(R.done==='d'&&i===0);
-      const lb=String(labOf(L,s)),sp=lb.indexOf(' ');
-      return`<span class="chip${on?' on':''}" style="cursor:default${R.done==='d'&&i>0?';opacity:.45':''}">${dn?'✓ ':''}${sp<0?lb:lb.slice(0,sp)+`<span class="ldc-t">${lb.slice(sp)}</span>`}</span>`}).join('');
     const inStage=st!=='done'&&!(st==='goal'&&!trying),wide=typeof innerWidth!=='number'||innerWidth>600;
-    const pinned=!inStage&&st!=='done'?'':st==='goal'?'':`<details class="ld-goal"${wide||st==='done'?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · ${R.done?'이 문제를 풀 수 있게 됐어요':'이 문제를 풀 수 있게 돼요'}</span></summary><div>${goalP.title}</div></details>`;
+    const focus=(inStage||(st==='done'&&justDone))&&!peek;
+    const prog=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st)||(R.done==='d'&&i===0);
+      return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'① 예제':s==='rev'?'③ 거꾸로':String(labOf(L,s))}</span></div>`}).join('');
+    const pinned=!inStage||st==='goal'?'':`<details class="ld-goal"${wide?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · 이 문제를 풀 수 있게 돼요</span></summary><div>${goalP.title}</div></details>`;
+    const tyNm=(TL[pos]&&TL[pos].nm)||'',me=typeof DB==='object'&&DB?/** @type {any} */(DB)._me:null,pts=(me&&+me.pts)||0;
     exCSS();
-    host.innerHTML=`<div class="ld${inStage?' ld-in':''}"><div class="ct-hit-row" style="margin:0 0 4px">${chips}</div>${pinned}<div id="ldMain"></div><div id="ldHelp"></div></div>`;
-    const main=host.querySelector('#ldMain'),help=host.querySelector('#ldHelp');
-    if(inStage&&!wide&&drawn&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{try{const y=host.getBoundingClientRect().top+scrollY-8;scrollTo(0,y)}catch(e){}});
-    drawn=true;
+    const inner=`<div class="ld-prog" role="img" aria-label="계단 ${S.length}칸 가운데 ${R.done?S.length:R.st+1}번째">${prog}</div>${peek?'':pinned}<div id="ldMain"></div><div id="ldHelp"></div>`;
+    host.innerHTML=focus?`<div class="ld ld-in ld-fs"><div class="ld-top"><button type="button" class="ld-back" id="ldBack" aria-label="차시 화면으로 돌아가기">‹</button><div class="ld-tt">유형 ${no}${tyNm?' · '+hEsc(tyNm):''}</div><div class="ld-pts">⭐ ${pts}</div></div><div class="ld-body">${inner}</div></div>`:`<div class="ld">${inner}</div>`;
+    const main=host.querySelector('#ldMain'),help=host.querySelector('#ldHelp'),bk=host.querySelector('#ldBack');
+    if(bk)bk.onclick=()=>{if(st==='done')justDone=false;else peek=true;draw()};
+    /* 틀린 보기는 그 자리에 남겨요(공용 화면은 흔들기만 해요) */
+    main.addEventListener('click',e=>{const t=/** @type {any} */(e.target),b=t&&t.closest?t.closest('.choices button'):null;if(b&&b.classList.contains('shake')){b.classList.add('ld-wrong');b.disabled=true}});
 
+    if(peek){
+      main.innerHTML=`<div class="ld-peek"><b>${String(labOf(L,st==='mix'?S[S.length-1]:st)).replace('🎯 ','')} 하는 중이에요</b><button type="button" class="btn primary" id="ldResume">이어서 하기 →</button></div>`;
+      main.querySelector('#ldResume').onclick=()=>{peek=false;draw()};
+      return;
+    }
     if(st==='done'){
-      main.innerHTML=`<div class="feedback ok"><b>유형 ${no} 완료!</b> ${R.done==='d'?'목표 문제를 한 번에 풀었어요.':'예제에서 시작해 거꾸로 구하기까지 해냈어요.'}</div>${nextRow()}`;
+      main.innerHTML=`<div class="ld-fin"><small>유형 ${no} 끝</small><h3>${R.done==='d'?'목표 문제를 한 번에 풀었어요':'거꾸로 구하기까지 해냈어요'}</h3></div>${nextRow()}<p class="ld-note">이 유형은 [복습 추천]에 다시 나와요.</p>`;
       bindNext(main);return;
     }
     if(st==='goal'&&!trying){
