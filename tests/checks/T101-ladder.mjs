@@ -43,7 +43,7 @@ export default function ({ sandbox, read, T }) {
           const bad = P.steps.map(s => okStep(s, at)).find(Boolean);
           if (bad) { E.push(bad); break; }
           if (P.fig && !P.fig.mesh && (typeof P.fig.svg !== 'function' || !/<svg/.test(P.fig.svg(true, 0))))   /* [T104] 3D 그림(mesh)은 문제 화면이 그려요 */ { E.push(`${at}: 그림이 안 그려져요`); break; }
-          if (st === 'ex' && (P.steps.length !== 1 || !/□/.test(P.steps[0].q))) { E.push(`${at}: 빈칸 예제는 마지막 줄 □ 하나만 채워요`); break; }
+          if (st === 'ex' && !((P.steps.length === 1 || (P.steps.length === 2 && P.steps[0].type === 'choice')) && /□/.test(P.steps[P.steps.length - 1].q))) { E.push(`${at}: 빈칸 예제는 마지막 줄 □ 하나(앞에 '고르기' 한 번은 괜찮아요, T106)`); break; }
           if (st === 'rev' && (P.steps.length !== 1 || P.calc)) { E.push(`${at}: 거꾸로 구하기는 답 하나, 계산 도움 없음`); break; }
           if (st === 'goal' && P.steps.some(s => s.tag)) { E.push(`${at}: 목표 문제는 안내 단계 없이`); break; }
           if ((st === 'ex' || /^s2/.test(st)) && !(P.calc && P.calc.explain && (P.calc.base || P.calc.topic))) { E.push(`${at}: 예제·혼자 풀기에는 '계산이 어렵나요?' 바탕(calc)이 있어야 해요`); break; }
