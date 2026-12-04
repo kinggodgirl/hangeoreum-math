@@ -90,6 +90,7 @@ window.HG_MANIFEST = {
     'js/09h-howtour.js',        // 둘러보기
     'js/09w-welcome.js',        // 처음 왔나요? · 다음에 할 일
     'js/09d-routine.js',        // 첫 화면 하루 루틴: 길잡이를 맨 위로 · 복습 → 바탕 → 차시 (T92)
+    'js/09p-place.js',          // 처음 배치: 차시 출발점 찾기 6문제 → 걸음 (T99)
     'js/09g-goalmap.js',        // 목표 띠 · 한 걸음 수학 지도 (T81)
     'js/04b-boss-mix.js',       // 보스전 문제 섞기
     'js/02s-split19.js',        // 15→19차시 기록 옮기기
