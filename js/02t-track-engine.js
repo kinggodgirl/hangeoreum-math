@@ -173,7 +173,7 @@ function buildDailyRevQueue(targetDate){
   const base=typeof newSeed==='function'?newSeed():301;
   return due.slice(0,REV_MAX).map((d,k)=>({
     lid:d.lid,tyNo:d.tyNo,L:d.L,T:d.T,rec:d.rec,
-    genKey:typeof tyKey==='function'?tyKey(d.lid,d.tyNo):d.lid,
+    genKey:(window.HG_LADDER&&HG_LADDER.revKey(d.lid,d.tyNo))||(typeof tyKey==='function'?tyKey(d.lid,d.tyNo):d.lid),   /* [T102] 계단 유형은 목표 꼴로 */
     seed:(base+k*37+d.tyNo*13)%99999+1
   }));
 }
@@ -1142,7 +1142,7 @@ function renderT2Practice(body,lid,spec){
   if(window.HG_LADDER)HG_LADDER.practice(lid,spec,items);   /* [T101] 계단 유형은 목표 꼴로 + 그 개념이 아닌 문제 한 문제 */
 
   renderAdaptivePractice(body,lid,{
-    title:`🌿 한걸음 차시 마무리 (${TL.length}유형 섞어 풀기)`,
+    title:`🌿 한걸음 차시 마무리 (${items.length>TL.length?`${items.length}문제`:`${TL.length}유형`} 섞어 풀기)`,
     items,
     visual:(L.unit||'solid')!=='solid',
     onRescue:it=>{renderT2Steps(body,lid,spec,it.tyNo,true)},

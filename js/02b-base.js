@@ -172,9 +172,9 @@ function view(id){
   const cr=/** @type {any} */(document.querySelector('#crumbs'));
   if(cr)cr.innerHTML=`<span class="sep">›</span><span>바탕 다지기</span>`;
   const day=typeof today==='function'?today():'',seed0=typeof newSeed==='function'?newSeed():7;
-  const last=obj(DB._last),backHref=last&&last.id?'#'+last.id:'#home';
+  const last=obj(DB._last),backHref=last&&last.id?'#'+last.id+(/^(concept|steps|practice)$/.test(last.tab)?'-'+last.tab:''):'#home';   /* [T102] 하던 탭으로 */
   let k=0,ok=0;
-  app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">🌱 바탕 다지기</span></div><div class="ct-title-row"><h1>${T.short}</h1></div></div><div id="bsBody"></div>`;
+  app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">🌱 바탕 다지기</span>${last&&last.id?`<a class="chip" href="${backHref}">← 하던 공부로 돌아가기</a>`:''}</div><div class="ct-title-row"><h1>${T.short}</h1></div></div><div id="bsBody"></div>`;
   const body=/** @type {any} */(document.querySelector('#bsBody'));
   const draw=()=>{
     if(k>=T.n){finish();return}
