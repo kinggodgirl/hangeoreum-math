@@ -83,6 +83,7 @@ window.HG_MANIFEST = {
     'lessons/inv/parts.js',
     'lessons/inv/content.js',
     'lessons/invg/content.js',
+    'js/02l-ladder.js',         // 🌿 유형 익히기: 목표 문제 → 직행 또는 계단 (T101, 차시 글 뒤에 불러요)
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)

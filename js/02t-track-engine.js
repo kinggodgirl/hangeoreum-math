@@ -711,8 +711,8 @@ function renderT1Schema(host,lid,spec,onNextPart){
 const FG_STAY_MSG='<small>좋아요! 이 차시를 끝낸 뒤 오늘의 길잡이에서 이 계산을 연습할 수 있어요.</small>';
 function fgHelpBoxHTML(g,calcNm,stay){
   return`<div class="ct-calchelp-box" id="fgHelpBox"><div><b>선생님이 대신 계산했어요:</b> ${g.calcExplain}</div>
-    <div style="margin-top:6px">이 계산은 <b>기초 연산 · ${calcNm}</b>에서 연습할 수 있어요. 어떻게 할까요?</div>
-    <div class="ct-calchelp-act">${stay?FG_STAY_MSG:`<a class="btn primary" href="#calc-${g.calcTopic}">지금 기초 연산 가기 →</a>
+    <div style="margin-top:6px">이 계산은 <b>${g.calcBase?'바탕 다지기':'기초 연산'} · ${calcNm}</b>에서 연습할 수 있어요. 어떻게 할까요?</div>
+    <div class="ct-calchelp-act">${stay?FG_STAY_MSG:`<a class="btn primary" href="#${g.calcBase?'base-'+g.calcBase:'calc-'+g.calcTopic}">${g.calcBase?'지금 바탕 다지러 가기':'지금 기초 연산 가기'} →</a>
       <button type="button" class="btn ghost" id="fgStayHere">이 차시 먼저 끝내기</button>`}</div></div>`;
 }
 function renderT1Guide(host,lid,spec){
@@ -764,7 +764,7 @@ function renderT1Guide(host,lid,spec){
     const hl=step===0?[]:step===1?(foundGiven.size?g.givenChips.filter(c=>foundGiven.has(c.k)&&c.hl).map(c=>c.hl):(g.wantHl||[])):(g.wantHl||[]);
     stepShown=Date.now();
     const s0Done=step>0,s1Done=step>1,s2Done=step>2,s3Done=step>3;
-    const calcNm=(typeof CALC!=='undefined'&&CALC.find(c=>c.id===g.calcTopic)||{}).nm||g.calcTopic;
+    const calcNm=g.calcBase&&window.HG_BASE&&HG_BASE.TOPICS[g.calcBase]?HG_BASE.TOPICS[g.calcBase].short:(typeof CALC!=='undefined'&&CALC.find(c=>c.id===g.calcTopic)||{}).nm||g.calcTopic;   /* [T101] calcBase: 뜻 바탕 다지기로 보내요 */
 
     host.innerHTML=`<div class="ct-card">
       <div class="ct-card-h">
@@ -1045,6 +1045,7 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
       const gKey=typeof tyKey==='function'?tyKey(lid,curNo):lid;
       const prob=typeof GEN==='object'&&GEN[gKey]?GEN[gKey](probSeed):null;
       if(!prob||typeof renderProblem!=='function')return;
+      if(window.HG_LADDER&&HG_LADDER.mount($('#t2ProbHost',body),lid,spec,curNo,{p,seed:probSeed,TL,go:no=>{curNo=no;wxOpen=false;wxStep=0;probSeed=(probSeed+13)%99999+1;draw()}}))return;   /* [T101] 계단을 등록한 유형은 목표 문제 → 직행·계단 */
       renderProblem($('#t2ProbHost',body),prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:gKey,seed:probSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
         if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:gKey,seed:probSeed,ptype:prob.ptype,stepWrongs,revealed});
         if(good){
@@ -1138,6 +1139,7 @@ function renderT2Practice(body,lid,spec){
       rescueBtn:`유형 ${no} 선생님 대표 예제 보러 가기 →`
     };
   });
+  if(window.HG_LADDER)HG_LADDER.practice(lid,spec,items);   /* [T101] 계단 유형은 목표 꼴로 + 그 개념이 아닌 문제 한 문제 */
 
   renderAdaptivePractice(body,lid,{
     title:`🌿 한걸음 차시 마무리 (${TL.length}유형 섞어 풀기)`,

@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const {INV_A,PROP_AN,PROP_AP,R_EQ,ax_,big,neg,owlPlane,pick_,rEqSVG,rPick,rRnd,rTabSVG,t1FromSchema,timesTabSVG}=window.HG_LES._graph;
-const {playApple,playBag}=window.HG_LES.prop;
+const {playApple,playBag,LADDER,LADDER_ODD}=window.HG_LES.prop;
 
 /* prop: 식·표가 정비례인지 (사례 6 : 비사례 4) */
 const propRapid={n:10,kinds:10,title:'정비례일까요? 생김새로 구별해요',q:'주황색 관계에서 y는 x에 정비례할까요?',choices:R_EQ,check:[2,5,7],
@@ -89,7 +89,10 @@ HG_TRACKS.register('prop',{
         ]};
     }
   },
-  t3PracticeCids:['C1','C4']
+  t3PracticeCids:['C1','C4'],
+  /* [T101] 🌿 유형 익히기: 목표 문제 → 직행 또는 계단(빈칸 예제 → 목표 꼴 → 거꾸로 구하기). 문제는 parts.js */
+  ladder:LADDER,
+  ladderOdd:LADDER_ODD
 });
 HG_TRACKS.specs.prop.schemaRapid=propRapid;
 HG_TRACKS.specs.prop.t1Check=t1FromSchema(HG_TRACKS.specs.prop.schemaQs).concat([big('t1prbig','y가 x에 정비례하고 x = <b>12</b>일 때 y = <b>36</b>이에요. y = ax의 a는?',()=>rTabSVG([12],[36]),['3','24','48','1/3'],'3','y = ax에 x, y를 넣어요 → 36 = a × 12','y = ax에 넣으면 36 = a × 12, 그래서 a = 3이에요. 숫자가 커도 넣는 방법은 똑같아요.')]);

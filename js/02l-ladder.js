@@ -1,0 +1,186 @@
+/* [T101] 🌿 한걸음 유형 익히기 '목표 문제 → 직행 또는 계단' — HG_LADDER
+ * 차시 글(lessons/<차시>/content.js)이 유형마다 계단을 등록하면 그 유형만 이 흐름으로 바뀌어요. 등록이 없는 유형은 예전 그대로.
+ *   ladder: { 유형번호: { goal, ex, s2:[…], rev, mix? } }   모두 seed => 문제(renderProblem 모양)
+ *     goal 목표 문제(안내 없는 꼴) · ex 빈칸 예제(풀이를 보여 주고 마지막 줄만 채움) · s2 목표 꼴 새 숫자(1~2칸)
+ *     rev 거꾸로 구하기(구하는 것과 주어진 것을 바꿈, 안내 없음) · mix 차시 마무리에 섞을 꼴(없으면 goal, false면 예전 그대로)
+ *     문제에 calc:{base|topic, explain}을 주면 ex·s2 칸 밑에 '계산이 어렵나요?'가 떠요(rev·goal·마무리에는 없어요)
+ *   ladderOdd: { label, gen }   차시 마무리에 한 문제만 섞는 '그 개념이 아닌 문제'
+ * 흐름: 목표 문제를 한 번에 맞히면 그 유형은 끝(직행). 틀리거나 '단계로 배우기'를 누르면 ex → s2 → rev, rev를 맞혀야 끝.
+ * 기록: DB[차시].ld[유형번호] = { st 지금 칸, done 'd' 직행 | 'l' 계단, d 끝낸 날, h 계산 도움을 누른 횟수, gs 목표 문제 seed }
+ * 규칙의 뜻은 선생님 설계 문서(총정리 2-1 라 · 마)에 있어요. 엔진(js/02t-track-engine.js)에는 끼울 자리 2줄.
+ */
+(()=>{
+'use strict';
+
+/* ── 화면 없는 규칙 ── */
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const fn=v=>typeof v==='function';
+function ladderOf(spec,no){const L=isObj(spec)&&isObj(spec.ladder)?spec.ladder[no]:null;return isObj(L)&&fn(L.goal)&&fn(L.ex)&&fn(L.rev)&&Array.isArray(L.s2)&&L.s2.length>=1&&L.s2.every(fn)?L:null}
+function stages(L){return['goal','ex'].concat(L.s2.map((_,i)=>'s2'+i),['rev'])}
+function genOf(L,st){return st==='goal'?L.goal:st==='mix'?(fn(L.mix)?L.mix:L.goal):st==='ex'?L.ex:st==='rev'?L.rev:L.s2[+String(st).slice(2)]}
+const key=(lid,no,st)=>`ld_${lid}_${no}_${st}`;
+const oddKey=lid=>`ld_${lid}_odd`;
+function recOf(p,no){if(!isObj(p.ld))p.ld={};if(!isObj(p.ld[no]))p.ld[no]={st:0};const R=p.ld[no];if(!(R.st>=0))R.st=0;return R}
+/** 목표 문제를 한 번에 맞혔을 때 */
+function direct(R,d){R.done='d';R.d=d;return'done'}
+/** 목표 문제를 틀렸거나 '단계로 배우기'를 눌렀을 때 */
+function toLadder(R){if(R.st<1)R.st=1;return R.st}
+/** 계단 한 칸을 해냈을 때: 다음 칸 이름 또는 'done' */
+function advance(R,L,d){const S=stages(L);if(R.st<1)R.st=1;if(R.st>=S.length-1){R.done='l';R.d=d;return'done'}R.st++;return S[R.st]}
+/** 이 유형을 끝냈는지 */
+function isDone(p,no){const R=isObj(p)&&isObj(p.ld)&&p.ld[no];return!!(R&&R.done)}
+
+/* ── 생성기 등록: 신고·복습 노트가 같은 문제를 다시 만들 수 있게 GEN에 이름을 줘요 ── */
+function sync(){
+  const T=window.HG_TRACKS;if(!T||!isObj(T.specs)||typeof GEN!=='object')return 0;
+  let n=0;
+  Object.keys(T.specs).forEach(lid=>{
+    const sp=T.specs[lid];
+    Object.keys(isObj(sp.ladder)?sp.ladder:{}).forEach(no=>{
+      const L=ladderOf(sp,no);if(!L)return;
+      stages(L).concat(['mix']).forEach(st=>{const k=key(lid,no,st),g=genOf(L,st);GEN[k]=seed=>g(seed);if(typeof LESSON_OF==='object')LESSON_OF[k]=lid;n++});
+    });
+    if(isObj(sp.ladderOdd)&&fn(sp.ladderOdd.gen)){const k=oddKey(lid);GEN[k]=seed=>sp.ladderOdd.gen(seed);if(typeof LESSON_OF==='object')LESSON_OF[k]=lid;n++}
+  });
+  return n;
+}
+
+/* ── 차시 마무리: 계단이 있는 유형은 목표 꼴로, 그 개념이 아닌 문제 한 문제를 섞어요 ── */
+function practice(lid,spec,items){
+  if(!Array.isArray(items))return items;
+  items.forEach(it=>{
+    const L=ladderOf(spec,it.tyNo);if(!L||L.mix===false)return;
+    const k=key(lid,it.tyNo,'mix');if(typeof GEN!=='object'||!fn(GEN[k]))return;
+    it.genKey=k;it.makeProb=sd=>GEN[k](sd);
+  });
+  const O=isObj(spec)&&isObj(spec.ladderOdd)?spec.ladderOdd:null,ok=oddKey(lid);
+  if(O&&typeof GEN==='object'&&fn(GEN[ok])&&!items.some(x=>x.key==='odd')&&items.length){
+    const seed=(typeof newSeed==='function'?newSeed():77)%99999+1;
+    const at=1+seed%items.length;   /* 맨 앞은 피해요 */
+    items.splice(at,0,{key:'odd',tyNo:0,label:O.label||'먼저 살펴보기',genKey:ok,seed,makeProb:sd=>GEN[ok](sd),
+      rescueDesc:O.rescue||'문제를 풀기 전에 먼저 살펴볼 것이 있어요. 유형을 다시 보고 오면 다음엔 맞힐 수 있어요.',rescueBtn:'유형 다시 보러 가기 →'});
+  }
+  return items;
+}
+
+/* ── 화면 ── */
+const LAB={goal:'🎯 목표',ex:'① 예제 채우기',rev:'③ 거꾸로 구하기'};
+const labOf=(L,st)=>LAB[st]||(L.s2.length>1?`② 혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'② 혼자 풀기');
+const figHTML=prob=>{try{return prob&&prob.fig&&fn(prob.fig.svg)?prob.fig.svg(true,0)||'':''}catch(e){return''}};
+const calcName=c=>{
+  if(c.base&&window.HG_BASE&&HG_BASE.TOPICS&&HG_BASE.TOPICS[c.base])return'바탕 다지기 · '+(HG_BASE.TOPICS[c.base].short||HG_BASE.TOPICS[c.base].nm);
+  const t=typeof CALC!=='undefined'&&c.topic&&CALC.find(x=>x.id===c.topic);return'기초 연산 · '+(t?t.nm:c.topic||'');
+};
+
+function mount(host,lid,spec,no,ctx){
+  const L=ladderOf(spec,no);
+  ctx=ctx||{};
+  if(!L||!host||!isObj(ctx.p)||typeof renderProblem!=='function'||typeof GEN!=='object')return false;
+  if(!fn(GEN[key(lid,no,'goal')]))sync();
+  const p=ctx.p,R=recOf(p,no),S=stages(L);   /* p: 엔진이 넘겨 주는 이 차시 기록(DB[차시]) */
+  let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false;
+  if(!R.gs){R.gs=seed;if(typeof save==='function')save()}
+  const TL=Array.isArray(ctx.TL)?ctx.TL:[],pos=TL.findIndex(t=>t.no===no),nx=pos>=0?TL[pos+1]:null;
+  const bump=()=>{seed=(seed*17+31)%99999+1};
+  const loc=st=>{if(window.HG_LOC)window.HG_LOC.set({lesson:lid,track:2,tab:'steps',subtab:`유형 ${no} · ${st}`,section:'',file:'js/02l-ladder.js',fn:'HG_LADDER.mount',tyNo:no})};
+  const nextRow=()=>`<div class="next-row" style="justify-content:flex-start"><button type="button" class="btn" id="ldMore">목표 문제 꼴 하나 더</button>${nx?`<button type="button" class="btn primary" id="ldNext">유형 ${nx.no} →</button>`:`<a class="btn primary" href="#${lid}-practice">차시 마무리 하러 가기 →</a>`}</div>`;
+  const bindNext=box=>{
+    const m=box.querySelector('#ldMore');if(m)m.onclick=()=>{more=true;bump();draw()};
+    const n=box.querySelector('#ldNext');if(n)n.onclick=()=>{if(fn(ctx.go))ctx.go(nx.no)};
+  };
+  const finish=how=>{
+    if(how==='d')direct(R,typeof today==='function'?today():'');
+    p.steps=(Number(p.steps)||0)+1;p.tyS=p.tyS||{};p.tyS[no]=(p.tyS[no]||0)+1;
+    if(typeof today==='function')p.tday=today();
+    if(window.HG_TRACKS&&fn(HG_TRACKS.scheduleTypeRev))HG_TRACKS.scheduleTypeRev(lid,no,hadWrongs);
+    if(typeof save==='function')save();
+    if(typeof award==='function')award(10,null,how==='d'?'목표 문제를 한 번에 풀었어요':'거꾸로 구하기까지 해냈어요');
+  };
+
+  function draw(){
+    const st=more?'mix':R.done?'done':trying?'goal':S[Math.min(R.st,S.length-1)];
+    loc(st);
+    const goalP=GEN[key(lid,no,'goal')](R.gs);
+    const chips=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st&&i>0)||(R.done==='d'&&i===0);
+      return`<span class="chip${on?' on':''}" style="cursor:default${R.done==='d'&&i>0?';opacity:.45':''}">${dn?'✓ ':''}${labOf(L,s)}</span>`}).join('');
+    const pinned=st==='goal'&&!trying?'':`<div class="ct-recheck" style="margin:10px 0"><b>🎯 목표 문제</b> · ${R.done?'이 문제를 풀 수 있게 됐어요':'이 문제를 풀 수 있게 돼요'}<div style="margin-top:6px;font-weight:400">${goalP.title}</div></div>`;
+    host.innerHTML=`<div class="ld"><div class="ct-hit-row" style="margin:0 0 4px">${chips}</div>${pinned}<div id="ldMain"></div><div id="ldHelp"></div></div>`;
+    const main=host.querySelector('#ldMain'),help=host.querySelector('#ldHelp');
+
+    if(st==='done'){
+      main.innerHTML=`<div class="feedback ok"><b>유형 ${no} 완료!</b> ${R.done==='d'?'목표 문제를 한 번에 풀었어요.':'예제에서 시작해 거꾸로 구하기까지 해냈어요.'}</div>${nextRow()}`;
+      bindNext(main);return;
+    }
+    if(st==='goal'&&!trying){
+      const f=figHTML(goalP);
+      main.innerHTML=`<div class="feedback info"><b>🎯 이 유형의 목표 문제예요.</b> 아래 단계를 밟으면 이 문제를 풀 수 있게 돼요.</div>
+        <div class="prob-q" style="margin:12px 0 6px">${goalP.title}</div>${f?`<div class="prob-fig svgfig">${f}</div>`:''}
+        <div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="ldLearn">단계로 배우기 →</button><button type="button" class="btn ghost" id="ldTry">바로 풀어 보기</button></div>`;
+      main.querySelector('#ldLearn').onclick=()=>{toLadder(R);if(typeof save==='function')save();draw()};
+      main.querySelector('#ldTry').onclick=()=>{trying=true;draw()};
+      return;
+    }
+
+    const k=key(lid,no,st),useSeed=st==='goal'?R.gs:seed,prob=GEN[k](useSeed);
+    renderProblem(main,prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:k,seed:useSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
+      help.innerHTML='';
+      const btn=(txt,go,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'primary');b.textContent=txt;b.onclick=go;box.appendChild(b)};
+      if(st==='goal'){                                   /* 직행: 한 번에 맞혀야 해요. 틀린 것은 기록에 넣지 않아요 */
+        trying=false;
+        if(good&&wrongs===0){
+          if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:k,seed:useSeed,ptype:prob.ptype,stepWrongs,revealed});
+          finish('d');draw();
+        }else{
+          toLadder(R);if(typeof save==='function')save();
+          box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">괜찮아요. 단계를 밟으면 풀 수 있게 돼요.</span>');
+          btn('단계로 배우기 →',draw);
+        }
+        return;
+      }
+      if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:k,seed:useSeed,ptype:prob.ptype,stepWrongs,revealed});
+      if(st==='mix'){                                    /* 다 끝낸 뒤의 연습: 기록은 그대로 */
+        if(!good&&typeof addReview==='function')addReview(k,useSeed,lid);
+        const row=document.createElement('div');row.style.flexBasis='100%';row.innerHTML=nextRow();box.appendChild(row);bindNext(row);
+        return;
+      }
+      if(!good){
+        if(typeof addReview==='function')addReview(k,useSeed,lid);
+        btn('비슷한 문제 풀기 →',()=>{bump();draw()});
+        return;
+      }
+      if(wrongs>0)hadWrongs=true;
+      const nxt=advance(R,L,typeof today==='function'?today():'');
+      if(nxt==='done'){finish('l');draw();return}
+      if(typeof save==='function')save();
+      btn(`다음 ▶ ${labOf(L,nxt)}`,()=>{bump();draw()});
+    }});
+    if(st==='goal'){
+      const b=document.createElement('button');b.type='button';b.className='btn ghost';b.style.marginTop='10px';b.textContent='단계로 배우기 →';
+      b.onclick=()=>{trying=false;toLadder(R);if(typeof save==='function')save();draw()};help.appendChild(b);
+    }
+    /* 계산이 어렵나요? — 예제 채우기와 혼자 풀기에만. 거꾸로 구하기·목표 문제·차시 마무리에는 두지 않아요 */
+    const c=prob.calc;
+    if((st==='ex'||/^s2/.test(st))&&isObj(c)&&c.explain){
+      help.innerHTML=`<div class="ct-calchelp"><button type="button" class="ct-calchelp-toggle" id="ldCalc">🤔 계산이 어렵나요? (선생님이 대신 계산해 줘요)</button><div id="ldCalcBox"></div></div>`;
+      help.querySelector('#ldCalc').onclick=()=>{
+        R.h=(Number(R.h)||0)+1;
+        if(c.topic&&typeof DB==='object'&&DB)/** @type {any} */(DB)._needCalc={id:c.topic,from:lid,at:Date.now()};
+        if(typeof save==='function')save();
+        const href=c.base?'#base-'+c.base:'#calc-'+c.topic;
+        help.querySelector('#ldCalcBox').innerHTML=`<div class="ct-calchelp-box"><div><b>선생님이 대신 계산했어요:</b> ${c.explain}</div>
+          <div style="margin-top:6px">이 계산은 <b>${calcName(c)}</b>에서 연습할 수 있어요. 어떻게 할까요?</div>
+          <div class="ct-calchelp-act"><a class="btn primary" href="${href}">지금 연습하러 가기 →</a><button type="button" class="btn ghost" id="ldStay">이 문제 먼저 풀기</button></div></div>`;
+        const s=help.querySelector('#ldStay');if(s)s.onclick=()=>{help.querySelector('#ldCalcBox').innerHTML='<small>좋아요! 이 문제를 먼저 풀어요.</small>'};
+      };
+    }
+  }
+  draw();
+  return true;
+}
+
+/** 교사 화면용: 차시 기록 → 유형별 { done, st, h } */
+function summary(p){const o={};if(isObj(p)&&isObj(p.ld))Object.keys(p.ld).forEach(no=>{const R=p.ld[no];if(isObj(R))o[no]={done:R.done||'',st:R.st||0,h:R.h||0}});return o}
+
+window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary};
+sync();
+})();

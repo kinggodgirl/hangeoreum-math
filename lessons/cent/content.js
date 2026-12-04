@@ -4,7 +4,7 @@
  */
 (()=>{
 'use strict';
-const {GEN_COMPOUND,T1_CHECK_POOL,ctRapidFig,ctThreeArcs,ctTwoSec,owlCentScene,playOverlap,playTimes}=window.HG_LES.cent;
+const {GEN_COMPOUND,T1_CHECK_POOL,ctRapidFig,ctThreeArcs,ctTwoSec,owlCentScene,playOverlap,playTimes,LADDER}=window.HG_LES.cent;
 
 const SCHEMA_QS=[
   {id:'sq1',q:'같은 원에서 중심각이 <b>40° → 80° (2배)</b>가 됐어요. 둥근 테두리(호)의 길이는 어떻게 될까요?',
@@ -33,7 +33,7 @@ const FIRST_GUIDE=[
     givenChips:[{k:'a',t:'중심각 40°',ok:true,hl:'ang1'},{k:'l1',t:'40°의 호 3 cm',ok:true,hl:'val1'},{k:'b',t:'중심각 120°',ok:true,hl:'ang2'},{k:'trap',t:'반지름 5 cm',ok:false}],
     teacherEq:'40 × 3 = 120 이므로, 3 × 3 = <i>x</i>',pairQ:'식 앞쪽 <b>40 × 3 = 120</b>에서 40과 120은 문제의 어떤 숫자인가요?',
     pairChoices:['작은 중심각과 큰 중심각','호의 길이와 중심각'],pairAns:'작은 중심각과 큰 중심각',
-    calcPrompt:'3 × 3 = ? (cm)',calcAns:9,calcTopic:'mul',calcExplain:'중심각이 <b>3배</b>이므로 호의 길이도 3 × 3 = <b>9 cm</b>예요.'},
+    calcPrompt:'3 × 3 = ? (cm)',calcAns:9,calcTopic:'mul',calcBase:'mult',calcExplain:'중심각이 <b>3배</b>이므로 호의 길이도 3 × 3 = <b>9 cm</b>예요.'},
   {id:'fg2',tyNo:2,title:'유형 2 · 중심각의 비로 호의 길이 구하기',
     problem:'한 원에서 중심각이 <b>50°</b>인 부채꼴의 호의 길이가 <b>10 cm</b>일 때, 중심각이 <b>70°</b>인 부채꼴의 호의 길이 <i>x</i> cm를 구하시오.',
     fig:hl=>ctTwoSec({a:50,b:70,l1:'10 cm',l2:'x cm',mode:'arc',hl,lenMark:true}),
@@ -147,7 +147,9 @@ if(typeof HG_TRACKS==='object'){
       {id:'C5',nm:'복합 ⑤ · 평행선 + 반원 호의 길이',sub:'동위각·이등변삼각형으로 중심각을 구해 호 계산'}
     ],
     genCompound:GEN_COMPOUND,
-    t3PracticeCids:['C1','C4']
+    t3PracticeCids:['C1','C4'],
+    /* [T101] 🌿 유형 익히기: 목표 문제 → 직행 또는 계단. 유형 4(○×)는 판단형이라 계단이 없어요. 문제는 parts.js */
+    ladder:LADDER
   });
 }
 
