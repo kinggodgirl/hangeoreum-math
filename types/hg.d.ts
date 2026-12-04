@@ -202,6 +202,8 @@ declare var HG_LADDER: {
   collectAll(students: any[]): { direct: number; ladder: number; help: any[]; mid: any[] };
   teacherHTML(students: any[], nm?: (s: any) => string): string;
   njProb(P: any): any;
+    /** [T109] 빈칸 예제 모양: [[번호, 글], …], [번호, 물음] → 단계 q HTML */
+    exHTML(rows: [string, string][] | null, ask?: [string, string]): string;
 };
 
 /** window.HG_JUMP: 테스트 계정(1-20-50) 전용 바로 가기 #go=차시.걸음.탭.유형.칸 (js/09j-jump.js, T105) */

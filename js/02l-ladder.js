@@ -113,6 +113,17 @@ const calcName=c=>{
   const t=typeof CALC!=='undefined'&&c.topic&&CALC.find(x=>x.id===c.topic);return'기초 연산 · '+(t?t.nm:c.topic||'');
 };
 
+/* [T109] 빈칸 예제 모양: 번호 칸 + 글 칸(줄이 넘어가도 글 칸 안에서), 읽을 줄은 작고 흐리게, 물음은 굵게 보기 바로 위.
+   exHTML([[번호, 글], …], [번호, 물음]) → 문제 단계의 q. 칸 번호 (1)(2)는 숨기고 맞힌 칸은 물음을 접어요 */
+const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
+.ldx-r{display:grid;grid-template-columns:28px 1fr;column-gap:2px;row-gap:2px;font-size:var(--fs-15);line-height:1.5;color:var(--ink-soft)}
+.ldx-r b{color:var(--ink)}.ldx-r .ldx-n,.ldx-q .ldx-n{text-align:left}
+.ldx-q{display:grid;grid-template-columns:28px 1fr;column-gap:2px;margin-top:12px;font-size:var(--fs-18);line-height:1.45;font-weight:700;color:var(--ink)}
+.ldx-q:first-child{margin-top:0}.ldx .step.done .ldx-r+.ldx-q{display:none}.ldx .step.done .ldx-r{margin-bottom:4px}
+.ldx .choices{margin-top:12px;margin-left:30px}.ldx .step .ans,.ldx .step .expl{margin-left:30px}.ld{padding-bottom:88px}`;
+function exCSS(){if(typeof document==='undefined'||document.getElementById('hg-ldx-css'))return;const t=document.createElement('style');t.id='hg-ldx-css';t.textContent=EX_CSS;document.head.appendChild(t)}
+const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h])=>`<span class="ldx-n">${n||''}</span><div>${h}</div>`).join('')}</div>`:'')+
+  (ask?`<div class="ldx-q"><span class="ldx-n">${ask[0]||''}</span><div>${ask[1]}</div></div>`:'');
 function mount(host,lid,spec,no,ctx){
   const L=ladderOf(spec,no);
   ctx=ctx||{};
@@ -163,6 +174,7 @@ function mount(host,lid,spec,no,ctx){
     }
 
     const k=key(lid,no,st),useSeed=st==='goal'?R.gs:seed,prob=GEN[k](useSeed);
+    if(prob.exForm){exCSS();main.classList.add('ldx')}else main.classList.remove('ldx');
     renderProblem(main,prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:k,seed:useSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
       help.innerHTML='';
       const btn=(txt,go,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'primary');b.textContent=txt;b.onclick=go;box.appendChild(b)};
@@ -222,6 +234,6 @@ function mount(host,lid,spec,no,ctx){
 /** 교사 화면용: 차시 기록 → 유형별 { done, st, h } */
 function summary(p){const o={};if(isObj(p)&&isObj(p.ld))Object.keys(p.ld).forEach(no=>{const R=p.ld[no];if(isObj(R))o[no]={done:R.done||'',st:R.st||0,h:R.h||0}});return o}
 
-window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML,njProb};
+window.HG_LADDER={ladderOf,stages,key,oddKey,recOf,direct,toLadder,advance,isDone,sync,practice,mount,summary,revKey,collectAll,teacherHTML,njProb,exHTML};
 sync();
 })();

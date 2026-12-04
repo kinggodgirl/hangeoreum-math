@@ -58,18 +58,18 @@ const subChoices=(seed,a,x)=>{const c=[`y = ${a} × ${x}`,`y = ${a} + ${x}`,`y =
    [T108] 읽기만 하지 않게 줄마다 한 번 답해요: 넣기 고르기(a) → 넣기 고르기(x) → 계산. 누르기 2번 + 숫자 1번.
    gate: 다음 줄에 답이 적혀 있어서 미리 보여 주지 않아요. pre = ① 줄, at = ② 물음 앞말(유형마다 다름) */
 const rot=(c,k)=>c.slice(k%c.length).concat(c.slice(0,k%c.length));
-function exSteps(seed,a,x,pre,at,sfx,okTail){const k=seed>>>0;
+function exSteps(seed,a,x,pre,at,sfx,okTail){const k=seed>>>0,X=HG_LADDER.exHTML;
   return[
-    {gate:true,q:`<div style="line-height:2">① ${pre}<br>　관계식은 <b>y = ax</b> 꼴<br>　ax는 <b>a × x</b>를 줄여 쓴 거예요</div>② ${at} <b>x = 1</b>, <b>y = ${a}</b>를 y = a × x에 넣은 식은?`,type:'choice',
+    {gate:true,q:X([['①',pre],['','관계식은 <b>y = ax</b> 꼴'],['','ax는 <b>a × x</b>를 줄여 쓴 거예요']],['②',`${at}x = 1, y = ${a}를<br>y = a × x에 넣은 식은?`]),type:'choice',
       choices:rot([`${a} = a × 1`,`1 = a × ${a}`,`${a} = a + 1`],k>>>2),ans:`${a} = a × 1`,
-      hint:`y 자리에 ${a}, x 자리에 1을 넣어요. y = a × x에서 y는 왼쪽, x는 a 옆에 있어요.`,ok:`${a} = a × 1이니까 <b>a = ${a}</b>`},
-    {gate:true,q:`<div style="line-height:2">③ a = ${a}이니까 관계식은 <b>y = ${a}x</b><br>　<span style="white-space:nowrap">→ <b>y = ${a} × ${SLOT('<i>x</i>')}</b></span></div>④ ${SLOT('<i>x</i>')} 자리에 <b>${x}</b>를 넣은 식은?`,type:'choice',choices:subChoices(seed,a,x),ans:`y = ${a} × ${x}`,
-      hint:`${a}x는 ${a}와 x를 곱한다는 뜻이에요. x가 있던 자리에 ${x}를 그대로 넣어요.`,ok:`${a}x = ${a} × x이니까 y = ${a} × ${x}`},
-    {q:`<div style="line-height:2">y = ${a} × ${SLOT(x)} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a*x,suffix:sfx,hint:`${a} × ${x}를 계산해요.`,ok:`y = ${a} × ${x} = ${a*x}${sfx?' '+sfx:''}. ${okTail}`}]}
+      hint:`y 자리에 ${a}, x 자리에 1을 넣어요. y = a × x에서 y는 왼쪽, x는 a 옆에 있어요.`,ok:`그래서 <b>a = ${a}</b>`},
+    {gate:true,q:X([['③',`a = ${a} → 관계식 <b>y = ${a}x</b>`],['',`<span style="white-space:nowrap">= <b>${a} × ${SLOT('<i>x</i>')}</b></span>`]],['④',`${SLOT('<i>x</i>')} 자리에 ${x}를 넣은 식은?`]),type:'choice',choices:subChoices(seed,a,x),ans:`y = ${a} × ${x}`,
+      hint:`${a}x는 ${a}와 x를 곱한다는 뜻이에요. x가 있던 자리에 ${x}를 그대로 넣어요.`,ok:''},
+    {q:X(null,['⑤',`y = ${a} × ${SLOT(x)} = □`]),type:'num',ans:a*x,suffix:sfx,hint:`${a} × ${x}를 계산해요.`,ok:`${okTail}`}]}
 function ld1Ex(seed){const r=R_(seed),a=pick(r,[2,3,4,5]),x2=pick(r,[3,4,5]);
   return{ptype:'prop:table',title:`y가 x에 <b>정비례</b>하고, x = <b>1</b>일 때 y = <b>${a}</b>예요. x = <b>${x2}</b>일 때 y의 값을 구하시오.`,fig:tabFig([1,x2],[a,'?']),
     calc:{topic:'mul',explain:`${a} × ${x2} = <b>${a*x2}</b>예요.`},
-    steps:exSteps(seed,a,x2,'<b>정비례</b> → y는 늘 x의 <b>a배</b>','','',`표로 봐도 x가 1 → ${x2}로 <b>${x2}배</b>, y도 ${a} → ${a*x2}로 <b>${x2}배</b>예요.`)}}
+    exForm:true,steps:exSteps(seed,a,x2,'<b>정비례</b> → y는 늘 x의 <b>a배</b>','','',`표로 봐도 x가 1 → ${x2}로 <b>${x2}배</b>, y도 ${a} → ${a*x2}로 <b>${x2}배</b>예요.`)}}
 /* ② 목표 꼴 새 숫자: x = 1이 안 보이는 한 쌍. 막히면 첫 줄만 알려 줘요 */
 function ld1S2(seed){const r=R_(seed),a=pick(r,A_ALL),x1=pick(r,[2,3,4]),x2=pick(r,[5,6,7,8]),y1=a*x1,y2=a*x2;
   return{ptype:'prop:table',title:`y가 x에 <b>정비례</b>하고, x = <b>${x1}</b>일 때 y = <b>${neg(y1)}</b>이에요. x = <b>${x2}</b>일 때 y의 값을 구하시오.`,fig:tabFig([x1,x2],[y1,'?']),
@@ -96,7 +96,7 @@ function ld2S2(seed){const{C,t,n}=useNums(seed);return ld2Goal(seed,`먼저 ${C.
 function ld2Ex(seed){const r=R_(seed),a=pick(r,[4,5,6,7]),x=pick(r,[6,7,8,9]);
   return{ptype:'prop:formula',title:`한 권에 <b>${a}</b> cm 두께의 책 x권을 쌓은 전체 높이를 y cm라 할 때, <b>${x}</b>권의 전체 높이를 구하시오.`,fig:null,
     calc:{topic:'mul',explain:`${a} × ${x} = <b>${a*x}</b>예요.`},
-    steps:exSteps(seed,a,x,'책이 2배면 높이도 2배<br>　→ <b>정비례</b>',`책 1권에 ${a} cm예요.`,'cm',`책이 1권 → ${x}권으로 <b>${x}배</b>, 높이도 ${a} → ${a*x}로 <b>${x}배</b>예요.`)}}
+    exForm:true,steps:exSteps(seed,a,x,'책이 2배면 높이도 2배 → <b>정비례</b>',`책 1권에 ${a} cm예요.<br>`,'cm',`책이 1권 → ${x}권으로 <b>${x}배</b>, 높이도 ${a} → ${a*x}로 <b>${x}배</b>예요.`)}}
 function ld2Rev(seed){const{C,a,n,x2,t,y2}=useNums(seed+3);
   return{ptype:'prop:formula',title:`${C.give(n,t)}, ${josa(C.askX(y2),'을','를')} 구하시오.`,fig:null,steps:[
     {q:`${josa(C.askX(y2),'은','는')}?`,type:'num',ans:x2,suffix:C.ux,hint:`이번에는 y(${C.uy})가 주어졌고, 구하는 것은 x(${C.ux})예요.`,ok:`y = ${a}x이므로 ${y2} = ${a} × x, x = ${x2}`}]}}
