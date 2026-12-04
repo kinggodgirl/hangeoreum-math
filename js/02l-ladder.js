@@ -120,7 +120,19 @@ const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
 .ldx-r b{color:var(--ink)}.ldx-r .ldx-n,.ldx-q .ldx-n{text-align:left}
 .ldx-q{display:grid;grid-template-columns:28px 1fr;column-gap:2px;margin-top:12px;font-size:var(--fs-18);line-height:1.45;font-weight:700;color:var(--ink)}
 .ldx-q:first-child{margin-top:0}.ldx .step.done .ldx-r+.ldx-q{display:none}.ldx .step.done .ldx-r{margin-bottom:4px}
-.ldx .choices{margin-top:12px;margin-left:30px}.ldx .step .ans,.ldx .step .expl{margin-left:30px}.ld{padding-bottom:88px}`;
+.ldx .choices{margin-top:12px;margin-left:30px}
+/* [T111] 집중 화면: 계단 칸을 푸는 동안. 휴대폰은 머리줄을 붙여 두지 않고 칩 · 목표 문제를 줄여요. 표 그림은 작게, 넓은 화면은 그림 왼쪽 · 물음 오른쪽 */
+.ld-goal{margin:8px 0;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;font-size:var(--fs-15)}
+.ld-goal summary{cursor:pointer;font-weight:700}.ld-goal[open] summary{margin-bottom:6px}
+.ld-sm .prob-fig{padding:8px}.ld-sm .prob-fig svg{display:block;max-width:300px;margin:0 auto}
+@media (min-width:700px){.ld-sm .prob-body{grid-template-columns:minmax(220px,.7fr) 1.3fr}}
+@media (max-width:600px){
+body:has(.ld-in) header.top{position:static}
+.ld-in .ct-hit-row{flex-wrap:nowrap;gap:6px}.ld-in .ct-hit-row .chip{white-space:nowrap;padding:4px 10px;font-size:var(--fs-14)}
+.ld-in .ct-hit-row .chip:not(.on) .ldc-t,.ld-in .ldc-g{display:none}.ld-in .ld-goal{padding:6px 10px;margin:6px 0}
+.ld-sm .prob-fig svg{max-width:230px}.ld-in .prob-q{font-size:var(--fs-17)}
+.ld-in .ldx .step.done .ldx-r{display:none}.ld-in .ldx .step.done{padding:8px 14px}
+}.ldx .step .ans,.ldx .step .expl{margin-left:30px}.ld{padding-bottom:88px}`;
 function exCSS(){if(typeof document==='undefined'||document.getElementById('hg-ldx-css'))return;const t=document.createElement('style');t.id='hg-ldx-css';t.textContent=EX_CSS;document.head.appendChild(t)}
 const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h])=>`<span class="ldx-n">${n||''}</span><div>${h}</div>`).join('')}</div>`:'')+
   (ask?`<div class="ldx-q"><span class="ldx-n">${ask[0]||''}</span><div>${ask[1]}</div></div>`:'');
@@ -130,7 +142,7 @@ function mount(host,lid,spec,no,ctx){
   if(!L||!host||!isObj(ctx.p)||typeof renderProblem!=='function'||typeof GEN!=='object')return false;
   if(!fn(GEN[key(lid,no,'goal')]))sync();
   const p=ctx.p,R=recOf(p,no),S=stages(L);   /* p: 엔진이 넘겨 주는 이 차시 기록(DB[차시]) */
-  let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false;
+  let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false,drawn=false;
   if(!R.gs){R.gs=seed;if(typeof save==='function')save()}
   const TL=Array.isArray(ctx.TL)?ctx.TL:[],pos=TL.findIndex(t=>t.no===no),nx=pos>=0?TL[pos+1]:null;
   const bump=()=>{seed=(seed*17+31)%99999+1};
@@ -154,10 +166,15 @@ function mount(host,lid,spec,no,ctx){
     loc(st);
     const goalP=GEN[key(lid,no,'goal')](R.gs);
     const chips=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st&&i>0)||(R.done==='d'&&i===0);
-      return`<span class="chip${on?' on':''}" style="cursor:default${R.done==='d'&&i>0?';opacity:.45':''}">${dn?'✓ ':''}${labOf(L,s)}</span>`}).join('');
-    const pinned=st==='goal'&&!trying?'':`<div class="ct-recheck" style="margin:10px 0"><b>🎯 목표 문제</b> · ${R.done?'이 문제를 풀 수 있게 됐어요':'이 문제를 풀 수 있게 돼요'}<div style="margin-top:6px;font-weight:400">${goalP.title}</div></div>`;
-    host.innerHTML=`<div class="ld"><div class="ct-hit-row" style="margin:0 0 4px">${chips}</div>${pinned}<div id="ldMain"></div><div id="ldHelp"></div></div>`;
+      const lb=String(labOf(L,s)),sp=lb.indexOf(' ');
+      return`<span class="chip${on?' on':''}" style="cursor:default${R.done==='d'&&i>0?';opacity:.45':''}">${dn?'✓ ':''}${sp<0?lb:lb.slice(0,sp)+`<span class="ldc-t">${lb.slice(sp)}</span>`}</span>`}).join('');
+    const inStage=st!=='done'&&!(st==='goal'&&!trying),wide=typeof innerWidth!=='number'||innerWidth>600;
+    const pinned=!inStage&&st!=='done'?'':st==='goal'?'':`<details class="ld-goal"${wide||st==='done'?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · ${R.done?'이 문제를 풀 수 있게 됐어요':'이 문제를 풀 수 있게 돼요'}</span></summary><div>${goalP.title}</div></details>`;
+    exCSS();
+    host.innerHTML=`<div class="ld${inStage?' ld-in':''}"><div class="ct-hit-row" style="margin:0 0 4px">${chips}</div>${pinned}<div id="ldMain"></div><div id="ldHelp"></div></div>`;
     const main=host.querySelector('#ldMain'),help=host.querySelector('#ldHelp');
+    if(inStage&&!wide&&drawn&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{try{const y=host.getBoundingClientRect().top+scrollY-8;scrollTo(0,y)}catch(e){}});
+    drawn=true;
 
     if(st==='done'){
       main.innerHTML=`<div class="feedback ok"><b>유형 ${no} 완료!</b> ${R.done==='d'?'목표 문제를 한 번에 풀었어요.':'예제에서 시작해 거꾸로 구하기까지 해냈어요.'}</div>${nextRow()}`;
@@ -174,7 +191,7 @@ function mount(host,lid,spec,no,ctx){
     }
 
     const k=key(lid,no,st),useSeed=st==='goal'?R.gs:seed,prob=GEN[k](useSeed);
-    if(prob.exForm){exCSS();main.classList.add('ldx')}else main.classList.remove('ldx');
+    main.classList.toggle('ldx',!!prob.exForm);main.classList.toggle('ld-sm',/:table$/.test(prob.ptype||''));
     renderProblem(main,prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:k,seed:useSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
       help.innerHTML='';
       const btn=(txt,go,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'primary');b.textContent=txt;b.onclick=go;box.appendChild(b)};
