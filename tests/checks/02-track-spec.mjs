@@ -4,7 +4,7 @@ const KEYS = {
   kind: 'string', owlScenes: 'array', owlSummary: 'any', schemaQs: 'array', schemaRapid: 'object',
   firstGuide: 'array', t1Check: 'any', stratRows: 'array', worked: 'any', compoundList: 'any',
   genCompound: 'object', t3PracticeCids: 'array', t2Order: 'any', compoundBridgeNo: 'any',
-  comboPick: 'boolean', t3MetaOpts: 'any',
+  comboPick: 'boolean', t3MetaOpts: 'any', ladder: 'object', ladderOdd: 'object',
 };
 const NEED = ['kind', 'owlScenes', 'owlSummary', 'firstGuide', 'worked', 'compoundList', 'genCompound'];
 const SCENE = new Set(['lv', 'cap', 'svg', 'play', 'beats', 'ask', 'exp', 'say', 'fig', 'hl']);

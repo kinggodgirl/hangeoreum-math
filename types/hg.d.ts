@@ -68,6 +68,10 @@ interface HGTrackSpec {
   /** 🌳 '어느 두 유형?' 고르기(기본 꺼짐) */
   comboPick?: boolean;
   t3MetaOpts?: any;
+  /** 🌿 유형 익히기 계단(T101, js/02l-ladder.js): { 유형번호: { goal, ex, s2:[…], rev, mix? } } 모두 seed => 문제 */
+  ladder?: Record<string, any>;
+  /** 🌿 차시 마무리에 한 문제만 섞는 '그 개념이 아닌 문제'(T101): { label, gen(seed), rescue? } */
+  ladderOdd?: Record<string, any>;
 }
 
 /** js/00-manifest.js */
@@ -177,4 +181,21 @@ declare var HG_JUDGE: {
   review(lid: string, passed: boolean, date?: string): void;
   summary(db: any): Record<string, string>;
   [k: string]: any;
+};
+
+/** window.HG_LADDER: 🌿 유형 익히기 '목표 문제 → 직행 또는 계단'(js/02l-ladder.js, T101) */
+declare var HG_LADDER: {
+  ladderOf(spec: any, no: number | string): any;
+  stages(L: any): string[];
+  key(lid: string, no: number | string, st: string): string;
+  oddKey(lid: string): string;
+  recOf(p: any, no: number | string): any;
+  direct(R: any, d: string): string;
+  toLadder(R: any): number;
+  advance(R: any, L: any, d: string): string;
+  isDone(p: any, no: number | string): boolean;
+  sync(): number;
+  practice(lid: string, spec: any, items: any[]): any[];
+  mount(host: Element, lid: string, spec: any, no: number, ctx: any): boolean;
+  summary(p: any): Record<string, any>;
 };

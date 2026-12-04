@@ -73,7 +73,7 @@ function ctTwoSec(opt){
     if(a>=60)s+=svgLn(C,P2,'#9aa3b5',1.3,'4 4');
   }
   s+=svgAng(C,A0,A1,a+'°',{col:has('ang1')?BL:INK,w:has('ang1')?3.2:2,size:16});
-  s+=svgAng(C,B0,B1,b==null?'?°':b+'°',{col:has('ang2')?(b==null?HL:BL):INK,w:has('ang2')?3.2:2,size:16});
+  s+=svgAng(C,B0,B1,opt.ang2||(b==null?'?°':b+'°'),{col:has('ang2')?(b==null||opt.ang2?HL:BL):INK,w:has('ang2')?3.2:2,size:16});   /* [T101] ang2: 둘째 각의 글자를 바꿔요(예: 'x°') */
   /* [cent 다듬기] lenMark: 교과서처럼 연장선 + 동심 실선 호 + 양끝 화살표 + 가운데 숫자로 '호의 길이'를 보여 줘요 */
   if(lenMark&&mode==='arc'){
     if(l1)s+=arcDim(C,R,A0,A1,l1,{col:has('val1')?askC(l1):INK,size:16});
@@ -375,6 +375,76 @@ function t1Three(sd){
 }
 const T1_CHECK_POOL=[t1Given(5),t1Pair(3),t1Three(2)];
 
+/* ── [T101] 🌿 계단 문제 (js/02l-ladder.js): 목표 문제 · 빈칸 예제 · 목표 꼴(커지는 방향 → 작아지는 방향) · 거꾸로 구하기 ──
+   차시 마무리에 섞는 꼴은 예전 생성기 그대로예요(이미 목표 꼴이라서 mix:false). */
+const LR=seed=>mulberry((seed>>>0)+211);
+const X_='<i class="math">x</i>',TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요.';
+const lfig=o=>({svg:()=>`<div class="figbox">${ctTwoSec(o)}</div>`});
+const uOf=area=>area?{w:'넓이',u:'cm²'}:{w:'호의 길이',u:'cm'};
+const secTitle=(a,b,L,area)=>{const{w,u}=uOf(area);return`그림과 같이 한 원에서 중심각의 크기가 ${a}°인 부채꼴의 ${w}가 ${L} ${u}일 때, 중심각의 크기가 ${b}°인 부채꼴의 ${w} ${X_} ${u}를 구하시오.`};
+const revTitle=(a,L1,L2)=>`그림과 같이 한 원에서 중심각의 크기가 ${a}°인 부채꼴의 호의 길이가 ${L1} cm이고, 호의 길이가 ${L2} cm인 부채꼴의 중심각의 크기가 ${X_}°일 때, ${X_}의 값을 구하시오.`;
+const REV_HINT='이번에는 호의 길이가 둘 다 주어졌고, 구하는 것은 중심각의 크기예요.';
+/* 유형 1 · 몇 배 */
+function mulNums(seed,kFix){const r=LR(seed);let sm,k;do{sm=pick(r,[20,30,40,45,60]);k=kFix||pick(r,[2,3,4])}while(sm*k>180);const m=ri(r,2,7);return{sm,k,big:sm*k,m,M:m*k}}
+function mulProb(seed,dir,area,hint,kFix){const{sm,k,big,m,M}=mulNums(seed,kFix),up=dir==='up',a=up?sm:big,b=up?big:sm,L=up?m:M,x=up?M:m,{u}=uOf(area);
+  return{ptype:'cent:mul',title:secTitle(a,b,L,area),fig:lfig({a,b,l1:`${L} ${u}`,l2:`x ${u}`,mode:area?'area':'arc',hl:['val1','val2'],lenMark:!area}),finalQ:`${X_}의 값은?`,
+    calc:{base:'mult',explain:up?`${a} × ${k} = ${b}, 중심각이 ${k}배예요. 그래서 ${L} × ${k} = <b>${x}</b>예요.`:`${b} × ${k} = ${a}, 중심각이 ${k}배 차이예요. 그래서 ${X_} × ${k} = ${L}, ${X_} = <b>${x}</b>예요.`},steps:[
+    {q:`${X_}의 값은?`,type:'num',ans:x,suffix:u,hint,ok:up?`${a} × ${k} = ${b} 이므로 ${L} × ${k} = ${x}`:`${b} × ${k} = ${a} 이므로 ${x} × ${k} = ${L}`}]}}
+const c1Goal=seed=>mulProb(seed,'down',false,TRY_HINT);
+const c1Up=seed=>{const{sm,big}=mulNums(seed);return mulProb(seed,'up',seed%2===0,`중심각이 몇 배인지 먼저 봐요: ${sm} × □ = ${big}`)};
+const c1Down=seed=>{const{sm,big}=mulNums(seed);return mulProb(seed,'down',seed%2===0,`중심각이 몇 배인지 먼저 봐요: ${sm} × □ = ${big}. 작아질 때도 곱셈으로 써요.`)};
+function c1Ex(seed){const{sm,big,m,M}=mulNums(seed,2);
+  return{ptype:'cent:mul',title:secTitle(sm,big,m,false),fig:lfig({a:sm,b:big,l1:`${m} cm`,l2:'x cm',mode:'arc',hl:['val1','val2'],lenMark:true}),
+    calc:{base:'mult',explain:`${sm} × 2 = ${big}, 중심각이 2배예요. 그래서 ${m} × 2 = <b>${M}</b>예요.`},steps:[
+    {q:`<div style="line-height:1.9">① 중심각이 몇 배인지 봐요: ${sm} × <b>2</b> = ${big} (2배)<br>② 호의 길이도 <b>같은 배</b>가 돼요<br>③ ${m} × 2 = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:M,suffix:'cm',hint:`${m} × 2를 계산해요.`,ok:`${sm} × 2 = ${big} 이므로 ${m} × 2 = ${M}`}]}}
+function c1Rev(seed){const{sm,k,big,m,M}=mulNums(seed+5),up=seed%2===0,a=up?sm:big,xx=up?big:sm,L1=up?m:M,L2=up?M:m;
+  return{ptype:'cent:mul',title:revTitle(a,L1,L2),fig:lfig({a,b:xx,l1:`${L1} cm`,l2:`${L2} cm`,ang2:'x°',mode:'arc',hl:['ang2'],lenMark:true}),steps:[
+    {q:`${X_}의 값은?`,type:'num',ans:xx,suffix:'°',hint:REV_HINT,ok:up?`호의 길이가 ${k}배(${L1} × ${k} = ${L2})이므로 중심각도 ${k}배, ${a} × ${k} = ${xx}`:`호의 길이가 ${k}배 차이(${L2} × ${k} = ${L1})이므로 ${xx} × ${k} = ${a}`}]}}
+/* 유형 2 · 비 */
+const g2=(a,b)=>b?g2(b,a%b):a;
+function ratNums(seed,easy){const r=LR(seed);let p,q,g;
+  do{[p,q]=easy?pick(r,[[2,3],[3,4],[2,5],[3,5]]):[ri(r,2,9),ri(r,2,9)];g=easy?10:pick(r,[5,10,15,20])}while(p>=q||g2(p,q)!==1||q%p===0||p*g<20||(p+q)*g>240);
+  const m=easy?pick(r,[2,3]):ri(r,2,5);return{p,q,g,m,a:p*g,b:q*g}}
+function ratProb(seed,dir,hint){const{p,q,m,a,b}=ratNums(seed),up=dir==='up',A=up?a:b,B=up?b:a,L=(up?p:q)*m,x=(up?q:p)*m;
+  return{ptype:'cent:ratio',title:secTitle(A,B,L,false),fig:lfig({a:A,b:B,l1:`${L} cm`,l2:'x cm',mode:'arc',hl:['val1','val2'],lenMark:true}),finalQ:`${X_}의 값은?`,
+    calc:{topic:'ratio',explain:`${a} : ${b} = ${p} : ${q}예요. ${up?`${p} : ${q} = ${L} : ${X_}`:`${p} : ${q} = ${X_} : ${L}`}에서 ${up?`앞끼리 ${m}배(${p} × ${m} = ${L})이니 뒤도 ${m}배, ${q} × ${m}`:`뒤끼리 ${m}배(${q} × ${m} = ${L})이니 앞도 ${m}배, ${p} × ${m}`} = <b>${x}</b>예요.`},steps:[
+    {q:`${X_}의 값은?`,type:'num',ans:x,suffix:'cm',hint,ok:`${a} : ${b} = ${p} : ${q}, ${X_} = ${x}`}]}}
+const c2Goal=seed=>ratProb(seed,'up',TRY_HINT);
+const c2Up=seed=>{const{a,b}=ratNums(seed);return ratProb(seed,'up',`먼저 중심각의 비를 가장 간단한 자연수의 비로 나타내요: ${a} : ${b}`)};
+const c2Down=seed=>{const{a,b}=ratNums(seed);return ratProb(seed,'down',`먼저 중심각의 비를 가장 간단한 자연수의 비로 나타내요(작은 각부터): ${a} : ${b}`)};
+function c2Ex(seed){const{p,q,m,a,b}=ratNums(seed,true),L=p*m,x=q*m;
+  return{ptype:'cent:ratio',title:secTitle(a,b,L,false),fig:lfig({a,b,l1:`${L} cm`,l2:'x cm',mode:'arc',hl:['val1','val2'],lenMark:true}),
+    calc:{topic:'ratio',explain:`${a} : ${b} = ${p} : ${q}이고, 앞끼리 ${m}배(${p} × ${m} = ${L})이니 뒤도 ${m}배예요. ${q} × ${m} = <b>${x}</b>예요.`},steps:[
+    {q:`<div style="line-height:1.9">① 중심각의 비를 간단히 해요: ${a} : ${b} = <b>${p} : ${q}</b><br>② 비례식을 세워요: ${p} : ${q} = ${L} : ${X_}<br>③ 앞끼리 ${m}배예요(${p} × ${m} = ${L}). 뒤끼리도 같은 배: ${q} × ${m} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:x,suffix:'cm',hint:`${q} × ${m}의 값을 구해요.`,ok:`${p} : ${q} = ${L} : ${x}`}]}}
+function c2Rev(seed){const{p,q,g,m,a,b}=ratNums(seed+7),L1=p*m,L2=q*m;
+  return{ptype:'cent:ratio',title:revTitle(a,L1,L2),fig:lfig({a,b,l1:`${L1} cm`,l2:`${L2} cm`,ang2:'x°',mode:'arc',hl:['ang2'],lenMark:true}),steps:[
+    {q:`${X_}의 값은?`,type:'num',ans:b,suffix:'°',hint:REV_HINT,ok:`호의 길이의 비 ${L1} : ${L2} = ${p} : ${q}, 중심각도 ${p} : ${q}. ${p} × ${g} = ${a} 이므로 ${q} × ${g} = ${b}`}]}}
+/* 유형 3 · 세 호의 비로 중심각 구하기 */
+const arcS=s=>`<span class="arcs">${s}</span>`;
+function c3Plain(seed,hint){const P=GEN.centThree(seed),S=P.steps,last=S[S.length-1];
+  return{ptype:P.ptype,title:P.title,fig:P.fig,finalQ:P.finalQ,
+    calc:{topic:'div',explain:`전체 ${S[0].ans}칸이에요. 1칸은 360 ÷ ${S[0].ans} = ${S[1].ans}°, 그래서 <b>${last.ans}°</b>예요.`},steps:[
+    {q:P.finalQ,type:'num',ans:last.ans,suffix:'°',hint,ok:last.ok||`${last.ans}°`}]}}
+const c3Goal=seed=>c3Plain(seed,TRY_HINT);
+const c3S2=seed=>c3Plain(seed,'호의 비를 모두 더해 전체 칸 수부터 구해요.');
+const TRI=[[1,2,3],[2,3,4],[1,3,5],[3,4,5],[2,3,5]];
+function c3Ex(seed){const r=LR(seed),[a,b,c]=pick(r,[[1,2,3],[1,1,2],[2,3,4],[1,2,2]]),t=a+b+c,one=360/t;
+  return{ptype:'cent:three',title:`그림의 원 O에서 ${arcS('AB')} : ${arcS('BC')} : ${arcS('CA')} = ${a} : ${b} : ${c}일 때, ${arcS('BC')}에 대한 중심각의 크기를 구하시오.`,fig:{svg:()=>`<div class="figbox">${ctThreeArcs(a,b,c,{want:'BC',hl:['want']})}</div>`},
+    calc:{topic:'div',explain:`360 ÷ ${t} = ${one}, 그래서 ${one} × ${b} = <b>${one*b}</b>예요.`},steps:[
+    {q:`<div style="line-height:1.9">① 호의 비를 모두 더하면 ${a} + ${b} + ${c} = <b>${t}칸</b><br>② 한 바퀴 360°를 ${t}칸으로 나누면 1칸은 360 ÷ ${t} = <b>${one}°</b><br>③ ${arcS('BC')}는 ${b}칸이에요: ${one} × ${b} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:one*b,suffix:'°',hint:`${one} × ${b}`,ok:`${one} × ${b} = ${one*b}°`}]}}
+function c3Rev(seed){const r=LR(seed),[a,b,c]=pick(r,TRI),t=a+b+c,one=360/t,ok=`${a} : ${b} : ${c}`;
+  return{ptype:'cent:three',title:`원 O에서 세 호 ${arcS('AB')}, ${arcS('BC')}, ${arcS('CA')}에 대한 중심각의 크기가 차례로 ${one*a}°, ${one*b}°, ${one*c}°일 때, ${arcS('AB')} : ${arcS('BC')} : ${arcS('CA')}를 가장 간단한 자연수의 비로 나타내시오.`,fig:{svg:()=>`<div class="figbox">${ctThreeArcs(a,b,c,{})}</div>`},steps:[
+    {q:'세 호의 길이의 비는?',type:'choice',choices:shuffle(r,[ok,`${c} : ${b} : ${a}`,`${a} : ${c} : ${b}`,`${a+1} : ${b} : ${c}`]),ans:ok,hint:'이번에는 중심각이 주어졌고, 구하는 것은 호의 길이의 비예요.',ok:`호의 길이의 비는 중심각의 비와 같아요. ${one*a} : ${one*b} : ${one*c} = ${ok}`}]}}
+/* 숫자 뒤 조사 맞추기: 12이에요 → 12예요, 3를 → 3을 (숫자를 읽었을 때 받침이 있는지로) */
+const nj=s=>String(s).replace(/(\d)((?:<\/b>)?)(이에요|예요|으로|로|을|를|은|는|이|가)(?![가-힣])/g,(m,d,t,p)=>{const bat=/[013678]/.test(d),rl=/[178]/.test(d);
+  const o=/요$/.test(p)?(bat?'이에요':'예요'):/로$/.test(p)?(bat&&!rl?'으로':'로'):/[을를]/.test(p)?(bat?'을':'를'):/[은는]/.test(p)?(bat?'은':'는'):(bat?'이':'가');return d+t+o});
+const njProb=P=>{if(!P)return P;P.title=nj(P.title);if(P.finalQ)P.finalQ=nj(P.finalQ);P.steps.forEach(s=>{s.q=nj(s.q);if(s.hint)s.hint=nj(s.hint);if(s.ok)s.ok=nj(s.ok)});if(P.calc&&P.calc.explain)P.calc.explain=nj(P.calc.explain);return P};
+const NJ=g=>seed=>njProb(g(seed));
+const LADDER={
+  1:{goal:NJ(c1Goal),mix:false,ex:NJ(c1Ex),s2:[NJ(c1Up),NJ(c1Down)],rev:NJ(c1Rev)},
+  2:{goal:NJ(c2Goal),mix:false,ex:NJ(c2Ex),s2:[NJ(c2Up),NJ(c2Down)],rev:NJ(c2Rev)},
+  3:{goal:NJ(c3Goal),mix:false,ex:NJ(c3Ex),s2:[NJ(c3S2)],rev:NJ(c3Rev)}};
+
 window.HG_LES=window.HG_LES||{};
-window.HG_LES.cent={GEN_COMPOUND,T1_CHECK_POOL,ctRapidFig,ctThreeArcs,ctTwoSec,owlCentScene,playOverlap,playTimes};
+window.HG_LES.cent={GEN_COMPOUND,T1_CHECK_POOL,ctRapidFig,ctThreeArcs,ctTwoSec,owlCentScene,playOverlap,playTimes,LADDER};
 })();
