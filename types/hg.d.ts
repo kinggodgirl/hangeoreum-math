@@ -203,3 +203,11 @@ declare var HG_LADDER: {
   teacherHTML(students: any[], nm?: (s: any) => string): string;
   njProb(P: any): any;
 };
+
+/** window.HG_JUMP: 테스트 계정(1-20-50) 전용 바로 가기 #go=차시.걸음.탭.유형.칸 (js/09j-jump.js, T105) */
+declare var HG_JUMP: {
+  parse(hash: string): { lid: string; tr: number; tab: string; no: number; st: string } | null;
+  ladderState(L: any, st: string): { st: number; done?: string } | null;
+  takeType(lid: string): number;
+  go(): boolean;
+};
