@@ -50,11 +50,19 @@ function ld1Mix(seed){const{a,p,k,xs,ys}=tabNums(seed),askX=seed%2===1;
     :{ptype:'prop:table',title:'y가 x에 <b>정비례</b>할 때, 표의 빈칸에 알맞은 수를 구하시오.',fig:tabFig(xs,ys.map((v,i)=>i===0?'?':v)),finalQ:'빈칸에 알맞은 수는?',steps:[
       {tag:'a 구하기',q:`x = 1일 때 y = ${neg(a)}예요. y = ax의 a는?`,type:'sn',ans:a,ansText:neg(a),hint:'x = 1일 때의 y 값이 바로 a예요.'},
       {tag:'빈칸 채우기',q:`y = ${neg(a)} × (${neg(-p)}) = ?`,type:'sn',ans:a*-p,ansText:neg(a*-p),hint:`${neg(a)} × (${neg(-p)})`,ok:`빈칸은 ${neg(a*-p)}`}]}}
-/* ① 빈칸 예제: 가장 쉬운 꼴(x = 1에서 출발), 마지막 줄만 채워요 */
+/* ① 빈칸 예제: 가장 쉬운 꼴(x = 1에서 출발). [T106] 빈칸은 계산이 아니라 '넣기'에 둬요:
+   2x = 2 × x임을 보여 주고 → x 자리에 넣은 식을 고르고(25 · 2 + 5는 실제로 많이 하는 실수) → 계산 → '몇 배'로 한 번 더 확인 */
+const SLOT=v=>`<b style="display:inline-block;min-width:1.5em;text-align:center;border:2px solid var(--hi);border-radius:6px;padding:0 5px;line-height:1.35">${v}</b>`;
+const subChoices=(seed,a,x)=>{const c=[`y = ${a} × ${x}`,`y = ${a} + ${x}`,`y = ${a}${x}`],k=(seed>>>0)%3;return c.slice(k).concat(c.slice(0,k))};
+function exSteps(seed,a,x,line1,sfx,okTail){
+  return[
+    {q:`<div style="line-height:2">① ${line1} → <b>a = ${a}</b><br>② 그래서 관계식은 <b>y = ${a}x</b><br>　${a}x는 <b>${a} × x</b>를 줄여 쓴 거예요<br>　<span style="white-space:nowrap">→ <b>y = ${a} × ${SLOT('<i>x</i>')}</b></span></div>③ ${SLOT('<i>x</i>')} 자리에 <b>${x}</b>를 넣은 식은?`,type:'choice',choices:subChoices(seed,a,x),ans:`y = ${a} × ${x}`,
+      hint:`${a}x는 ${a}와 x를 곱한다는 뜻이에요. x가 있던 자리에 ${x}를 그대로 넣어요.`,ok:`${a}x = ${a} × x이니까 y = ${a} × ${x}`},
+    {q:`<div style="line-height:2">y = ${a} × ${SLOT(x)} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a*x,suffix:sfx,hint:`${a} × ${x}를 계산해요.`,ok:`y = ${a} × ${x} = ${a*x}${sfx?' '+sfx:''}. ${okTail}`}]}
 function ld1Ex(seed){const r=R_(seed),a=pick(r,[2,3,4,5]),x2=pick(r,[3,4,5]);
   return{ptype:'prop:table',title:`y가 x에 <b>정비례</b>하고, x = <b>1</b>일 때 y = <b>${a}</b>예요. x = <b>${x2}</b>일 때 y의 값을 구하시오.`,fig:tabFig([1,x2],[a,'?']),
-    calc:{topic:'mul',explain:`${a} × ${x2} = <b>${a*x2}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① x = 1일 때의 y 값이 바로 a예요 → <b>a = ${a}</b><br>② 그래서 관계식은 <b>y = ${a}x</b><br>③ x = ${x2}를 넣으면 y = ${a} × ${x2} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a*x2,hint:`${a} × ${x2}를 계산해요.`,ok:`y = ${a} × ${x2} = ${a*x2}`}]}}
+    calc:{topic:'mul',explain:`${a} × ${x2} = <b>${a*x2}</b>예요.`},
+    steps:exSteps(seed,a,x2,'x = 1일 때의 y 값이 바로 a예요','',`표로 봐도 x가 1 → ${x2}로 <b>${x2}배</b>, y도 ${a} → ${a*x2}로 <b>${x2}배</b>예요.`)}}
 /* ② 목표 꼴 새 숫자: x = 1이 안 보이는 한 쌍. 막히면 첫 줄만 알려 줘요 */
 function ld1S2(seed){const r=R_(seed),a=pick(r,A_ALL),x1=pick(r,[2,3,4]),x2=pick(r,[5,6,7,8]),y1=a*x1,y2=a*x2;
   return{ptype:'prop:table',title:`y가 x에 <b>정비례</b>하고, x = <b>${x1}</b>일 때 y = <b>${neg(y1)}</b>이에요. x = <b>${x2}</b>일 때 y의 값을 구하시오.`,fig:tabFig([x1,x2],[y1,'?']),
@@ -80,8 +88,8 @@ function ld2Goal(seed,hint){const{C,a,n,x2,t,y2}=useNums(seed);
 function ld2S2(seed){const{C,t,n}=useNums(seed);return ld2Goal(seed,`먼저 ${C.one}를 구해요: ${t} ÷ ${n}`)}
 function ld2Ex(seed){const r=R_(seed),a=pick(r,[4,5,6,7]),x=pick(r,[6,7,8,9]);
   return{ptype:'prop:formula',title:`한 권에 <b>${a}</b> cm 두께의 책 x권을 쌓은 전체 높이를 y cm라 할 때, <b>${x}</b>권의 전체 높이를 구하시오.`,fig:null,
-    calc:{topic:'mul',explain:`${a} × ${x} = <b>${a*x}</b>예요.`},steps:[
-    {q:`<div style="line-height:1.9">① 책 1권에 ${a} cm씩 늘어나요 → <b>a = ${a}</b><br>② 그래서 관계식은 <b>y = ${a}x</b><br>③ x = ${x}를 넣으면 y = ${a} × ${x} = <b>□</b></div>□에 알맞은 수는?`,type:'num',ans:a*x,suffix:'cm',hint:`${a} × ${x}를 계산해요.`,ok:`y = ${a} × ${x} = ${a*x} cm`}]}}
+    calc:{topic:'mul',explain:`${a} × ${x} = <b>${a*x}</b>예요.`},
+    steps:exSteps(seed,a,x,`책 1권에 ${a} cm씩 늘어나요`,'cm',`책이 1권 → ${x}권으로 <b>${x}배</b>, 높이도 ${a} → ${a*x}로 <b>${x}배</b>예요.`)}}
 function ld2Rev(seed){const{C,a,n,x2,t,y2}=useNums(seed+3);
   return{ptype:'prop:formula',title:`${C.give(n,t)}, ${josa(C.askX(y2),'을','를')} 구하시오.`,fig:null,steps:[
     {q:`${josa(C.askX(y2),'은','는')}?`,type:'num',ans:x2,suffix:C.ux,hint:`이번에는 y(${C.uy})가 주어졌고, 구하는 것은 x(${C.ux})예요.`,ok:`y = ${a}x이므로 ${y2} = ${a} × x, x = ${x2}`}]}}
