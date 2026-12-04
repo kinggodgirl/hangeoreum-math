@@ -99,6 +99,8 @@ HG_TRACKS.register('cone',{
         ]};
     }
   },
-  t3PracticeCids:['C1','C2']
+  t3PracticeCids:['C1','C2'],
+  /* [T104] 🌿 유형 1 · 2만 계단(목표 문제 → 직행 또는 계단). 문제는 lessons/_solid/ladder.js */
+  ladder:window.HG_LES._solidLadder.cone
 });
 })();

@@ -52,6 +52,7 @@ window.HG_MANIFEST = {
     'lessons/sector/parts.js',
     'lessons/sector/content.js',
     'lessons/_solid/parts.js',   // 입체도형 10차시: 같이 쓰는 그림·조작 (T78)
+    'lessons/_solid/ladder.js',  // 입체도형 단원 🌿 계단 문제: volume · cone (T104)
     'lessons/poly/parts.js',
     'lessons/poly/content.js',
     'lessons/regular/parts.js',
