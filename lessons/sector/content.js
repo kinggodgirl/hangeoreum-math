@@ -166,6 +166,8 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
           ]};
       }
     },
-    t3PracticeCids:['C2','C4']
+    t3PracticeCids:['C2','C4'],
+    /* [T105] 🌿 유형 1 ~ 4 계단(목표 문제 → 직행 또는 계단). 유형 5는 그 자체가 거꾸로 꼴이라 예전 그대로. 문제는 lessons/_circle/ladder.js */
+    ladder:window.HG_LES._circleLadder.sector
   });
 })();

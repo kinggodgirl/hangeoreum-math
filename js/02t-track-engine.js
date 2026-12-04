@@ -978,7 +978,8 @@ function renderT2Concept(body,lid,spec){
 function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
   const p=lesProg(lid),TL=orderedTypes(lid,spec);
   p.tyS=p.tyS||{};
-  let curNo=initialTypeNo||null,wxOpen=!!openWorked,wxStep=0,probSeed=typeof newSeed==='function'?newSeed():1;
+  let curNo=initialTypeNo||(window.HG_JUMP&&HG_JUMP.takeType(lid))||null,wxOpen=!!openWorked;   /* [T105] 테스트 계정 바로 가기 */
+  let wxStep=0,probSeed=typeof newSeed==='function'?newSeed():1;
 
   const draw=()=>{
     if(!curNo){
