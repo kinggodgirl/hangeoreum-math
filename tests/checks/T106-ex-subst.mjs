@@ -8,6 +8,7 @@ export default function ({ T }) {
     for (let seed = 1; seed <= 200; seed++) {
       const P = g(seed), at = `ld_prop_${no}_ex(seed ${seed})`, [s1, s2, s3] = P.steps;
       if (P.steps.length !== 3 || s1.type !== 'choice' || s2.type !== 'choice' || s3.type !== 'num') { E.push(`${at}: 넣기 고르기(a) → 넣기 고르기(x) → 계산 세 칸이어야 해요`); break; }
+      if (!P.exForm || !/ldx-q/.test(s3.q) || !/ldx-r/.test(s1.q) || /line-height:2/.test(s1.q + s2.q)) { E.push(`${at}: 예제 모양(T109): exForm, 읽을 줄 ldx-r · 물음 ldx-q(HG_LADDER.exHTML)`); break; }
       if (!s1.gate || !s2.gate) { E.push(`${at}: 고르기 칸은 gate(다음 줄에 답이 적혀 있어요)`); break; }
       if ([s1, s2].some(s => new Set(s.choices).size !== 3 || !s.choices.includes(s.ans))) { E.push(`${at}: 보기 3개가 서로 다르고 정답이 들어 있어야 해요`); break; }
       if (!/y = ax<\/b> 꼴/.test(s1.q) || !/정비례/.test(s1.q) || !/줄여 쓴/.test(s1.q)) { E.push(`${at}: 정비례 → y = ax 꼴(= a × x)을 먼저 보여 줘요`); break; }
