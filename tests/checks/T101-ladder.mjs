@@ -22,7 +22,7 @@ export default function ({ sandbox, read, T }) {
   const okStep = (s, at) => {
     if (!s.q || !s.hint) return `${at}: 단계에 q · hint가 있어야 해요`;
     if (s.type === 'choice') { if (new Set(s.choices).size !== s.choices.length || !s.choices.includes(s.ans)) return `${at}: 보기가 겹치거나 정답이 보기에 없어요`; }
-    else if (!['num', 'sn', 'pi'].includes(s.type) || !Number.isFinite(s.ans)) return `${at}: 답이 수가 아니에요(${s.ans})`;
+    else if (!['num', 'sn', 'pi'].includes(s.type) || !Number.isFinite(s.ans) || (s.type === 'pi' && !(s.ans > 0 && Number.isInteger(s.ans)))) return `${at}: 답이 수가 아니에요(${s.ans})`;
     else if (s.type === 'num' && !(s.ans > 0 && Number.isInteger(s.ans))) return `${at}: num 답은 자연수여야 해요(${s.ans}). 음수는 sn으로`;
     return '';
   };
@@ -42,7 +42,7 @@ export default function ({ sandbox, read, T }) {
           if (/undefined|NaN|\(을\)|\(를\)|\(이\)|\(으\)/.test(P.title + JSON.stringify(P.steps) + JSON.stringify(P.calc || ''))) { E.push(`${at}: 글에 undefined/NaN/(조사)가 있어요`); break; }
           const bad = P.steps.map(s => okStep(s, at)).find(Boolean);
           if (bad) { E.push(bad); break; }
-          if (P.fig && (typeof P.fig.svg !== 'function' || !/<svg/.test(P.fig.svg(true, 0)))) { E.push(`${at}: 그림이 안 그려져요`); break; }
+          if (P.fig && !P.fig.mesh && (typeof P.fig.svg !== 'function' || !/<svg/.test(P.fig.svg(true, 0))))   /* [T104] 3D 그림(mesh)은 문제 화면이 그려요 */ { E.push(`${at}: 그림이 안 그려져요`); break; }
           if (st === 'ex' && (P.steps.length !== 1 || !/□/.test(P.steps[0].q))) { E.push(`${at}: 빈칸 예제는 마지막 줄 □ 하나만 채워요`); break; }
           if (st === 'rev' && (P.steps.length !== 1 || P.calc)) { E.push(`${at}: 거꾸로 구하기는 답 하나, 계산 도움 없음`); break; }
           if (st === 'goal' && P.steps.some(s => s.tag)) { E.push(`${at}: 목표 문제는 안내 단계 없이`); break; }
