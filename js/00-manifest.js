@@ -93,6 +93,7 @@ window.HG_MANIFEST = {
     'js/09l-lesson-home.js',    // 차시 첫 화면 '지금 할 일'(T114)
     'js/09f-prob-focus.js',     // 공용 문제 화면 집중 화면(T120)
     'js/09n-home-tidy.js',      // 홈 정리: 길잡이 진행 막대 · 바로 가기 · 단원 접기(T115)
+    'js/09s-pwa.js',            // 앱으로 설치 · 오프라인 저장(sw.js) (T124, 홈 정리 뒤)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
