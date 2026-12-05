@@ -13,6 +13,7 @@ export default function ({ sandbox, T }) {
       if (/둘레/.test(svg) || /π/.test(svg)) { E.push(`ld_${lid}_1_rev(seed ${seed}): 전개도에 둘레를 적지 않아요`); break; }
       if (/[×÷=]/.test(s.hint)) { E.push(`ld_${lid}_1_rev(seed ${seed}): 힌트에 식을 적지 않아요`); break; }
       const G = GEN[`ld_${lid}_1_goal`](seed), X = GEN[`ld_${lid}_1_ex`](seed), XL = X.steps[X.steps.length - 1], m = XL.q.match(/(\d+)π? \+ (\d+)π? = □/);
+      if ((G.fig && G.fig.net) || (X.fig && X.fig.net) || GEN[`ld_${lid}_1_s20`](seed).fig.net) { E.push(`ld_${lid}_1(seed ${seed}): 계단에서는 '전개도로 펼쳐 보기'를 숨겨요(T127)`); break; }
       if (G.steps.length !== 1) { E.push(`ld_${lid}_1_goal(seed ${seed}): 안내 없이 답 하나`); break; }
       if (!m || XL.ans !== +m[1] + +m[2]) { E.push(`ld_${lid}_1_ex(seed ${seed}): 마지막 줄 '수 + 수 = □'의 답이 달라요`); break; }
     }

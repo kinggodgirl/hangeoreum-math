@@ -14,8 +14,10 @@ const TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요
 const NJ=g=>seed=>{const P=g(seed),H=/** @type {any} */(window).HG_LADDER;return H&&typeof H.njProb==='function'?H.njProb(P):P};
 const num=(t,re)=>{const m=String(t).match(re);return m?m.slice(1).map(Number):[]};
 const seek=(base,seed,ok)=>{for(let s=(seed>>>0)%99991+1,i=0;i<300;i++,s=(s*7+3)%99991+1){if(ok(base(s)))return s}return seed};
+/* [T127] 계단에서는 '전개도로 펼쳐 보기' 버튼을 숨겨요(펼치면 '밑면의 둘레 = …'가 보여 예제의 답이 드러나요. 선생님 결정 2026-12-05) */
+const noNet=f=>{if(!f||!f.net)return f;const o=Object.assign({},f);delete o.net;return o};
 function plain(P,hint,calc){const s=P.steps[P.steps.length-1];
-  const o={ptype:P.ptype,title:P.title,fig:P.fig,finalQ:P.finalQ,steps:[{q:P.finalQ,type:s.type,ans:s.ans,suffix:s.suffix,hint,ok:s.ok||''}]};
+  const o={ptype:P.ptype,title:P.title,fig:noNet(P.fig),finalQ:P.finalQ,steps:[{q:P.finalQ,type:s.type,ans:s.ans,suffix:s.suffix,hint,ok:s.ok||''}]};
   if(calc)o.calc=calc;return o}
 const pi=v=>`${v===1?'':v}π`;
 const f1=v=>(+v).toFixed(1);
@@ -79,7 +81,7 @@ const a1Goal=seed=>plain(g1(seed),TRY_HINT);
 function a1S2(seed){const P=g1(seed),S=P.steps;
   return plain(P,'먼저 밑넓이를 구해요. 옆넓이는 밑면의 둘레 × 높이예요.',{topic:'surf',explain:`밑넓이 <b>${S[0].ans}</b>, 밑면의 둘레 <b>${S[1].ans}</b>, 옆넓이 <b>${S[2].ans}</b>이라서 ${S[0].ans} × 2 + ${S[2].ans} = <b>${S[3].ans}</b> cm²예요.`})}
 function a1Ex(seed){const P=g1(seek(g1,seed,isBox)),{a,b,h,Pm,S}=prismOf(P),B=a*b,Lt=Pm*h;
-  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'surf',explain:`${2*B} + ${Lt} = <b>${S}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:noNet(P.fig),calc:{topic:'surf',explain:`${2*B} + ${Lt} = <b>${S}</b>예요.`},steps:HG_LADDER.exParts(seed,[
     {rows:[['①','기둥의 겉넓이 = <b>밑넓이 × 2 + 옆넓이</b>'],['',`밑넓이 = ${a} × ${b} = <b>${B}</b> (cm²)`]],ask:['②','옆면을 펼치면 큰 직사각형 한 장이에요. 그 <b>가로</b>를 구하는 식은?'],right:`${a} + ${b} + ${a} + ${b}`,wrong:[`${a} × ${b}`,`${a} + ${b}`,`${a} + ${b} + ${h}`],
       hint:'옆면은 밑면의 테두리를 한 바퀴 감싸요.',ok:`가로 = 밑면의 둘레 = <b>${Pm}</b> (cm), 옆넓이 = ${Pm} × ${h} = <b>${Lt}</b> (cm²)`},
     {rows:[['③',`밑넓이 = <b>${B}</b>, 옆넓이 = <b>${Lt}</b>`]],ask:['④','겉넓이를 구하는 식은?'],right:`${B} × 2 + ${Lt}`,wrong:[`${B} + ${Lt}`,`${B} × ${Lt}`],
@@ -96,7 +98,7 @@ const c1Goal=seed=>plain(g2(seed),TRY_HINT);
 function c1S2(seed){const P=g2(seed),{rr,h,S}=cylOf(P);
   return plain(P,'먼저 밑넓이를 구해요. 옆면 직사각형의 가로는 밑면의 둘레예요.',{topic:'pi',explain:`밑넓이 <b>${pi(rr*rr)}</b>, 옆넓이 ${pi(2*rr)} × ${h} = <b>${pi(2*rr*h)}</b>이라서 ${pi(2*rr*rr)} + ${pi(2*rr*h)} = <b>${pi(S)}</b> cm²예요.`})}
 function c1Ex(seed){const P=g2(seed),{rr,h,S}=cylOf(P),B=rr*rr,Lt=2*rr*h;
-  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'pi',explain:`${2*B} + ${Lt} = ${S}, π를 붙여 <b>${pi(S)}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:noNet(P.fig),calc:{topic:'pi',explain:`${2*B} + ${Lt} = ${S}, π를 붙여 <b>${pi(S)}</b>예요.`},steps:HG_LADDER.exParts(seed,[
     {rows:[['①','기둥의 겉넓이 = <b>밑넓이 × 2 + 옆넓이</b>'],['',`밑넓이 = ${rr} × ${rr} × π = <b>${pi(B)}</b> (cm²)`]],ask:['②','옆면을 펼친 직사각형의 <b>가로</b>를 구하는 식은?'],right:`${rr} × 2 × π`,wrong:[`${rr} × π`,`${rr} × ${rr} × π`,`${rr} × ${h}`],
       hint:'옆면은 밑면인 원을 한 바퀴 감싸요. 원의 둘레는 지름 × π예요.',ok:`가로 = 밑면의 둘레 = <b>${pi(2*rr)}</b> (cm), 옆넓이 = ${pi(2*rr)} × ${h} = <b>${pi(Lt)}</b> (cm²)`},
     {rows:[['③',`밑넓이 = <b>${pi(B)}</b>, 옆넓이 = <b>${pi(Lt)}</b>`]],ask:['④','겉넓이를 구하는 식은?'],right:`${pi(B)} × 2 + ${pi(Lt)}`,wrong:[`${pi(B)} + ${pi(Lt)}`,`${pi(B)} × ${Lt}`],
@@ -112,7 +114,7 @@ const p1Goal=seed=>plain(GEN.conePyrArea(seed),TRY_HINT);
 function p1S2(seed){const P=GEN.conePyrArea(seed),[a,sh]=pyrOf(P),B=a*a,tri=a*sh/2;
   return plain(P,'먼저 밑넓이를 구해요. 옆면은 삼각형 4개예요.',{topic:'area',explain:`밑넓이 <b>${B}</b>, 삼각형 1개 ${a} × ${sh} ÷ 2 = <b>${tri}</b>, 4개면 ${tri*4}이라서 ${B} + ${tri*4} = <b>${B+tri*4}</b> cm²예요.`})}
 function p1Ex(seed){const P=GEN.conePyrArea(seed),[a,sh]=pyrOf(P),B=a*a,tri=a*sh/2,side=tri*4,S=B+side;
-  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'area',explain:`${B} + ${side} = <b>${S}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:noNet(P.fig),calc:{topic:'area',explain:`${B} + ${side} = <b>${S}</b>예요.`},steps:HG_LADDER.exParts(seed,[
     {rows:[['①','뿔의 겉넓이 = <b>밑넓이 + 옆넓이</b>'],['',`밑넓이 = ${a} × ${a} = <b>${B}</b> (cm²)`]],ask:['②','옆면 삼각형 <b>1개</b>의 넓이를 구하는 식은?'],right:`${a} × ${sh} ÷ 2`,wrong:[`${a} × ${sh}`,`${a} × ${a} ÷ 2`,`${a} + ${sh}`,`${a} × ${sh} × 2`],
       hint:'삼각형의 넓이는 밑변 × 높이 ÷ 2예요.',ok:`삼각형 1개 = <b>${tri}</b> (cm²)`},
     {rows:[['③',`밑넓이 = <b>${B}</b>, 삼각형 1개 = <b>${tri}</b>`]],ask:['④','겉넓이를 구하는 식은?'],right:`${B} + ${tri} × 4`,wrong:[`${B} × 2 + ${tri} × 4`,`${B} + ${tri}`],
@@ -128,7 +130,7 @@ const n1Goal=seed=>plain(GEN.coneSideArea(seed),TRY_HINT);
 function n1S2(seed){const P=GEN.coneSideArea(seed),[rr,l]=coneOf(P),B=rr*rr,lat=rr*l;
   return plain(P,'먼저 밑넓이를 구해요. 옆면은 반지름이 모선인 부채꼴이에요.',{topic:'pi',explain:`밑넓이 <b>${pi(B)}</b>, 옆넓이 ${pi(rr)} × ${l} = <b>${pi(lat)}</b>이라서 ${pi(B)} + ${pi(lat)} = <b>${pi(B+lat)}</b> cm²예요.`})}
 function n1Ex(seed){const P=GEN.coneSideArea(seed),[rr,l]=coneOf(P),B=rr*rr,lat=rr*l,S=B+lat;
-  return{ptype:P.ptype,exForm:true,title:P.title,fig:P.fig,calc:{topic:'pi',explain:`${B} + ${lat} = ${S}, π를 붙여 <b>${pi(S)}</b>예요.`},steps:HG_LADDER.exParts(seed,[
+  return{ptype:P.ptype,exForm:true,title:P.title,fig:noNet(P.fig),calc:{topic:'pi',explain:`${B} + ${lat} = ${S}, π를 붙여 <b>${pi(S)}</b>예요.`},steps:HG_LADDER.exParts(seed,[
     {rows:[['①','뿔의 겉넓이 = <b>밑넓이 + 옆넓이</b>'],['',`밑넓이 = ${rr} × ${rr} × π = <b>${pi(B)}</b> (cm²)`],['',`옆면은 부채꼴이에요. 호의 길이 = 밑면의 둘레 = <b>${pi(2*rr)}</b>`]],ask:['②','부채꼴의 넓이 = <b>호의 반 × 반지름</b>이에요. 옆넓이를 구하는 식은?'],right:`${pi(rr)} × ${l}`,wrong:[`${pi(2*rr)} × ${l}`,`${pi(rr)} × ${rr}`],
       hint:'부채꼴의 반지름은 원뿔의 모선이에요. 호는 반만 써요.',ok:`옆넓이 = <b>${pi(lat)}</b> (cm²)`},
     {rows:[['③',`밑넓이 = <b>${pi(B)}</b>, 옆넓이 = <b>${pi(lat)}</b>`]],ask:['④','겉넓이를 구하는 식은?'],right:`${pi(B)} + ${pi(lat)}`,wrong:[`${pi(B)} × 2 + ${pi(lat)}`,`${pi(B)} × ${lat}`],
