@@ -78,6 +78,7 @@ function open() {
     <div class="tt-two three">${PRESETS.map(x => `<button type="button" class="tt-act" data-pre="${x.id}"${cur ? '' : ' disabled'}><b>${x.label}</b></button>`).join('')}</div>
     <h4>날짜 (지금 ${dayOff() ? '+' + dayOff() + '일로 보는 중' : '오늘'})</h4>
     <div class="tt-two"><button type="button" class="tt-act" data-day="1"><b>하루 넘기기</b><small>다음 날 복습 추천 보기</small></button><button type="button" class="tt-act" data-day="0"${dayOff() ? '' : ' disabled'}><b>오늘로 되돌리기</b></button></div>
+    <h4>새 판</h4><button type="button" class="tt-act" id="ttFresh"><b>저장된 것 지우고 새로 받기</b><small>방금 올린 것이 안 보일 때</small></button>
     <h4>바로 가기</h4>
     <div class="tt-row">
       <label>차시<select id="ttL">${les.map(l => opt(l.id, `${l.no}차시 ${l.title}`, l.id === (cur || 'prop'))).join('')}</select></label>
@@ -98,6 +99,7 @@ function open() {
   }; });
   p.querySelectorAll('.tt-act[data-pre]').forEach((/** @type {any} */ b) => { b.onclick = () => { const r = preset(b.dataset.pre); if (typeof toast === 'function') toast(r ? `🧪 이 차시를 '${b.textContent}'으로 바꿨어요.` : '🧪 차시 화면에서 눌러 주세요.'); close(); if (typeof route === 'function') route(); }; });
   p.querySelectorAll('.tt-act[data-day]').forEach((/** @type {any} */ b) => { b.onclick = () => { setDay(b.dataset.day === '1' ? dayOff() + 1 : 0); close(); sync(); if (typeof route === 'function') route(); }; });
+  /** @type {any} */ (p.querySelector('#ttFresh')).onclick = () => { if (W.HG_PWA && typeof W.HG_PWA.refresh === 'function') W.HG_PWA.refresh(); else location.reload(); };
   /** @type {any} */ (p.querySelector('#ttGo')).onclick = () => {
     const v = id => /** @type {any} */ (p.querySelector(id)).value, tab = v('#ttB');
     const parts = [v('#ttL'), v('#ttT'), tab]; if (tab === 'steps' && v('#ttN')) { parts.push(v('#ttN')); if (v('#ttT') === '2' && v('#ttS')) parts.push(v('#ttS')); }
