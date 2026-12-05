@@ -9,7 +9,7 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
   /* ── 3차시 sector 등록 ── */
   HG_TRACKS.register('sector',{
     kind:'proc',
-    /* [T23] 복합 문제는 푸는 길이 여러 가지(예: C1은 유형 4→5도, 유형 3→2도 돼요)라 '어느 두 유형?' 고르기를 빼요 */
+    /* [T23] 복합 문제는 푸는 길이 여러 가지(예: C1은 유형 4→2도, 유형 3→2도 돼요)라 '어느 두 유형?' 고르기를 빼요 */
     comboPick:false,
     schemaRapid:{n:8,kinds:10,title:'무엇을 구할까요?',q:'이 문제에서 <b>구해야 하는 것</b>과 <b>답의 단위</b>를 고르세요.',
       choices:S1_CH,check:[2,3,4,5,8],make:(k,seed)=>sectorRapid(k,Math.floor(seed/10))},
@@ -96,9 +96,6 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
       4:{no:4,nm:'호의 길이로 넓이 구하기',prob:'반지름 6 cm, 호 4π cm인 부채꼴의 넓이는?',fig:()=>secFigS(6,null,120,{arcLab:'4π cm',rLab:'6 cm'}),
         steps:[{t:'① 가로 = 호의 반',hl:[],body:'4π ÷ 2 = <b>2π cm</b>'},{t:'② 세로 = 반지름',hl:[],body:'<b>6 cm</b>'},{t:'③ 곱하기',hl:[],body:'2π × 6 = <b>12π cm²</b>'}],
         pitfall:'⚠️ 자주 하는 실수: ½(호의 반)을 잊고 4π × 6 = 24π로 쓰기 쉬워요!'},
-      5:{no:5,nm:'호의 길이로 중심각 구하기',prob:'반지름 6 cm, 호 4π cm인 부채꼴의 중심각은?',fig:()=>secFigS(6,null,120,{arcLab:'4π cm',rLab:'6 cm'}),
-        steps:[{t:'① 원 둘레 구하기',hl:[],body:'지름 12 × π = <b>12π cm</b>'},{t:'② 호 ÷ 원 둘레 약분',hl:[],body:'4π / 12π = <b>1/3</b>'},{t:'③ 360° × 분수',hl:[],body:'360° × 1/3 = <b>120°</b>'}],
-        pitfall:'⚠️ 자주 하는 실수: 호의 반으로 나누지 말고 원래 호의 길이(4π)를 그대로 써요.'},
       6:{no:6,nm:'색칠한 부분의 넓이 (큰 것 − 작은 것)',prob:'반지름 8 cm, 4 cm, 중심각 90°인 두 부채꼴 사이 넓이',fig:()=>secFigS(8,4,90,{rLab:'8 cm'}),
         steps:[{t:'① 큰 부채꼴 넓이',hl:[],body:'64π × 90/360 = 64π × 1/4 = <b>16π cm²</b>'},{t:'② 작은 부채꼴 넓이',hl:[],body:'16π × 90/360 = 16π × 1/4 = <b>4π cm²</b>'},{t:'③ 빼기 (둘레는 직선도!)',hl:[],body:'16π − 4π = <b>12π cm²</b>'}],
         pitfall:'⚠️ 자주 하는 실수: 넓이는 빼고, 둘레를 물을 때는 작은 호도 <b>더하기</b> + 직선 2개도 더해요!'}
@@ -115,7 +112,7 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
         const rr=[3,4,6][r%3],l=rr===3?pick(r,[2,4]):rr===4?pick(r,[2,4,6]):pick(r,[2,4,6]);
         const S=l*rr/2,ang=Math.round(360*l/(2*rr));
         if(!Number.isInteger(S)||ang>=360)return HG_TRACKS.specs.sector.genCompound.C1(seed+1);
-        return{id:'C1',combo:[4,5],comboWhy:'① 호의 반 × 반지름 = 넓이 식으로 호를 찾고(유형 4) → ② 중심각 거꾸로 구하기(유형 5)',ptype:'sector:c1',
+        return{id:'C1',combo:[4,2],comboWhy:'① 호의 반 × 반지름 = 넓이 식으로 호를 찾고(유형 4) → ② 중심각 거꾸로 구하기(유형 2의 마지막 칸)',ptype:'sector:c1',
           title:`반지름이 <b>${rr} cm</b>이고 넓이가 <b>${S}π cm²</b>인 부채꼴의 호의 길이와 중심각의 크기를 차례로 구하시오.`,
           fig:{svg:()=>secFigS(rr,null,ang,{rLab:`${rr} cm`,noAng:true})},finalQ:'부채꼴의 중심각의 크기는 몇 도인가요?',
           steps:[
@@ -167,7 +164,7 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
       }
     },
     t3PracticeCids:['C2','C4'],
-    /* [T105] 🌿 유형 1 ~ 4 계단(목표 문제 → 직행 또는 계단). 유형 5는 그 자체가 거꾸로 꼴이라 예전 그대로. 문제는 lessons/_circle/ladder.js */
+    /* [T105] 🌿 유형 1 ~ 4 계단(목표 문제 → 직행 또는 계단). 옛 유형 5(호 → 중심각)는 유형 2의 마지막 칸과 겹쳐서 뺐어요(T126). 문제는 lessons/_circle/ladder.js */
     ladder:window.HG_LES._circleLadder.sector
   });
 })();
