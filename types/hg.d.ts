@@ -223,5 +223,7 @@ declare var HG_JUMP: {
   takeType(lid: string): number;
   /** [T110] 서버 기록 합친 뒤 바로 가기 차시의 걸음·계단 칸을 이 기기 값으로 */
   keepLocal(before: any): void;
+  /** [T118] 테스트 도구가 되돌린 맨 위 칸: 30분 동안 서버와 합쳐도 이 기기 값 */
+  holdKeys(keys: string[]): void;
   go(): boolean;
 };

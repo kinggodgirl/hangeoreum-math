@@ -33,8 +33,15 @@ function keepLocal(before){
   if(typeof save==='function')save();
 }
 function snap(){if(!hold||typeof DB!=='object'||!DB)return null;const p=/** @type {any} */(DB)[hold.lid]||{};return{track:p.track,ld:hold.no&&p.ld&&p.ld[hold.no]?JSON.parse(JSON.stringify(p.ld[hold.no])):null}}
+/* [T118] 테스트 도구가 되돌린 기록(맨 위 칸 이름)도 30분 동안 이 기기 값을 지켜요. 지운 칸은 서버 값이 되살리지 못하게 다시 지워요 */
+const heldKeys={};
+function holdKeys(keys){(keys||[]).forEach(k=>{heldKeys[k]=Date.now()})}
+function snapKeys(){const o={},D=typeof DB==='object'&&DB?/** @type {any} */(DB):null;if(!D)return o;
+  Object.keys(heldKeys).forEach(k=>{if(Date.now()-heldKeys[k]>HOLD_MS){delete heldKeys[k];return}o[k]=D[k]===undefined?undefined:JSON.parse(JSON.stringify(D[k]))});return o}
+function restoreKeys(o){const ks=Object.keys(o||{}),D=typeof DB==='object'&&DB?/** @type {any} */(DB):null;if(!D||!ks.length)return;
+  ks.forEach(k=>{if(o[k]===undefined)delete D[k];else D[k]=o[k]});if(typeof save==='function')save()}
 function wrapPull(){const W=/** @type {any} */(window);if(typeof W.pullDB!=='function'||W.pullDB._hgJump)return;const orig=W.pullDB;
-  const f=async function(...a){const b=snap(),r=await orig.apply(this,a);if(b)keepLocal(b);return r};f._hgJump=1;
+  const f=async function(...a){const b=snap(),hk=snapKeys(),r=await orig.apply(this,a);if(b)keepLocal(b);restoreKeys(hk);return r};f._hgJump=1;
   W.pullDB=f}   /* 맨 바깥 function 선언은 window 속성이라 이것만 바꿔도 기록 맞추기 안의 호출까지 바뀌어요 */
 wrapPull();
 /** 엔진이 유형 익히기를 열 때 물어봐요: 바로 열 유형 번호(없으면 0). 화면이 두 번 그려질 수 있어서 3초 동안은 같은 답을 줘요 */
@@ -65,5 +72,5 @@ if(typeof addEventListener==='function')addEventListener('hashchange',()=>{try{g
 let tries=0;const first=()=>{try{if(typeof route==='function'&&typeof LESSONS!=='undefined'){go();return}}catch(e){return}if(++tries<40)setTimeout(first,150)};
 if(typeof setTimeout==='function')setTimeout(first,0);
 
-window.HG_JUMP={parse,ladderState,takeType,go,keepLocal};
+window.HG_JUMP={parse,ladderState,takeType,go,keepLocal,holdKeys};
 })();
