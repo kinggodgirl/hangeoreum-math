@@ -416,6 +416,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:32px}
 .dflash.ok{color:var(--ok)}.dflash.bad{color:var(--bad)}
 @media (max-width:860px){.today{grid-template-columns:1fr}}
 @media (max-width:520px){.mepill .sep,.mepill span:last-child{display:none}.who .wl{display:none}.who .ws{display:inline}.crumbs{display:none}.brand{font-size:19px}.who,.mepill{padding:4px 10px}}
+/* [T114] 휴대폰: 머리줄을 한 줄로(⭐ 점수가 둘째 줄로 밀리지 않게) */
+@media (max-width:520px){.top .wrap{gap:8px;flex-wrap:nowrap;min-height:52px}.brand{font-size:var(--fs-17);gap:6px;white-space:nowrap;min-width:0;overflow:hidden}.brand svg{width:24px;height:24px}.howbtn{width:34px;height:34px;flex:none}.howbtn .hi{width:24px;height:24px}.who,.mepill{flex:none;font-size:var(--fs-13)}}
 /* 게임: 미션 · 보스전 · 상점 */
 #toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:260;pointer-events:none;width:max-content;max-width:92vw}
 .toast{background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-md);font-size:var(--fs-16);text-align:center;animation:toastin .25s ease-out}

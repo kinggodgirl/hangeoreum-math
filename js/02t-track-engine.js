@@ -978,7 +978,7 @@ function renderT2Concept(body,lid,spec){
 function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
   const p=lesProg(lid),TL=orderedTypes(lid,spec);
   p.tyS=p.tyS||{};
-  let curNo=initialTypeNo||(window.HG_JUMP&&HG_JUMP.takeType(lid))||null,wxOpen=!!openWorked;   /* [T105] 테스트 계정 바로 가기 */
+  let curNo=initialTypeNo||(window.HG_JUMP&&HG_JUMP.takeType(lid))||(window.HG_LHOME&&HG_LHOME.takeType(lid))||null,wxOpen=!!openWorked;   /* [T105] 테스트 계정 바로 가기 */
   let wxStep=0,probSeed=typeof newSeed==='function'?newSeed():1;
 
   const draw=()=>{
@@ -1375,16 +1375,18 @@ function viewTrackLesson(id,tab){
       <div class="ct-title-row">
         <h1>${L.title}</h1>
         <div class="ct-tr-pills" role="group" aria-label="학습 단계 선택">
-          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true" style="opacity:.4"':''}>${t.ic}</button>`).join('')}
+          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true" style="opacity:.4"':''}>${t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
         </div>
       </div>
       ${stampRow}
     </div>
+    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab}):''}
     <div class="ct-tabs" role="tablist">
       ${tabDefs.map((t,i)=>`<button type="button" role="tab" class="ct-tab${t.id===activeTab?' on':''}${doneMap[t.id]?' done':''}" data-tab="${t.id}" aria-selected="${t.id===activeTab}"><span class="ct-tab-num">${doneMap[t.id]&&t.id!==activeTab?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`).join('')}
     </div>
     <div id="ctBody"></div>`;
 
+  if(window.HG_LHOME)HG_LHOME.bind(app,id);   /* [T114] 지금 할 일 */
   $$('.ct-tr-pill',app).forEach(b=>b.onclick=()=>{if(window.HG_JUDGE&&HG_JUDGE.pill(id,+b.dataset.track,$('#ctBody',app)))return;setTrack(id,+b.dataset.track);viewTrackLesson(id,activeTab)});   /* [T88] 🌳는 문이 열린 학생만 */
   $$('.ct-tab',app).forEach(b=>b.onclick=()=>{
     const nxt=b.dataset.tab;
