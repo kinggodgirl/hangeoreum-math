@@ -83,6 +83,8 @@ HG_TRACKS.register('area',{
         ]};
     }
   },
-  t3PracticeCids:['C2','C3']
+  t3PracticeCids:['C2','C3'],
+  /* [T125] 🌿 유형 1 계단(목표 문제 → 직행 또는 계단, 마지막 칸은 전개도로 구하기). 문제는 lessons/_solid/ladder-area.js */
+  ladder:window.HG_LES._solidAreaLadder.area
 });
 })();

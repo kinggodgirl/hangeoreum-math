@@ -2,7 +2,9 @@
  * 차시 글(lessons/<차시>/content.js)이 유형마다 계단을 등록하면 그 유형만 이 흐름으로 바뀌어요. 등록이 없는 유형은 예전 그대로.
  *   ladder: { 유형번호: { goal, ex, s2:[…], rev, mix? } }   모두 seed => 문제(renderProblem 모양)
  *     goal 목표 문제(안내 없는 꼴) · ex 빈칸 예제(풀이를 보여 주고 마지막 줄만 채움) · s2 목표 꼴 새 숫자(1~2칸)
- *     rev 거꾸로 구하기(구하는 것과 주어진 것을 바꿈, 안내 없음) · mix 차시 마무리에 섞을 꼴(없으면 goal, false면 예전 그대로)
+ *     rev 마지막 칸: 풀이 순서만 외워서는 못 풀고 뜻을 알아야 푸는 문제(안내 없음, T125). 보통은 거꾸로 구하기(구하는 것과 주어진 것을 바꿈).
+ *         다른 꼴이면 revName('전개도로 구하기') · revShort('전개도')로 이름을 달아요
+ *     · mix 차시 마무리에 섞을 꼴(없으면 goal, false면 예전 그대로)
  *     문제에 calc:{base|topic, explain}을 주면 ex·s2 칸 밑에 '계산이 어렵나요?'가 떠요(rev·goal·마무리에는 없어요)
  *   ladderOdd: { label, gen }   차시 마무리에 한 문제만 섞는 '그 개념이 아닌 문제'
  * 흐름: 목표 문제를 한 번에 맞히면 그 유형은 끝(직행). 틀리거나 '단계로 배우기'를 누르면 ex → s2 → rev, rev를 맞혀야 끝.
@@ -105,8 +107,10 @@ function teacherHTML(students,nm){
 }
 
 /* ── 화면 ── */
-const LAB={goal:'🎯 목표',ex:'① 예제 채우기',rev:'③ 거꾸로 구하기'};
-const labOf=(L,st)=>LAB[st]||(L.s2.length>1?`② 혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'② 혼자 풀기');
+const LAB={goal:'🎯 목표',ex:'① 예제 채우기'};
+const revNm=L=>(L&&typeof L.revName==='string'&&L.revName)||'거꾸로 구하기';
+const revSh=L=>(L&&typeof L.revShort==='string'&&L.revShort)||(L&&L.revName?L.revName:'거꾸로');
+const labOf=(L,st)=>st==='rev'?'③ '+revNm(L):LAB[st]||(L.s2.length>1?`② 혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'② 혼자 풀기');
 const figHTML=prob=>{try{return prob&&prob.fig&&fn(prob.fig.svg)?prob.fig.svg(true,0)||'':''}catch(e){return''}};
 const calcName=c=>{
   if(c.base&&window.HG_BASE&&HG_BASE.TOPICS&&HG_BASE.TOPICS[c.base])return'바탕 다지기 · '+(HG_BASE.TOPICS[c.base].short||HG_BASE.TOPICS[c.base].nm);
@@ -187,7 +191,7 @@ function mount(host,lid,spec,no,ctx){
     if(typeof today==='function')p.tday=today();
     if(window.HG_TRACKS&&fn(HG_TRACKS.scheduleTypeRev))HG_TRACKS.scheduleTypeRev(lid,no,hadWrongs);
     if(typeof save==='function')save();
-    if(typeof award==='function')award(10,null,how==='d'?'목표 문제를 한 번에 풀었어요':'거꾸로 구하기까지 해냈어요');
+    if(typeof award==='function')award(10,null,how==='d'?'목표 문제를 한 번에 풀었어요':revNm(L)+'까지 해냈어요');
   };
 
   function draw(){
@@ -197,7 +201,7 @@ function mount(host,lid,spec,no,ctx){
     const inStage=st!=='done'&&!(st==='goal'&&!trying),wide=typeof innerWidth!=='number'||innerWidth>600;
     const focus=(inStage||(st==='done'&&justDone))&&!peek;
     const prog=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st)||(R.done==='d'&&i===0);
-      return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'① 예제':s==='rev'?'③ 거꾸로':String(labOf(L,s))}</span></div>`}).join('');
+      return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'① 예제':s==='rev'?'③ '+hEsc(revSh(L)):String(labOf(L,s))}</span></div>`}).join('');
     const pinned=!inStage||st==='goal'?'':`<details class="ld-goal"${wide?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · 이 문제를 풀 수 있게 돼요</span></summary><div>${goalP.title}</div></details>`;
     const tyNm=(TL[pos]&&TL[pos].nm)||'',me=typeof DB==='object'&&DB?/** @type {any} */(DB)._me:null,pts=(me&&+me.pts)||0;
     exCSS();
@@ -214,7 +218,7 @@ function mount(host,lid,spec,no,ctx){
       return;
     }
     if(st==='done'){
-      main.innerHTML=`<div class="ld-fin"><small>유형 ${no} 끝</small><h3>${R.done==='d'?'목표 문제를 한 번에 풀었어요':'거꾸로 구하기까지 해냈어요'}</h3></div>${nextRow()}<p class="ld-note">이 유형은 [복습 추천]에 다시 나와요.</p>`;
+      main.innerHTML=`<div class="ld-fin"><small>유형 ${no} 끝</small><h3>${R.done==='d'?'목표 문제를 한 번에 풀었어요':hEsc(revNm(L))+'까지 해냈어요'}</h3></div>${nextRow()}<p class="ld-note">이 유형은 [복습 추천]에 다시 나와요.</p>`;
       bindNext(main);return;
     }
     if(st==='goal'&&!trying){
