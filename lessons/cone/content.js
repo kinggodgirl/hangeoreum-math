@@ -55,7 +55,6 @@ HG_TRACKS.register('cone',{
   worked:{
     1:{no:1,nm:'각뿔의 부피',prob:'사각뿔·삼각뿔 부피 구하기',fig:hl=>figPyr3D(4,5,6,null,{hl:(hl&&hl.length)?hl:'base'}),steps:[{t:'① 밑넓이',hl:['base'],body:'삼각형이면 ÷ 2 먼저!'},{t:'② × 높이',hl:['all'],body:'기둥 부피 계산'},{t:'③ ÷ 3',hl:['all'],body:'뿔이므로 반드시 ÷ 3!'}],pitfall:'⚠️ 삼각뿔에서 밑넓이 ÷ 2와 뿔 ÷ 3 둘 다 빠뜨리지 마세요!'},
     2:{no:2,nm:'원뿔의 부피',prob:'원뿔의 부피 구하기',fig:hl=>figCone3D(3,5,null,{hl:(hl&&hl.length)?hl:'base'}),steps:[{t:'① 원 밑넓이 r²π',hl:['base'],body:'반둘레 × 반지름'},{t:'② × 높이 ÷ 3',hl:['all'],body:'먼저 3으로 약분하면 계산이 간단해요.'},{t:'③ π 확인',hl:['all'],body:'계수 뒤에 π 붙이기'}],pitfall:'⚠️ 반지름 자리에 지름을 그대로 넣는 실수 주의!'},
-    3:{no:3,nm:'뿔 높이 거꾸로 구하기',prob:'부피를 알 때 뿔의 높이 구하기',fig:hl=>figCone3D(3,'?',null,{askH:true,hl:(hl&&hl.length)?hl:'base'}),steps:[{t:'① × 3 해서 기둥으로',hl:['all'],body:'뿔 부피 × 3 = 같은 밑면 기둥 부피'},{t:'② ÷ 밑넓이',hl:['base'],body:'기둥 부피 ÷ 밑넓이 = 높이'},{t:'③ 검산',hl:['all'],body:'밑넓이 × 높이 ÷ 3 확인'}],pitfall:'⚠️ 3을 안 곱하고 바로 밑넓이로 나누면 답이 1/3로 작게 나와요!'},
     4:{no:4,nm:'뿔대의 부피',prob:'원뿔대·사각뿔대의 부피 구하기',fig:()=>figFrustCone3D(6,3,8,4),steps:[{t:'① 큰 뿔 부피',hl:[],body:'전체 반지름·전체 높이 사용'},{t:'② 작은 뿔 부피',hl:[],body:'잘린 위쪽 작은 뿔 계산'},{t:'③ 큰 뿔 − 작은 뿔',hl:[],body:'두 부피를 빼서 답 구하기'}],pitfall:'⚠️ 큰 뿔 높이는 "원뿔대 높이 + 위쪽 작은 높이" 전체예요!'}
   },
   compoundList:[
@@ -67,7 +66,7 @@ HG_TRACKS.register('cone',{
     C1:seed=>{
       const r=(seed*1664525+1013904223)>>>0,dCone=pick_(r,[6,12]),dCyl=dCone===12?8:4,h=pick_(r,[6,9,12]);
       const r1=dCone/2,r2=dCyl/2,vCone=r1*r1*h/3,vCyl=r2*r2*h,diff=Math.abs(vCyl-vCone);
-      return{id:'C1',combo:[2,3],comboWhy:'① 지름→반지름으로 원뿔·원기둥 부피를 각각 구하고(유형 2) → ② 두 잔의 차이 비교(유형 3)',ptype:'cone:c1',
+      return{id:'C1',combo:[2,2],comboWhy:'① 지름→반지름으로 원뿔·원기둥 부피를 각각 구하고(유형 2) → ② 두 잔의 차이 비교',ptype:'cone:c1',
         title:`밑면 지름 <b>${dCone} cm</b>, 높이 <b>${h} cm</b>인 원뿔 잔과 밑면 지름 <b>${dCyl} cm</b>, 높이 <b>${h} cm</b>인 원기둥 잔 부피의 <b>차</b>를 구하시오.`,
         fig:{svg:()=>twoGlassesSVG(dCone,dCyl,h)},finalQ:'두 잔 부피의 차는 몇 cm³인가요?',
         steps:[

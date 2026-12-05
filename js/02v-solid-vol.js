@@ -482,7 +482,6 @@ Object.assign(PTYPES,{
   volume:[
     {no:1,nm:'각기둥의 부피',tb:'223~225쪽',key:'<b>(밑넓이) × (높이)</b> · 직각삼각형이나 사다리꼴 밑면은 ÷ 2를 빼먹지 마세요.',pt:['volume:prism'],src:['volPrism']},
     {no:2,nm:'원기둥의 부피',tb:'225쪽',key:'원 밑넓이(<b>반둘레 × 반지름 = r²π</b>) × 높이',pt:['volume:cyl'],src:['volCyl']},
-    {no:3,nm:'부피로 높이 거꾸로 구하기',tb:'225쪽',key:'<b>높이 = 부피 ÷ 밑넓이</b> · 단위(π 유무)를 맞춰요.',pt:['volume:inv'],src:['volInv']},
     {no:4,nm:'구멍 뚫린·잘린 기둥 부피',tb:'241쪽 · 자주 나오는 복합',key:'<b>(큰 밑넓이 − 작은 밑넓이) × 높이</b> · 뚫린 만큼 빼요.',pt:['volume:comp'],src:['volComp']}
   ],
   conearea:[
@@ -496,7 +495,6 @@ Object.assign(PTYPES,{
   cone:[
     {no:1,nm:'각뿔의 부피',tb:'229~230쪽',key:'<b>(밑넓이) × (높이) ÷ 3</b> · 마지막에 ÷ 3을 꼭 기억해요!',pt:['cone:pyr'],src:['conePyrVol']},
     {no:2,nm:'원뿔의 부피',tb:'230~231쪽',key:'원 밑넓이(<b>r²π</b>) × 높이 <b>÷ 3</b>',pt:['cone:cone'],src:['coneVol']},
-    {no:3,nm:'부피로 높이 거꾸로 구하기',tb:'231쪽',key:'먼저 <b>× 3</b> 해서 같은 기둥 부피로 되돌린 뒤 밑넓이로 나눠요.',pt:['cone:inv'],src:['coneInv']},
     {no:4,nm:'뿔대의 부피',tb:'231쪽 4번 · 자주 나오는 복합',key:'<b>(큰 뿔의 부피) − (잘린 작은 뿔의 부피)</b>',pt:['cone:frust'],src:['coneFrustVol']}
   ]
 });
@@ -511,6 +509,9 @@ Object.assign(PTYPES,{
   LESSON_OF['mix_'+lid]=lid;
   LESSON_OF[lid]=lid;
 });
+/* [T126] '부피로 높이 거꾸로 구하기'(옛 유형 3)는 유형 목록에서 뺐어요(선생님 결정: 계단의 마지막 칸과 겹침).
+   번호는 그대로 둬서 유형 4의 기록이 안 바뀌어요. 옛 복습 예약이 깨지지 않게 생성기 이름만 남겨요. */
+[['volume','volInv'],['cone','coneInv']].forEach(([lid,g])=>{const k=tyKey(lid,3);GEN[k]=seed=>GEN[g](seed);LESSON_OF[k]=lid});
 ['volPrism','volCyl','volInv','volComp','volumeStep'].forEach(g=>LESSON_OF[g]='volume');
 ['conePyrArea','coneareaStep'].forEach(g=>LESSON_OF[g]='conearea');
 ['coneSideArea','coneAng','coneFrustArea','conearea2Step'].forEach(g=>LESSON_OF[g]='conearea2');

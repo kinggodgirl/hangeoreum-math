@@ -268,10 +268,11 @@ Object.assign(PTYPES,{
   sector:[{no:1,nm:'원의 둘레와 넓이',tb:'기초',key:'둘레 보면 π! <b>지름 × π</b> · 넓이는 원을 직사각형으로: <b>반둘레 × 반지름</b>',pt:['sector:circ'],src:['sectorCirc']},
     {no:2,nm:'반지름 · 중심각 → 호의 길이',tb:'기초',key:'원의 둘레(<b>지름 × π</b>) × <b>(중심각)/360</b>',pt:['sector:arc'],src:['sectorArc']},
     {no:3,nm:'반지름 · 중심각 → 넓이',tb:'기초',key:'원의 넓이(<b>반둘레 × 반지름</b>) × <b>(중심각)/360</b>',pt:['sector:area'],src:['sectorArea']},
-    {no:4,nm:'반지름 · 호의 길이 → 넓이',tb:'기초',key:'부채꼴도 직사각형으로: 가로 = <b>호의 반</b>, 세로 = <b>반지름</b> (중심각 몰라도 OK)',pt:['sector:la'],src:['sectorLA']},
-    {no:5,nm:'반지름 · 호의 길이 → 중심각',tb:'201쪽 · 스스로 점검하기',key:'호 ÷ 원의 둘레 = 원의 몇 분의 몇 → <b>360° ×</b> 그 분수',pt:['sector:ang'],src:['sectorAng']}]});
+    {no:4,nm:'반지름 · 호의 길이 → 넓이',tb:'기초',key:'부채꼴도 직사각형으로: 가로 = <b>호의 반</b>, 세로 = <b>반지름</b> (중심각 몰라도 OK)',pt:['sector:la'],src:['sectorLA']}]});
 ['arc','cent','sector'].forEach(lid=>{PTYPES[lid].forEach(T_=>{const g=tyKey(lid,T_.no);GEN[g]=seed=>GEN[T_.src[0]](seed);LESSON_OF[g]=lid});
   GEN['mix_'+lid]=seed=>{const L=PTYPES[lid];return GEN[tyKey(lid,L[seed%L.length].no)](Math.floor(seed/L.length)+1)};LESSON_OF['mix_'+lid]=lid});
+/* [T126] '반지름 · 호의 길이 → 중심각'(옛 유형 5)은 유형 목록에서 뺐어요(유형 2 계단의 마지막 칸과 겹침). 옛 복습 예약용으로 생성기 이름만 남겨요 */
+{const k=tyKey('sector',5);GEN[k]=seed=>GEN.sectorAng(seed);LESSON_OF[k]='sector'}
 Object.assign(STEPGEN,{arc:GEN.arcName,cent:GEN.centMul,sector:GEN.sectorArc});
 ['arc','cent','sector'].forEach(l=>{LESSON_OF[l]=l});
 ['arcDef','arcPic','arcName','arcTF'].forEach(g=>LESSON_OF[g]='arc');['centMul','centRatio','centThree','centTF'].forEach(g=>LESSON_OF[g]='cent');['sectorCirc','sectorArc','sectorArea','sectorLA','sectorAng'].forEach(g=>LESSON_OF[g]='sector');

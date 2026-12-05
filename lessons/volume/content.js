@@ -62,7 +62,6 @@ HG_TRACKS.register('volume',{
   worked:{
     1:{no:1,nm:'각기둥의 부피',prob:'각기둥의 부피 구하기',fig:hl=>figTriPrism3D(4,6,null,5,{hl:(hl&&hl.length)?hl:'base1'}),steps:[{t:'① 밑넓이 구하기',hl:['base1'],body:'삼각형은 ÷ 2 꼭 하기!'},{t:'② 높이 곱하기',hl:['side'],body:'밑넓이 × 높이'},{t:'③ 단위 cm³',hl:['all'],body:'부피는 세제곱 단위예요.'}],pitfall:'⚠️ 겉넓이처럼 밑넓이에 × 2 하지 마세요!'},
     2:{no:2,nm:'원기둥의 부피',prob:'원기둥의 부피 구하기',fig:hl=>figCyl3D(4,5,{hl:(hl&&hl.length)?hl:'base1'}),steps:[{t:'① 원 밑넓이',hl:['base1'],body:'반둘레(rπ) × 반지름(r)'},{t:'② 높이 곱하기',hl:['side'],body:'r²π × 높이'},{t:'③ π 빼먹지 않기',hl:['all'],body:'숫자 뒤에 π를 붙여요.'}],pitfall:'⚠️ 지름(2r)이 주어지면 반으로 나눠 반지름부터 구해요!'},
-    3:{no:3,nm:'높이 거꾸로 구하기',prob:'부피로 높이 거꾸로 구하기',fig:hl=>figCyl3D(3,'?',{hl:(hl&&hl.length)?hl:'base1'}),steps:[{t:'① 밑넓이 구하기',hl:['base1'],body:'알려 준 치수로 밑넓이 먼저 계산'},{t:'② 부피 ÷ 밑넓이',hl:['side'],body:'부피를 밑넓이로 나누면 높이!'},{t:'③ 검산하기',hl:['all'],body:'밑넓이 × 높이 = 부피인지 확인'}],pitfall:'⚠️ π로 나눌 때는 양쪽 π가 약분되어 높이에는 π가 없어요!'},
     4:{no:4,nm:'잘라 낸 기둥 부피',prob:'구멍 뚫린/잘린 기둥의 부피',fig:()=>hollowCylTexSVG(5,3,4),steps:[{t:'① 남은 밑넓이 구하기',hl:[],body:'바깥 밑넓이 − 잘린 밑넓이'},{t:'② 높이 곱하기',hl:[],body:'남은 밑넓이 × 높이'},{t:'③ 큰 기둥 − 작은 기둥과 같음',hl:[],body:'둘 중 편한 방법을 써요.'}],pitfall:'⚠️ 뚫린 원기둥에서 반지름끼리 먼저 빼고 제곱하면 ✕! 각각 제곱 후 빼요.'}
   },
   compoundList:[
