@@ -2,7 +2,8 @@
  * 홈을 다 그린 뒤(home 끼울 자리 60번) 화면만 다듬어요. 기록 · 길잡이 규칙은 건드리지 않아요.
  *  1) 오늘의 길잡이: '몇 개 가운데 몇 개 끝' 진행 막대, 줄은 번호 · 이름 · 한 줄 설명, 지금 할 줄의 버튼만 크게
  *  2) 바로 가기 네 칸: 교과서 한 걸음 · 기초 연산 · 내 기록 · 놀이
- *  3) 단원 카드: 지금 하는 단원만 차시 목록을 펴고, 나머지는 '차시 n개 보기'로 접어요 */
+ *  3) [T116] 홈은 '오늘 뭐 하지?'만: 지금 하는 단원 카드 하나 · 보스 도전 한 줄만 남기고,
+ *     다른 단원 · 숫자야구 · 좌표 해전은 '더 보기'로 접고, 기초 연산 칸 · 준비 중 글은 숨겨요(바로 가기로 가요). 큰 소개글은 로그인하면 숨겨요 */
 (() => {
 const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 2px}#guide .g-prog i{display:block;height:6px;border-radius:3px;background:var(--ok)}
 #guide .gm-band{padding:8px 12px}#guide .gm-band .gm-bt p{margin:0;font-size:var(--fs-13)}#guide .gm-band .gm-bi,#guide .gm-band .gm-chip{display:none}#guide .gm-band .gm-bc{margin-top:2px}
@@ -14,7 +15,8 @@ const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);
 .h2-tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;min-height:56px}
 .h2-tile b{font-size:var(--fs-16)}.h2-tile small{font-size:var(--fs-13);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2-tile:hover{border-color:var(--ink)}
-.ucard.h2-shut .uc-ls{display:none}
+.h2-hide{display:none!important}
+#bossCard.h2-slim .boss-mini{display:none}#bossCard.h2-slim{padding-bottom:14px}
 .h2-more{display:block;width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:700;cursor:pointer;min-height:44px}
 @media (max-width:600px){.h2-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 #guide .gsteps li.cur{grid-template-columns:28px minmax(0,1fr)}
@@ -42,27 +44,38 @@ function tiles(root) {
   T.forEach(([b, s, sec, href]) => {
     if (!sec && !href) return;
     const e = document.createElement(href ? 'a' : 'button'); e.className = 'h2-tile';
-    if (href) e.setAttribute('href', href); else { e.setAttribute('type', 'button'); e.onclick = () => { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { sec.scrollIntoView(); } }; }
+    if (href) e.setAttribute('href', href); else { e.setAttribute('type', 'button'); e.onclick = () => { const g = /놀이/.test(b) ? root.querySelector('.h2-g[aria-expanded="false"]') : null; if (g) g.click(); try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { sec.scrollIntoView(); } }; }
     e.innerHTML = `<b>${b}</b><small>${s}</small>`; box.appendChild(e);
   });
   g.after(box);
 }
+/* 접었다 펴는 버튼: els를 숨기고 '…보기 ▾' 버튼을 after 뒤에 둬요 */
+function fold(els, after, label, cls) {
+  els = els.filter(Boolean); if (!els.length || !after) return null;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'h2-more ' + cls;
+  const set = shut => { els.forEach(e => e.classList.toggle('h2-hide', shut)); b.textContent = shut ? `${label} 보기 ▾` : `${label} 접기 ▴`; b.setAttribute('aria-expanded', String(!shut)); };
+  b.onclick = () => set(b.getAttribute('aria-expanded') === 'true');
+  set(true); after.after(b); return b;
+}
 /* 지금 하는 단원: 길잡이의 지금 줄이 가리키는 차시가 든 단원 → 없으면 하다 만 단원 → 첫 단원 */
 function units(root) {
-  const cards = [...root.querySelectorAll('.ucard')]; if (cards.length < 2 || root.querySelector('.h2-more')) return;
+  const cards = [...root.querySelectorAll('.ucard')]; if (cards.length < 2 || root.querySelector('.h2-u')) return;
   const cur = root.querySelector('#guide .gsteps li.cur a[href^="#"]'), lid = cur ? (cur.getAttribute('href') || '').slice(1).split('-')[0] : '';
   let open = lid ? cards.find(c => c.querySelector(`.uc-ls a[href="#${lid}"]`)) : null;
   if (!open) open = cards.find(c => { const b = c.querySelector('.uc-bar'), v = b ? +b.getAttribute('aria-valuenow') : 0; return v > 0 && v < 100; }) || cards[0];
-  cards.forEach(c => {
-    const ls = c.querySelector('.uc-ls'); if (!ls || c === open) return;
-    const n = ls.querySelectorAll('li').length, b = document.createElement('button');
-    b.type = 'button'; b.className = 'h2-more'; b.setAttribute('aria-expanded', 'false');
-    const set = shut => { c.classList.toggle('h2-shut', shut); b.textContent = shut ? `차시 ${n}개 보기 ▾` : '차시 접기 ▴'; b.setAttribute('aria-expanded', String(!shut)); };
-    b.onclick = () => set(!c.classList.contains('h2-shut'));
-    set(true); ls.before(b);
-  });
+  fold(cards.filter(c => c !== open), root.querySelector('.units'), `다른 단원 ${cards.length - 1}개`, 'h2-u');
 }
-function tidy(root) { if (!root || !root.querySelector) return; css(); guide(root); tiles(root); units(root); }
+function lean(root) {
+  if (root.querySelector('.h2-g')) return;
+  const who = document.getElementById('whoChip'), inn = !!who && who.style.display !== 'none' && !/로그인/.test(who.textContent || '');
+  const hero = root.querySelector('.hero'); if (hero && inn) hero.classList.add('h2-hide');
+  const boss = root.querySelector('#bossCard'); if (boss) boss.classList.add('h2-slim');
+  const games = [...root.querySelectorAll('a.bb-strip')];
+  if (games.length) fold(games, games[games.length - 1], '숫자야구 · 좌표 해전', 'h2-g');
+  const calc = root.querySelector('.calc-strip'), ct = calc ? calc.previousElementSibling : null;
+  [calc, ct && ct.classList.contains('sec-title') ? ct : null, root.querySelector('.units-soon')].forEach(e => { if (e) e.classList.add('h2-hide'); });
+}
+function tidy(root) { if (!root || !root.querySelector) return; css(); guide(root); tiles(root); units(root); lean(root); }
 const W = /** @type {any} */ (window);
 W.HG_HOME2 = { tidy, count };
 if (W.HG_HOOKS) W.HG_HOOKS.on('home', a => tidy(a || document.getElementById('app')), 60);
