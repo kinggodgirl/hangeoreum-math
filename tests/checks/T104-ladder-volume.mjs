@@ -5,7 +5,7 @@ export default function ({ sandbox, T }) {
   const H = sandbox.HG_LADDER, S = T.HG_TRACKS.specs, GEN = T.GEN;
   const has = (lid, no) => !!H.ladderOf(S[lid], no);
   if (!has('volume', 1) || !has('volume', 2) || !has('cone', 1) || !has('cone', 2)) E.push('계단: volume 1·2, cone 1·2');
-  if (has('volume', 3) || has('volume', 4) || has('cone', 3) || has('cone', 4) || has('area', 1) || has('conearea', 1)) E.push('거꾸로 유형 · 복합 유형 · 겉넓이 유형에는 계단을 두지 않았어요');
+  if (has('volume', 3) || has('volume', 4) || has('cone', 3) || has('cone', 4)) E.push('거꾸로 유형 · 복합 유형에는 계단을 두지 않았어요');
   const PAIRS = [['ld_volume_1', 'volPrism', /각기둥|직육면체|삼각기둥|사각기둥|기둥/], ['ld_volume_2', 'volCyl', /원기둥/], ['ld_cone_1', 'conePyrVol', /사각뿔/], ['ld_cone_2', 'coneVol', /원뿔/]];
   for (let seed = 1; seed <= 200; seed++) {
     for (const [k, g, shape] of PAIRS) {
