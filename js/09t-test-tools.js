@@ -4,6 +4,7 @@
  *  - 되돌리기: 복습 추천 다시 보이기 · 이 차시 기록 지우기(두 번 눌러야 지워요)
  *  - 바로 가기: 차시 · 걸음 · 탭 · 유형 · 칸을 골라 `#go=…`(js/09j-jump.js)로
  * 되돌린 기록은 서버와 합쳐도 되살아나지 않게 HG_JUMP.holdKeys로 30분 지켜요.
+ *  - [T123] 이 차시를 '이런 학생'으로(유형 하나만 · 마무리만 남음 · 다 끝냄) · 날짜 하루 넘기기(이 탭에서만)
  * 새 되돌리기는 ACTS에 한 줄: {id, label, keys(지금 화면) → 지울 맨 위 칸 이름들, sure?} */
 (() => {
 const W = /** @type {any} */ (window);
@@ -23,6 +24,31 @@ function undo(id) {
   if (typeof save === 'function') save();
   return ks;
 }
+/* [T123] 이 차시를 '이런 학생'의 기록으로 바꿔 보기(화면 없음): 🌿 한걸음 기준. types = 그 차시 유형 번호들, day = 오늘 날짜 */
+const PRESETS = [
+  { id: 'mid', label: '유형 하나만 한 학생', make: (types, day) => ({ track: 2, concept: true, steps: 1, tday: day, tyS: types.length ? { [types[0]]: 1 } : {} }) },
+  { id: 'fin', label: '마무리만 남은 학생', make: (types, day) => ({ track: 2, concept: true, steps: types.length || 1, tday: day, tyS: Object.fromEntries(types.map(n => [n, 1])) }) },
+  { id: 'done', label: '다 끝낸 학생', make: (types, day) => ({ track: 2, concept: true, steps: types.length || 1, tday: day, trackDone: 2, tyS: Object.fromEntries(types.map(n => [n, 1])) }) },
+];
+function preset(id) {
+  const P = PRESETS.find(x => x.id === id), lid = curLesson(), D = typeof DB === 'object' && DB ? /** @type {any} */ (DB) : null;
+  if (!P || !lid || !D || !isTest()) return null;
+  const TL = typeof PTYPES === 'object' && PTYPES && Array.isArray(PTYPES[lid]) ? PTYPES[lid] : [];
+  D[lid] = P.make(TL.map(t => t.no), typeof today === 'function' ? today() : '');
+  if (W.HG_JUMP && typeof W.HG_JUMP.holdKeys === 'function') W.HG_JUMP.holdKeys([lid]);
+  if (typeof save === 'function') save();
+  return D[lid];
+}
+/* 날짜 넘기기: 이 탭에서만(sessionStorage) today()가 며칠 뒤 날짜를 돌려줘요. 다음 날 나오는 [복습 추천] 같은 것을 바로 볼 때 */
+const dayOff = () => { try { return Math.max(0, Math.min(30, +sessionStorage.getItem('hg-tt-day') || 0)); } catch (e) { return 0; } };
+function setDay(n) { try { if (n > 0) sessionStorage.setItem('hg-tt-day', String(n)); else sessionStorage.removeItem('hg-tt-day'); } catch (e) {} }
+function wrapToday() {
+  if (typeof W.today !== 'function' || W.today._hgTt) return;
+  const orig = W.today;
+  const f = function (d) { const n = dayOff(); return d !== undefined || !n || !isTest() ? orig(d) : orig(new Date(Date.now() + n * 864e5)); };
+  f._hgTt = 1; W.today = f;
+}
+wrapToday();
 const CSS = `.tt-btn{position:fixed;left:16px;bottom:68px;z-index:56;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--card);font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(29,38,64,.2)}
 body:has(.ld-fs) .tt-btn{bottom:128px}
 .tt-pop{position:fixed;left:12px;right:12px;bottom:12px;z-index:58;max-width:420px;max-height:80vh;overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r-lg);padding:14px;box-shadow:0 10px 30px rgba(29,38,64,.25);display:flex;flex-direction:column;gap:10px}
@@ -34,7 +60,10 @@ body:has(.ld-fs) .tt-btn{bottom:128px}
 .tt-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tt-row label{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-12);color:var(--ink-soft)}
 .tt-row select{font:inherit;font-size:var(--fs-15);padding:8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);min-height:44px}
-.tt-pop .btn{min-height:48px;justify-content:center}`;
+.tt-pop .btn{min-height:48px;justify-content:center}
+.tt-pop>*{flex:none}
+.tt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tt-two.three{grid-template-columns:1fr}
+.tt-day{position:fixed;left:0;right:0;top:0;z-index:59;background:var(--bad-soft);color:var(--bad);border-bottom:1.5px solid var(--bad);font-size:var(--fs-13);font-weight:700;text-align:center;padding:4px 8px}`;
 function css() { if (document.getElementById('hg-tt-css')) return; const t = document.createElement('style'); t.id = 'hg-tt-css'; t.textContent = CSS; document.head.appendChild(t); }
 const opt = (v, t, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${t}</option>`;
 function open() {
@@ -45,6 +74,10 @@ function open() {
   const p = document.createElement('div'); p.className = 'tt-pop'; p.id = 'ttPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '테스트 도구');
   p.innerHTML = `<h3>🧪 테스트 도구 <button type="button" class="tt-x" aria-label="닫기">✕</button></h3>
     <h4>되돌리기</h4>${ACTS.map(a => `<button type="button" class="tt-act" data-act="${a.id}"${a.keys().length ? '' : ' disabled'}><b>${a.label}</b><small>${a.note}</small></button>`).join('')}
+    <h4>이 차시를 이런 학생으로${cur ? '' : ' (차시 화면에서 쓸 수 있어요)'}</h4>
+    <div class="tt-two three">${PRESETS.map(x => `<button type="button" class="tt-act" data-pre="${x.id}"${cur ? '' : ' disabled'}><b>${x.label}</b></button>`).join('')}</div>
+    <h4>날짜 (지금 ${dayOff() ? '+' + dayOff() + '일로 보는 중' : '오늘'})</h4>
+    <div class="tt-two"><button type="button" class="tt-act" data-day="1"><b>하루 넘기기</b><small>다음 날 복습 추천 보기</small></button><button type="button" class="tt-act" data-day="0"${dayOff() ? '' : ' disabled'}><b>오늘로 되돌리기</b></button></div>
     <h4>바로 가기</h4>
     <div class="tt-row">
       <label>차시<select id="ttL">${les.map(l => opt(l.id, `${l.no}차시 ${l.title}`, l.id === (cur || 'prop'))).join('')}</select></label>
@@ -56,13 +89,15 @@ function open() {
     <button type="button" class="btn primary" id="ttGo">이 화면으로 가기 →</button>`;
   document.body.appendChild(p);
   /** @type {any} */ (p.querySelector('.tt-x')).onclick = close;
-  p.querySelectorAll('.tt-act').forEach((/** @type {any} */ b) => { b.onclick = () => {
+  p.querySelectorAll('.tt-act[data-act]').forEach((/** @type {any} */ b) => { b.onclick = () => {
     const a = ACTS.find(x => x.id === b.dataset.act);
     if (a.sure && !b.classList.contains('arm')) { b.classList.add('arm'); b.querySelector('small').textContent = '한 번 더 누르면 지워요(되돌릴 수 없어요)'; return; }
     const ks = undo(a.id);
     if (typeof toast === 'function') toast(ks.length ? `🧪 ${a.label}: 했어요.` : `🧪 ${a.label}: 지울 것이 없었어요.`);
     close(); if (typeof route === 'function') route();
   }; });
+  p.querySelectorAll('.tt-act[data-pre]').forEach((/** @type {any} */ b) => { b.onclick = () => { const r = preset(b.dataset.pre); if (typeof toast === 'function') toast(r ? `🧪 이 차시를 '${b.textContent}'으로 바꿨어요.` : '🧪 차시 화면에서 눌러 주세요.'); close(); if (typeof route === 'function') route(); }; });
+  p.querySelectorAll('.tt-act[data-day]').forEach((/** @type {any} */ b) => { b.onclick = () => { setDay(b.dataset.day === '1' ? dayOff() + 1 : 0); close(); sync(); if (typeof route === 'function') route(); }; });
   /** @type {any} */ (p.querySelector('#ttGo')).onclick = () => {
     const v = id => /** @type {any} */ (p.querySelector(id)).value, tab = v('#ttB');
     const parts = [v('#ttL'), v('#ttT'), tab]; if (tab === 'steps' && v('#ttN')) { parts.push(v('#ttN')); if (v('#ttT') === '2' && v('#ttS')) parts.push(v('#ttS')); }
@@ -73,13 +108,17 @@ function close() { const p = document.getElementById('ttPop'); if (p) p.remove()
 function sync() {
   let b = /** @type {any} */ (document.getElementById('ttBtn'));
   const show = isTest() && !/^#(teacher|bossview|print)/.test(location.hash || '');
-  if (!show) { if (b) b.remove(); close(); return; }
+  if (!show) { if (b) b.remove(); const d0 = document.getElementById('ttDay'); if (d0) d0.remove(); close(); return; }
+  css();
+  let d = document.getElementById('ttDay'); const n = dayOff();
+  if (n && !d) { d = document.createElement('div'); d.id = 'ttDay'; d.className = 'tt-day'; document.body.appendChild(d); }
+  if (d) { if (n) d.textContent = `🧪 테스트: ${n}일 뒤 날짜로 보는 중이에요 (🧪 → 오늘로 되돌리기)`; else d.remove(); }
   if (b) return;
-  css(); b = document.createElement('button'); b.id = 'ttBtn'; b.className = 'tt-btn'; b.type = 'button'; b.setAttribute('aria-label', '테스트 도구 열기'); b.textContent = '🧪';
+  b = document.createElement('button'); b.id = 'ttBtn'; b.className = 'tt-btn'; b.type = 'button'; b.setAttribute('aria-label', '테스트 도구 열기'); b.textContent = '🧪';
   b.onclick = () => (document.getElementById('ttPop') ? close() : open());
   document.body.appendChild(b);
 }
 if (typeof addEventListener === 'function') addEventListener('hashchange', () => { try { sync(); } catch (e) {} });
 let n = 0; const first = () => { try { sync(); } catch (e) {} if (++n < 20) setTimeout(first, 500); }; first();
-W.HG_TEST = { ACTS, undo, open, close, sync };
+W.HG_TEST = { ACTS, PRESETS, undo, preset, open, close, sync };
 })();
