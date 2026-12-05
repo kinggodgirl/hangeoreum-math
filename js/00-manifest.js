@@ -90,6 +90,7 @@ window.HG_MANIFEST = {
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09j-jump.js',           // 🧭 바로 가기(테스트 계정): #go=차시.걸음.탭.유형.칸 (T105)
     'js/09l-lesson-home.js',    // 차시 첫 화면 '지금 할 일'(T114)
+    'js/09n-home-tidy.js',      // 홈 정리: 길잡이 진행 막대 · 바로 가기 · 단원 접기(T115)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
