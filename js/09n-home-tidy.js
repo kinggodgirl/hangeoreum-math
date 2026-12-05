@@ -6,7 +6,14 @@
  *     다른 단원 · 숫자야구 · 좌표 해전은 '더 보기'로 접고, 기초 연산 칸 · 준비 중 글은 숨겨요(바로 가기로 가요). 큰 소개글은 로그인하면 숨겨요 */
 (() => {
 const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 2px}#guide .g-prog i{display:block;height:6px;border-radius:3px;background:var(--ok)}
-#guide .gm-band{padding:8px 12px}#guide .gm-band .gm-bt p{margin:0;font-size:var(--fs-13)}#guide .gm-band .gm-bi,#guide .gm-band .gm-chip{display:none}#guide .gm-band .gm-bc{margin-top:2px}
+/* [T117] 휴대폰에서 글이 한 글자씩 떨어지던 곳: 복습 추천 띠는 글 → 버튼 순서로 쌓고, 버튼 글은 줄바꿈하지 않아요 */
+#guide .ct-drev-card{display:block;padding:12px 14px}
+#guide .ct-drev-txt b{font-size:var(--fs-16);line-height:1.4;word-break:keep-all;text-wrap:balance}
+#guide .ct-drev-txt small{display:block;margin-top:2px;line-height:1.5}
+#guide .ct-drev-act{margin-top:10px;gap:10px}
+#guide .ct-drev-act .btn{white-space:nowrap}#guide .ct-drev-act .btn.primary{flex:1;min-width:0;min-height:48px;justify-content:center}#guide .ct-drev-act .btn.ghost{flex:none;padding-left:12px;padding-right:12px}
+#guide .ct-drev-txt small,#guide .gm-band p{word-break:keep-all}
+#guide .gm-band{padding:8px 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}#guide .gm-band .gm-bt p{margin:0;font-size:var(--fs-13)}#guide .gm-band .gm-bi,#guide .gm-band .gm-chip{display:none}#guide .gm-band .gm-bc{margin:0}
 #guide .gsteps li:not(.g-sub){display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:10px}
 #guide .gsteps li:not(.g-sub)>img{display:none}
 #guide .gsteps .gt{min-width:0}#guide .gsteps .gt b{display:block}
@@ -19,6 +26,7 @@ const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);
 #bossCard.h2-slim .boss-mini{display:none}#bossCard.h2-slim{padding-bottom:14px}
 .h2-more{display:block;width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:700;cursor:pointer;min-height:44px}
 @media (max-width:600px){.h2-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#guide{padding:14px}
 #guide .gsteps li.cur{grid-template-columns:28px minmax(0,1fr)}
 #guide .gsteps li.cur .btn{grid-column:1/-1;min-height:52px;justify-content:center;font-size:var(--fs-17)}}`;
 function css() { if (document.getElementById('hg-home2-css')) return; const t = document.createElement('style'); t.id = 'hg-home2-css'; t.textContent = CSS; document.head.appendChild(t); }
