@@ -5,6 +5,7 @@ export default function ({ sandbox, read }) {
   const w = h => H.where(h, LS);
   if (!w('#prop-steps') || w('#prop-steps').tab !== 'steps' || !w('#cent-practice')) E.push('유형 익히기 · 차시 마무리 탭에서는 집중 화면');
   for (const h of ['#prop', '#prop-concept', '#calc-mul', '#home', '#dailyrev', '#nolesson-steps', '']) if (w(h)) E.push(`${h || '(빈 주소)'} 에서는 집중 화면을 쓰지 않아요`);
+  if (String(H.prog({ schemaIdx: 3, schemaTotal: 6 }, 'practice')) !== '3,6' || H.prog({ schemaIdx: 3, schemaTotal: 6 }, 'steps') || H.prog({}, 'practice') || H.prog(null, 'practice')) E.push('진행 막대는 차시 마무리에서 엔진이 적어 둔 값이 있을 때만(T121)');
   if (!/root\.closest\('\.ld'\)\) return;/.test(s)) E.push('계단 화면(.ld) 안의 문제는 건드리지 않아요');
   if (!/document\.querySelector\('\.lh-now'\)/.test(s)) E.push("'지금 할 일' 상자가 보일 때는 덮지 않아요");
   const css = (s.match(/const CSS = `([\s\S]*?)`;/) || [])[1] || '';

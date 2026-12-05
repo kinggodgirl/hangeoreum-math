@@ -28,7 +28,10 @@ window.lessonProgressInfo=function(id,dbObj,refTrack){
   const defTrack=unitActiveTrack(unitId,d);
   const track=(refTrack===1||refTrack===2||refTrack===3)?refTrack:((p.track===1||p.track===2||p.track===3)?p.track:defTrack);
   const tdNum=Number(p.trackDone)||0;
-  const trackDone=(tdNum>=1&&tdNum<=3)?tdNum:(((p.prac&&Number(p.prac.solved)>=5)||(Number(p.steps)>0&&p.concept))?2:0);
+  /* [T121] 옛 기록 맞추기('개념 + 유형 하나'면 끝낸 것으로)는 걸음 엔진 이전 기록에만 써요.
+     새 엔진이 남기는 표시(tday · ld · rev · track · jd · place)가 하나라도 있으면 마무리를 실제로 통과해야(trackDone) 끝이에요 */
+  const oldRec=!p.tday&&!p.ld&&!p.rev&&!p.track&&!p.jd&&!p.place;
+  const trackDone=(tdNum>=1&&tdNum<=3)?tdNum:(((p.prac&&Number(p.prac.solved)>=5)||(oldRec&&Number(p.steps)>0&&p.concept))?2:0);
   const spec=SPECS[id];
   const guideList=(spec&&Array.isArray(spec.firstGuide))?spec.firstGuide:[];
   const t1SoloCount=guideList.filter(g=>p.t1Solo&&p.t1Solo[g.tyNo]).length;
