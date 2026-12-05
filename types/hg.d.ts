@@ -208,6 +208,14 @@ declare var HG_LADDER: {
     exParts(seed: number, parts: any[], fin: any): any[];
 };
 
+/** window.HG_LHOME: 차시 첫 화면 '지금 할 일' (js/09l-lesson-home.js, T114) */
+declare var HG_LHOME: {
+  next(a: any): any;
+  card(a: any): string;
+  bind(root: any, id: string): void;
+  takeType(lid: string): number;
+  typeDone(p: any, no: number): boolean;
+};
 /** window.HG_JUMP: 테스트 계정(1-20-50) 전용 바로 가기 #go=차시.걸음.탭.유형.칸 (js/09j-jump.js, T105) */
 declare var HG_JUMP: {
   parse(hash: string): { lid: string; tr: number; tab: string; no: number; st: string } | null;
