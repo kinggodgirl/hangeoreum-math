@@ -29,6 +29,7 @@
 | `js/09n-home-tidy.js` | **새 홈 구조** `HG_HOME2`(T115 · T119): 홈을 다 그린 뒤(home 60번) 화면만 바꿔요. 로그인 전에는 **처음 화면**(이름 · 도는 입체 · 로그인 / 둘러보기), 로그인하면 **큰 칸 다섯 개**(오늘의 길잡이 · 교과서 한 걸음 · 기초 연산 · 놀이 · 내 기록), 칸을 누르면 그 내용만(‹ 홈 · 뒤로 가기). 길잡이 진행 막대 · 복습 추천 띠 모양 · 지금 하는 단원만 펴기도 여기 | 조각은 지우지 않고 `h2-hide`로 가리기만. 어느 조각이 어느 칸인지는 `groupOf`(화면 없음, 모르는 조각은 길잡이 칸). 기록 · 길잡이 규칙 · `viewHome`은 건드리지 않아요(자동 검사 `tests/checks/T115-home-tidy.mjs`) |
 | `js/09f-prob-focus.js` | **공용 문제 화면 집중 화면** `HG_PFOCUS`(T120): 차시의 유형 익히기 · 차시 마무리에서 문제가 그려지면 그 카드가 화면 전체(‹ · 차시 이름 · ⭐, 아래 고정 막대). 틀린 보기 ✕ 표시는 `renderProblem`을 쓰는 모든 화면 | `renderProblem`을 고치지 않고 감싸요. 계단(`.ld`) · 기초 연산 · 개념 보기에는 손대지 않아요. 어디서 쓸지는 `where`(화면 없음)와 `tests/checks/T120-prob-focus.mjs` |
 | `js/09l-lesson-home.js` | **차시 첫 화면 '지금 할 일'** `HG_LHOME`(T114): `#차시`로 들어오면 제목 밑에 상자 하나 + 큰 버튼 하나(🌿은 남은 유형을 바로 열어요), 걸음 버튼 글자 · 휴대폰 탭 한 줄 스타일도 여기 | 무엇을 할 차례인지는 `next`(화면 없음)와 `tests/checks/T114-lesson-home.mjs`만. 기록은 읽기만. 엔진에는 끼울 자리 4줄 |
+| `js/09k-deep.js` · `lessons/<차시>/deep.js` | **📖 개념 자세히 배우기** `HG_DEEP`(T140): 학생이 골라서 들어가는 깊은 개념 코스 `#deep-차시`(마디 `#deep-차시-2`). 개념 보기 탭(세 걸음) 맨 위에 문 하나. 마디 = 큰 물음 → 먼저 예상(`predict`, 틀려도 꾸짖지 않음) → 그림·표·식으로 까닭(`say`) → 스스로 확인(`check`: 틀리면 까닭 한 줄 + 숫자가 바뀐 비슷한 문제 `alt`, 또 틀리면 풀이) → 한 줄 정리(`key`). 기록 `DB._deep[차시]`. 시제품은 `pfac` | 진도·걸음 판정과 따로예요. 새 차시는 `lessons/<차시>/deep.js`에 `HG_DEEP.register` 한 묶음 + 목록에 한 줄(자동 검사 `tests/checks/T140-deep.mjs`: 예상이 먼저, 오답마다 까닭, 까닭 글에 정답 금지) |
 | `js/09d-routine.js` | **첫 화면 하루 루틴** `HG_ROUTINE`(T92): 홈에서 '오늘의 길잡이'를 큰 소개글 위로 올리고(home 35번), 길잡이 앞에 '바탕 다지기' 줄을 붙여요(🌱로 내려간 차시의 바탕, 또는 🌱 학생이 시작할 차시의 뜻 바탕). 순서는 복습 추천 띠 → 바탕 다지기 → 오늘의 계산·차시 | `guideSteps`를 `window.guideSteps`로 감싸요. 줄을 정하는 규칙은 `rows`·`baseTarget`(화면 없는 함수) |
 | `lessons/<차시>/` | **차시 폴더**(T77, 시범 `cent`): `content.js` 글(장면 말·문제 글·정답) + 등록 · `parts.js` 그림·조작·생성기 · `check.mjs` 자기 검사 | 글만 고칠 땐 `content.js`만 열어요. 자세히 `lessons/README.md` |
 | `js/03-teacher.js` | 교사 대시보드(`viewTeacher`, `openStu`, `dataSummary`, `loadReports`, `renderOmr`) | 기초 연산 오개념(`_calcErrs`), 취약 구구단(`_facts`), 문제 신고, OMR 집계 유지 |
@@ -73,6 +74,7 @@
 - `DB[lid].ld[유형번호]`: 🌿 유형 익히기 계단 기록(T101, `js/02l-ladder.js`). `{st 지금 칸(0 목표 · 1 예제 · 2~ 목표 꼴 · 끝 거꾸로), done 'd' 직행|'l' 계단, d 끝낸 날, h '계산이 어렵나요?'를 누른 횟수, gs 목표 문제 seed}`. 교사 화면은 `HG_LADDER.collectAll(학생들)`(T102, '걸음 판정' 상자 끝)
 - `DB._base[칸id]`: 의미 바탕 다지기 기록(T90, `js/02b-base.js`). `{d 마지막으로 한 날, ok 한 번에 맞힌 수, n 문항 수, t 시도 횟수, pass 통과한 날}`. 교사 화면은 `HG_BASE.summary(data)`
 - `DB[lid].place`: 처음 배치(T99, `js/09p-place.js`). `{d 날짜, tr 정한 걸음, pre [한 번에 맞힌 수, 선수 문항 수], std [맞힌 수, 기본 문항 수], weak 흔들린 바탕 id}` 또는 건너뛰면 `{d, skip:1}`. 결과는 `DB[lid].track`에도 넣어요
+- `DB._deep[차시]`: 📖 개념 자세히 배우기 기록(T140, `js/09k-deep.js`). `{s:{마디번호:{d 마친 날, ok 확인 질문을 처음에 맞힌 수, n 확인 질문 수}}, done 모든 마디를 처음 마친 날}`
 - `DB._rt`: 하루 루틴 그날 표시(T92, `js/09d-routine.js`). `{d 날짜, wb 오늘 안내한 바탕 id}`. 날이 바뀌면 새로 써요
 - `DB._mis`: 오늘의 길잡이를 다 한 날 연속(`streak`, `last`). 길잡이 줄 +3은 `_me.once['mis:날짜:les|drill']`, 다 하면 +10은 `'misall:날짜'`(T38, 옛 오늘의 미션 카드 대신)
 

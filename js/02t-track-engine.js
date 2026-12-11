@@ -1414,6 +1414,7 @@ function viewTrackLesson(id,tab){
     else if(activeTab==='steps')renderT3Steps(body,id,spec);
     else renderT3Practice(body,id,spec);
   }
+  if(activeTab==='concept'&&window.HG_DEEP)HG_DEEP.entry(body,id);   /* [T140] 개념 자세히 배우기 문 */
 }
 
 /* ── 8. [복습 추천] 실행 화면 (#dailyrev) ── */
