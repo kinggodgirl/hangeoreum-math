@@ -958,8 +958,8 @@ function renderT2Concept(body,lid,spec){
   const rows=spec.stratRows||[];
   body.innerHTML=`
     <div class="ct-pass-bar">
-      <span>이미 정규 수업에서 배웠나요? 개념은 건너뛰어도 완료로 인정돼요.</span>
-      <a class="btn primary" href="#${lid}-practice">바로 차시 마무리 도전 →</a>
+      <span>이미 배웠으면 건너뛰어도 완료로 인정돼요.</span>
+      <a class="btn primary" href="#${lid}-practice">바로 마무리 도전 →</a>
     </div>
     <details class="ct-wx" style="margin-bottom:14px">
       <summary class="ct-wx-toggle"><span class="ct-wx-tag">🦉 부엉 쌤 개념 그림극</span><span class="ct-wx-sum">화면을 누르며 그림으로 핵심 원리 복습하기</span><span class="ct-wx-chev">펼치기 ▾</span></summary>
@@ -1176,8 +1176,8 @@ function renderT3Concept(body,lid,spec){
   const list=spec.compoundList||[];
   body.innerHTML=`
     <div class="ct-pass-bar">
-      <span>개념을 이미 안다면 바로 복합 유형이나 차시 마무리로 넘어가세요.</span>
-      <a class="btn primary" href="#${lid}-steps">복합 문제 쪼개서 연습하기 →</a>
+      <span>개념을 이미 알면 건너뛰어요.</span>
+      <a class="btn primary" href="#${lid}-steps">복합 문제 연습 →</a>
     </div>
     <div class="cp-strat" style="margin-top:0">
       <h2>🌳 두걸음 핵심 전략 · 복합 문제 쪼개기</h2>
@@ -1364,7 +1364,7 @@ function viewTrackLesson(id,tab){
 
   const doneMap=window.lessonProgressInfo(id).tabs;
 
-  const stampRow=TL.length?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
+  const stampRow=TL.length&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
     return`<span class="ct-stamp ${st.cls}" title="${st.title}">유형 ${t.no}${st.tag?' · '+st.tag:''}</span>`;
   }).join('')}</div>`:'';
@@ -1372,18 +1372,15 @@ function viewTrackLesson(id,tab){
   app.innerHTML=`
     <div class="ct-head">
       <div class="ct-head-top">
-        <span class="ct-brand-tag">📘 교과서 한 걸음 · ${L.no}차시</span>
-        <span class="ct-tb">${L.tb?'교과서 '+L.tb:''}</span>
-      </div>
-      <div class="ct-title-row">
-        <h1>${L.title}</h1>
+        <span class="ct-brand-tag">${L.no}차시</span>
         <div class="ct-tr-pills" role="group" aria-label="학습 단계 선택">
           ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true" style="opacity:.4"':''}>${t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
         </div>
       </div>
+      <div class="ct-title-row"><h1>${L.title}</h1></div>
       ${stampRow}
     </div>
-    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab}):''}
+    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab,activeTab}):''}
     <div class="ct-tabs" role="tablist">
       ${tabDefs.map((t,i)=>`<button type="button" role="tab" class="ct-tab${t.id===activeTab?' on':''}${doneMap[t.id]?' done':''}" data-tab="${t.id}" aria-selected="${t.id===activeTab}"><span class="ct-tab-num">${doneMap[t.id]&&t.id!==activeTab?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`).join('')}
     </div>

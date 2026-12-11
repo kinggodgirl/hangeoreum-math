@@ -98,6 +98,7 @@ function offer(lid,app,body){
     <div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary" id="plGo">출발점 찾기 →</button><button type="button" class="btn ghost" id="plSkip">그냥 시작할게요</button></div>`;
   const tabs=app.querySelector('.ct-tabs');   /* 차시 화면에서 가장 먼저 보이게: 제목 바로 밑 */
   app.insertBefore(card,tabs||body);
+  {const lh=app.querySelector('.lh-now');if(lh)lh.remove()}   /* [T144] 출발점 찾기가 먼저: '지금 할 일'은 겹치니 빼요 */
   /** @type {any} */(card.querySelector('#plGo')).onclick=()=>run(lid,app);
   /** @type {any} */(card.querySelector('#plSkip')).onclick=()=>{const p=DB[lid]=obj(DB[lid])||{};p.place={d:typeof today==='function'?today():'',skip:1};if(typeof save==='function')save();card.remove()};
 }
