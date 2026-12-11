@@ -99,7 +99,7 @@ const LESSON_BASE_CALC={coord:['signed'],graph:['div'],prop:['sub','mul'],propg:
  arc:[],cent:['ratio','mul'],sector:['pi','frac'],
  poly:['facts','eq'],regular:['facts','div'],rotation:[],rotprop:['area','pow'],area:['area','surf'],area2:['pi','surf'],volume:['mul','pi'],conearea:['area','surf'],conearea2:['pi','frac'],cone:['fracbase','div']};
 /* 지금 배우는 차시: 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시, 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시 (길잡이 차시 칸과 같은 기준) */
-function calcLessonOrder(){const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
+function calcLessonOrder(){const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999;/* [T132] */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
   return(typeof LESSONS!=='undefined'?LESSONS:[]).filter(l=>l.ready&&!l.hidden).slice().sort((a,b)=>chi(a)-chi(b)||(a.no-b.no))}
 function calcLessonDone(l){try{if(typeof window!=='undefined'&&typeof window.lessonProgressInfo==='function'&&typeof unitActiveTrack==='function')return!!window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone}catch(e){}
   return typeof lessonDone==='function'&&lessonDone(l.id)>=(typeof LESSON_REQ==='number'?LESSON_REQ:3)}

@@ -37,6 +37,7 @@ window.HG_MANIFEST = {
     'js/02r-solid-rot.js',      // 회전체 생성기
     'js/02v-solid-vol.js',      // 겉넓이·부피 생성기
     'js/06d-unit-graph.js',     // 좌표평면과 그래프 생성기
+    'js/06p-unit-prime.js',     // Ⅰ 소인수분해: 단원 등록 · 수 도우미 · 그림 · 생성기 (T132)
     'js/06g-goal.js',           // 나의 길
     'js/boss-bank.js',          // 보스 도전 문제 은행
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
@@ -87,6 +88,11 @@ window.HG_MANIFEST = {
     'lessons/inv/parts.js',
     'lessons/inv/content.js',
     'lessons/invg/content.js',
+    'lessons/_prime/parts.js',   // Ⅰ 소인수분해 3차시: 같이 쓰는 부엉 쌤 조작 그림 (T132)
+    'lessons/_prime/ladder.js',  // Ⅰ 소인수분해 단원 🌿 계단 문제 (T132)
+    'lessons/prime/content.js',
+    'lessons/pfac/content.js',
+    'lessons/gcflcm/content.js',
     'js/02l-ladder.js',         // 🌿 유형 익히기: 목표 문제 → 직행 또는 계단 (T101, 차시 글 뒤에 불러요)
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09j-jump.js',           // 🧭 바로 가기(테스트 계정): #go=차시.걸음.탭.유형.칸 (T105)
@@ -111,8 +117,11 @@ window.HG_MANIFEST = {
   ],
   /* 화면에만 붙어서 자동 검사에서는 문법만 보는 파일 */
   domOnly: ['js/08-deco.js'],
-  /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅳ → Ⅵ → Ⅶ) */
+  /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅰ → Ⅳ → Ⅵ → Ⅶ) */
   lessons: {
+    prime:     { track: 'lessons/prime/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
+    pfac:      { track: 'lessons/pfac/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
+    gcflcm:    { track: 'lessons/gcflcm/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
     coord:     { track: 'lessons/coord/content.js', parts: 'lessons/coord/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
     graph:     { track: 'lessons/graph/content.js', parts: 'lessons/graph/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
     prop:      { track: 'lessons/prop/content.js', parts: 'lessons/prop/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },

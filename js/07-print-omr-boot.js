@@ -42,7 +42,7 @@ function pwKeyHTML(it,i){const P=it.P,F=pwFinal(P);let a;
   const flow=P.steps.filter(s=>s!==F).map(s=>`${s.tag?s.tag+' ':''}<b>${pwFmt(s)}</b>`).join(' → ');
   return`<div class="pw-k"><b class="pw-n">${i+1}</b><div><b>${a}</b>${it.nm?` <span class="pw-ty">${it.nm}</span>`:''}${flow&&P.steps.length>1?`<div class="pw-flow">${flow}</div>`:''}</div></div>`}
 function viewPrint(pre){
-  const RL=PW_LESSONS();let lids=pre&&RL.some(l=>l.id===pre)?[pre]:RL.map(l=>l.id),n=10,seed=pwNewSeed(),key=true,omr=true;
+  const RL=PW_LESSONS();let lids=pre&&RL.some(l=>l.id===pre)?[pre]:RL.slice(0,19).map(l=>l.id),n=10,seed=pwNewSeed(),key=true,omr=true;
   crumbs.innerHTML=`<span class="sep">›</span><span>점검 학습지</span>`;document.body.classList.add('pw-mode');
   app.innerHTML=`<div class="card panel pw-ctrl"><h1 style="margin:0 0 6px">🖨 점검 학습지 만들기</h1>
     <p class="muted" style="margin:0 0 12px">배운 유형을 섞어 시험지처럼 만들어요. 단계 안내 없이 교과서 · 시험 문제처럼 풀어 보는 마지막 점검이에요. 인쇄하거나 PDF로 저장하세요.</p>
@@ -125,6 +125,7 @@ function omrSlots(ver){if(ver===4)return PW_LESSONS();
   if(ver===1)return LESSONS.filter(l=>(l.unit||'solid')===UNIT_ID&&!OMR_NEW_IDS.includes(l.id)).map(l=>l.id);
   const ok=new Set(LESSONS.map(l=>l.id));return OMR_OLD_SLOTS.filter(id=>ok.has(id))}
 function omrCardSVG(items,lids,n,seed){const L=omrLayout(items);
+  {const SL=omrSlots(4);if(lids.some(l=>{const i=SL.findIndex(x=>x.id===l);return i<0||i>=19}))return`<p class="muted">새로 들어온 차시(소인수분해 등)는 아직 OMR 답안지에 담지 못해요. OMR 답안지 붙이기를 끄거나 그 차시를 빼 주세요.</p>`}   /* [T132] 4판 답안지는 19차시 칸뿐 */
   if(!L)return`<p class="muted">문제가 많아 OMR 답안지에 다 들어가지 않아요. 문제 수를 줄여 주세요.</p>`;
   const r=L.r,o=[],T=(x,y,s,t,a='start',w=400,c='#111')=>o.push(`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" font-weight="${w}" fill="${c}">${t}</text>`),
     B=(x,y,t,rr=r)=>o.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff" stroke="#444" stroke-width=".28"/><text x="${x}" y="${y+rr*.42}" font-size="${rr*1.15}" text-anchor="middle" fill="#9a9a9a">${t}</text>`);
