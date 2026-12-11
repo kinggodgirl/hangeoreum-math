@@ -27,7 +27,7 @@
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --math:"Times New Roman",Times,serif;
   /* 글자 크기 (숫자 = 지금 px. 바꾸면 이름과 값이 달라져도 괜찮아요) */
-  --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px;
+  --fs-12:13px; --fs-13:14px; --fs-14:14px; --fs-15:15px; --fs-16:16px;
   --fs-17:17px; --fs-18:18px; --fs-20:20px; --fs-22:22px; --fs-24:24px;
   /* 모서리 둥글기 */
   --r-xs:6px; --r-sm:8px; --r-md:10px; --r:12px; --r-lg:14px; --r-xl:16px; --r-pill:999px;
