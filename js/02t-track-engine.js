@@ -10,9 +10,6 @@ function studentDefaultTrack(dbObj){
   if(!g)return 2;
   return g.k==='calc'?1:g.k==='up'?3:2;
 }
-function trackGoalDefault(){
-  return studentDefaultTrack();
-}
 function unitActiveTrack(unitId,dbObj){
   const d=dbObj||(typeof DB==='object'&&DB?DB:{});
   const ut=d._unitTrack&&typeof d._unitTrack==='object'?d._unitTrack[unitId||'solid']:0;

@@ -108,20 +108,6 @@ function ctThreeArcs(a,b,c,opt={}){
   return svgBox(330,276,s,'원 위의 세 점');
 }
 
-function ctSliceStack(baseDeg,count,unitArc,opt={}){
-  const C=[155,140],R=88,showChord=!!opt.showChord;
-  let s=`<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#b5bece" stroke-width="1.6"/>`;
-  for(let i=0;i<count;i++){
-    const a0=20+i*baseDeg,a1=a0+baseDeg;
-    s+=`<path d="${secD(C,R,a0,a1)}" fill="${i%2?BLs:HLs}" stroke="${INK}" stroke-width="2"/>`;
-    s+=`<path d="${arcD(C,R,a0,a1)}" fill="none" stroke="${i%2?BL:HL}" stroke-width="4.5"/>`;
-    if(showChord)s+=svgLn(pol(C,R,a0),pol(C,R,a1),HL,2.6);
-    s+=svgTx(pol(C,R+20,(a0+a1)/2),`${unitArc}`,{size:13,sans:true,col:i%2?BL:HL});
-  }
-  if(showChord&&count>=2)s+=svgLn(pol(C,R,20),pol(C,R,20+count*baseDeg),RD,3.5,'6 4');
-  s+=svgAng(C,20,20+count*baseDeg,`${baseDeg*count}°`,{col:INK,size:15})+svgDot(C,4);
-  return svgBox(310,272,s,'부채꼴 조각 쌓기');
-}
 
 function ctIsosExtSVG(a,lDeg){
   /* [T20] 실제 비율: CO = 2R·cos a, 직선 C→D→E, ∠AOE = 3a. 주어진 호 BD = 파랑, 구할 호 AE = 주황 */

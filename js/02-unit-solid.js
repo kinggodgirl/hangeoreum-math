@@ -16,7 +16,6 @@ const LESSONS=[
 // id는 예전 그대로(concept · steps · practice · explore)라서 학생 기록은 그대로 이어져요.
 /* who: T = 방과후에 선생님과 함께, S = 혼자 (선생님이 다른 친구를 돕는 동안 · 집에서) */
 const TABS=[{id:'concept',t:'미리 보기',s:'👩‍🏫 선생님과 · 수업 전에',who:'T'},{id:'steps',t:'같이 풀기',s:'👩‍🏫 선생님과 · 한 단계씩',who:'T'},{id:'practice',t:'혼자 풀기',s:'🙋 혼자 · 섞어서 반복',who:'S'},{id:'explore',t:'더 알아보기',s:'🙋 혼자 · 선택',who:'S'}];
-const DATA_TABS=['concept','explore','steps','practice'];   // 저장된 진도 배열의 순서 (교사 화면 · 엑셀)
 const TAB_NM=Object.fromEntries(TABS.map(t=>[t.id,t.t]));
 const UNITS=[['소인수분해',false],['정수와 유리수',false],['문자의 사용과 식',false],['일차방정식',false],['좌표평면과 그래프',false],['기본 도형',false],['평면도형의 성질',false],['입체도형의 성질',false],['자료의 정리와 해석',false]].map(([u])=>[u,OPEN_UNITS.some(k=>unitOf(k).ch===u)]);
 
@@ -146,9 +145,6 @@ const PREVIEW={
        <tr><th>정오각형</th><td>정십이면체</td><td>—</td><td>—</td></tr></table>`}],
     words:['정다각형','합동','한 꼭짓점에 모인 면','정다면체'],
     ex:'<b>정육면체</b> → 면은 모두 <b>정사각형</b>, 어느 꼭짓점에서나 모인 면은 <b>3개</b>'}};
-const PV_FIG={
-  ok:(m,hl,cap,o={})=>({m,hl,cap,o}),
-};
 const PV_CARDS={poly:[
   {h:'다면체일까?',t:'면이 모두 <b>다각형</b>이면 다면체 ○<br><b>굽은 면</b>이 있으면 ✕',figs:()=>[[TYPE.prism.mk(3),null,'삼각기둥 ○'],[TYPE.frustum.mk(4),null,'사각뿔대 ○'],[SOLIDS.cyl.mk(),null,'원기둥 ✕'],[SOLIDS.cone.mk(),null,'원뿔 ✕']]},
   {h:'면 · 모서리 · 꼭짓점',t:'<b>면</b>: 둘러싼 다각형 · <b>모서리</b>: 다각형의 변 · <b>꼭짓점</b>: 다각형의 꼭짓점',figs:()=>{const c=()=>SOLIDS.cube.mk();return[[c(),'one','면'],[c(),'E','모서리'],[c(),'allV','꼭짓점']]}},

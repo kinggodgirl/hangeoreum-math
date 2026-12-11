@@ -25,31 +25,22 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.for
   const again=q=>q.regen?Object.assign(q.regen(),{retry:true,state:null}):Object.assign({},q,{retry:true,state:null,tried:false});
   function ask(){busy=false;if(queue[0]&&queue[0].pre&&queue.length>1)queue.push(queue.shift());   /* ⭐ 미리 도전은 다시 풀 문제까지 다 끝난 맨 뒤에 */
     bar();const q=queue[0];window.__cq=q;window.__cs=null;if(!q){finish();return}
-    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.kw?'낱말 떠올리기':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
+    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
     $('.dq',host).innerHTML=q.q;flash('');keyCue(q);const io=$('.dIn',host);io.innerHTML='';stopSpeak();calcReportMount($('.drill',host),q,`${label} ${$('.dNo',host).textContent}`);const sb=$('.dSay',host);if(sb)sb.onclick=()=>speak(sayText(q.q+(q.suffix?` (단위 ${q.suffix})`:'')),sb);
-    if(q.ea&&!q.eaDone&&!q.retry){errStage(q,io);return}
     if(missRun>=2&&q.steps&&q.steps.length&&!q.extra&&!q.retry){missRun=0;
       io.innerHTML=`<div class="offer"><p>두 문제 연속 막혔어요. 이번 문제는 <b>쪼개서</b> 같이 풀까요?</p><div class="next-row" style="justify-content:center;margin:8px 0 0"><button type="button" class="btn primary oYes">쪼개서 풀기</button><button type="button" class="btn oNo">혼자 해 볼게요</button></div></div>`;
       $('.oYes',io).onclick=()=>{busy=true;q.state='hint';onAnswer&&onAnswer(q,{ok:false,ms:null,counted:true,help:true});help(q,io,true)};$('.oNo',io).onclick=()=>stage(q,io);return}
     stage(q,io)}
-  function keyCue(q){let c=$('.dcue',host);if(!c){c=el('<div class="dcue"></div>');$('.dq',host).after(c)}const K=keyFor(q);c.innerHTML='';if(!K||(q.ea&&!q.eaDone))return;
+  function keyCue(q){let c=$('.dcue',host);if(!c){c=el('<div class="dcue"></div>');$('.dq',host).after(c)}const K=keyFor(q);c.innerHTML='';if(!K)return;
     const chip=()=>{c.innerHTML=`<button type="button" class="kchip" aria-expanded="false">💡 떠올릴 낱말: <b>${K.w}</b></button><div class="kpop" hidden>${K.fig?`<div class="kfigw">${K.fig()}</div>`:''}${K.say}<br>${M_(K.eq)}</div>`;const b=$('.kchip',c);b.onclick=()=>{const p=$('.kpop',c);p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))}};
     if(q.lv===1&&!q.retry&&!q.extra)chip();else{c.innerHTML='<button type="button" class="kchip ask">💡 무엇을 떠올릴까? (눌러서 보기)</button>';$('.kchip',c).onclick=chip}}
-  function errStage(q,io){const E=q.ea,t0=performance.now();
-    $('.dq',host).innerHTML=`${q.q}<div class="ea-friend">친구는 이렇게 답했어요: <b>${M_(E.w)}</b> <span class="ea-x" aria-label="틀림">✗</span></div><div class="kq">친구는 어디서 잘못했을까요?</div>`;
-    const box=el('<div class="answer"><div class="choices ea-ch"></div></div>'),ch=box.firstChild;io.appendChild(box);
-    E.choices.forEach(c=>{const b=el('<button type="button"></button>');b.textContent=c;b.onclick=()=>{if(busy)return;if(performance.now()-t0<1200){flash('먼저 친구의 답을 천천히 살펴봐요.');return}
-      busy=true;const ok=c===E.ans;q.eaMiss=!ok;$$('button',ch).forEach(x=>{x.disabled=true;if(x===b)x.classList.add('picked')});
-      flash(ok?`맞아요! <span class="kline">${E.m}</span>`:`친구의 실수는 이거예요. <span class="kline">${E.m}</span><br><small>끝에 비슷한 문제가 한 번 더 나와요.</small>`,ok?'ok':'bad');
-      const go=()=>{q.eaDone=true;busy=false;$('.dNo',host).textContent=`${counted.indexOf(q)+1} / ${counted.length}`;$('.dq',host).innerHTML=`${q.q}<div class="kq">이제 바른 답을 구해 보세요.</div>`;keyCue(q);stage(q,io)};
-      const nb=el('<div class="next-row" style="justify-content:center"><button type="button" class="btn primary">바른 답 구하기 →</button></div>');nb.firstChild.onclick=go;io.appendChild(nb)};ch.appendChild(b)})}
   function stage(q,io){io.innerHTML='';const t0=performance.now();
     if(q.pre){preStage(q,io);return}
     io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v=>{if(busy)return true;const ms=performance.now()-t0,res=check({type:q.type,ans:q.ans},v);
       if(res==='nopi'){flash('π를 붙여서 답해요. 예) 12π','bad');return false}
       if(res==='nosign'){flash('+ 또는 − 부호를 붙여 답해요.','bad');return false}
       busy=true;const counts=!q.retry&&!q.extra;onAnswer&&onAnswer(q,{ok:res===true,ms,counted:counts});
-      if(res===true){if(counts){q.state='ok';first++}missRun=0;streak++;queue.shift();if(q.eaMiss&&counts)queue.push(again(q));const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(fix?'틀린 것을 스스로 고쳐서 맞혔어요.':streak>=3&&streak%3===0?`${streak}문제 연속 맞혔어요.`:okMsg(q),'ok');setTimeout(ask,reduced?0:450);return true}
+      if(res===true){if(counts){q.state='ok';first++}missRun=0;streak++;queue.shift();const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(fix?'틀린 것을 스스로 고쳐서 맞혔어요.':streak>=3&&streak%3===0?`${streak}문제 연속 맞혔어요.`:okMsg(q),'ok');setTimeout(ask,reduced?0:450);return true}
       streak=0;if(counts){q.state='hint';missRun++}const why0=diagnose(q,v);if(why0){log.push(why0);if(counts)recordCalcErr(q.tid,why0)}const K=keyFor(q),why=(why0?`<span class="diag">${why0}</span><br>`:'')+(K?`<span class="kline">💡 ${K.w} · ${K.say}</span><br>`:'');
       if(q.steps&&q.steps.length){flash(`${why||'답이 달라요. '}<b>쪼개서</b> 같이 풀어 봐요.`,'bad');help(q,io,false)}
       else{flash(`${why}정답은 ${M_(fmtAns(q))}.${counts?' 끝에 한 번 더 나와요.':''}`,'bad');queue.shift();if(counts)queue.push(again(q));setTimeout(ask,reduced?0:2600)}
@@ -91,7 +82,6 @@ function examBase(){const S=new Set();if(!calcExamMode())return S;const isEx=id=
   return S}
 const inExam=t=>!calcExamMode()||EXAM_FOCUS.includes(t.id)||examBase().has(t.id);
 const examRank=id=>{const i=EXAM_FOCUS.indexOf(id);return i<0?(calcExamMode()&&examBase().has(id)?-1:99):i};
-const CALC_GRP=[['solid','원·부채꼴 · 입체도형 핵심 계산','이번 시험 범위(원과 부채꼴·입체도형)에 바로 나오는 계산이에요.'],['mid','중1 핵심 연산','부호·분수·소수·약수와 배수. 정비례·반비례와 부채꼴 계산의 바탕이에요.'],['base','기초 다지기','모든 계산의 바탕이에요. 흔들리는 부분부터 챙겨요.']];
 const calcVisible=t=>!SITE.calcGroups||SITE.calcGroups.includes(t.grp);
 /* ── [T36] 차시 ↔ 바탕 계산 표 (총정리 2-3 다, 19차시 id) ──
    홈 맨 앞 계산 · 오늘의 계산 '집중할 칸'과 '모자랄 때 채우기' · 미리 도전이 이 표를 봐요.
@@ -123,8 +113,6 @@ const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=n
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
-function calcCard(t,dueIds,plan){const s=calcPeek(t.id),wd=t.ways.filter((w,k)=>OBJ(s.ways)[k]).length,isDue=dueIds.includes(t.id),rec=plan.includes(t.id)&&NUM(s.stars)<1,ex=EXAM_TAG[t.id];
-  return`<a class="card calc-card" href="#calc-${t.id}"><span class="calc-tags">${ex?`<i class="ctag exam">시험 · ${ex}</i>`:''}${isDue?'<i class="ctag due">복습</i>':''}${rec?'<i class="ctag rec">추천</i>':''}</span><b>${t.nm}</b>${KEYS[t.id]?`<span class="kw">💡 ${KEYS[t.id].w}</span>`:''}<small>${t.use}</small><span class="calc-prog">${starRow(Math.min(calcLvN(t.id),NUM(s.stars)),calcLvN(t.id))}<small>생각하는 법 ${wd}/${t.ways.length}</small></span></a>`}
 /* ── 기초 연산 사다리: 4갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
 const CALC_PATHS=[
  {k:'num',nm:'수 감각',ic:'🔢',d:'더하고 빼고, 곱하고 나누는 힘이에요. 모든 계산의 바탕이에요.',ids:['place','add','add2','facts','div','divr','mul','est']},

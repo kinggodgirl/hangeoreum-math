@@ -76,28 +76,6 @@ function viewCalcStart(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</sp
           :'<p>이번 시험 핵심 연산(원과 부채꼴, 입체도형)으로 바로 넘어가요.</p><p style="margin:0"><a class="btn primary" href="#calc-pi">π가 있는 계산 시작하기</a></p>'}</div>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`}
     ask()}}
-/* ── [T27] 틀린 풀이 찾기: 오늘의 계산 중 1~2문제는 '친구의 틀린 답'을 먼저 보여 줘요.
-   어디서 잘못했는지 고르고(같은 주제의 다른 실수들이 보기) → 바른 답을 구해요. 이유를 잘못 고르면 끝에 비슷한 문제가 한 번 더.
-   친구의 틀린 답은 생성기의 errs(흔한 실수)에서, 학생이 최근 자주 틀린 주제(DB._calcErrs)부터 골라요 ── */
-const eaTxt=m=>String(m).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),eaHead=m=>eaTxt(m).split(/(?<=\.)\s/)[0];
-/* 보기에는 '무엇을 했는지'만 짧게(첫 문장, ~었어요/~했어요 꼴). 고른 뒤 전체 설명(바르게 하는 법)을 보여 줘요 */
-const eaDx=h=>/[었았렸했썼뺐셌꿨눴봤웠겼졌]어요\.$/.test(h),EA_OPS=['더했어요.','뺐어요.','곱했어요.','나눴어요.'],EA_FAM=[/더했|더하|\+/,/뺐|빼|−/,/곱|×|²/,/나눴|나누|÷/],EA_SIM=[/지름을 그대로|대신 지름/,/먼저|차례로|괄호/,/빠뜨|나누지 않/],EA_MORE={pi:['반지름에 바로 π를 붙였어요.','반지름 대신 지름을 넣었어요.']},eaPool={};
-function eaPoolOf(T,L){const k=T.id+':'+L;if(eaPool[k])return eaPool[k];const S=new Set(),r=mulberry(97);
-  for(let m=0;m<40;m++){const g=T.gen(L,r);(g.errs||[]).forEach(x=>{const h=x&&x.m&&eaHead(x.m);if(h&&eaDx(h)&&!/\d/.test(h))S.add(h)})}
-  return eaPool[k]=[...S]}
-function errFind(q,r){if(!q||q.type==='choice'||(q.type==='sn'&&q.ansText)||!q.errs)return null;
-  if(q.tid==='pi'&&NUM(q.lv)>1&&!/반지름/.test(eaTxt(q.q)))return null;/* 지름이 그림에 있는 원 문제는 '지름을 반지름처럼'과 '넓이·둘레 바꿈'이 겹쳐서 빼요 */const T=CALC.find(t=>t.id===q.tid);if(!T)return null;
-  const es=q.errs.filter(e=>e&&e.m&&isFinite(e.a)&&Math.abs(e.a-q.ans)>1e-9&&eaDx(eaHead(e.m)));if(!es.length)return null;
-  const mine=new Set(Object.values(OBJ(DB._calcErrs)).filter(x=>x&&x.tid===q.tid).map(x=>eaHead(x.m)));
-  const e=es.find(x=>mine.has(eaHead(x.m)))||es[Math.floor(r()*es.length)],h0=eaHead(e.m),H=new Set([h0]),ds=[];
-  const qt=eaTxt(q.q),eaAsked=h=>{const m=h.match(/^(.+?)(의 개수)?[을를] 구했어요\.$/);return!!m&&qt.includes(m[1])},fam=h=>EA_FAM.filter(f=>f.test(h)),sim=h=>EA_SIM.filter(f=>f.test(h)),f0=fam(h0),isOp=f0.length>0,s0=sim(h0),put=h=>{if(ds.length>=3||H.has(h)||fam(h).some(f=>f0.includes(f))||sim(h).some(f=>s0.includes(f))||(!isOp&&EA_OPS.includes(h))||eaAsked(h))return;H.add(h);s0.push(...sim(h));f0.push(...fam(h));ds.push(h)};
-  es.filter(x=>Math.abs(x.a-e.a)>1e-9).forEach(x=>put(eaHead(x.m)));shuffle(r,eaPoolOf(T,q.lv||1)).forEach(put);shuffle(r,EA_MORE[T.id]||[]).forEach(put);if(isOp)shuffle(r,EA_OPS).forEach(put);
-  for(let L=1;L<=calcLvN(T.id)&&ds.length<3;L++)if(L!==q.lv)shuffle(r,eaPoolOf(T,L)).forEach(put);if(ds.length<2)return null;
-  const w=q.type==='pi'&&e.pi===false?String(e.a)+(q.suffix?' '+q.suffix:''):fmtAns({type:q.type,ans:e.a,suffix:q.suffix});
-  return{w,m:e.m,ans:h0,choices:shuffle(r,[h0,...ds])}}
-function errFindAdd(Q,r,n){const hot=Object.values(OBJ(DB._calcErrs)),score=q=>hot.filter(x=>x&&x.tid===q.tid).reduce((s,x)=>s+NUM(x.n),0),used=new Set();
-  const cand=shuffle(r,Q.filter(q=>!q.extra&&q.errs)).sort((a,b)=>score(b)-score(a));
-  for(const q of cand){if(n<=0)break;if(used.has(q.tid))continue;const E=errFind(q,r);if(!E)continue;q.ea=E;used.add(q.tid);n--}}
 /* ── [T36] 오늘의 계산 (총정리 2-4): ① 집중할 칸 2문제 + ② 섞기(복습 날이 된 칸 → 해 본 칸) · ③ 모자라면 지금 차시 바탕 계산 · 끝에 ⭐ 미리 도전 1문제
    길잡이에서 오면 6문제 고정(집중 2 + 섞기 4), 메뉴에서 오면 5/10문제를 고를 수 있어요. 같은 칸이 연달아 나오지 않게 섞어요. */
 const DRILL_FOCUS=2,DRILL_GUIDE_N=6;
