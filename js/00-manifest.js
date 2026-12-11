@@ -31,6 +31,7 @@ window.HG_MANIFEST = {
     'js/05-calc-keys.js',       // 기초 연산: 핵심 낱말·생각하는 법
     'js/05-calc-list.js',       // 기초 연산: 문제 풀기·목록 화면·사다리·연결 지도
     'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
+    'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)
     'js/06-unit-int.js',        // 정수와 유리수
     'js/06c-unit-circle.js',    // 원과 부채꼴 생성기
     'js/02c-concept-plus.js',   // 개념 보기 보완 카드
