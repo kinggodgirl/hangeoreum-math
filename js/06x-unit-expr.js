@@ -52,8 +52,8 @@ GEN.xvarVal=seed=>{const r=R(seed+5),sq=seed%3===2;
 GEN.xlinTerm=seed=>{const r=R(seed+7),a=nz(r,-5,5),b=nz(r,-9,9),c=nz(r,-9,9),k=seed%4;
   const poly=`${a===1?'':a===-1?'−':sg(a).replace(' ','')}x² ${b<0?'− '+(-b):'+ '+b}x ${c<0?'− '+(-c):'+ '+c}`.replace(/([−+] )1x/,'$1x');
   const Q=[[`x의 계수`,b,'x 앞에 곱해진 수를 부호까지 읽어요.','를','는'],['상수항',c,'문자 없이 수만 있는 항을 부호까지 읽어요.','을','은'],['x²의 계수',a,'x² 앞에 곱해진 수를 부호까지 읽어요.','를','는'],['다항식의 차수',2,'차수가 가장 큰 항의 차수예요.','를','는']][k];
-  return njP({ptype:'xlin:t1',title:`다항식 <b>${poly}</b>에서 <b>${Q[0]}</b>${Q[3]} 구하시오.`,fig:null,finalQ:Q[0]+Q[4]+'?',steps:[
-    {tag:Q[0],q:Q[0]+Q[4]+'?',type:'sn',ans:Q[1],hint:Q[2],ok:`${poly}에서 ${Q[0]}: ${Q[1]}`}]})};
+  return njP({ptype:'xlin:t1',title:`다항식 <b>${poly}</b>에서 <b>${Q[0]}</b>${Q[3]} 구하시오.`,fig:null,finalQ:`${Q[0]}${Q[4]}?`,steps:[
+    {tag:String(Q[0]),q:`${Q[0]}${Q[4]}?`,type:'sn',ans:Q[1],hint:Q[2],ok:`${poly}에서 ${Q[0]}: ${Q[1]}`}]})};
 GEN.xlinMul=seed=>{const r=R(seed+9),div=seed%2===1;
   if(div){const k=pick(r,[2,3,4,5]),a=nz(r,-4,4)*k,b=nz(r,-5,5)*k,ok=lin(a/k,b/k);
     return njP({ptype:'xlin:t2',title:`<b>(${lin(a,b)}) ÷ ${k}</b>를 계산하시오.`,fig:null,finalQ:'계산한 식은?',steps:[
