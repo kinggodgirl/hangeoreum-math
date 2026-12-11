@@ -53,6 +53,7 @@ function ensureStyle(){
   st.textContent=`.hgask-btn{display:inline-flex;align-items:center;gap:4px;background:var(--card,#fff);border:1.5px solid var(--accent);color:var(--accent);font:inherit;font-weight:700;font-size:var(--fs-14);border-radius:var(--r-pill);padding:5px 12px;cursor:pointer;margin-right:10px;vertical-align:middle}
 .hgask-btn:hover{background:var(--accent-soft)}
 .hgask-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-size:var(--fs-14);color:var(--ink-soft)}
+@media (max-width:760px){body.has-help .hgask-bar{justify-content:flex-start;padding-right:64px}}
 .hgask-bar .hgask-btn{margin-right:0}
 .hgask-back{position:fixed;inset:0;z-index:80;background:rgba(29,38,64,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .hgask-pop{background:var(--card,#fff);color:var(--ink);border-radius:var(--r-lg);max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 12px 36px rgba(29,38,64,.3);max-height:calc(100vh - 32px);overflow:auto}
