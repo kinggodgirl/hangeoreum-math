@@ -23,7 +23,7 @@ HG_TRACKS.register('regular',{
       {say:'조건 ① 모든 면이 <span class="kw">합동인 정다각형</span>이어야 해요!',hl:[regFaceHL,null],big:true}
     ]},
     {lv:1,cap:'장면 ② 조건 둘 · 꼭짓점에 모인 면을 세어요',svg:()=>({items:[regMesh(SOLIDS.oct.mk(),'A','정팔면체'),regMesh(bipM(bipyramid()),'A','삼각쌍뿔')]}),
-      play:HG_PICK({key:'vsame',at:1,predict:true,goal:'어느 꼭짓점이나 모인 면의 수가 같을 것 같은 입체를 눌러 보세요',ans:0,ok:'좋은 예상이에요! 하나씩 세어서 확인해 봐요.',no:'이제 하나씩 세어서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'vsame',at:1,predict:true,goal:'어느 꼭짓점이나 모인 면의 수가 같을 것 같은 입체를 눌러 보세요',ans:0,ok:'예상이 맞았어요. 하나씩 세어서 확인해 봐요.',no:'이제 하나씩 세어서 확인해 봐요.'}),beats:[
       {say:'<b>정팔면체</b>와 <b>삼각쌍뿔</b>은 면이 모두 똑같은 <span class="kw">정삼각형</span>이에요. 조건 ①은 둘 다 맞아요.',hl:['A','A']},
       {say:'그럼 <b>꼭짓점마다 모인 면의 수</b>가 어디서나 같은 것은 어느 쪽일까요? 돌려 보고 예상해 보세요.',hl:['A','A'],task:'vsame'},   /* [T95] 예상 먼저 */
       {say:'정팔면체 꼭대기 꼭짓점에 모인 면을 세어 봐요. 하나, 둘, 셋, 넷! <span class="num">4개</span>예요.',hl:['V:4',null]},

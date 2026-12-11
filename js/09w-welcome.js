@@ -82,11 +82,11 @@
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
           if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>B 선생님과 같이 따라 풀기</b>가 열려요.', sum);
-          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
+          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
         }
         if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 쪼개서 연습하기</b>로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
         if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>② 유형 익히기</b>로 가요.', sum);
-        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
+        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
         return N('다 읽었으면 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
       }
       case 'steps': {

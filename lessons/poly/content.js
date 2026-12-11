@@ -28,7 +28,7 @@ HG_TRACKS.register('poly',{
     ]},
     /* [T31] 선생님 의견: 지금 무엇을 세는지 보이게 박자마다 그 부분만 주황으로 깜빡이고, 센 곳은 파랑으로 남겨요. */
     {lv:1,cap:'장면 ③ 층 건물로 세기 (1층·2층·층사이)',exp:'happy',svg:figPolyFloors,
-      play:HG_PICK({key:'vmore',at:0,predict:true,goal:'꼭짓점이 더 많을 것 같은 입체를 눌러 보세요',ans:0,ok:'좋은 예상이에요! 층마다 세어서 확인해 봐요.',no:'이제 층마다 세어서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'vmore',at:0,predict:true,goal:'꼭짓점이 더 많을 것 같은 입체를 눌러 보세요',ans:0,ok:'예상이 맞았어요. 층마다 세어서 확인해 봐요.',no:'이제 층마다 세어서 확인해 봐요.'}),beats:[
       {say:'오각기둥과 오각뿔 중 <b>꼭짓점</b>이 더 많은 것은 어느 쪽일까요? 예상해 보세요.',task:'vmore'},   /* [T95] 예상 먼저 */
       {say:'입체도형을 <span class="kw">층 건물</span>처럼 봐요. 먼저 <b>꼭짓점</b>! 아래 밑면, <span class="kw">1층</span>에 꼭짓점이 <span class="num">5</span>개 있어요.',hl:[floorHL('v',['lo']),floorHL('v',['lo'])]},
       {say:'이번엔 <span class="kw">2층</span>! 오각기둥은 2층에도 <span class="num">5</span>개라 5 + 5 = <span class="num">2n</span>. 오각뿔은 꼭대기 점 <span class="num">1</span>개뿐이라 5 + 1 = <span class="num">n+1</span>이에요.',hl:[floorHL('v',['hi'],['lo']),floorHL('v',['hi'],['lo'])]},

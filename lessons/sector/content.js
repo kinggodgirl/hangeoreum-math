@@ -18,13 +18,13 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
     /* [T21] 부엉 쌤 그림극: 둘레를 펴 보고(π), 잘라 붙이고(넓이), 조각으로 나누고(중심각/360), 둘레를 한 바퀴 따라가요 */
     owlScenes:[
       {lv:1,cap:'장면 ① 다시 떠올리기: 원의 둘레 = 지름 × π',svg:()=>owlSecScene(1),
-      play:HG_PICK({key:'times',at:1,predict:true,choices:['약 2배','약 3배','약 6배'],goal:'원의 둘레는 지름의 몇 배쯤일까요?',ans:'약 3배',ok:'좋은 예상이에요! 둘레를 펴서 확인해 봐요.',no:'이제 둘레를 펴서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'times',at:1,predict:true,choices:['약 2배','약 3배','약 6배'],goal:'원의 둘레는 지름의 몇 배쯤일까요?',ans:'약 3배',ok:'예상이 맞았어요. 둘레를 펴서 확인해 봐요.',no:'이제 둘레를 펴서 확인해 봐요.'}),beats:[
         '초등학교에서 배운 <b>원의 둘레</b>를 다시 떠올려 봐요. 반지름이 <span class="num">6 cm</span>인 원이에요. 주황색 선이 원의 <b>둘레</b>예요.',
         {say:'중심 O를 지나는 지름은 6 × 2 = <span class="num">12 cm</span>예요.',task:'times'},
         '둘레를 쭉 펴서 지름과 비교해 보면 지름 3개보다 조금 더 길어요. 약 3.14배, 이 수가 <b>π</b>예요.',
         {say:'<b>둘레</b> 하면 <b>π</b>를 떠올려요! π는 <span class="kw">지름을 원의 둘레로 바꾸는 마법의 수</span>예요. 그래서 <b>원의 둘레 = 지름 × π</b>, 이 원의 둘레는 12 × π = <span class="num">12π cm</span>예요.',exp:'happy'}]},
       {lv:1,cap:'장면 ② 다시 떠올리기: 원의 넓이 = 반둘레 × 반지름',svg:()=>owlSecScene(2),
-      play:HG_PICK({key:'shape',at:0,predict:true,choices:['직사각형','삼각형','원'],goal:'8조각을 위아래로 엇갈려 붙이면 어떤 모양에 가까울까요?',ans:'직사각형',ok:'좋은 예상이에요! 붙여서 확인해 봐요.',no:'이제 붙여서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'shape',at:0,predict:true,choices:['직사각형','삼각형','원'],goal:'8조각을 위아래로 엇갈려 붙이면 어떤 모양에 가까울까요?',ans:'직사각형',ok:'예상이 맞았어요. 붙여서 확인해 봐요.',no:'이제 붙여서 확인해 봐요.'}),beats:[
         {say:'이번에는 <b>원의 넓이</b>를 다시 떠올려요. 원을 피자처럼 똑같이 8조각으로 잘라요.',task:'shape'},
         '조각을 위아래로 엇갈려 붙이면 직사각형에 가까워져요. 많이 자를수록 더 직사각형이 돼요.',
         '가로는 둘레의 반, 곧 <span class="kw">반둘레(반지름 × π)</span>이고 세로는 <span class="kw">반지름</span>이에요.',
@@ -42,7 +42,7 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
         '가로는 <span class="kw">호의 반(½ l)</span>, 세로는 <span class="kw">반지름 r</span>이에요. 그래서 <b>부채꼴의 넓이 = 호의 반 × 반지름</b>이에요.'],
         ask:{q:'반지름이 6 cm, 호의 길이가 4π cm인 부채꼴의 넓이는?',choices:['12π cm²','24π cm²','6π cm²','4π cm²'],ans:'12π cm²',hint:'호의 반(2π)에 반지름(6)을 곱해요.',ok:'맞아요! 호의 반 2π × 반지름 6 = 12π cm²예요.'}},
       {lv:2,cap:'장면 ⑤ 둘레는 한 바퀴 빙 둘러요',exp:'warn',svg:()=>owlSecScene(5),
-      play:HG_PICK({key:'lines',at:0,predict:true,choices:['2개','3개','4개'],goal:'둘레는 선 몇 개로 이루어져 있을까요?',ans:'4개',ok:'좋은 예상이에요! 하나씩 따라가 봐요.',no:'이제 하나씩 따라가며 세어 봐요.'}),beats:[
+      play:HG_PICK({key:'lines',at:0,predict:true,choices:['2개','3개','4개'],goal:'둘레는 선 몇 개로 이루어져 있을까요?',ans:'4개',ok:'예상이 맞았어요. 하나씩 따라가 봐요.',no:'이제 하나씩 따라가며 세어 봐요.'}),beats:[
         {say:'색칠한 도형의 <b>둘레</b>를 구해 볼게요. 둘레는 도형을 한 바퀴 빙 둘러싼 선이에요.',task:'lines'},
         '먼저 바깥쪽 <span class="kw">① 큰 호</span>를 따라가요.',
         '다음은 안쪽 <span class="kw">② 작은 호</span>예요.',

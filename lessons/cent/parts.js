@@ -289,7 +289,7 @@ function playOverlap(slot,ctl){
   plPointer(F.svg,live,p=>{const a=angOf(C,p);if(grab===null)grab=((a-s)%360+360)%360;let ns=Math.round(((a-grab)%360+360)%360/5)*5%360;if(ns!==s){s=ns;moved=true;draw()}},()=>{grab=null;
     if(!moved)return;moved=false;const d=Math.min(Math.abs(s-b0),360-Math.abs(s-b0));
     if(d<=12){s=b0;draw();ctl.log('fit',true);ctl.done('fit');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','중심각이 같으니 <b>꼭 포개져요</b>. 호의 끝도, 넓이도, 양 끝을 잇는 선분도 딱 맞아요.')}
-    else if(d<=40)F.msg.innerHTML=PL_MSG('bad','💡 거의 다 왔어요. 조금만 더 돌려 봐요.')});
+    else if(d<=40)F.msg.innerHTML=PL_MSG('bad','💡 두 부채꼴이 아직 조금 어긋나요. 딱 겹칠 때까지 돌려 봐요.')});
   return{beat(nb){b=nb;if(b===0)s=200;plTouch(F.svg,live());plSetGoal(F,live()?'🎯 주황 부채꼴을 끌어서 파란 부채꼴 위에 포개 보세요':'');if(b===0)F.msg.innerHTML='';draw()}};
 }
 
