@@ -157,6 +157,20 @@ declare var HG_BASE: {
   summary(db: any): Record<string, any>;
 };
 
+/** window.HG_DEEP: 📖 개념 자세히 배우기(js/09k-deep.js, T140). 내용은 lessons/<차시>/deep.js */
+declare var HG_DEEP: {
+  register(lid: string, spec: { intro?: string; secs: { q: string; key: string; steps: any[] }[] }): void;
+  has(lid: string): boolean;
+  state(rec: any, total: number): { done: number; total: number; next: number; all: boolean };
+  record(db: any, lid: string, si: number, ok: number, n: number, day: string, total: number): boolean;
+  afterWrong(onAlt: boolean, hasAlt: boolean): 'alt' | 'solve';
+  parse(h: string): [string, number | undefined] | null;
+  route(h: string): boolean;
+  entry(body: Element | null, lid: string): void;
+  view(lid: string, si?: number): void;
+  SPECS: Record<string, any>;
+};
+
 /** window.HG_CMAP: 중1 개념 지도(js/02m-map.js, T89). 칸과 필수 바탕 연결의 원본 */
 declare var HG_CMAP: {
   UNITS: string[];

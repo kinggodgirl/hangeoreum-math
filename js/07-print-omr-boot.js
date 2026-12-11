@@ -395,6 +395,7 @@ function route(soft){SUB_BACK=null;
   else if(h==='howto')viewHowto();
   else if(h==='print'||/^print-[a-z]+$/.test(h))viewPrint(h.slice(6)||null);
   else if(/^base-[a-z]+$/.test(h)&&window.HG_BASE&&HG_BASE.has(h.slice(5)))HG_BASE.view(h.slice(5));   /* [T90] 의미 바탕 다지기 */
+  else if(/^deep-/.test(h)&&window.HG_DEEP&&HG_DEEP.route(h)){}   /* [T140] 개념 자세히 배우기 */
   else if(h==='calc')viewCalc();
   else if(/^calc-[a-z]+$/.test(h))viewCalcTopic(h.slice(5));
   else if(h==='baseball')viewBaseball();
