@@ -16,7 +16,7 @@
   const LV_NM = ['아직', '연습 중', '빠르게 맞힘', '익힘', '오래 기억'];
   const O = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   const N = v => Number.isFinite(+v) ? +v : 0;
-  const db = () => (typeof DB === 'object' && DB) ? DB : {};
+  const db = () => /** @type {any} */ ((typeof DB === 'object' && DB) ? DB : {});
   const day = () => (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
   const ak = (a, b) => a < b ? a + '+' + b : b + '+' + a;
   const isKey = k => PAIRS.some(([a, b]) => ak(a, b) === k);

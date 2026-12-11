@@ -9,7 +9,7 @@
   const O = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   const N = v => Number.isFinite(+v) ? +v : 0;
   const CHOICES = [2, 3, 4, 5], DEF = 3, KEEP = 8;
-  const db = () => (typeof DB === 'object' && DB) ? DB : {};
+  const db = () => /** @type {any} */ ((typeof DB === 'object' && DB) ? DB : {});
   const day = () => (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
   const z = n => String(n).padStart(2, '0');
   const ymd = t => t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate());

@@ -10,7 +10,7 @@
   const O = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   const N = v => Number.isFinite(+v) ? +v : 0;
   const STUCK_PCT = 70, STUCK_N = 3, WEEKS = 8, MS_MAX = 20000, MIN_N = 5, SLOW_MS = 2000;
-  const db = () => (typeof DB === 'object' && DB) ? DB : {};
+  const db = () => /** @type {any} */ ((typeof DB === 'object' && DB) ? DB : {});
   const day = () => (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
   const z = n => String(n).padStart(2, '0');
   function weekOf(ds) {

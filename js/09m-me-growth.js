@@ -8,7 +8,7 @@
 (() => {
   const O = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   const N = v => Number.isFinite(+v) ? +v : 0;
-  const db = () => (typeof DB === 'object' && DB) ? DB : {};
+  const db = () => /** @type {any} */ ((typeof DB === 'object' && DB) ? DB : {});
   const day = () => (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
   const wk = d => (typeof HG_CSIG === 'object' ? HG_CSIG.weekOf(d) : d);
   /* 주제 연습이 끝날 때(처음 한 번만) */
@@ -31,7 +31,7 @@
   }
   /* 화면 없는 모으기: [{nm, a, b, up}] (up = 좋아졌는지, 나빠져도 표시는 그대로) */
   function rows(D = db(), d = day()) {
-    const out = [], T = typeof CALC !== 'undefined' ? CALC : [];
+    const out = /** @type {any[]} */ ([]), T = typeof CALC !== 'undefined' ? CALC : [];
     T.forEach(t => { const s = O(O(D._calc)[t.id]), f = O(s.first);
       if (!f.d) return;
       const best = O(s.best), Ls = Object.keys(best).map(Number).filter(x => x > 0).sort((x, y) => y - x), L = Ls[0];
