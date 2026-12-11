@@ -1,4 +1,4 @@
-// [T140] 내 기록 '처음과 지금': 처음 기록은 한 번만, 처음 주는 그 주 동안만 고쳐 씀, 나빠져도 강조 없음
+// [T142] 내 기록 '처음과 지금': 처음 기록은 한 번만, 처음 주는 그 주 동안만 고쳐 씀, 나빠져도 강조 없음
 export default function ({ sandbox }) {
   const E = [], G = sandbox.HG_GROW;
   if (!G) return ['HG_GROW가 없어요 — js/09m-me-growth.js'];
