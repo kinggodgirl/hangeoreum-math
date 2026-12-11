@@ -6,6 +6,7 @@
  * 내용 등록: lessons/<차시>/deep.js 에서 HG_DEEP.register('차시', { intro, secs:[{ q, key, steps:[…] }] })
  *   step = { t:'say', html, fig? } | { t:'predict', q, fig?, choices, after:{보기:'한 줄', _:'기본'} }
  *        | { t:'check', q, fig?, type:'choice'|'num', choices?, ans, suffix?, why:{보기:'까닭', _:'기본'}, ok:'과정 칭찬', solve:'풀이', alt:{같은 모양} }
+ *        | { t:'play', q, play:(slot, done)=>void }  [T143] 직접 해 보기: 다 해내면 done('한 줄')을 불러야 '다음'이 나와요
  * 기록: DB._deep[차시] = { s:{마디번호:{d 날짜, ok 확인 질문을 처음에 맞힌 수, n 확인 질문 수}}, done 다 마친 날 }
  * 엔진 끼울 자리: js/02t-track-engine.js 개념 보기 탭 1줄(entry) · js/07-print-omr-boot.js 라우터 1줄(view) */
 (() => {
@@ -37,6 +38,11 @@ const CSS = `.dp-entry{display:flex;align-items:center;gap:12px;margin:0 0 12px;
 .dp-key small{display:block;font-size:var(--fs-13);color:var(--ink-soft);margin-bottom:4px;font-weight:700}
 .dp-next{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .dp-next .btn{min-height:48px}
+.dp-play{margin-top:10px}.dp-play .dp-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.dp-play .chip:disabled{opacity:.45;cursor:default}
+.dp-read{text-align:center;font-size:var(--fs-15);line-height:1.55;margin:6px 0}.dp-read .dp-big{font-size:var(--fs-20);font-weight:700}
+.dp-found{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;font-size:var(--fs-14);color:var(--ink-soft)}
+@keyframes dpPulse{0%,100%{stroke-width:2}50%{stroke-width:5}}.dp-pulse{animation:dpPulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dp-pulse{animation:none}}
 .dp-step .kw{background:var(--hi-soft);padding:1px 5px;border-radius:var(--r-xs);font-weight:700}
 @media (max-width:600px){.dp-q{font-size:var(--fs-18)}.dp-step{padding:12px;font-size:var(--fs-15)}.dp-next .btn{flex:1 1 140px;justify-content:center;text-align:center}.dp-next .btn.primary{flex-basis:100%}}`;
 function css() { if (typeof document === 'undefined' || document.getElementById('hg-deep-css')) return; const t = document.createElement('style'); t.id = 'hg-deep-css'; t.textContent = CSS; document.head.appendChild(t); }
@@ -116,6 +122,16 @@ function view(lid, si) {
         c.querySelectorAll('[data-p]').forEach((/** @type {any} */ x) => { x.disabled = true; }); b.classList.add('sel');
         const a = s.after || {}; c.querySelector('.dp-out').innerHTML = `<div class="dp-calm">${a[b.dataset.p] || a._ || '어떻게 되는지 확인해 봐요.'}</div>`;
         k++; nextBtn('확인해 보기 →', step);
+      });
+      return;
+    }
+    if (s.t === 'play') {   /* [T143] 직접 해 보기: 해낼 때까지 '다음'이 없어요 */
+      const c = card('ask', `<span class="dp-tag">직접 해 보기</span><div>${s.q}</div><div class="dp-play"></div><div class="dp-out"></div>`);
+      let fin = false;
+      s.play(c.querySelector('.dp-play'), (/** @type {string=} */ msg) => {
+        if (fin) return; fin = true;
+        if (msg) c.querySelector('.dp-out').innerHTML = `<div class="feedback ok" style="margin-top:8px">${msg}</div>`;
+        k++; nextBtn(k >= sec.steps.length ? '이 마디 정리하기 →' : '다음 →', step);
       });
       return;
     }
