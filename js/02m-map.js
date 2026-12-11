@@ -33,11 +33,11 @@ const ROWS=[
   ['fracmag','분수의 크기',0,'','M'],
   ['boxvar','□를 쓴 식',0,'','M'],
   /* Ⅰ 소인수분해 */
-  ['prime','소수와 합성수',1,'facts gcd',''],
-  ['power','거듭제곱',1,'pow',''],
-  ['pfac','소인수분해',1,'prime power div',''],
-  ['gcf','최대공약수',1,'pfac gcd',''],
-  ['lcm','최소공배수',1,'pfac gcd',''],
+  ['prime','소수와 합성수',1,'facts gcd','L:prime'],
+  ['power','거듭제곱',1,'pow','L:prime'],
+  ['pfac','소인수분해',1,'prime power div','L:pfac'],
+  ['gcf','최대공약수',1,'pfac gcd','L:gcflcm'],
+  ['lcm','최소공배수',1,'pfac gcd','L:gcflcm'],
   /* Ⅱ 정수와 유리수 */
   ['sign','양수와 음수',2,'','L:sign'],
   ['rational','정수·유리수의 분류',2,'sign fracbase',''],
