@@ -9,7 +9,7 @@
 
 /* ── 1. 단원 및 차시 등록 (01-core.js 수정 없이 런타임 추가) ── */
 if(typeof UNIT_INFO==='object'&&UNIT_INFO){
-  UNIT_INFO.pfact={name:'소인수분해',ch:'소인수분해',sub:'1학년 1학기 · Ⅰ단원',start:'소인수분해 시작하기'};
+  UNIT_INFO.pfact={name:'소인수분해',ch:'소인수분해',sub:'1학년 1학기 · Ⅰ단원',start:'소인수분해 시작하기',guideLast:1}; /* 선생님 결정 2026-12-11: 열되 오늘의 길잡이 차례에서는 맨 뒤(19차시 진행 흐름 유지) */
 }
 if(typeof OPEN_UNITS!=='undefined'&&Array.isArray(OPEN_UNITS)){
   const s=typeof SITE==='object'&&SITE?SITE:{};

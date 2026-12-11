@@ -1750,7 +1750,7 @@ HG_HOOKS.on('home',()=>{
    ① 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시를 이어서 ② 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시.
    끝남 = 해당 단원의 활성 걸음(🌱·🌿·🌳) 차시 마무리 통과. 다음에 할 탭도 걸음에 맞춰 알려 줘요. */
 function guideLessonOrder(){
-  const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
+  const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999;/* [T132] 길잡이에서 맨 뒤 단원 */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
   return LESSONS.filter(l=>l.ready&&!l.hidden).slice().sort((a,b)=>chi(a)-chi(b)||(a.no-b.no));
 }
 function guideLessonDone(l){return SPECS[l.id]?window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone:(typeof lessonDone==='function'&&lessonDone(l.id)>=(typeof LESSON_REQ==='number'?LESSON_REQ:3))}
