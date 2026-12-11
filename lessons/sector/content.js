@@ -40,7 +40,7 @@ const {S1_CH,leafSVG,owlSecScene,pick,playSecPiece,sectorRapid,shuf,squareCorner
         '이번에는 중심각을 몰라요. 반지름 r와 호의 길이 l만 알아요.',
         '부채꼴도 잘게 잘라 엇갈려 붙이면 직사각형에 가까워져요.',
         '가로는 <span class="kw">호의 반(½ l)</span>, 세로는 <span class="kw">반지름 r</span>이에요. 그래서 <b>부채꼴의 넓이 = 호의 반 × 반지름</b>이에요.'],
-        ask:{q:'반지름이 6 cm, 호의 길이가 4π cm인 부채꼴의 넓이는?',choices:['12π cm²','24π cm²','6π cm²','4π cm²'],ans:'12π cm²',hint:'호의 반(2π)에 반지름(6)을 곱해요.',ok:'맞아요! 호의 반 2π × 반지름 6 = 12π cm²예요.'}},
+        ask:{q:'반지름이 6 cm, 호의 길이가 4π cm인 부채꼴의 넓이는?',choices:['12π cm²','24π cm²','6π cm²','4π cm²'],ans:'12π cm²',hint:'부채꼴을 잘게 잘라 붙이면 직사각형이 돼요. 가로와 세로가 무엇인지 봐요.',ok:'맞아요! 호의 반 2π × 반지름 6 = 12π cm²예요.'}},
       {lv:2,cap:'장면 ⑤ 둘레는 한 바퀴 빙 둘러요',exp:'warn',svg:()=>owlSecScene(5),
       play:HG_PICK({key:'lines',at:0,predict:true,choices:['2개','3개','4개'],goal:'둘레는 선 몇 개로 이루어져 있을까요?',ans:'4개',ok:'예상이 맞았어요. 하나씩 따라가 봐요.',no:'이제 하나씩 따라가며 세어 봐요.'}),beats:[
         {say:'색칠한 도형의 <b>둘레</b>를 구해 볼게요. 둘레는 도형을 한 바퀴 빙 둘러싼 선이에요.',task:'lines'},

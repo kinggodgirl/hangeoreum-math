@@ -27,7 +27,7 @@ HG_TRACKS.register('conearea',{
   schemaQs:[
     {id:'caq4',q:'정사각뿔의 겉넓이를 구할 때 <b>밑넓이</b>는 몇 번 더할까요?',fig:()=>figPyr3D(4,4,null,5,{hl:'all'}),choices:['1번만','2번 (위아래)'],ans:'1번만',hint:'뿔은 아래에만 밑면이 1개 있어요.',why:'맞아요! 기둥만 2번, 뿔은 1번만 더해요.'},
     {id:'caq5',q:'정사각뿔의 옆면은 어떤 도형이 몇 개 있나요?',fig:()=>figPyr3D(4,4,null,5,{hl:'all'}),choices:['삼각형 4개','사각형 4개'],ans:'삼각형 4개',hint:'꼭짓점에서 밑면의 네 변으로 면이 내려와요.',why:'맞아요! 밑면의 변 4개마다 삼각형이 하나씩 있어요.'},
-    {id:'caq6',q:'옆면 삼각형 1개의 넓이는 (밑변) × (높이)에 무엇을 더 해야 하나요?',fig:()=>figPyr3D(4,4,null,5,{hl:'all'}),choices:['÷ 2','× 2'],ans:'÷ 2',hint:'삼각형은 직사각형의 반이에요.',why:'맞아요! 삼각형 넓이는 ÷ 2를 꼭 해요.'}
+    {id:'caq6',q:'옆면 삼각형 1개의 넓이는 (밑변) × (높이)에 무엇을 더 해야 하나요?',fig:()=>figPyr3D(4,4,null,5,{hl:'all'}),choices:['÷ 2','× 2'],ans:'÷ 2',hint:'밑변과 높이가 같은 직사각형과 넓이를 비교해 봐요.',why:'맞아요! 삼각형 넓이는 ÷ 2를 꼭 해요.'}
   ],
   firstGuide:[
     {id:'cafg1',tyNo:1,title:'유형 1 · 정사각뿔 겉넓이',problem:'밑면이 한 변 <b>4 cm</b>인 정사각형, 옆면 삼각형 높이가 <b>5 cm</b>인 정사각뿔의 겉넓이는?',fig:hl=>figPyr3D(4,4,null,5,{hl:(hl&&hl.length)?hl:'all'}),
