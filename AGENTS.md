@@ -62,6 +62,8 @@
 - `DB._calcErrs`: 기초 연산 오개념 누적(`{tid, m, n, d}`, `tidyDB()`에서 상위 25건 유지)
 - `DB._facts[key]`: 곱셈구구 36칸 익힘 상태(`lv`, `d`, `n`, `w`)
 - `DB._addFacts[key]`: 덧셈·뺄셈 사실 표 20칸(T134, `js/05f-add-facts.js` `HG_ADDF`). key는 작은 수 먼저 `'5+8'`, 값은 구구단과 같은 `{lv, d, n, w}`. 뺄셈 `13 − 5`도 같은 칸. `factRecord`가 `+`가 든 꼬리표를 여기로 넘겨요
+- `DB._calc[id].last3`: 그 주제 연습 최근 3번 `[[단계, 처음 맞힘 %], …]`(T138, `js/05t-calc-signal.js` `HG_CSIG`). 같은 단계 3번 모두 70% 미만이고 그 단계 별이 없으면 교사 화면 '막힘'
+- `DB._factMs['월요일 날짜']`: 구구단(`f`)·덧셈 표(`a`) 맞힌 문제의 주별 응답 시간 `[합 ms, 수]`, 최근 8주만(T138). 3주째 줄지 않으면 교사 화면 '빨라지지 않음'
 - `DB._goal`: 나의 길(`k`: `calc`|`base`|`up`, 고른 날 `d`, 그때 추천 `rec`, 최근 6번 기록 `h`)
 - `DB._raid`: 오늘의 보스 도전(`days[날짜]={f 무료 사용, p 유료 횟수}`, `w` 승, `g` 판, `beat` 물리친 보스) · 상자 보상은 `DB._shop`의 `bonusGot/bonusUsed`, `shieldGot/shieldUsed`, `couponPcs`, `own['frame:b-*']`, `own['title:*']`(늘어나기만 하는 값으로 저장)
 - `DB._rev`, `DB._omr`: 복습 노트, 학생 OMR 자가 채점 기록
