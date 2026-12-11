@@ -33,6 +33,7 @@ window.HG_MANIFEST = {
     'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
     'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)
     'js/05m-calc-firm.js',      // 기초 연산 '단단히 익힘' 표시 HG_FIRM (T136)
+    'js/05a-calc-assign.js',    // 교사가 오늘의 계산 주제 정하기 HG_ASSIGN (T137, 서버 SQL은 supabase/assign.sql · 아직 미적용)
     'js/05t-calc-signal.js',    // 기초 연산 '도움 필요' 신호(막힘 · 빨라지지 않음) HG_CSIG (T138)
     'js/06-unit-int.js',        // 정수와 유리수
     'js/06c-unit-circle.js',    // 원과 부채꼴 생성기

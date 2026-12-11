@@ -115,7 +115,7 @@ function preResult(id,ok){const P=OBJ(DB._calcPre),t0=today();let msg='';
   else if(P.id===id&&!P.miss&&NUM(P.n)===1&&P.d===addDays(t0,-1)){DB._calcSkip=OBJ(DB._calcSkip);DB._calcSkip[id]=t0;DB._calcPre={day:t0};msg='이틀 연속 맞혔어요! 사다리에서 이 칸은 건너뛰어도 돼요.'}
   else{DB._calcPre={id,n:1,d:t0,day:t0};msg='내일 미리 도전에서 한 번 더 확인해요.'}
   save();return msg}
-function drillPlan(r,count=DRILL_GUIDE_N,opt={}){const out=[],focus=calcNowT(),nf=focus?Math.min(DRILL_FOCUS,count):0;
+function drillPlan(r,count=DRILL_GUIDE_N,opt={}){const out=[],focus=(typeof HG_ASSIGN==='object'&&HG_ASSIGN.focus())||calcNowT(),/*[T137] 선생님이 고른 계산 먼저*/nf=focus?Math.min(DRILL_FOCUS,count):0;
   const add=(t,L)=>{let q;for(let k=0;k<6;k++){q=calcQ(t,L,r);if(!out.some(x=>x.q===q.q))break}out.push(q)};
   for(let i=0;i<nf;i++)add(focus,lvOfT(focus));
   const allDue=dueList().filter(t=>inExam(t)&&t!==focus),due=allDue.slice(0,Math.max(0,count-nf));
@@ -143,7 +143,7 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
   const nQ=Q.filter(q=>!q.extra).length,hasPre=Q.some(q=>q.pre),firstWay=focus&&!calcStarted(focus.id)&&focus.ways&&focus.ways.length;
   app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>오늘의 계산</h1><p>${g6?`길잡이 ${nQ}문제 · <b>집중할 칸 ${focus?DRILL_FOCUS:0}</b> + 섞기 ${nQ-(focus?DRILL_FOCUS:0)}`:`섞어서 ${nQ}문제`}${hasPre?' + ⭐ 미리 도전 1':''}. 빠르기보다 <b>정확하게</b>가 먼저예요. 막히면 쪼개서 같이 풀어요.</p></div>
     ${g6?'':`<div class="seg drillCnt" role="tablist"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 (3분)</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제</button></div>`}</div>
-   ${focus?`<p class="drill-due drill-focus"><b>집중할 칸</b> <a class="chip" href="#calc-${focus.id}">${focus.nm}</a> <small class="muted">${calcNowWhy(focus)}</small></p>`:''}
+   ${focus?`<p class="drill-due drill-focus"><b>집중할 칸</b> <a class="chip" href="#calc-${focus.id}">${focus.nm}</a> <small class="muted">${typeof HG_ASSIGN==='object'&&HG_ASSIGN.isFocus(focus)?'선생님이 고른 계산이에요.':calcNowWhy(focus)}</small></p>`:''}
    ${due.length?`<p class="drill-due"><b>오늘 복습</b> ${due.map(t=>`<span class="chip">${t.nm}</span>`).join(' ')}${totalDue>due.length?` <small class="muted">(밀린 복습 ${totalDue}개 중 부담 없이 ${due.length}개만 먼저 해요)</small>`:''}</p>`:''}${!OBJ(DB._calcDiag).d&&!CALC.some(t=>calcStarted(t.id))?'<p class="calc-due">처음이라면 <a href="#calc-start">시작점 찾기</a>를 먼저 해 보세요. 나에게 맞는 문제가 나와요.</p>':''}
    <div class="drillHost"></div>
    <p class="drill-opt"><label><input type="checkbox" class="tmT"${tm?' checked':''}> 시간 재기</label> <span class="muted">· 시간은 내 기록과 비교할 때만 써요.</span></p>`;

@@ -131,6 +131,7 @@ function viewTeacher(){
       <div class="card panel tNow"><div class="t-head"><h2>오늘 학생 현황</h2><span class="muted tNowSum"></span></div><div class="lvgrid tNowGrid"></div>
        <p class="muted t-lead" style="margin:10px 0 0">점: <i class="lvk o"></i>처음에 맞힘 <i class="lvk t"></i>틀린 뒤 맞힘 <i class="lvk x"></i>틀림·정답 확인 (최근 12문제)</p></div></div>
      <div class="t-pane" data-p="week">
+      <div class="card panel tAssign"></div>
       <div class="card panel"><div class="t-head"><h2>📅 이번 주 한눈에 <span class="muted tScopeNm" style="font-size:17px"></span></h2><button type="button" class="btn ghost tWkCopy">수업 메모로 복사</button></div>
        <p class="muted t-lead">대면 수업 전에 지난 7일 동안 누가 며칠 공부했는지, 무엇을 챙길지 한 번에 봐요. 🎫 쿠폰은 학생이 보여 주면 [사용함]을 눌러 주세요(이 기기에 기록돼요).</p>
        <div class="t-tiles tWkTiles"></div>
@@ -206,7 +207,7 @@ function viewTeacher(){
     try{GROUPS=(await API.call('hg_t_groups',{p_token:tTok()})||[]).map(g=>({id:g.id,name:g.name,sids:g.sids||[]}));groupsOff=false}
     catch(e){if(isMissingFn(e)){groupsOff=true;GROUPS=[]}else{fail(e);return}}
     render();loadLive();loadStats();loadReports()}
-  function render(){fixScope();renderScope();renderSide();renderRoster();renderWeek();renderRaid();renderPeople();{const A=/** @type {any} */(window).HG_ASK;if(A)A.teacher($('.tAsk',app),curList(),nameT)}/*[T87]*/{const TJ=/** @type {any} */(window).HG_TJ;if(TJ)TJ.teacher($('.tJudge',app),curList(),nameT)}/*[T91]*/{const TM=/** @type {any} */(window).HG_TMAP;if(TM)TM.teacher($('.tMap',app),curList(),nameT)}/*[T100]*/{const CS=/** @type {any} */(window).HG_CSIG;if(CS)CS.teacher($('.tCalcSig',app),curList(),nameT)}/*[T138]*/$$('.tScopeNm',app).forEach(x=>x.textContent='· '+scopeNm());if(TAB==='game')loadGames()}
+  function render(){fixScope();renderScope();renderSide();renderRoster();renderWeek();renderRaid();renderPeople();{const A=/** @type {any} */(window).HG_ASK;if(A)A.teacher($('.tAsk',app),curList(),nameT)}/*[T87]*/{const TJ=/** @type {any} */(window).HG_TJ;if(TJ)TJ.teacher($('.tJudge',app),curList(),nameT)}/*[T91]*/{const TM=/** @type {any} */(window).HG_TMAP;if(TM)TM.teacher($('.tMap',app),curList(),nameT)}/*[T100]*/{const CS=/** @type {any} */(window).HG_CSIG;if(CS)CS.teacher($('.tCalcSig',app),curList(),nameT)}/*[T138]*/{const AS=/** @type {any} */(window).HG_ASSIGN;if(AS)AS.teacher($('.tAssign',app),curList(),nameT,{sc:SC,groups:GROUPS,tok:tTok})}/*[T137]*/$$('.tScopeNm',app).forEach(x=>x.textContent='· '+scopeNm());if(TAB==='game')loadGames()}
 
   /* ── 왼쪽 학생 목록 ── */
   function renderSide(){const L=curList(),now=Date.now(),ul=$('.tStu',app);
