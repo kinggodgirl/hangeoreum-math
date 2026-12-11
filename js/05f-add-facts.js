@@ -47,6 +47,7 @@
     const x = +m[1], y = +m[3];
     if (m[2] === '+' && x >= 2 && y >= 2 && x <= 9 && y <= 9 && x + y >= 11) q.fact = ak(x, y);
     else if (m[2] === '−' && x >= 11 && x <= 18 && y >= 2 && y <= 9 && x - y >= 2 && x - y <= 9) q.fact = ak(y, x - y);
+    else if (m[2] === '÷' && y >= 2 && y <= 9 && x % y === 0 && x / y >= 2 && x / y <= 9 && typeof fk === 'function') q.fact = fk(y, x / y);   /* [T135] 나눗셈은 구구단의 역 */
     return q;
   }
 
