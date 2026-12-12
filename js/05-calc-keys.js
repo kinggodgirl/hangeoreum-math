@@ -71,19 +71,16 @@ const LINKS={
  signed:r=>[{p:`<p class="kbig">${M_('(+7) + (−4)')}</p><p>답의 부호는?</p>`,choices:['+ (7이 4보다 커서)','− (−4가 있어서)','부호가 없어요'],ans:'+ (7이 4보다 커서)',ok:'부호가 다르면 절댓값이 큰 수의 부호를 따라가요.'}],
  signmul:r=>[{p:`<p class="kbig">${M_('(−2) × (−6)')}</p><p>답은?</p>`,choices:['+12','−12','−8'],ans:'+12',ok:'같은 부호끼리 곱하면 +예요.'}],
  signsub:r=>[{p:`<p class="kbig">${M_('(+3) − (−5)')}</p><p>덧셈으로 바꾸면?</p>`,choices:['(+3) + (+5)','(+3) + (−5)','(−3) + (+5)'],ans:'(+3) + (+5)',ok:'빼는 수의 부호만 반대로 바꿔 더해요.'}]};
-/* 잇기 활동: ① 이 낱말을 떠올릴 계산 고르기 ② 이 계산에 떠올릴 낱말 고르기 ③ 그림·말 ↔ 식 */
-const keySample=(id,r)=>{const K=KEYS[id],T=CALC.find(t=>t.id===id);return T.gen(K.only?K.only[0]:1,r)};
+/* 잇기 활동: 그림·말 ↔ 식 (T160) */
 const keyFor=q=>{if(q.hk)return q.hk;const K=!q.kw&&q.tid&&KEYS[q.tid];return K&&(!K.only||K.only.includes(q.lv))?K:null};
-function keyOthers(id,r,n){const seen=new Set([KEYS[id].w]),out=[];for(const t of shuffle(r,CALC.filter(t=>KEYS[t.id]))){const w=KEYS[t.id].w;if(seen.has(w))continue;seen.add(w);out.push(t);if(out.length>=n)break}return out}
-function keyRounds(id,r){const K=KEYS[id],mine=()=>plainQ(keySample(id,r).q);
-  const o1=keyOthers(id,r,2),e1=mine(),r1={p:`<p class="kbig">💡 ${K.w}</p><p>이 낱말을 떠올려야 하는 계산은?</p>`,choices:shuffle(r,[e1,...o1.map(t=>plainQ(keySample(t.id,r).q))]),ans:e1,ok:`${K.cue} '${K.w}'${josa(K.w,'을','를').slice(K.w.length)} 떠올려요.`};
-  const o2=keyOthers(id,r,2),r2={p:`<p class="kbig">${keySample(id,r).q}</p><p>이 계산에 떠올릴 낱말은?</p>`,choices:shuffle(r,[K.w,...o2.map(t=>KEYS[t.id].w)]),ans:K.w,ok:`${K.cue} → '${K.w}'.`};
-  return[...(LINKS[id]?LINKS[id](r):[]),r1,r2]}
+/* [T160] 선생님 2026-12-12: '이 낱말을 떠올려야 하는 계산은?' · '이 계산에 떠올릴 낱말은?'은 뺐어요(기호만 보고 맞히고, 이름 외우기만 봐요). 그림 ↔ 식 잇기만 남겨요 */
+function keyRounds(id,r){return LINKS[id]?LINKS[id](r):[]}
 function keyCardHTML(id){const K=KEYS[id];return`<div class="kcard"><div class="krow"><span class="klab">신호</span><span>${K.cue}</span></div><div class="krow"><span class="klab">낱말</span><b class="kword">💡 ${K.w}</b></div>${K.fig?`<div class="kfig">${K.fig()}</div>`:''}<div class="krow"><span class="klab">말</span><span>${K.say}</span></div><div class="krow"><span class="klab">식</span>${M_(K.eq)}</div></div>`}
 function keyActivity(host,id,onDone){const r=mulberry(newSeed()),R=keyRounds(id,r);let i=0,miss=0;
-  const show=()=>{const x=R[i];if(!x){host.innerHTML=`<div class="feedback ok">잇기를 마쳤어요! ${miss?'헷갈린 곳은 위의 낱말 카드를 다시 보세요.':'낱말과 그림과 식이 잘 이어졌어요.'}</div><p style="margin:8px 0 0"><button type="button" class="btn kAgain">다른 문제로 한 번 더</button></p>`;$('.kAgain',host).onclick=()=>keyActivity(host,id,onDone);onDone&&onDone(miss);return}
+  const show=()=>{const x=R[i];if(!x){host.innerHTML=`<div class="feedback ok">잇기를 마쳤어요! ${miss?'헷갈린 곳은 위의 낱말 카드를 다시 보세요.':'그림과 식이 잘 이어졌어요.'}</div><p style="margin:8px 0 0"><button type="button" class="btn kAgain">다른 문제로 한 번 더</button></p>`;$('.kAgain',host).onclick=()=>keyActivity(host,id,onDone);onDone&&onDone(miss);return}
     host.innerHTML=`<div class="kact"><div class="kno">${i+1} / ${R.length}</div><div class="kp">${x.p}</div><div class="kc"></div><div class="kmsg flmsg" aria-live="polite"></div></div>`;
-    $('.kc',host).appendChild(answerUI({type:'choice',choices:x.choices},v=>{const m=$('.kmsg',host);if(v===x.ans){m.innerHTML=`<span class="ok">맞아요! ${x.ok||''}</span>`;$$('.kc button',host).forEach(b=>b.disabled=true);i++;setTimeout(show,reduced?0:1500);return true}miss++;m.textContent=`다시 골라 봐요. 힌트: ${x.ok||''}`;return false}))};
+    $('.kc',host).appendChild(answerUI({type:'choice',choices:x.choices},v=>{const m=$('.kmsg',host);if(v===x.ans){m.innerHTML=`<span class="ok">맞아요! ${x.ok||''}</span>`;$$('.kc button',host).forEach(b=>b.disabled=true);i++;setTimeout(show,reduced?0:1500);return true}miss++;/* [T160] 틀리면 다시 고르지 않아요(총정리 1-4): 바른 답 + 까닭 → 다음 */
+      $$('.kc button',host).forEach(b=>{b.disabled=true;if(b.textContent===x.ans)b.classList.add('pf-right');else if(b.textContent===v)b.classList.add('pf-wrong')});m.innerHTML=`<b>바른 답: ${x.ans}</b> ${x.ok||''}`;const nb=/** @type {HTMLElement} */(el('<p style="margin:10px 0 0"><button type="button" class="btn primary">다음 ▶</button></p>'));/** @type {HTMLElement} */(nb.querySelector('button')).onclick=()=>{i++;show()};$('.kact',host).appendChild(nb);return false}))};
   show()}
 /* ── 오류별 피드백 ── */
 function diagnose(q,v){if(q.type==='choice')return(q.errc&&q.errc[v])||'';if(!q.errs)return'';const s=String(v),hp=s.includes('π'),c=s.replace('π',''),n=hp?(c===''?1:parseFloat(c)):snVal(s);if(!isFinite(n))return'';
