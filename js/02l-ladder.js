@@ -111,7 +111,7 @@ function teacherHTML(students,nm){
 const LAB={goal:'🎯 목표',ex:'예제 채우기'};   /* [T157] 계단 칸에는 ①②③을 붙이지 않아요(탭 · 예제 안 번호와 겹쳐서, docs/NAMES.md) */
 const revNm=L=>(L&&typeof L.revName==='string'&&L.revName)||'거꾸로 구하기';
 const revSh=L=>(L&&typeof L.revShort==='string'&&L.revShort)||(L&&L.revName?L.revName:'거꾸로');
-const labOf=(L,st)=>st==='rev'?revNm(L):LAB[st]||(L.s2.length>1?`혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'혼자 풀기');
+const labOf=(L,st)=>st==='rev'?revNm(L):LAB[st]||(L.s2.length>1?`혼자 ${(+st.slice(2)||0)+1}`:'혼자 풀기'); /* [T212] 휴대폰 한 줄(선생님 2026-12-12) */
 const figHTML=prob=>{try{return prob&&prob.fig&&fn(prob.fig.svg)?prob.fig.svg(true,0)||'':''}catch(e){return''}};
 const calcName=c=>{
   if(c.base&&window.HG_BASE&&HG_BASE.TOPICS&&HG_BASE.TOPICS[c.base])return'바탕 다지기 · '+(HG_BASE.TOPICS[c.base].short||HG_BASE.TOPICS[c.base].nm);

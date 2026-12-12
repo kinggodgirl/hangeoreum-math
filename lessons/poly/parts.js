@@ -42,7 +42,7 @@ const figFrustum3D=(n=4,hl='all',extApex=false)=>{
 };
 
 /* [T31] poly 첫걸음 A 빠른 구별: 종류 0~5 다면체 O/X · 6~9 어느 가족 · 10 pq1 */
-const POLY_OX=['다면체예요 (O)','다면체가 아니에요 (X)'],POLY_FAM=['각기둥','각뿔','각뿔대','셋 다 아닌 다면체'];
+const POLY_OX=['다면체예요','다면체가 아니에요'],POLY_FAM=['각기둥','각뿔','각뿔대','셋 다 아닌 다면체'];   /* [T212] (O)/(X) 꼬리표 빼기(선생님 2026-12-12) */
 const polyQ1='<small class="muted">1단계</small><br>이 입체도형은 <b>다면체</b>일까요?<br><small>다면체: <b>다각형</b>인 면으로만 둘러싸인 입체도형</small>';
 const polyQ2='<small class="muted">2단계</small><br>이 입체도형은 다면체예요. <b>어느 가족</b>일까요?<br><small>밑면이 몇 개인지, 두 밑면의 크기가 같은지, 옆면이 어떤 모양인지 보세요.</small>';
 function polyRapid(k,seed){

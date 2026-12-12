@@ -8,7 +8,6 @@ function owlWalkGraph(){
   return gB(260,175,
     `<line x1="36" y1="140" x2="236" y2="140" stroke="${INK}" stroke-width="2"/><line x1="36" y1="24" x2="36" y2="140" stroke="${INK}" stroke-width="2"/>`+
     `<polyline points="36,140 96,60 156,60 220,140" fill="none" stroke="${BL}" stroke-width="3"/>`+
-    `<text x="126" y="48" text-anchor="middle" font-size="12" font-family="${SF}" font-weight="700" fill="${HL}">수평 = 멈춤(휴식)</text>`+
     `<text x="236" y="158" text-anchor="end" font-size="11" font-family="${SF}" fill="${INK}">시간(분)</text><text x="36" y="16" font-size="11" font-family="${SF}" fill="${INK}">거리(m)</text>`);
 }
 /* 걷기 그래프: 0→3분 300 m, 3→5분 그대로, 5→8분 집으로 */

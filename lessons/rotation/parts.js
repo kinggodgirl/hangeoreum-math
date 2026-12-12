@@ -6,7 +6,7 @@ const {HL,POLY_KN,afterAxis,drawCutEllipse,figRotSolid3D,planeRotSVG,polyMesh,se
 
 /* [T45] rotation 첫걸음 A 빠른 구별(선생님 요청: 회전체인 것과 아닌 것을 보여 주며 고르기).
    ① 회전체 O/X 8장(원기둥↔각기둥, 원뿔↔각뿔, 원뿔대↔각뿔대 짝 + 구 · 반원기둥 함정) → ② 평면도형을 돌리면 무엇? 3장 → ③ 정리(두 입체 비교). */
-const ROT_OX=['회전체예요 (O)','회전체가 아니에요 (X)'],ROT_NM=['원기둥','원뿔','원뿔대','구'];
+const ROT_OX=['회전체예요','회전체가 아니에요'],ROT_NM=['원기둥','원뿔','원뿔대','구'];   /* [T212] (O)/(X) 꼬리표 빼기(선생님 2026-12-12) */
 const rotQ1='<small class="muted">1단계</small><br>이 입체도형은 <b>회전체</b>일까요?<br><small>회전체: 평면도형을 한 직선(회전축) 둘레로 <b>한 바퀴 돌려</b> 만든 입체도형</small>';
 const rotQ2='<small class="muted">2단계</small><br>이 평면도형을 직선 <i>l</i> 둘레로 <b>한 바퀴</b> 돌리면 어떤 회전체가 될까요?';
 function rotRapid(k,seed){
