@@ -893,7 +893,7 @@ body.has-help main,body.has-help #app{padding-bottom:84px}
   .pvfigs{flex-wrap:wrap;justify-content:center}.pvfigs figure{flex:0 0 46%}.pvfigs canvas{height:130px}.pvfigs figcaption{font-size:var(--fs-15)}.pvfigs figcaption small{font-size:var(--fs-13)}.pvt{font-size:var(--fs-16)}
   .pv-h span{font-size:var(--fs-14)}
   .zoom-card{padding:18px}.zoom-in{font-size:var(--fs-20)}.pvz .pvfigs canvas{height:200px}.pvz .pvfigs figcaption{font-size:var(--fs-17)}.pvz .pvt{font-size:var(--fs-18)}
-  .helpbtn{right:12px;bottom:12px;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center}.helpbtn .ht{display:none}.helpbtn .hi{font-size:26px}
+  .helpbtn{right:10px;bottom:10px;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}.helpbtn .ht{display:none}.helpbtn .hi{font-size:22px}
 }
 @media (min-width:761px){.helpbtn .hi{margin-right:4px}}
 

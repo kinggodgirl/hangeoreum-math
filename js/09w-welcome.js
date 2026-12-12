@@ -84,7 +84,7 @@
           if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>B 선생님과 같이 따라 풀기</b>가 열려요.', sum);
           return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
         }
-        if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 쪼개서 연습하기</b>로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
+        if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 연습</b>으로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
         if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>② 유형 익히기</b>로 가요.', sum);
         if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
         return N('다 읽었으면 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
@@ -224,6 +224,8 @@
       t3.classList.add('hw-goal-tab');
       const sm = q('.ct-tab-lbl small', t3); if (sm) sm.textContent = '🎯 이 차시의 목표';
     }
+    /* [T144] 목표 띠는 ③ 차시 마무리 탭에서만. ①·② 탭에서는 ③ 탭의 🎯 표시로 충분해요(첫 화면이 번잡해서) */
+    if (C.tab !== 'practice') { const old = q('#app .hw-goalbar'); if (old) old.remove(); return; }
     const done = !!(C.I && C.I.isDone), key = C.tab + ':' + C.tr + ':' + (done ? 1 : 0) + ':' + C.id;
     let bar = q('#app .hw-goalbar');
     if (bar && bar.dataset.k === key && bar.previousElementSibling === tabs) return;
