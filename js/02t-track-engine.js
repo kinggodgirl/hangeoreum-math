@@ -31,7 +31,7 @@ window.lessonProgressInfo=function(id,dbObj,refTrack){
   const trackDone=(tdNum>=1&&tdNum<=3)?tdNum:(((p.prac&&Number(p.prac.solved)>=5)||(oldRec&&Number(p.steps)>0&&p.concept))?2:0);
   const spec=SPECS[id];
   const guideList=(spec&&Array.isArray(spec.firstGuide))?spec.firstGuide:[];
-  const t1SoloCount=guideList.filter(g=>p.t1Solo&&p.t1Solo[g.tyNo]).length;
+  const t1SoloCount=guideList.filter(g=>p.t1Solo&&p.t1Solo[g.soloKey||g.tyNo]).length;
   const t1GuideAll=!guideList.length||t1SoloCount>=guideList.length;
   const practiceDone=trackDone>=track;
   const rawSteps=track===1?(!!p.t1SchemaDone&&t1GuideAll):track===2?Number(p.steps)>0:Number(p.t3Steps)>0;
@@ -726,10 +726,10 @@ function renderT1Guide(host,lid,spec){
     const g=GUIDE[gIdx],soloHost=$('#fgSoloHost',host);
     if(!soloHost||!g)return;
     const key=typeof tyKey==='function'&&typeof GEN==='object'&&GEN[tyKey(lid,g.tyNo)]?tyKey(lid,g.tyNo):null;
-    const prob=key?GEN[key](twinSeed):null;
+    const prob=typeof g.solo==='function'?g.solo(twinSeed):key?GEN[key](twinSeed):null;   /* [T227] solo: 그 따라 풀기와 같은 꼴의 혼자 확인 문제를 차시 글이 줘요(같은 유형 번호에 따라 풀기가 둘일 때 soloKey로 기록을 나눠요) */
     if(!prob||typeof renderProblem!=='function'){
       soloHost.innerHTML=`<div class="feedback ok">혼자 확인 문제를 마쳤어요!</div>`;
-      p.t1Solo[g.tyNo]=true;if(typeof save==='function')save();
+      p.t1Solo[g.soloKey||g.tyNo]=true;if(typeof save==='function')save();
       return;
     }
     soloHost.innerHTML=`<div class="ct-solo"><div class="ct-solo-h"><span>🌟 혼자 확인 · 방금 푼 문제 비슷하게 1문제</span><button type="button" class="btn ghost mini" id="fgTwinNew">🔄 다른 숫자</button></div><div id="fgTwinBody"></div></div>`;
@@ -739,12 +739,12 @@ function renderT1Guide(host,lid,spec){
       if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:key,seed:twinSeed,ptype:prob.ptype,stepWrongs,revealed});
       if(good){
         twinDone=true;
-        p.t1Solo[g.tyNo]=true;
+        p.t1Solo[g.soloKey||g.tyNo]=true;
         p.tday=today();
         scheduleTypeRev(lid,g.tyNo,wrongs>0);
         if(typeof save==='function')save();
         if(typeof award==='function')award(5,lid+':solo:'+g.tyNo,'도움 없이 혼자 확인 1문제를 풀었어요');
-        const allSolo=GUIDE.every(x=>p.t1Solo[x.tyNo]);
+        const allSolo=GUIDE.every(x=>p.t1Solo[x.soloKey||x.tyNo]);
         box.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start">
           ${gIdx+1<GUIDE.length?`<button type="button" class="btn primary" id="fgSoloNext">다음 유형 따라하기 →</button>`:`<a class="btn primary" href="#${lid}-practice">첫걸음 차시 마무리 →</a>`}
           ${allSolo&&!helped?`<button type="button" class="btn ghost" id="fgGoT2">🌿 한걸음 올라가기 →</button>`:''}
@@ -768,10 +768,10 @@ function renderT1Guide(host,lid,spec){
     const s0Done=step>0,s1Done=step>1,s2Done=step>2,s3Done=step>3;
     const calcNm=g.calcBase&&window.HG_BASE&&HG_BASE.TOPICS[g.calcBase]?HG_BASE.TOPICS[g.calcBase].short:(typeof CALC!=='undefined'&&CALC.find(c=>c.id===g.calcTopic)||{}).nm||g.calcTopic;   /* [T101] calcBase: 뜻 바탕 다지기로 보내요 */
 
-    host.innerHTML=`<div class="ct-card">
+    host.innerHTML=`<div class="ct-card ct-follow">
       <div class="ct-card-h">
         <h2>${g.title}</h2>
-        <div class="ct-hit-row" style="margin:0">${GUIDE.map((x,i)=>`<button type="button" class="chip${i===gIdx?' on':''}" data-gi="${i}">${i+1}번${p.t1Solo[x.tyNo]?' ✓':''}</button>`).join('')}</div>
+        <div class="ct-hit-row" style="margin:0">${GUIDE.map((x,i)=>`<button type="button" class="chip${i===gIdx?' on':''}" data-gi="${i}">${i+1}번${p.t1Solo[x.soloKey||x.tyNo]?' ✓':''}</button>`).join('')}</div>
       </div>
       <div class="box plain" style="margin-top:0">${g.problem}</div>
       <div class="ct-stage"${g.fig?'':' style="grid-template-columns:1fr"'}>
@@ -782,23 +782,23 @@ function renderT1Guide(host,lid,spec){
             ${s0Done?`<small style="color:var(--ok)">✓ ${g.wantAns}</small>`:`<div class="ct-hit-row">${g.wantChips.map(c=>`<button type="button" class="ct-hit" data-w="${c}">${c}</button>`).join('')}</div><div id="fgM0"></div>`}
           </div>
           <div class="ct-gstep ${s1Done?'done':step===1?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 정보를 모두 클릭해 보세요</div>
-            ${step<1?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ 필요한 정보를 모두 찾았어요</small>`
+            <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 것을 모두 눌러 보세요</div>
+            ${step<1?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ ${g.givenChips.filter(c=>c.ok).map(c=>c.t).join(' · ')}</small>`
               :`<div class="ct-hit-row">${g.givenChips.map(c=>`<button type="button" class="ct-hit${foundGiven.has(c.k)?' ok':''}" data-gk="${c.k}" ${foundGiven.has(c.k)?'disabled':''}>${c.t}</button>`).join('')}</div><div id="fgM1"></div>`}
           </div>
           <div class="ct-gstep ${s2Done?'done':step===2?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s2Done?'✓':'3'}</span>선생님 풀이 식의 숫자가 어디서 왔는지 맞춰 봐요</div>
+            <div class="ct-gstep-h"><span class="ct-gnum">${s2Done?'✓':'3'}</span>${g.pairHead||'선생님 풀이 식의 숫자가 어디서 왔는지 맞춰 봐요'}</div>
             ${step<2?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':`<div class="ct-eq-box">${g.teacherEq}</div>`+(s2Done?`<small style="color:var(--ok)">✓ ${g.pairAns}</small>`
               :`<p style="margin:6px 0">${g.pairQ}</p><div class="ct-hit-row">${g.pairChoices.map(c=>`<button type="button" class="ct-hit" data-p="${c}">${c}</button>`).join('')}</div><div id="fgM2"></div>`)}
           </div>
           <div class="ct-gstep ${s3Done?'done':step===3?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>계산해서 답을 넣어 보세요</div>
+            <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>${g.calcHead||'계산해서 답을 넣어 보세요'}</div>
             ${step<3?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s3Done?(helped?fgHelpBoxHTML(g,calcNm,stayPicked):`<div class="feedback ok">${g.calcExplain}</div>`)
               :`<p style="margin:4px 0">${g.calcPrompt}</p>
                 <div class="ct-input-row"><input type="text" class="ct-inp" id="fgInp" placeholder="?" inputmode="text"><button type="button" class="btn primary" id="fgChk">확인</button></div>
                 <div id="fgM3"></div>
                 <div class="ct-calchelp">
-                  <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요? (선생님이 대신 계산 + 기초 연산 연결)</button>
+                  <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요?</button>
                 </div>`}
           </div>
         </div>
@@ -854,7 +854,7 @@ function renderT1Guide(host,lid,spec){
   draw();
 }
 
-const t1GuideAllDone=(lid,spec)=>{const p=lesProg(lid);return(spec.firstGuide||[]).every(g=>p.t1Solo&&p.t1Solo[g.tyNo])};
+const t1GuideAllDone=(lid,spec)=>{const p=lesProg(lid);return(spec.firstGuide||[]).every(g=>p.t1Solo&&p.t1Solo[g.soloKey||g.tyNo])};
 /* [T47] 개념형 🌱: 부엉 쌤을 끝까지 보면 바로 아래에 크게 '따라 풀기' 안내 카드(선생님 의견: B로 더 이끌기).
    끝까지 보기 전에는 잠긴 안내만, 다 보면 반짝이는 큰 버튼 + 화면을 그 카드로 옮겨요. A를 아직 안 했으면 A → B 순서로 안내해요. */
 function owlNextCtaHTML(lid,spec){

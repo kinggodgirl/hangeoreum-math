@@ -543,3 +543,13 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 .ct-subtabs .ct-subtab.on{background:var(--hi);border-color:transparent;color:var(--ink);font-weight:700}
 #t1SubHost .ct-card-h .chip{border-color:transparent;background:none;color:var(--ink-soft)}
 #t1SubHost .ct-card-h .chip.on{background:var(--hi);border-color:transparent;color:var(--ink)}
+
+/* [T227] 🌱 따라 풀기 그림: 휴대폰에서 구별하기처럼 크게(눈금 숫자가 읽히게), 화면 높이의 1/3까지 */
+@media(max-width:600px){#fgFig svg{width:auto;max-width:100%;height:auto;max-height:min(260px,32vh);min-height:200px;display:block;margin:0 auto}}
+/* [T227] 🌱 따라 풀기: 끝낸 줄은 답만 한 줄로 접어요(그림과 지금 줄이 한 화면에, 선생님 2026-12-12). 선생님 풀이 줄은 작게 남겨요 */
+#t1SubHost .ct-follow .ct-gstep.done{padding:2px 0 2px 14px}
+#t1SubHost .ct-follow .ct-gstep.done .ct-gstep-h{display:none}
+#t1SubHost .ct-follow .ct-gstep.done small{font-size:var(--fs-14)}
+#t1SubHost .ct-follow .ct-gstep.done .ct-eq-box{font-size:var(--fs-15);padding:4px 8px;margin:2px 0;text-align:left;border:0;background:none;color:var(--ink)}
+#t1SubHost .ct-follow .ct-guide{gap:6px}
+@media(max-width:600px){#t1SubHost .ct-follow .ct-card-h{margin-bottom:6px}#t1SubHost .ct-follow .box.plain{padding:8px 12px;margin-bottom:6px}#t1SubHost .ct-follow .ct-stage{gap:8px}}
