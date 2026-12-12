@@ -688,13 +688,13 @@ function renderT1Schema(host,lid,spec,onNextPart){
       btn.onclick=()=>{
         const v=btn.dataset.v,ms=Date.now()-shownAt;
         if(v===q.ans){
-          recordMetric(ms,null);
+          recordMetric(ms,null);if(q.figWhy)mountTrackFig($('#sqFig',host),q.figWhy(),{interactive:true}); /* [T153] 답한 뒤 그림으로 까닭 */
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('ok');
           $('#sqMsg',host).innerHTML=`<div class="feedback ok" style="margin-top:10px">${q.why}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqNext">${idx+1<QS.length?'다음 모양 보기 →':'완료!'}</button></div>`;
           const nb=$('#sqNext',host);if(nb){nb.onclick=()=>{idx++;draw()};setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T153] 다음 버튼이 화면 밖이면 보이는 곳까지 */
         }else{
-          recordMetric(ms,'schema_wrong');
+          recordMetric(ms,'schema_wrong');if(q.figWhy)mountTrackFig($('#sqFig',host),q.figWhy(),{interactive:true});
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('bad');
           $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
