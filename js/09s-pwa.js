@@ -21,7 +21,7 @@ function button(root) {
 async function refresh() {
   try { if (typeof caches === 'object') for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (can()) { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } } catch (e) {}
-  location.reload();
+  location.replace(location.pathname + '?r=' + Date.now() + location.hash);
 }
 if (typeof addEventListener === 'function') {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; button(document.getElementById('app')); });

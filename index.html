@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="teacher-plus.css">
 <link rel="stylesheet" href="sea.css">
 <link rel="stylesheet" href="howtour.css">
+<script>(function(){var v=Date.parse(document.lastModified);if(!v)return;var q='?v='+v;document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){var h=l.getAttribute('href');if(h&&!/^https?:/.test(h)&&h.indexOf('?')<0)l.href=h+q})})()</script>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
 <body>
@@ -44,7 +45,7 @@
 <script src="config.js"></script>
 <script src="js/00-manifest.js"></script>
 <!-- 앱 JS는 js/00-manifest.js 목록 순서대로 불러요(T75). 새 파일은 index.html이 아니라 그 목록에 한 줄. -->
-<script>HG_MANIFEST.scripts.forEach(function(s){document.write('<script src="'+s+'"><\/script>')})</script>
+<script>(function(){var v=Date.parse(document.lastModified),q=v?'?v='+v:'';HG_MANIFEST.scripts.forEach(function(s){document.write('<script src="'+s+q+'"><\/script>')})})()</script>
 <script src="assets/vendor/confetti.browser.js" defer></script>
 </body>
 </html>

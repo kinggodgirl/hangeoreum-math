@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
       if (res && res.ok && res.type === 'basic') c.put(r, res.clone());
       return res;
     } catch (err) {
-      const hit = await c.match(r, { ignoreSearch: r.mode === 'navigate' }) || (r.mode === 'navigate' ? await c.match('./') || await c.match('index.html') : null);
+      const hit = await c.match(r, { ignoreSearch: true }) || (r.mode === 'navigate' ? await c.match('./') || await c.match('index.html') : null);
       if (hit) return hit;
       throw err;
     }
