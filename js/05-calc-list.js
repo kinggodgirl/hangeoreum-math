@@ -11,7 +11,7 @@ const PTS_RULE='포인트는 맞힌 개수가 아니라 <b>끝까지 하기 · �
 function effortLine(fixed,fresh){return fixed?`틀린 문제 ${fixed}개를 다시 해서 맞혔어요. 실수를 고치는 게 실력이 느는 길이에요.`:fresh?'새 단계에 도전했어요. 조금 어려운 데 도전할 때 가장 많이 배워요.':'끝까지 해냈어요. 꾸준히 하면 계산이 점점 빨라져요.'}
 function ptsLine(L){L=L.filter(x=>x[1]>0);return L.length?`<p class="sum-space pts-why"><b>받은 포인트</b> ${L.map(([t,n])=>`${t} +${n}`).join(' · ')}<br><small class="muted">${PTS_RULE}</small></p>`:''}
 /* [T36] 문제 하나 = 주제·단계·seed. 같은 seed면 같은 문제라 ⚑ 신고·📍 위치 보고로 다시 만들 수 있어요(CALC 주제.gen(L, mulberry(seed))) */
-function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});
+function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>{const q=Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});return typeof HG_ADDF==='object'?HG_ADDF.tag(q):q};   /* [T134] 사실 꼬리표 */
   const q=mk(seed);if(T.id!=='facts')q.regen=()=>mk(1+Math.floor(r()*999983));return q}
 /* [T36] 계산 문제 아래 ⚑ 이 문제 이상해요 + 📍 위치 보고에 주제·단계·seed (총정리 2-11) */
 function calcReportMount(host,q,label){if(!host||!q)return;const T=CALC.find(t=>t.id===q.tid);
@@ -130,7 +130,7 @@ function ladderHTML(P,dueIds,plan,base=examBase()){const exam=calcExamMode(),ids
   const now=pathNow(ids),done=ids.filter(calcDone).length,start=plan.find(id=>ids.includes(id)&&NUM(calcPeek(id).stars)<1);
   return`<section class="card panel ladder" aria-label="${P.nm} 사다리"><div class="lad-h"><span class="lad-ic" aria-hidden="true">${P.ic}</span><div><h2>${P.nm} <small class="muted">${done} / ${ids.length}칸</small></h2><p class="muted">${P.d}</p></div></div>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
-     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${id===start&&!isNow?'<i class="ctag rec">추천</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${ex?`<i class="ctag exam">${exam?'':'시험 · '}${ex}</i>`:''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}</a></li>`}).join('')}</ol></section>`}
+     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${id===start&&!isNow?'<i class="ctag rec">추천</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${ex?`<i class="ctag exam">${exam?'':'시험 · '}${ex}</i>`:''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</a></li>`}).join('')}</ol></section>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
 const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts'],divr:['div'],mul:['facts','place'],est:['place','mul'],
  order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],

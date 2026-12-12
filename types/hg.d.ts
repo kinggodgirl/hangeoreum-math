@@ -241,3 +241,17 @@ declare var HG_JUMP: {
   holdKeys(keys: string[]): void;
   go(): boolean;
 };
+
+/** 연산 앱에서 옮긴 기능(T134~T142, 2026-12-11). 자세한 모양은 각 파일 맨 위 설명 */
+/** window.HG_ADDF: 덧셈·뺄셈 사실 표 + 문제 꼬리표(js/05f-add-facts.js, T134·T135) */
+declare var HG_ADDF: { record(k: string, ok: boolean, ms: number): void; tag<Q>(q: Q): Q; mix(out: any[], r: () => number, count: number, nf?: number, dueN?: number, focus?: any): any[]; card(): string; known(D?: any): number; teacherHTML(D: any): string; [k: string]: any };
+/** window.HG_FIRM: 기초 연산 '단단히 익힘' 표시(js/05m-calc-firm.js, T136) */
+declare var HG_FIRM: { mark(id: string): string; note(id: string): string; teacherHTML(D: any): string; [k: string]: any };
+/** window.HG_CSIG: 교사 '기초 연산 도움 신호'(js/05t-calc-signal.js, T138) */
+declare var HG_CSIG: { ms(k: string, ok: boolean, ms: number): void; onPractice(id: string, L: number, pct: number): void; weekOf(d: string): string; [k: string]: any };
+/** window.HG_ASSIGN: 교사가 오늘의 계산 주제 정하기(js/05a-calc-assign.js, T137) */
+declare var HG_ASSIGN: { focus(): any; isFocus(T: any): boolean; [k: string]: any };
+/** window.HG_WEEK: 학생이 고르는 주간 목표(js/09k-week-goal.js, T139) */
+declare var HG_WEEK: { done(): any; [k: string]: any };
+/** window.HG_GROW: 내 기록 '처음과 지금'(js/09m-me-growth.js, T142) */
+declare var HG_GROW: { first(id: string, L: number, pct: number): void; [k: string]: any };

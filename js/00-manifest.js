@@ -31,6 +31,10 @@ window.HG_MANIFEST = {
     'js/05-calc-keys.js',       // 기초 연산: 핵심 낱말·생각하는 법
     'js/05-calc-list.js',       // 기초 연산: 문제 풀기·목록 화면·사다리·연결 지도
     'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
+    'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)
+    'js/05m-calc-firm.js',      // 기초 연산 '단단히 익힘' 표시 HG_FIRM (T136)
+    'js/05a-calc-assign.js',    // 교사가 오늘의 계산 주제 정하기 HG_ASSIGN (T137, 서버 SQL은 supabase/assign.sql · 아직 미적용)
+    'js/05t-calc-signal.js',    // 기초 연산 '도움 필요' 신호(막힘 · 빨라지지 않음) HG_CSIG (T138)
     'js/06-unit-int.js',        // 정수와 유리수
     'js/06c-unit-circle.js',    // 원과 부채꼴 생성기
     'js/02c-concept-plus.js',   // 개념 보기 보완 카드
@@ -110,6 +114,8 @@ window.HG_MANIFEST = {
     'js/09s-pwa.js',            // 앱으로 설치 · 오프라인 저장(sw.js) (T124, 홈 정리 뒤)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
+    'js/09m-me-growth.js',      // 내 기록 '처음과 지금' HG_GROW (T142)
+    'js/09k-week-goal.js',      // 학생이 고르는 주간 목표 HG_WEEK (T139)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
     'js/03m-teacher-map.js',     // 교사 화면 우리 반 개념 지도: 반 기록을 개념 지도 위에 (T100)
     'js/09h-howtour.js',        // 둘러보기
