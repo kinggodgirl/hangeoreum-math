@@ -673,7 +673,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
     const AG=QS[idx].again||[],q=alt&&AG.length?Object.assign({},QS[idx],AG[(alt-1)%AG.length]):QS[idx];shownAt=Date.now();
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'구별하기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     host.innerHTML=`<div class="ct-card ct-schema">
-      <div class="ct-card-h"><h2>맞을까? 아닐까? 구별하기</h2><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
+      <div class="ct-card-h"><h2>구별하기</h2><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
       <div class="ct-stage">
         <div class="ct-fig" id="sqFig"></div>
         <div>
@@ -1406,6 +1406,8 @@ function viewTrackLesson(id,tab){
   if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:id,track:tr,tab:activeTab,subtab:'',section:'',file:'js/02t-track-engine.js',fn:'viewTrackLesson',owlScene:0,rapidIdx:0,schemaId:'',guideId:'',tyNo:0,cid:'',inSolo:false,prob:null});
   const body=$('#ctBody',app);
   if(window.HG_PLACE)HG_PLACE.offer(id,app,body);   /* [T99] 처음 배치: 걸음을 정한 적 없는 차시면 출발점 찾기 카드 */
+  /* [T227] 선생님 2026-12-12: 구별하기부터 하는 차시에 처음 들어오면 문제만 보이는 집중 화면으로(답 단추가 첫 화면에). 주소만 #차시-steps로 바꿔요(출발점 찾기 카드가 뜰 땐 그대로) */
+  if(!explicitTab&&tr===1&&activeTab==='steps'&&typeof history==='object'&&history.replaceState&&typeof location==='object'&&location.hash==='#'+id&&!$('#plOffer',app)){try{history.replaceState(null,'','#'+id+'-steps')}catch(e){}}
   if(tr===1){
     if(activeTab==='steps')renderT1Steps(body,id,spec);
     else if(activeTab==='concept')renderT1Concept(body,id,spec);
