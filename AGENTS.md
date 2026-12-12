@@ -54,7 +54,7 @@
 | `docs/AGENT-ONBOARDING.md` | **새 AI 에이전트 첫날 안내서**: 작업 흐름 10단계, 차시별 파일 지도, 공용 파일(한 번에 한 에이전트), 선생님 판단 기준, 위치·코드 보고 읽는 법, 선생님께 답하는 법 | 새 에이전트에게 맡길 때 0절 프롬프트를 붙여 넣어요 |
 | `docs/NAMES.md` | **학생 화면 이름 사전**(T154): 걸음 · 탭 · 구별하기/따라 풀기 · 계단 · 단계 · 마디가 각각 하는 일과 겹치지 않게 하는 약속 | 학생에게 보이는 새 이름을 만들거나 버튼 글을 고칠 때 먼저 봐요. '단계'는 문제 안 풀이 순서에만 |
 | `docs/specs/` | 작업별 교과서 스펙·설계 문서(`Txx-*.md`) | 저작권 원문 대신 요약 스펙·유형·완료 조건을 공유하는 폴더 |
-| `tests/verify.mjs` · `tests/checks/` | 문법 + 생성기·채점 검사. `tests/checks/*.mjs`는 저절로 함께 돌아요(목록·차시 등록 칸·파일 크기·공용 이름 수) | `main` 반영/PR 전 반드시 실행. **새 검사는 `tests/checks/`에 새 파일로**(verify.mjs에 덧붙이지 않기). 무엇이 있는지는 **`docs/CHECKS.md`**(저절로 만들어요, T174): 검사를 더하거나 고치면 `node tests/tools/checks-doc.mjs` · 규칙 검사는 근거 절이 바뀌면 같이 바꾸거나 없애요 |
+| `tests/verify.mjs` · `tests/checks/` | 문법 + 생성기·채점 검사. `tests/checks/*.mjs`는 저절로 함께 돌아요(목록·차시 등록 칸·파일 크기·공용 이름 수) | `main` 반영/PR 전 반드시 실행. **새 검사는 `tests/checks/`에 새 파일로**(verify.mjs에 덧붙이지 않기). 무엇이 있는지는 **`docs/CHECKS.md`**(저절로 만들어요, T178): 검사를 더하거나 고치면 `node tests/tools/checks-doc.mjs` · 규칙 검사는 근거 절이 바뀌면 같이 바꾸거나 없애요 |
 | `tests/scope.mjs` · `tests/types.mjs` · `tests/smoke.mjs` | CI가 함께 돌려요: 쪽지 허용 파일 밖 고침 막기 · TypeScript 형식 검사(검사만, 새 지적이 늘면 실패) · 실제 브라우저로 모든 화면 열어 보기 | 로컬에선 typescript·playwright가 있으면 돌고 없으면 건너뛰어요 |
 | `types/hg.d.ts` | 공용 약속(차시 등록 칸 `HGTrackSpec` 등)의 뜻과 모양. 실행되지 않는 설명서 | 엔진에 새 칸을 만들면 여기와 `tests/checks/02-track-spec.mjs`에 한 줄씩 |
 

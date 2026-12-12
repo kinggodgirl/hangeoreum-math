@@ -1,7 +1,7 @@
 # 자동 검사 목록 (저절로 만들어져요)
 
 > 이 파일은 손으로 고치지 않아요. `node tests/tools/checks-doc.mjs`가 검사 파일 머리말과 그 스크립트의 표(META · RULES)에서 만들어요.
-> 검사를 더하거나 고친 뒤 안 돌리면 `tests/checks/T174-checks-doc.mjs`가 알려 줘요.
+> 검사를 더하거나 고친 뒤 안 돌리면 `tests/checks/T178-checks-doc.mjs`가 알려 줘요.
 
 ## 약속
 
@@ -52,7 +52,7 @@ PR을 올리면 GitHub가 아래 넷을 차례로 돌려요. 하나라도 실패
 | 나눗셈 1·2단계(구구단의 역)는 구구단 칸에도 기록, 두 자리 나눗셈(3단계)은 아니에요 | 2-3 가 | 유지 | `T135-div-facts.mjs` |
 | 📍 위치 복사: 최근 누른 단추 · 최근 오류 · 열린 칸. 테스트 계정에서만 모으고, 학생 신고(짧은 판)에는 넣지 않아요 · _학생 신고에 위치 기록이 새지 않게_ | 2-11 나 | 유지 | `T151-loc-trail.mjs` |
 | 지금 보는 판: 받은 시각(Last-Modified)과 GitHub Pages 배포 기록을 맞춰 PR 번호를 읽어요. 테스트 계정만 · _테스트 계정 도구_ | 근거 없음 | 유지 | `T155-site-ver.mjs` |
-| 자동 검사 목록(docs/CHECKS.md)이 늘 최신인지: 검사를 더하거나 고치면 node tests/tools/checks-doc.mjs 로 다시 만들어요 · _이 목록이 늘 최신인지_ | 근거 없음 | 유지 | `T174-checks-doc.mjs` |
+| 자동 검사 목록(docs/CHECKS.md)이 늘 최신인지: 검사를 더하거나 고치면 node tests/tools/checks-doc.mjs 로 다시 만들어요 · _이 목록이 늘 최신인지_ | 근거 없음 | 유지 | `T178-checks-doc.mjs` |
 
 ## 📐 설계 규칙
 
