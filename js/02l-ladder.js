@@ -17,6 +17,7 @@
 /* ── 화면 없는 규칙 ── */
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const fn=v=>typeof v==='function';
+const J=()=>/** @type {any} */(window).HG_JUDGE;   /* [T211] 걸음 판정(js/02j-judge.js) */
 function ladderOf(spec,no){const L=isObj(spec)&&isObj(spec.ladder)?spec.ladder[no]:null;return isObj(L)&&fn(L.goal)&&fn(L.ex)&&fn(L.rev)&&Array.isArray(L.s2)&&L.s2.length>=1&&L.s2.every(fn)?L:null}
 function stages(L){return['goal','ex'].concat(L.s2.map((_,i)=>'s2'+i),['rev'])}
 function genOf(L,st){return st==='goal'?L.goal:st==='mix'?(fn(L.mix)?L.mix:L.goal):st==='ex'?L.ex:st==='rev'?L.rev:L.s2[+String(st).slice(2)]}
@@ -245,15 +246,18 @@ function mount(host,lid,spec,no,ctx){
         trying=false;
         if(good&&wrongs===0){
           if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:k,seed:useSeed,ptype:prob.ptype,stepWrongs,revealed});
+          if(J())J().slip(null,lid,{free:true,ok:true});   /* [T211] 연달아 틀린 수를 새로 세요 */
           finish('d');draw();
         }else{
           toLadder(R);if(typeof save==='function')save();
+          if(J()&&J().slip(main,lid,{free:true,ok:false,revealed}))return;   /* [T211] 안내 없이 3번 연속 틀림이면 🌱 */
           box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">단계로 나눠 한 줄씩 풀어 봐요.</span>');
           btn('단계로 배우기 →',draw);
         }
         return;
       }
       if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:k,seed:useSeed,ptype:prob.ptype,stepWrongs,revealed});
+      if(J()&&J().slip(main,lid,{revealed})){if(!good&&typeof addReview==='function')addReview(k,useSeed,lid);return}   /* [T211] 한 문제에서 정답 확인 2번이면 🌱 */
       if(st==='mix'){                                    /* 다 끝낸 뒤의 연습: 기록은 그대로 */
         if(!good&&typeof addReview==='function')addReview(k,useSeed,lid);
         const row=document.createElement('div');row.style.flexBasis='100%';row.innerHTML=nextRow();box.appendChild(row);bindNext(row);

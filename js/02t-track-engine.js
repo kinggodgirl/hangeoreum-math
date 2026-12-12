@@ -1062,6 +1062,7 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
           if(typeof save==='function')save();
           if(typeof award==='function')award(10,null,'유형 변형 문제를 풀었어요');
         }else if(typeof addReview==='function')addReview(gKey,probSeed,lid);
+        if(window.HG_JUDGE&&HG_JUDGE.slip($('#t2ProbHost',body),lid,{revealed}))return;   /* [T211] 한 문제에서 정답 확인 2번이면 🌱 */
         const curPos=TL.findIndex(t=>t.no===curNo),nx=curPos>=0?TL[curPos+1]:null;
         const row=document.createElement('div');row.className='next-row';row.style.justifyContent='flex-start';
         row.innerHTML=`<button type="button" class="btn" id="t2More">같은 유형 하나 더</button>${nx?`<button type="button" class="btn primary" id="t2Next">유형 ${nx.no} →</button>`:`<a class="btn primary" href="#${lid}-practice">차시 마무리 하러 가기 →</a>`}`;
@@ -1108,6 +1109,7 @@ function renderAdaptivePractice(body,lid,cfg){
       if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'practice',good,wrongs,mode,gen:cur.genKey,seed:cur.seed,ptype:prob.ptype,stepWrongs,revealed,mixed:true});
       if(ok){
         consecWrongKey=null;
+        if(window.HG_JUDGE)HG_JUDGE.slip(null,lid,{free:true,ok:true});   /* [T211] 연달아 틀린 수를 새로 세요 */
         results.push({key:cur.key,tyNo:cur.tyNo,label:cur.label,status:cur.recheck?'recovered':'first'});
         const nb=document.createElement('button');nb.type='button';nb.className='btn primary';
         nb.textContent=idx+1<queue.length?'다음 문제 →':'마무리 결과 보기 →';
@@ -1116,6 +1118,7 @@ function renderAdaptivePractice(body,lid,cfg){
       }else{
         if(cur.tyNo)scheduleTypeRev(lid,cur.tyNo,true,true);
         if(typeof addReview==='function')addReview(cur.genKey,cur.seed,lid);
+        if(window.HG_JUDGE&&HG_JUDGE.slip(body,lid,{free:true,ok:false,revealed}))return;   /* [T211] 안내 없이 3번 연속 틀림 · 정답 확인 2번이면 🌱 */
         if(consecWrongKey===cur.key){rescuedItem=cur;draw();return}
         consecWrongKey=cur.key;
         queue.splice(idx+1,0,Object.assign({},cur,{seed:(cur.seed*17+31)%99999+1,recheck:true}));

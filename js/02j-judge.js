@@ -1,7 +1,7 @@
 /* [T88] 걸음 판정 — 🌳 도전 문 열기 · 다음 날 확정 · 🌱 바탕 다지기 자동 열기
    '쉬웠나요?' 자기 보고 대신 수행 증거로 걸음을 오가요. 엔진(js/02t-track-engine.js)이 끼울 자리에서 불러요.
    기록: DB[차시].jd = { q 당일 기준을 채운 날, c 'try' 도전 중 | 'ok' 확정, cd 도전을 연 날, okd 확정한 날,
-                        cn·cok 확정 확인(푼 수·한 번에 맞힌 수), vn·vok 한걸음 지연 확인, r:{d,n} 그날 '2번 연속 틀림' 횟수, dn 첫걸음으로 내린 날, wb 그때 안내한 바탕(T89) }
+                        cn·cok 확정 확인(푼 수·한 번에 맞힌 수), vn·vok 한걸음 지연 확인, r:{d,n} 그날 '2번 연속 틀림' 횟수, w:{d,n} 그날 안내 없이 연달아 틀린 문제 수(T211), dn 첫걸음으로 내린 날, dw 내린 까닭(T211), wb 그때 안내한 바탕(T89) }
    규칙의 까닭과 숫자: 프로젝트 문서 「설계 결정 - 걸음 판정 규칙」(2026-12-03). 숫자는 출발값이라 기록을 보고 고쳐요. */
 (()=>{
 'use strict';
@@ -43,7 +43,7 @@ function onReview(p,passed,d,nTypes){
     if(j.vn<N)return'';
     const low=N>=3?j.vok<=1:j.vok===0;
     j.vn=0;j.vok=0;delete j.vd;
-    if(low){p.track=1;j.dn=d;return'down'}
+    if(low){p.track=1;j.dn=d;j.dw='late';return'down'}
   }
   return'';
 }
@@ -52,8 +52,19 @@ function onRescue(p,d){
   const j=rec(p);
   j.r=obj(j.r)&&j.r.d===d?j.r:{d,n:0};
   j.r.n++;
-  if(j.r.n>=2){p.track=1;j.dn=d;j.r.n=0;return true}
+  if(j.r.n>=2){p.track=1;j.dn=d;j.dw='rescue';j.r.n=0;j.w={d,n:0};return true}
   return false;
+}
+/** [T211] 한걸음 문제 하나를 마쳤을 때. a = { free 단계 안내 없이 푼 문제(차시 마무리 · 계단 바로 풀기), ok 한 번에 맞힘, revealed 단계별 정답 확인 [0|1…] }
+    안내 없이 3번 연속 틀리거나, 한 문제에서 정답 확인이 2번 이상이면 첫걸음으로 내려요. 돌려주는 값: 'streak' · 'reveal' · '' */
+const STREAK=3,REVEAL=2;
+function onSlip(p,a,d){
+  const j=rec(p),A=a||{};
+  const rv=Array.isArray(A.revealed)?A.revealed.filter(x=>Number(x)>0).length:Number(A.revealed)||0;
+  if(A.free){j.w=obj(j.w)&&j.w.d===d?j.w:{d,n:0};j.w.n=A.ok?0:(Number(j.w.n)||0)+1}
+  const why=rv>=REVEAL?'reveal':A.free&&j.w.n>=STREAK?'streak':'';
+  if(why){p.track=1;j.dn=d;j.dw=why;j.w={d,n:0};if(obj(j.r))j.r.n=0}
+  return why;
 }
 /** 🌳 문이 열렸나: 도전을 열었거나 확정했거나, 이미 두걸음을 마쳤거나(또는 하는 중), 나의 길·단원 걸음이 🌳 */
 function isOpen(p,unitTrack){
@@ -108,9 +119,11 @@ function pill(lid,k,host){
   return true;
 }
 function locked(lid,k){return k===3&&!isOpen(P(lid),unitTr(lid))&&stateOf(P(lid))!=='q'}
+/** 지금 이 차시의 걸음(차시에 정한 걸음, 없으면 단원 걸음) */
+const trOf=(p,lid)=>p.track===1||p.track===2||p.track===3?p.track:unitTr(lid);
 /** 차시 마무리의 '2번 연속 틀림' 화면. true면 여기서 화면을 그렸어요 */
 function rescue(body,lid,cfg,item){
-  const p=P(lid),d=day(),tr=p.track===1||p.track===2||p.track===3?p.track:unitTr(lid);
+  const p=P(lid),d=day(),tr=trOf(p,lid);
   if(tr===3&&stateOf(p)==='try'){
     body.innerHTML=`<div class="ct-rescue"><h3>두 번 연속 막혔어요</h3><p>괜찮아요. 🌳 두걸음 문은 열어 둘게요. 🌿 한걸음에서 조금 더 다지고 다시 와요.</p>
       <div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="jdBack">🌿 한걸음에서 조금 더 →</button><button type="button" class="btn ghost" id="jdStay">${item.rescueBtn}</button></div></div>`;
@@ -120,15 +133,29 @@ function rescue(body,lid,cfg,item){
   }
   if(tr===2&&onRescue(p,d)){
     keep();
-    const M=/** @type {any} */(window).HG_CMAP,wb=M?M.weakBase(lid,DB):null;   /* [T89] 개념 지도에서 아직 다지지 않은 가장 가까운 바탕 */
-    body.innerHTML=`<div class="ct-rescue"><h3>🌱 바탕 다지기가 열렸어요</h3><p>${wb?`먼저 바탕인 <b>${wb.nm}</b>부터 다지고, 이 차시는 🌱 첫걸음으로 다시 가요.`:'이 차시를 🌱 첫걸음부터 차근차근 다시 가요.'}</p>
-      <div class="next-row" style="justify-content:flex-start">${wb?`<a class="btn primary" id="jdBase" href="${wb.href}">${wb.kind==='calc'?'🧮':wb.kind==='mean'?'🌱':'📘'} ${wb.nm} 다지러 가기 →</a><button type="button" class="btn ghost" id="jdDown">🌱 이 차시 첫걸음으로</button>`:'<button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button>'}</div></div>`;
-    if(wb){rec(p).wb=wb.id;keep()}
-    $('#jdDown',body).onclick=()=>go(lid,'');
+    downScreen(body,lid,p);
     return true;
   }
   keep();
   return false;
+}
+/** '🌱 바탕 다지기가 열렸어요' 화면: 개념 지도에서 아직 다지지 않은 가장 가까운 바탕으로 먼저(T89) */
+function downScreen(body,lid,p){
+  const M=/** @type {any} */(window).HG_CMAP,wb=M?M.weakBase(lid,DB):null;   /* [T89] 개념 지도에서 아직 다지지 않은 가장 가까운 바탕 */
+  body.innerHTML=`<div class="ct-rescue"><h3>🌱 바탕 다지기가 열렸어요</h3><p>${wb?`먼저 바탕인 <b>${wb.nm}</b>부터 다지고, 이 차시는 🌱 첫걸음으로 다시 가요.`:'이 차시를 🌱 첫걸음부터 차근차근 다시 가요.'}</p>
+    <div class="next-row" style="justify-content:flex-start">${wb?`<a class="btn primary" id="jdBase" href="${wb.href}">${wb.kind==='calc'?'🧮':wb.kind==='mean'?'🌱':'📘'} ${wb.nm} 다지러 가기 →</a><button type="button" class="btn ghost" id="jdDown">🌱 이 차시 첫걸음으로</button>`:'<button type="button" class="btn primary" id="jdDown">🌱 첫걸음으로 가기 →</button>'}</div></div>`;
+  if(wb){rec(p).wb=wb.id;keep()}
+  $('#jdDown',body).onclick=()=>go(lid,'');
+}
+/** [T211] 한걸음 문제를 마칠 때마다 엔진 · 계단이 불러요. true면 첫걸음으로 내리고 host에 안내 화면을 그렸어요 */
+function slip(host,lid,a){
+  const p=P(lid);
+  if(trOf(p,lid)!==2)return false;              /* 🌱 · 🌳(도전 중 포함)은 세지 않아요 */
+  const why=onSlip(p,a,day());
+  keep();
+  if(!why)return false;
+  if(host)downScreen(host,lid,p);
+  return true;
 }
 /** 한걸음 차시 마무리 통과: 당일 기준을 채웠으면 도전할 수 있음으로, 다음 날부터 지연 확인을 세요 */
 function t2Pass(lid,results){
@@ -165,5 +192,5 @@ function summary(dbObj){
   Object.keys(d).forEach(k=>{const p=obj(d[k]);if(!p||!obj(p.jd))return;const s=stateOf(p)||(p.jd.dn&&p.track===1?'down':'');if(s)out[k]=s});
   return out;
 }
-window.HG_JUDGE={qualifies,stateOf,markQualified,openChallenge,onReview,onRescue,isOpen,startChallenge,pill,locked,rescue,t2Pass,canChallenge,canUnit,unitCount,review,summary};
+window.HG_JUDGE={qualifies,stateOf,markQualified,openChallenge,onReview,onRescue,onSlip,slip,isOpen,startChallenge,pill,locked,rescue,t2Pass,canChallenge,canUnit,unitCount,review,summary};
 })();

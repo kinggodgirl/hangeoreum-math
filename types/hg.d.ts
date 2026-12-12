@@ -189,6 +189,8 @@ declare var HG_JUDGE: {
   pill(lid: string, track: number, host?: Element | null): boolean;
   locked(lid: string, track: number): boolean;
   rescue(body: Element, lid: string, cfg: any, item: any): boolean;
+  /** [T211] 한걸음 문제를 마칠 때: 안내 없이 3번 연속 틀림 · 한 문제에서 정답 확인 2번이면 첫걸음으로 내리고 host에 안내 화면 */
+  slip(host: Element | null, lid: string, a: { free?: boolean; ok?: boolean; revealed?: number[] | number }): boolean;
   t2Pass(lid: string, results: any[]): void;
   canChallenge(lid: string, finishedTrack: number): boolean;
   canUnit(unit: string, nextTrack: number): boolean;
