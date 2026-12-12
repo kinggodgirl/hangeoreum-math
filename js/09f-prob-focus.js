@@ -39,7 +39,19 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 .pf-fs.ct-schema .ct-stage{gap:8px}.pf-fs.ct-schema .ct-fig{padding:4px}.pf-fs.ct-schema .ct-fig svg{max-height:min(200px,28vh);width:auto;max-width:100%;display:block;margin:0 auto}
 .pf-fs.ct-schema .ct-3d-grid:not(.duo) .ct-3d-stage{height:min(190px,28vh);margin:0 auto}.pf-fs.ct-schema .ct-3d-hint{margin-top:0}
 .pf-fs.ct-schema .ct-schema-q{font-size:var(--fs-17);margin:0 0 6px}.pf-fs.ct-schema .ct-hit-row{margin:6px 0}
-.pf-fs.ct-schema .feedback,.pf-fs.ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}.pf-fs.ct-schema .next-row{margin-top:8px}}`;
+.pf-fs.ct-schema .feedback,.pf-fs.ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}.pf-fs.ct-schema .next-row{margin-top:8px}}
+/* [T188] 문제 화면 디자인 점검(총정리 1-7 나): 그림 칸 안 상자 한 겹 빼기(규칙 11) · 빈 칸 '?' 대비(규칙 12) · 낱말 풀이 누르는 곳 넓히기(규칙 8) */
+.pf-fs .prob-fig .figbox,.ld-fs .prob-fig .figbox{border:0;padding:0;background:none;border-radius:0}
+.pf-fs .field .ph,.ld-fs .field .ph{color:var(--ink-soft)}
+.pf-fs .term,.ld-fs .term{position:relative}.pf-fs .term::after,.ld-fs .term::after{content:"";position:absolute;inset:-7px -4px}
+/* [T188] 태블릿: 그림이 화면 폭을 다 차지해 버튼을 밀어내지 않게(1-7 가 문제 화면 2) */
+@media (min-width:601px){.pf-fs .prob-fig.svgfig svg,.ld-fs .prob-fig.svgfig svg{max-height:340px;width:auto;max-width:100%;display:block;margin:0 auto}}
+/* [T188] 🌳 복합 문제: 문제 고르기는 얇은 한 줄(규칙 3), 핵심 유형은 작은 한 줄(규칙 6) · 상자 한 겹(규칙 11) → 휴대폰 첫 화면에 문제와 첫 답 칸(규칙 2) */
+.pf-fs .ct-card-h{margin-bottom:8px}.pf-fs .ct-card-h h2{font-size:var(--fs-18)}
+.pf-fs .ct-card-h .ct-hit-row{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:6px;padding-bottom:2px;scrollbar-width:none}.pf-fs .ct-card-h .ct-hit-row::-webkit-scrollbar{display:none}
+.pf-fs .ct-card-h .ct-hit-row .chip{flex:none;white-space:nowrap;min-height:40px}
+.pf-fs .ct-keyty{border:0;background:none;margin:0 0 8px}.pf-fs .ct-keyty>summary{padding:9px 0;min-height:40px;box-sizing:border-box;font-size:var(--fs-14)}
+.pf-fs .ct-keyty>summary small{display:none}.pf-fs .ct-keyty>summary::after{color:var(--accent)}.pf-fs .ct-keyty-grid{padding:0 0 4px}`;
 function css() { if (document.getElementById('hg-pf-css')) return; const t = document.createElement('style'); t.id = 'hg-pf-css'; t.textContent = CSS; document.head.appendChild(t); }
 const TAB = { steps: '유형 익히기', practice: '차시 마무리' };
 /* 이 주소에서 집중 화면을 쓸까(화면 없음): 차시의 유형 익히기 · 차시 마무리 탭만 → {lid, tab} 또는 null */
@@ -89,10 +101,25 @@ function scan() {
   const at = where(location.hash, typeof LESSONS !== 'undefined' ? LESSONS : []); if (!at) return;
   const c = document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema, #app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
 }
+/* [T188] 휴대폰 키패드 화면: 그림은 150px에서 시작해, 확인 단추까지 첫 화면에 남는 만큼 250px까지 키워요(그림 글자가 너무 작지 않게, 1-7 가 문제 화면 2).
+   답 칸 · 키패드 밑 힌트가 늘면 다시 줄여요. 스크롤한 뒤에는 건드리지 않아요 */
+function fitH(svgH, keysBottom, viewH) { return Math.max(150, Math.min(250, Math.floor(svgH + viewH - 12 - keysBottom))); }
+function fit() {
+  if (typeof innerWidth !== 'number' || innerWidth > 600) return;
+  document.querySelectorAll('.pf-fs, .ld-fs').forEach(c => {
+    const k = c.querySelector('.keys'), g = /** @type {any} */ (c.querySelector('.prob-fig.svgfig svg'));
+    if (!k || !g || c.scrollTop > 0) return;
+    const h = g.getBoundingClientRect().height; if (!h) return;
+    const hm = /** @type {any} */ (c.querySelector('.step.cur .hintmsg:not([hidden])')), kb = Math.max(k.getBoundingClientRect().bottom, hm ? hm.getBoundingClientRect().bottom : 0);
+    const want = fitH(h, kb, innerHeight);
+    if (Math.abs(want - h) > 4) g.style.maxHeight = want + 'px';
+  });
+}
 let queued = false;
 function watch() {
   const app = document.getElementById('app'); if (!app || typeof MutationObserver !== 'function') return;
-  new MutationObserver(() => { if (queued) return; queued = true; setTimeout(() => { queued = false; try { scan(); } catch (e) {} }, 0); }).observe(app, { childList: true, subtree: true });
+  new MutationObserver(() => { if (queued) return; queued = true; setTimeout(() => { queued = false; try { scan(); fit(); } catch (e) {} }, 0); }).observe(app, { childList: true, subtree: true });
+  if (typeof addEventListener === 'function') addEventListener('resize', () => { try { fit(); } catch (e) {} });
 }
 function wrap() {
   if (typeof W.renderProblem !== 'function' || W.renderProblem._hgPf) return;
@@ -102,5 +129,5 @@ function wrap() {
 }
 css(); wrap(); watch();   /* [T148] 떠 있는 버튼 자리 · 키패드 모양은 계단 집중 화면도 같이 써서 처음부터 넣어요 */
 if (typeof addEventListener === 'function') addEventListener('hashchange', () => { off = null; document.querySelectorAll('.pf-fs').forEach(unfocus); });
-W.HG_PFOCUS = { where, prog, after, unfocus };
+W.HG_PFOCUS = { where, prog, after, unfocus, fitH };
 })();
