@@ -132,6 +132,7 @@ const format=(opt)=>{
   const crRaw=(typeof crumbs!=='undefined'&&crumbs)?strip(crumbs.textContent):'';
   const acct=typeof isStudent==='function'&&isStudent()?`${AUTH.grade}-${AUTH.klass}-${AUTH.num}`:'비로그인';
   lines.push(opt.compact?`• 주소: ${h}`:`• 계정/주소: ${acct} · ${h}`);
+  if(!opt.compact&&isTestAccount()){const vt=verTxt();if(vt)lines.push(`• 보는 판: ${vt}${VER.guess?' (시각 추정)':''}`)}
   const L=S.lesson&&typeof LESSONS!=='undefined'?LESSONS.find(x=>x.id===S.lesson):null;
   /* [T29] 화면 경로: 차시 제목 앞에 'N차시'를 붙이고, 같은 이름이 연달아 나오면 한 번만 */
   let pathParts=crRaw.split('›').map(x=>x.trim()).filter(Boolean);
@@ -175,7 +176,57 @@ const format=(opt)=>{
   return lines.join('\n');
 };
 
-const HG_LOC={isTestAccount,onRoute,set,setProb,format,get:()=>Object.assign({},S),taps:()=>TR.slice(),errs:()=>ER.slice(),onTap,onErr,describe,pickStart};
+/* [T155] 지금 보는 판(몇 번째 PR까지 반영된 사이트인지). 테스트 계정만.
+   손으로 적는 값 없이: 이 화면을 받은 index.html의 Last-Modified(= GitHub Pages가 그 판을 올린 시각)를
+   GitHub의 배포 기록(deployments, github-pages)과 맞춰 그 배포의 커밋 제목에서 (#PR)·[Txx]를 읽어요.
+   새 판이 이미 올라가 있으면(캐시에 남은 옛 판) 빨간 표시 + 새로고침. 공개 API · 5분 동안 이 탭에 저장 */
+const REPO=(()=>{try{const m=/^([\w-]+)\.github\.io$/.exec(location.hostname),p=location.pathname.split('/').filter(Boolean)[0];if(m&&p)return`${m[1]}/${p}`}catch(e){}return'kinggodgirl/hangeoreum-math'})();
+const VER={st:'',me:null,top:null};
+const prOf=msg=>{const f=String(msg||'').split('\n')[0],pr=/\(#(\d+)\)\s*$/.exec(f)||/#(\d+)/.exec(f),t=/\[(T\d+)\]/.exec(f);return{pr:pr?+pr[1]:null,t:t?t[1]:'',title:cut(f.replace(/\s*\(#\d+\)\s*$/,'').replace(/^\[T\d+\]\s*/,'').replace(/^[a-z]+(\([^)]*\))?:\s*(\[T\d+\]\s*)?/,''),40)}};
+const hm=iso=>{try{const d=new Date(iso);return`${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`}catch(e){return''}};
+/* 화면 없음: 받은 시각 lm(ms) 이하에 만든 배포 중 가장 늦은 것 = 보는 판. 배포 목록은 새것 먼저 */
+/** @param {any[]} deps @param {number} lm */
+function pickVer(deps,lm){
+  const ok=(deps||[]).filter(d=>d&&d.sha&&d.created_at);
+  const top=ok[0]||null;let me=null;
+  if(lm)me=ok.find(d=>Date.parse(d.created_at)<=lm+90e3)||null;
+  return{me,top,old:!!(me&&top&&me.sha!==top.sha)};
+}
+const verTxt=()=>{
+  if(!VER.me)return VER.st==='err'?'판 확인 못 함(인터넷·GitHub 연결)':VER.st==='load'?'판 확인 중…':'';
+  const a=VER.me,lbl=a.pr?`#${a.pr}`:a.sha.slice(0,7);
+  let s=`${lbl}${a.t?` [${a.t}]`:''} ${a.title} · ${hm(a.created_at)} 배포`;
+  if(VER.top&&VER.top.sha!==a.sha)s+=` ⚠ 옛 판 — 최신은 ${VER.top.pr?'#'+VER.top.pr:VER.top.sha.slice(0,7)} (${hm(VER.top.created_at)})`;
+  else s+=' · 최신';
+  return s;
+};
+function verBadge(){
+  const b=$('#dbgLocBtn');if(!b)return;
+  let i=$('.dv',b);if(!i){i=document.createElement('span');i.className='dv';b.appendChild(i)}
+  const a=VER.me;i.textContent=a?(a.pr?String(a.pr):a.sha.slice(0,4)):'';i.hidden=!a;
+  b.classList.toggle('ver-old',!!(a&&VER.top&&VER.top.sha!==a.sha));
+  b.title=verTxt();
+}
+async function verLoad(force){
+  if(!isTestAccount()||typeof fetch!=='function')return;
+  if(VER.st==='load'||(VER.st==='ok'&&!force&&Date.now()-(VER.at||0)<300e3))return verBadge();
+  const KEY='hg-ver-cache';
+  try{const c=JSON.parse(sessionStorage.getItem(KEY)||'null');if(c&&!force&&Date.now()-c.t<300e3){Object.assign(VER,c.v,{st:'ok',at:c.t});return verBadge()}}catch(e){}
+  VER.st='load';
+  try{
+    const api=p=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{headers:{Accept:'application/vnd.github+json'}}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()});
+    const [deps,cms]=await Promise.all([api('deployments?environment=github-pages&per_page=30'),api('commits?sha=main&per_page=40')]);
+    const msg={};(cms||[]).forEach(c=>{msg[c.sha]=c.commit&&c.commit.message});
+    const lmRaw=Date.parse(document.lastModified||''),lm=isNaN(lmRaw)||Math.abs(lmRaw-Date.now())<5e3?0:lmRaw;
+    const R=pickVer(deps,lm||performance.timeOrigin);
+    const pack=d=>d?Object.assign({sha:d.sha,created_at:d.created_at},prOf(msg[d.sha]||'')):null;
+    VER.me=pack(R.me);VER.top=pack(R.top);VER.guess=!lm;VER.st='ok';VER.at=Date.now();
+    try{sessionStorage.setItem(KEY,JSON.stringify({t:Date.now(),v:{me:VER.me,top:VER.top,guess:VER.guess}}))}catch(e){}
+  }catch(e){VER.st='err'}
+  verBadge();
+}
+
+const HG_LOC={isTestAccount,onRoute,set,setProb,format,get:()=>Object.assign({},S),taps:()=>TR.slice(),errs:()=>ER.slice(),onTap,onErr,describe,pickStart,pickVer,prOf,ver:()=>Object.assign({},VER),verLoad};
 window.HG_LOC=HG_LOC;
 
 /* [T151] 콕 집은 곳 설명: 글 · 요소 · 찾을 말(저장소 검색용) · 누르면 부르는 코드 · 모양 · HTML 앞부분 */
@@ -241,13 +292,21 @@ function pickStart(){
   };
   ['pointerdown','mousedown','touchstart','click','pointermove'].forEach(t=>addEventListener(t,pick.h,{capture:true,passive:false}));
 }
+const verMenu=old=>{
+  const a=VER.me;if(!a){const t=verTxt();return t?`<p class="dbg-ver">${escV(t)}</p>`:''}
+  const T=VER.top,lbl=x=>x.pr?`#${x.pr}`:x.sha.slice(0,7);
+  return`<p class="dbg-ver">지금 보는 판 <b>${lbl(a)}</b>${a.t?` [${a.t}]`:''} · ${hm(a.created_at)} 배포${VER.guess?'(추정)':''}<br><small>${escV(a.title)}</small></p>`+(old?`<p class="dbg-ver old">⚠ 옛 판이에요 · 최신은 ${lbl(T)} (${hm(T.created_at)})</p>`:'<p class="dbg-ver">✓ 최신 판이에요</p>');
+};
+const escV=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function menuClose(){const m=$('#dbgLocMenu');if(m)m.remove()}
 function menuOpen(b){
   if($('#dbgLocMenu')){menuClose();return}
-  const m=/** @type {any} */(el('<div id="dbgLocMenu" class="dbg-menu" data-dbg="1" role="menu"><button type="button" data-a="all">📋 이 화면 복사</button><button type="button" data-a="pick">👆 콕 집어 신고</button></div>'));
+  const vt=verTxt(),old=!!(VER.me&&VER.top&&VER.top.sha!==VER.me.sha);
+  const m=/** @type {any} */(el(`<div id="dbgLocMenu" class="dbg-menu" data-dbg="1" role="menu">${verMenu(old)}${old?'<button type="button" data-a="new">🔄 최신 판 받기</button>':''}<button type="button" data-a="all">📋 이 화면 복사</button><button type="button" data-a="pick">👆 콕 집어 신고</button></div>`));
   document.body.appendChild(m);
   try{const r=b.getBoundingClientRect();const top=r.top>innerHeight/2;m.style[top?'bottom':'top']=(top?innerHeight-r.top+6:r.bottom+6)+'px';m.style[r.left>innerWidth/2?'right':'left']=(r.left>innerWidth/2?innerWidth-r.right:r.left)+'px'}catch(e){}
   m.onclick=async (/** @type {any} */ ev)=>{const a=ev.target.closest&&ev.target.closest('[data-a]');if(!a)return;menuClose();
+    if(a.dataset.a==='new'){try{sessionStorage.removeItem('hg-ver-cache')}catch(e){}const PW=/** @type {any} */(window).HG_PWA;if(PW&&PW.refresh)PW.refresh();else location.reload();return}
     if(a.dataset.a==='pick')pickStart();
     else done(await copyTxt(HG_LOC.format({blank:true})),'이 화면 위치·코드를 복사했어요! 붙여 넣고 본 것·바꿀 점을 적어 주세요.');};
   setTimeout(()=>addEventListener('click',function off(/** @type {any} */ ev){if(!(ev.target.closest&&ev.target.closest('#dbgLocMenu,#dbgLocBtn'))){menuClose();removeEventListener('click',off,true)}},true),0);
@@ -265,6 +324,10 @@ function ensureStyle(){
 .dbg-bar .dbg-x{min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--card);background:transparent;color:var(--card);font:inherit;font-weight:700;cursor:pointer}
 body.dbg-picking *{cursor:crosshair!important}
 .dbg-hl{outline:3px solid var(--ask)!important;outline-offset:2px!important}
+/* [T155] 📍 오른쪽 위 작은 판 번호(PR) · 옛 판이면 빨강 */
+.dbgloc-btn{position:fixed}.dbgloc-btn .dv{position:absolute;top:-8px;right:-10px;min-width:20px;padding:1px 5px;border-radius:var(--r-pill);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);font-size:var(--fs-12);font-weight:700;line-height:1.3}
+.dbgloc-btn.ver-old .dv{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.dbg-ver{margin:2px 8px;max-width:260px;font-size:var(--fs-13);color:var(--ink);line-height:1.4}.dbg-ver small{font-size:var(--fs-12);color:var(--ink-soft)}.dbg-ver.old{color:var(--bad);font-weight:700}
 /* [T152] 왼쪽 아래 📍·🧪가 화면 맨 끝 글·단추를 가리지 않게 아래를 비워요(테스트 계정만) */
 body:has(#dbgLocBtn:not([hidden])) footer{padding-bottom:110px}`;
   const parent=document.head||document.body||document.documentElement;
@@ -283,6 +346,7 @@ function dbgLocBtn(){
     b.onclick=()=>menuOpen(b);
   }
   b.hidden=false;
+  verLoad();
 }
 window.dbgLocBtn=dbgLocBtn;
 
