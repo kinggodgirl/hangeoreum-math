@@ -34,7 +34,15 @@ body:has(.dbgloc-btn:not([hidden])) .pf-pts,body:has(.dbgloc-btn:not([hidden])) 
 .pf-fs .rep-row{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0;max-width:none;padding:10px 16px 14px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .choices button.pf-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.choices button.pf-wrong::after{content:"✕";margin-left:12px;font-weight:700}
 @media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:250px;width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
-@media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}`;
+@media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}
+/* [T152] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
+.pf-fs.ct-schema .ct-hit:disabled{opacity:1}.pf-fs.ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
+.pf-fs.ct-schema .next-row .btn{scroll-margin-bottom:96px}
+@media (max-width:600px){.pf-fs.ct-schema .ct-card-h{margin-bottom:8px;gap:6px}.pf-fs.ct-schema .ct-card-h h2{font-size:var(--fs-17)}.pf-fs.ct-schema .ct-schema-prog>span:not(.ct-dot-step){display:none}
+.pf-fs.ct-schema .ct-stage{gap:8px}.pf-fs.ct-schema .ct-fig{padding:4px}.pf-fs.ct-schema .ct-fig svg{max-height:min(200px,28vh);width:auto;max-width:100%;display:block;margin:0 auto}
+.pf-fs.ct-schema .ct-3d-grid:not(.duo) .ct-3d-stage{height:min(190px,28vh);margin:0 auto}.pf-fs.ct-schema .ct-3d-hint{margin-top:0}
+.pf-fs.ct-schema .ct-schema-q{font-size:var(--fs-17);margin:0 0 6px}.pf-fs.ct-schema .ct-hit-row{margin:6px 0}
+.pf-fs.ct-schema .feedback,.pf-fs.ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}.pf-fs.ct-schema .next-row{margin-top:8px}}`;
 function css() { if (document.getElementById('hg-pf-css')) return; const t = document.createElement('style'); t.id = 'hg-pf-css'; t.textContent = CSS; document.head.appendChild(t); }
 const TAB = { steps: '유형 익히기', practice: '차시 마무리' };
 /* 이 주소에서 집중 화면을 쓸까(화면 없음): 차시의 유형 익히기 · 차시 마무리 탭만 → {lid, tab} 또는 null */

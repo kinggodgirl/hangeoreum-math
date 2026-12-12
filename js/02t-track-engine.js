@@ -650,7 +650,7 @@ function renderT1Rapid(host,lid,spec,onNextPart){
         msg.innerHTML=`<div class="ct-cool">${ms<FAST_MS?FAST_MSG+'<br>':''}정답: <b>${okV.join(', ')}</b><br>${it.why}</div>
           <div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="rqAgain">${queue.length<total+4?'같은 종류 한 번 더 →':'다음 그림 →'}</button></div>`;
         if(queue.length<total+4)queue.splice(idx+1,0,{k:cur.k,seed:newSeedFor(cur.k)});
-        const ab=$('#rqAgain',host);if(ab)ab.onclick=()=>{idx++;draw()};
+        const ab=$('#rqAgain',host);if(ab){ab.onclick=()=>{idx++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T152] 다음 버튼이 화면 밖이면 보이는 곳까지 */
       }
     });
   };
@@ -682,7 +682,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
           <div id="sqMsg"></div>
         </div>
       </div></div>`;
-    mountTrackFig($('#sqFig',host),q.fig?q.fig(true):null,{interactive:true,cap:'그림의 핵심 표시를 눈으로 먼저 확인해요'});
+    mountTrackFig($('#sqFig',host),q.fig?q.fig(true):null,{interactive:true}); /* [T152] 뜻 없는 그림 밑 글은 빼요 */
     if(typeof HG_REPORT!=='undefined')HG_REPORT.mount($('.ct-schema',host),{lesson:lid}); /* [T29] 신고 버튼 */
     $$('#sqOpts .ct-hit',host).forEach(btn=>{
       btn.onclick=()=>{
@@ -692,7 +692,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('ok');
           $('#sqMsg',host).innerHTML=`<div class="feedback ok" style="margin-top:10px">${q.why}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqNext">${idx+1<QS.length?'다음 모양 보기 →':'완료!'}</button></div>`;
-          const nb=$('#sqNext',host);if(nb)nb.onclick=()=>{idx++;draw()};
+          const nb=$('#sqNext',host);if(nb){nb.onclick=()=>{idx++;draw()};setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T152] 다음 버튼이 화면 밖이면 보이는 곳까지 */
         }else{
           recordMetric(ms,'schema_wrong');
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
