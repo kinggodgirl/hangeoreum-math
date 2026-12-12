@@ -120,8 +120,8 @@ function viewUnit(u=UNIT_ID){const I=unitOf(u);
   crumbs.innerHTML=`<span class="sep">›</span><span>${I.name}</span>`;
   app.innerHTML=`<div class="unit-head"><div><h1>${I.name}</h1><p>${I.sub}</p></div>
     <div class="legend"><span><i class="on"></i>미리 보기(수업 전) → 같이 풀기 → 혼자 풀기 5문제 · 더 알아보기는 선택</span></div></div>
-  <div class="lessons">${LESSONS.filter(l=>!l.hidden&&(l.unit||'solid')===u).map(l=>l.ready?`<a class="card lesson ready" href="#${l.id}"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small><small class="tbref">교과서 ${l.tb}</small></span><span class="pips" aria-label="진행 상황">${pipsOf(l.id)}</span></a>`
-    :`<div class="card lesson soon"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small><small class="tbref">교과서 ${l.tb}</small></span><span class="soon-tag">준비 중</span></div>`).join('')}</div>`;
+  <div class="lessons">${LESSONS.filter(l=>!l.hidden&&(l.unit||'solid')===u).map(l=>l.ready?`<a class="card lesson ready" href="#${l.id}"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small>${tbTxt(l.tb)?`<small class="tbref">교과서 ${tbTxt(l.tb)}</small>`:''}</span><span class="pips" aria-label="진행 상황">${pipsOf(l.id)}</span></a>`
+    :`<div class="card lesson soon"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small>${tbTxt(l.tb)?`<small class="tbref">교과서 ${tbTxt(l.tb)}</small>`:''}</span><span class="soon-tag">준비 중</span></div>`).join('')}</div>`;
 }
 /* 미리 보기 상자: 정규 수업 전에 「오늘의 핵심」만 크게 (교과서: 지학사 중학교 수학 1) */
 const n_='<span class="math">n</span>';
@@ -135,7 +135,7 @@ const PREVIEW={
        <tr><th>${n_}각뿔</th><td>${n_} + 1</td><td>2${n_}</td><td>${n_} + 1</td></tr>
        <tr><th>${n_}각뿔대</th><td>2${n_}</td><td>3${n_}</td><td>${n_} + 2</td></tr></table><small>외우지 않아도 1층 · 2층 · 층 사이로 세면 나와요.</small>`}],
     words:['다면체','면','모서리','꼭짓점','○면체','각뿔대','밑면','옆면','사다리꼴'],
-    ex:'<b>오각뿔</b> (211쪽 1번) → 면 1 + 5 = <b>6개 → 육면체</b> · 모서리 5 + 5 = <b>10개</b> · 꼭짓점 5 + 1 = <b>6개</b><br><b>삼각뿔대</b> (212쪽 2번) → 꼭짓점 <b>3 × 2 = 6</b> · 모서리 <b>3 × 3 = 9</b> · 면 <b>3 + 2 = 5</b>'},
+    ex:'<b>오각뿔</b> → 면 1 + 5 = <b>6개 → 육면체</b> · 모서리 5 + 5 = <b>10개</b> · 꼭짓점 5 + 1 = <b>6개</b><br><b>삼각뿔대</b> → 꼭짓점 <b>3 × 2 = 6</b> · 모서리 <b>3 × 3 = 9</b> · 면 <b>3 + 2 = 5</b>'},
   regular:{tb:'213~214쪽',core:[
       {h:'다섯 가지',b:`정다면체는 <b>다섯 가지</b>뿐이에요. <small>정사면체 · 정육면체 · 정팔면체 · 정십이면체 · 정이십면체</small>`},
       {h:'구별하는 방법',b:`<b>면의 모양</b>과 <b>한 꼭짓점에 모인 면의 개수</b>로 구별해요.
@@ -167,7 +167,7 @@ function pvWire(body,id){const C=PV_CARDS[id];if(!C)return;$$('.pvcard',body).fo
 function previewBox(id){const P=PREVIEW[id];if(!P)return'';
   if(PV_CARDS[id]){const TL=PTYPES[id]||[];return`<div class="card panel pv"><div class="pv-h"><b>미리 보기</b><span>정규 수업 전에 · 그림으로 먼저 만나요 · 카드를 누르면 크게 보여요</span></div>
     <div class="pv-cards2">${PV_CARDS[id].map((c,i)=>`<button type="button" class="pvcard" data-i="${i}">${pvCardHTML(c,i)}</button>`).join('')}</div>
-    ${TL.length?`<div class="pv-row"><span class="pv-l">수업 뒤 연습할 유형</span>${TL.map(t=>`<span class="pv-ty">유형 ${t.no} · ${t.nm}</span>`).join('')}</div>`:''}</div>`}const TL=PTYPES[id]||[];return`<div class="card panel pv"><div class="pv-h"><b>미리 보기</b><span>정규 수업 전에 · 교과서 ${P.tb} · 카드를 누르면 크게 보여요</span></div>
+    ${TL.length?`<div class="pv-row"><span class="pv-l">수업 뒤 연습할 유형</span>${TL.map(t=>`<span class="pv-ty">유형 ${t.no} · ${t.nm}</span>`).join('')}</div>`:''}</div>`}const TL=PTYPES[id]||[];return`<div class="card panel pv"><div class="pv-h"><b>미리 보기</b><span>정규 수업 전에 · 카드를 누르면 크게 보여요</span></div>
   <div class="pv-ct">오늘의 핵심 <small>이것만은 꼭!</small></div>
   <div class="pv-cards">${P.core.map((c,i)=>`<button type="button" class="pvc zc"><span class="pvn">${i+1}</span><b class="pvh">${c.h}</b><div class="pvb">${c.b}</div></button>`).join('')}
    <button type="button" class="pvc ex zc"><span class="pvn">예</span><b class="pvh">예시로 확인</b><div class="pvb">${P.ex}</div></button></div>
@@ -184,7 +184,7 @@ function viewLesson(id,tab){
   const L=LESSONS.find(l=>l.id===id);const p=prog(id);
   crumbs.innerHTML=`<span class="sep">›</span><a href="#unit-${L.unit||'solid'}">${unitOf(L.unit||'solid').name}</a><span class="sep">›</span><span>${L.title}</span>`;
   const doneOf={concept:p.concept,explore:p.explore,steps:p.steps>0,practice:p.prac.solved>=5};
-  app.innerHTML=`<div class="lesson-head"><div class="kicker">${L.no}차시${L.tb?` · <span class="tbref">교과서 ${L.tb}</span>`:''}</div><h1>${L.title}</h1></div>
+  app.innerHTML=`<div class="lesson-head"><div class="kicker">${L.no}차시${tbTxt(L.tb)?` · <span class="tbref">교과서 ${tbTxt(L.tb)}</span>`:''}</div><h1>${L.title}</h1></div>
    <div class="tabs" role="tablist">${TABS.map((t,i)=>`<button type="button" role="tab" class="tab ${t.id===tab?'on':''} ${doneOf[t.id]?'done':''}" data-tab="${t.id}" aria-selected="${t.id===tab}"><span class="num">${doneOf[t.id]&&t.id!==tab?CHECK:i+1}</span><span class="twho" title="${t.who==='T'?'선생님과 함께':'혼자 하기'}">${t.who==='T'?'👩‍🏫':'🙋'}</span><span class="tl">${t.t}<small>${t.s}</small></span></button>`).join('')}</div>
    <div id="tabBody"></div>`;
   $$('.tab',app).forEach(b=>b.onclick=()=>{location.hash=id+(b.dataset.tab==='concept'?'':'-'+b.dataset.tab)});
@@ -199,10 +199,10 @@ function viewLesson(id,tab){
 const STEPGEN={poly:GEN.polyStep,types:GEN.typesStep,area:GEN.areaStep};
 /* 유형 고르기 화면 (대청 수학 「기초 연습」처럼 카드에서 유형을 골라 들어가요) */
 function tyPicker(host,{TL,head,mix,stat,rec,onPick}){
-  host.innerHTML=`<div class="tp-h">${head}</div><div class="tpick">${mix?`<button type="button" class="tpc mix" data-no="0"><span class="tpn">섞어서</span><b>유형 섞어 풀기</b><div class="d">${mix}</div></button>`:''}${TL.map(t=>`<button type="button" class="tpc${rec(t)?' rec':''}" data-no="${t.no}"><span class="tpn">유형 ${t.no}</span>${rec(t)?'<span class="tprec">추천</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s"><span>${/쪽/.test(t.tb)?'교과서 ':''}${t.tb}</span><span>${stat(t)}</span></div></button>`).join('')}</div>`;
+  host.innerHTML=`<div class="tp-h">${head}</div><div class="tpick">${mix?`<button type="button" class="tpc mix" data-no="0"><span class="tpn">섞어서</span><b>유형 섞어 풀기</b><div class="d">${mix}</div></button>`:''}${TL.map(t=>`<button type="button" class="tpc${rec(t)?' rec':''}" data-no="${t.no}"><span class="tpn">유형 ${t.no}</span>${rec(t)?'<span class="tprec">추천</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s"><span>${tbTxt(t.tb)}</span><span>${stat(t)}</span></div></button>`).join('')}</div>`;
   $$('.tpc',host).forEach(b=>b.onclick=()=>onPick(+b.dataset.no));
 }
-const tyBar=(T_,label)=>`<div class="tybar"><span class="tyn">${T_?'유형 '+T_.no:'섞어서'}</span><b>${T_?T_.nm:'유형 섞어 풀기'}</b>${T_?`<span class="tytb">${/쪽/.test(T_.tb)?'교과서 ':''}${T_.tb}</span>`:''}<button type="button" class="btn tyback">🔀 다른 유형 고르기</button></div>`;
+const tyBar=(T_,label)=>`<div class="tybar"><span class="tyn">${T_?'유형 '+T_.no:'섞어서'}</span><b>${T_?T_.nm:'유형 섞어 풀기'}</b>${T_&&tbTxt(T_.tb)?`<span class="tytb">${tbTxt(T_.tb)}</span>`:''}<button type="button" class="btn tyback">🔀 다른 유형 고르기</button></div>`;
 function viewSteps(body,id){
   const p=prog(id),TL=PTYPES[id];p.tyS=p.tyS||{};
   const wrap=el(`<div><div class="card panel"><div class="statbar stS"><div class="stat"><small>단계 문제를 끝까지 푼 횟수</small><b>${p.steps}</b></div>

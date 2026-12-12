@@ -996,7 +996,7 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
           const isBridge=spec.compoundBridgeNo===t.no;
           const isNext=!!nextTy&&nextTy.no===t.no,going=isNext&&!!(p.ld&&p.ld[t.no]&&p.ld[t.no].st>0);
           const state=isNext?`<span class="tpgo">${going?'이어서 하기':'시작하기'} →</span>`:`<span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:tyDone(t.no)?'✓ 끝냈어요':'아직 안 풀었어요'}</span>`;
-          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${t.tb||''}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s">${state}</div></button>`;
+          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${tbTxt(t.tb)}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s">${state}</div></button>`;
         }).join('')}</div>
       </div>`;
       $$('.tpc',body).forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;wxOpen=false;wxStep=0;probSeed=typeof newSeed==='function'?newSeed():1;draw()});
@@ -1677,11 +1677,11 @@ if(typeof viewUnit==='function'){
       <div class="legend"><span>${TRACK_NM[uTr]} 기준으로 <b>개념 · 유형 · 마무리</b> 3단계를 체크해요. (유형·마무리를 풀면 앞 단계도 자동 체크!)</span></div></div></div>
     ${unitCrossroadsHTML(u,uTr,doneCnt,readyL.length,true)}
     <div class="lessons">${L.map(l=>{
-      if(!l.ready)return`<div class="card lesson soon"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small><small class="tbref">교과서 ${l.tb}</small></span><span class="soon-tag">준비 중</span></div>`;
+      if(!l.ready)return`<div class="card lesson soon"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${l.sub}</small>${tbTxt(l.tb)?`<small class="tbref">교과서 ${tbTxt(l.tb)}</small>`:''}</span><span class="soon-tag">준비 중</span></div>`;
       const info=window.lessonProgressInfo(l.id,DB,uTr);
       return`<a class="card lesson ready${info.isDone?' is-done':info.started?' is-prog':''}" href="#${l.id}">
         <span class="n">${info.isDone?'✓':l.no}</span>
-        <span><b>${l.title}</b><small>${l.sub}</small><small class="tbref">교과서 ${l.tb}</small></span>
+        <span><b>${l.title}</b><small>${l.sub}</small>${tbTxt(l.tb)?`<small class="tbref">교과서 ${tbTxt(l.tb)}</small>`:''}</span>
         <span class="ct-unit-prog">${homeLessonStateBadgeHTML(info)}${info.isDone?(info.mastered>0?`<span class="ct-pl-steps"><span class="ct-ps-stamp">숙달 ${info.mastered}/${info.totalTypes}</span></span>`:''):info.started?homeStepRowHTML(info):''}</span>
       </a>`;
     }).join('')}</div>`;

@@ -5,6 +5,8 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
 function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
 function mulberry(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* [T161] 교과서 쪽 번호는 코드(tb 값·주석)에만 두고 학생 화면에는 보이지 않게(선생님 2026-12-12) */
+const tbTxt=s=>String(s||'').replace(/\s*·?\s*\d+(~\d+)?쪽(\s*\d+번)?/g,'').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
 const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
