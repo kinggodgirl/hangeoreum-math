@@ -3,7 +3,7 @@ export default function ({ read, T }) {
   const E = [], eng = read('js/02t-track-engine.js'), s = read('js/09f-prob-focus.js');
   const css = (s.match(/const CSS = `([\s\S]*?)`;/) || [])[1] || '';
   if (/그림의 핵심 표시를 눈으로 먼저 확인해요/.test(eng)) E.push('구별하기 그림 밑 뜻 없는 글은 빼요');
-  if (!/\.pf-fs\.ct-schema \.ct-hit:disabled\{opacity:1\}/.test(css)) E.push('고른 보기를 opacity로 흐리게 하지 않아요(규칙 12)');
+  if (!/:is\(\.pf-fs,\.pf-mag\)\.ct-schema \.ct-hit:disabled\{opacity:1\}/.test(css)) E.push('고른 보기를 opacity로 흐리게 하지 않아요(규칙 12)');
   return E.concat(cdq1(T));
 }
 /* [T153] 선생님 2026-12-12: coord cdq1은 두 점 가운데 (3, 2)를 고르고, 답한 뒤 그림이 가로 3칸 → 위로 2칸 길을 보여 줘요 */

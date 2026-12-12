@@ -545,19 +545,18 @@ function mountOwlShow(host,lid,spec,opt={}){
 /* ── 4. 🌱 첫걸음 렌더러 ── */
 /* [T20] 규칙 총정리 3절 6: 3초 안에 틀리면 서두르지 않게 안내해요. */
 const FAST_MS=3000,FAST_MSG='🐢 잠깐! 급하게 누르면 함정에 빠지기 쉬워요. 무엇을 묻고 있는지 먼저 확인해 봐요.';
+let t1Want='';
 function renderT1Steps(body,lid,spec){
   const p=lesProg(lid);
   const schemaList=spec.schemaQs||[];
   const guideList=spec.firstGuide||[];
-  let sub=p.t1SchemaDone&&guideList.length?'guide':'schema';
-  const drawSub=()=>{
-    const soloDoneCnt=guideList.filter(g=>p.t1Solo&&p.t1Solo[g.tyNo]).length;
-    const bStat=soloDoneCnt>=guideList.length?'완료 ✓':soloDoneCnt?`${soloDoneCnt}/${guideList.length}유형`:`${guideList.length}유형`;
-    body.innerHTML=`<div class="ct-subtabs">
-      <button type="button" class="ct-subtab${sub==='schema'?' on':''}" data-s="schema">${String((spec.schemaRapid&&spec.schemaRapid.tab)||'구별하기').replace(/^[AB]\.\s*/,'')} (${p.t1SchemaDone?'완료 ✓':(spec.schemaRapid?spec.schemaRapid.n:schemaList.length)+'문항'})</button>
-      ${guideList.length?`<button type="button" class="ct-subtab${sub==='guide'?' on':''}" data-s="guide">따라 풀기 (${t1GuideLocked(lid,spec)?'🔒 개념 보기 먼저':bStat})</button>`:''}
-    </div><div id="t1SubHost"></div>`;
-    $$('.ct-subtab',body).forEach(b=>b.onclick=()=>{sub=b.dataset.s;drawSub()});
+  /* [T227] 선생님 2026-12-12: 구별하기 · 따라 풀기는 탭 줄에서 골라요(안쪽 고르는 줄 없음). t1Want = 탭에서 고른 쪽 */
+  let sub=t1Want==='schema'||t1Want==='guide'?t1Want:(p.t1SchemaDone&&guideList.length?'guide':'schema');
+  if(sub==='guide'&&!guideList.length)sub='schema';
+  t1Want='';
+  const markTab=()=>{if(typeof document!=='object')return;$$('.ct-tabs .ct-tab[data-sub]').forEach(b=>{const on=b.dataset.sub===sub;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})};
+  const drawSub=()=>{markTab();
+    body.innerHTML=`<div id="t1SubHost"></div>`;
     const host=$('#t1SubHost',body);
     if(sub==='schema')renderT1Schema(host,lid,spec,()=>{if(guideList.length){sub='guide';drawSub()}else if(typeof location==='object')location.hash='#'+lid+'-'+(spec.kind==='concept'?'concept':'practice')});
     else if(t1GuideLocked(lid,spec))host.innerHTML=`<div class="ct-card ct-t1-lock"><div class="ct-lock-ic" aria-hidden="true">🦉</div>
@@ -673,7 +672,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
     const AG=QS[idx].again||[],q=alt&&AG.length?Object.assign({},QS[idx],AG[(alt-1)%AG.length]):QS[idx];shownAt=Date.now();
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'구별하기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     host.innerHTML=`<div class="ct-card ct-schema">
-      <div class="ct-card-h"><h2>구별하기</h2><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
+      <div class="ct-card-h"><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
       <div class="ct-stage">
         <div class="ct-fig" id="sqFig"></div>
         <div>
@@ -1351,19 +1350,14 @@ function viewTrackLesson(id,tab){
   let activeTab=(tab==='concept'||tab==='steps'||tab==='practice')?tab:'concept';
   if(!explicitTab&&tr===1&&spec.kind==='concept'&&!p.t1SchemaDone)activeTab='steps';
 
+  /* [T227] 선생님 2026-12-12: 🌱 탭은 공부 순서대로 한 줄 — 구별하기 · 개념 보기 · 따라 풀기 · 차시 마무리(주소는 구별하기 · 따라 풀기 모두 #차시-steps, sub로 갈라요) */
+  const hasS=(spec.schemaQs||[]).length>0||!!spec.schemaRapid,hasG=(spec.firstGuide||[]).length>0;
+  const T1S=hasS||!hasG?{id:'steps',sub:'schema',t:'구별하기',s:''}:null,T1G=hasG?{id:'steps',sub:'guide',t:'따라 풀기',s:''}:null,T1C={id:'concept',t:'개념 보기',s:''},T1P={id:'practice',t:'차시 마무리',s:''};
   const trackInfos=[{k:1,ic:'🌱',nm:'첫걸음'},{k:2,ic:'🌿',nm:'한걸음'},{k:3,ic:'🌳',nm:'두걸음'}];
   const tabDefs=tr===1
     ?(spec.kind==='concept'
-      ?[
-        {id:'steps',t:'유형 익히기',s:'① 먼저 추천 · 맞을까 아닐까 구별',rec:'추천 ①'},
-        {id:'concept',t:'개념 보기',s:'② 부엉 쌤 이름표 붙이기',rec:'②'},
-        {id:'practice',t:'차시 마무리',s:'③ 계산 없이 핵심 확인',rec:'③'}
-      ]
-      :[
-        {id:'concept',t:'개념 보기',s:'① 먼저 추천 · 부엉 쌤 그림극',rec:'추천 ①'},
-        {id:'steps',t:'유형 익히기',s:'② 구별 연습 + 선생님과 따라 풀기',rec:'②'},
-        {id:'practice',t:'차시 마무리',s:'③ 핵심 확인 문제',rec:'③'}
-      ])
+      ?[T1S,T1C,T1G,T1P]
+      :[T1C,T1S,T1G,T1P]).filter(Boolean)
     :[
       {id:'concept',t:'개념 보기',s:tr===3?'선택 · 헷갈리기 쉬운 점 정리':'선택 · 부엉 쌤 그림극 & 표'},
       {id:'steps',t:'유형 익히기',s:tr===3?'복합 문제 쪼개서 풀기':'대표 예제 + 비슷한 문제'},
@@ -1390,7 +1384,7 @@ function viewTrackLesson(id,tab){
     </div>
     ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab,activeTab}):''}
     <div class="ct-tabs" role="tablist">
-      ${tabDefs.map((t,i)=>`<button type="button" role="tab" class="ct-tab${t.id===activeTab?' on':''}${doneMap[t.id]?' done':''}" data-tab="${t.id}" aria-selected="${t.id===activeTab}"><span class="ct-tab-num">${doneMap[t.id]&&t.id!==activeTab?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`).join('')}
+      ${tabDefs.map((t,i)=>{const dn=t.sub==='schema'?!!p.t1SchemaDone:t.sub==='guide'?t1GuideAllDone(id,spec):doneMap[t.id],on=t.id===activeTab&&!t.sub;return`<button type="button" role="tab" class="ct-tab${on?' on':''}${dn?' done':''}" data-tab="${t.id}"${t.sub?` data-sub="${t.sub}"`:''} aria-selected="${on}"><span class="ct-tab-num">${dn&&!on?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`}).join('')}
     </div>
     <div id="ctBody"></div>`;
 
@@ -1398,6 +1392,7 @@ function viewTrackLesson(id,tab){
   $$('.ct-tr-pill',app).forEach(b=>b.onclick=()=>{if(window.HG_JUDGE&&HG_JUDGE.pill(id,+b.dataset.track,$('#ctBody',app)))return;setTrack(id,+b.dataset.track);viewTrackLesson(id,activeTab)});   /* [T88] 🌳는 문이 열린 학생만 */
   $$('.ct-tab',app).forEach(b=>b.onclick=()=>{
     const nxt=b.dataset.tab;
+    if(b.dataset.sub){t1Want=b.dataset.sub;if(typeof location==='object'&&location.hash==='#'+id+'-steps'){viewTrackLesson(id,'steps');return}}
     if(typeof location==='object'&&typeof window!=='undefined'&&window.location)location.hash=`${id}-${nxt}`;
     else viewTrackLesson(id,nxt);
   });
