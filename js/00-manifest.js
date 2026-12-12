@@ -111,6 +111,7 @@ window.HG_MANIFEST = {
     'js/09t-test-tools.js',     // 🧪 테스트 도구(테스트 계정): 되돌리기 · 바로 가기 고르기(T118)
     'js/09l-lesson-home.js',    // 차시 첫 화면 '지금 할 일'(T114)
     'js/09f-prob-focus.js',     // 공용 문제 화면 집중 화면(T120)
+    'js/09o-owl-snap.js',       // 개념 보기 무대에 자석처럼 다시 붙기(T217)
     'js/09n-home-tidy.js',      // 홈 정리: 길잡이 진행 막대 · 바로 가기 · 단원 접기(T115)
     'js/09s-pwa.js',            // 앱으로 설치 · 오프라인 저장(sw.js) (T124, 홈 정리 뒤)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업

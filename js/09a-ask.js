@@ -174,7 +174,7 @@ function teacher(box,students,nm){
       ${Object.keys(by).sort((a,b)=>lesOrder(a)-lesOrder(b)).map(l=>`<div class="t-ask-les">${escH(lesNm(l)||'차시 밖 화면')}</div>${by[l].map(x=>itemH(g,x)).join('')}`).join('')}</div>`};
   const body=G.map(stuH).join('');
   box.innerHTML=`<div class="t-head"><h2>🙋 모르겠어요 모음 <span class="muted" style="font-size:15px">${total?`남은 것 ${total}개`:''}</span></h2><span class="t-tools"><label class="t-sel"><input type="checkbox" class="tAskAll" ${showDone?'checked':''}> 푼 것도 보기</label>${total?'<button type="button" class="btn ghost t-mini tAskCopy">수업 메모로 복사</button>':''}</span></div>
-    <p class="muted t-lead">학생이 <b>✋ 도움</b> → <b>🙋 모르겠어요</b>를 눌러 남긴 것이에요. 학생별 → 차시별로 모였어요. 대면 시간에 같이 풀고 [✓ 같이 풀었어요]를 누르면 정리돼요(이 기기에 기록돼요). 학생 기록이 저장되면 들어와서, 새로 고침하면 보여요.</p>
+    <details class="t-info"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:var(--fs-14);color:var(--ink-soft)">ⓘ 이 상자는?</summary><p class="muted t-lead">학생이 <b>✋ 도움</b> → <b>🙋 모르겠어요</b>를 눌러 남긴 것이에요. 학생별 → 차시별로 모였어요. 대면 시간에 같이 풀고 [✓ 같이 풀었어요]를 누르면 정리돼요(이 기기에 기록돼요). 학생 기록이 저장되면 들어와서, 새로 고침하면 보여요.</p></details>
     ${body||'<p class="muted t-empty" style="margin:0">아직 모르겠다고 남긴 것이 없어요 🙂</p>'}`;
   const all=Q(box,'.tAskAll');if(all)all.onchange=e=>{showDone=e.target.checked;teacher(box,students,nm)};
   const cp=Q(box,'.tAskCopy');if(cp)cp.onclick=async()=>{const t=memoText(G,nm);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
