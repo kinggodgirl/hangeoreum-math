@@ -101,7 +101,7 @@ function after(root) {
 function scan() {
   const at = where(location.hash, typeof LESSONS !== 'undefined' ? LESSONS : []); if (!at) return;
   /* [T227] 선생님 2026-12-12: 🌱 구별하기는 덮지 않고 '자석'으로(부엉 쌤 그림극과 같은 움직임). 탭 줄이 맨 위 막대 밑에 붙고, 위로 올리면 걸음 · 제목이 보여요 */
-  const m = /** @type {any} */ (document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema'));
+  const m = /** @type {any} */ (document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema, #app .ct-card.ct-follow:not(.pf-fs)'));
   if (m) { if (!m.classList.contains('pf-mag')) { css(); m.classList.add('pf-mag'); if (!document.querySelector('.lh-now, #plOffer') && W.HG_OWLSNAP && W.HG_OWLSNAP.toTabs) W.HG_OWLSNAP.toTabs(); } return; }
   const c = document.querySelector('#app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
 }
