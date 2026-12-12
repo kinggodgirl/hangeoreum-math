@@ -21,7 +21,8 @@ function snapBy(top, viewH, down, stageTop) {
 }
 let lastY = 0, down = false, timer = 0, busy = false;
 function stage() {
-  const w = /** @type {any} */ (document.querySelector('#app .owl-wrap'));
+  /* [T227] 🌱 구별하기 카드(.pf-mag)도 같은 자석으로 붙어요 */
+  const w = /** @type {any} */ (document.querySelector('#app .owl-wrap') || document.querySelector('#app .pf-mag'));
   if (!w || !w.getBoundingClientRect || w.closest('details:not([open])') || w.closest('.pf-fs, .ld-fs')) return null;
   return w.offsetParent === null ? null : w;
 }
@@ -60,5 +61,12 @@ if (typeof addEventListener === 'function' && typeof document === 'object') {
   addEventListener('hashchange', () => { down = false; busy = false; lastY = W.scrollY || 0; openLater(); });
   addEventListener('load', openLater);
 }
-W.HG_OWLSNAP = { snapBy };
+/* [T227] 문제 카드를 처음 그릴 때: 탭 줄이 맨 위 막대 바로 밑에 오게(위든 아래든) 바로 맞춰요 */
+function toTabs() {
+  const go = () => { const w = stage(); if (!w) return; const g = gap(w)[0]; if (Math.abs(g) < 2) return;
+    const max = Math.max(0, (document.documentElement.scrollHeight || 0) - innerHeight), to = Math.max(0, Math.min(max, (W.scrollY || 0) + g));
+    if (Math.abs(to - (W.scrollY || 0)) < 2) return; busy = true; try { W.scrollTo({ top: to, behavior: 'auto' }); } catch (e) { busy = false; } };
+  setTimeout(go, 0); setTimeout(go, 250);
+}
+W.HG_OWLSNAP = { snapBy, toTabs };
 })();

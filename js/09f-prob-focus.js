@@ -22,6 +22,7 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 .pf-fs .keys .fn,.ld-fs .keys .fn{font-family:var(--body);font-size:var(--fs-22)}
 .pf-fs .keys .ok,.ld-fs .keys .ok{border-color:var(--ink)}
 @media (max-width:600px){.pf-fs .keys,.ld-fs .keys{grid-auto-rows:48px}.pf-fs .field,.ld-fs .field{min-height:48px}html .pf-fs:has(.keys) .prob-fig.svgfig svg,html .ld-fs:has(.keys) .prob-fig.svgfig svg{max-height:150px;width:auto;max-width:100%}}
+#ctBody:has(.pf-mag){min-height:calc(100vh - 118px)}
 .pf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -16px 12px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .pf-back{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
 .pf-tt{flex:1;min-width:0;font-size:var(--fs-14);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -33,13 +34,13 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 @media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:250px;width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
 @media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}
 /* [T153] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
-.pf-fs.ct-schema .ct-hit:disabled{opacity:1}.pf-fs.ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
-.pf-fs.ct-schema .next-row .btn{scroll-margin-bottom:24px}
-@media (max-width:600px){.pf-fs.ct-schema .ct-card-h{margin-bottom:8px;gap:6px}.pf-fs.ct-schema .ct-card-h h2{font-size:var(--fs-17)}.pf-fs.ct-schema .ct-schema-prog>span:not(.ct-dot-step){display:none}
-.pf-fs.ct-schema .ct-stage{gap:8px}.pf-fs.ct-schema .ct-fig{padding:4px}.pf-fs.ct-schema .ct-fig svg{max-height:min(300px,36vh);width:auto;max-width:100%;display:block;margin:0 auto}
-.pf-fs.ct-schema .ct-3d-grid:not(.duo) .ct-3d-stage{height:min(190px,28vh);margin:0 auto}.pf-fs.ct-schema .ct-3d-hint{margin-top:0}
-.pf-fs.ct-schema .ct-schema-q{font-size:var(--fs-17);margin:0 0 6px}.pf-fs.ct-schema .ct-hit-row{margin:6px 0}
-.pf-fs.ct-schema .feedback,.pf-fs.ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}.pf-fs.ct-schema .next-row{margin-top:8px}}
+:is(.pf-fs,.pf-mag).ct-schema .ct-hit:disabled{opacity:1}:is(.pf-fs,.pf-mag).ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
+:is(.pf-fs,.pf-mag).ct-schema .next-row .btn{scroll-margin-bottom:24px}
+@media (max-width:600px){:is(.pf-fs,.pf-mag).ct-schema .ct-card-h{margin-bottom:8px;gap:6px}:is(.pf-fs,.pf-mag).ct-schema .ct-card-h h2{font-size:var(--fs-17)}:is(.pf-fs,.pf-mag).ct-schema .ct-schema-prog>span:not(.ct-dot-step){display:none}
+:is(.pf-fs,.pf-mag).ct-schema .ct-stage{gap:8px}:is(.pf-fs,.pf-mag).ct-schema .ct-fig{padding:4px}:is(.pf-fs,.pf-mag).ct-schema .ct-fig svg{max-height:min(300px,36vh);width:auto;max-width:100%;display:block;margin:0 auto}
+:is(.pf-fs,.pf-mag).ct-schema .ct-3d-grid:not(.duo) .ct-3d-stage{height:min(190px,28vh);margin:0 auto}:is(.pf-fs,.pf-mag).ct-schema .ct-3d-hint{margin-top:0}
+:is(.pf-fs,.pf-mag).ct-schema .ct-schema-q{font-size:var(--fs-17);margin:0 0 6px}:is(.pf-fs,.pf-mag).ct-schema .ct-hit-row{margin:6px 0}
+:is(.pf-fs,.pf-mag).ct-schema .feedback,:is(.pf-fs,.pf-mag).ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}:is(.pf-fs,.pf-mag).ct-schema .next-row{margin-top:8px}}
 /* [T188] 문제 화면 디자인 점검(총정리 1-7 나): 그림 칸 안 상자 한 겹 빼기(규칙 11) · 빈 칸 '?' 대비(규칙 12) · 낱말 풀이 누르는 곳 넓히기(규칙 8) */
 .pf-fs .prob-fig .figbox,.ld-fs .prob-fig .figbox{border:0;padding:0;background:none;border-radius:0}
 .pf-fs .field .ph,.ld-fs .field .ph{color:var(--ink-soft)}
@@ -99,7 +100,10 @@ function after(root) {
 /* 공용 문제 화면을 쓰지 않는 카드(🌱 구별하기 · 🌱 차시 마무리): 화면에 나타나면 같은 집중 화면으로 */
 function scan() {
   const at = where(location.hash, typeof LESSONS !== 'undefined' ? LESSONS : []); if (!at) return;
-  const c = document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema, #app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
+  /* [T227] 선생님 2026-12-12: 🌱 구별하기는 덮지 않고 '자석'으로(부엉 쌤 그림극과 같은 움직임). 탭 줄이 맨 위 막대 밑에 붙고, 위로 올리면 걸음 · 제목이 보여요 */
+  const m = /** @type {any} */ (document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema'));
+  if (m) { if (!m.classList.contains('pf-mag')) { css(); m.classList.add('pf-mag'); if (!document.querySelector('.lh-now, #plOffer') && W.HG_OWLSNAP && W.HG_OWLSNAP.toTabs) W.HG_OWLSNAP.toTabs(); } return; }
+  const c = document.querySelector('#app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
 }
 /* [T188] 휴대폰 키패드 화면: 그림은 150px에서 시작해, 확인 단추까지 첫 화면에 남는 만큼 250px까지 키워요(그림 글자가 너무 작지 않게, 1-7 가 문제 화면 2).
    답 칸 · 키패드 밑 힌트가 늘면 다시 줄여요. 스크롤한 뒤에는 건드리지 않아요 */

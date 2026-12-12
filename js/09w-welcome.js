@@ -78,7 +78,9 @@
       }
       case 'unit': return N('<b>시작하기</b>를 눌러요.', pick('.uc-go', '.card.lesson.ready', '.ct-pl-row'));
       case 'concept': {
-        if (I && I.tabs && I.tabs.concept) return N('위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
+        /* [T227] 🌱는 탭이 네 개(구별하기 · 개념 보기 · 따라 풀기 · 차시 마무리)라, 지금 탭의 바로 다음 탭 이름으로 말해요 */
+        const nt = tr === 1 ? q('.ct-tabs .ct-tab.on + .ct-tab') : null, nb = nt && nt.querySelector('b');
+        if (I && I.tabs && I.tabs.concept) return nt && nb ? N(`위쪽 <b>${nb.textContent}</b>를 눌러요.`, nt) : N('위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
           if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요.', sum);
@@ -92,8 +94,8 @@
       case 'steps': {
         if (I && I.tabs && I.tabs.steps) return N('위쪽 <b>차시 마무리</b>를 눌러요.', tab(3));
         if (tr === 1) {
-          const sub = qa('.ct-subtab'), bOn = sub[1] && sub[1].classList.contains('on');
-          if (sub.length && !bOn) return N('그림을 보고 골라요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
+          const bOn = !!q('.ct-tabs .ct-tab[data-sub="guide"].on');
+          if (!bOn) return N('그림을 보고 골라요.', pick('#ctBody .ct-hit', '.ct-tabs .ct-tab.on'));
           return N('<b>한 줄씩</b> 따라 풀어요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
         }
         if (tr === 3) return N('막히면 <b>📌 핵심 유형</b>을 펼쳐 봐요.', pick('details.ct-keyty summary', 'details.ct-keyty', '#ctBody .chip', '#ctBody'));
@@ -196,6 +198,7 @@
     const h = hashNow(); let k = screenOf(h);
     const C = ['concept', 'steps', 'practice'].includes(k) ? lessonCtx(h) : null; if (C && C.tab) k = C.tab;
     if (!k || k === 'home' || !WHAT[k]) return;
+    const what = k === 'steps' && C && C.tr === 1 ? '여기는 <b>구별하기 · 따라 풀기</b>예요. 그림을 보고 고른 뒤, 선생님과 한 줄씩 따라 풀어요.' : WHAT[k];   /* [T227] 🌱 탭 이름 */
     const seenK = C ? k + ':' + C.tr : ['calc', 'drill'].includes(k) && goalK() ? k + ':' + goalK() : k;
     if (/^(teacher|bossview|print|howto|calc-start$|calc-map$)/.test(h) || q('#app .drill .dIn')) return;   /* [T187] 시작점 찾기 · 연결맵은 칸 안내가 아니에요 · 키패드 문제가 보이면 가리지 않아요 */
     if (tipsSeen().includes(seenK) || startedCount() > 3) return;
@@ -207,7 +210,7 @@
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';
     bub = document.createElement('div'); bub.className = 'hw-bub'; bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-live', 'polite');
     bub.innerHTML = `<div class="hw-bh"><span>🦉</span><b>처음 왔네요!</b><button type="button" class="hw-bx" aria-label="닫기">✕</button></div>
-      ${n ? `<p class="hw-bn">👉 ${n.t}${tag}</p>` : `<p class="hw-bw">${C ? fixNum(WHAT[k]) : WHAT[k]}${tag}</p>`}
+      ${n ? `<p class="hw-bn">👉 ${n.t}${tag}</p>` : `<p class="hw-bw">${C ? fixNum(what) : what}${tag}</p>`}
       <div class="hw-bb">${n ? '<button type="button" class="btn primary mini hw-bwhere">어디예요?</button>' : ''}<button type="button" class="btn ghost mini hw-btour">👆 둘러보기</button><button type="button" class="btn ghost mini hw-bok">알겠어요</button></div>`;
     document.body.appendChild(bub);
     q('.hw-bx', bub).onclick = closeBub; q('.hw-bok', bub).onclick = closeBub;
