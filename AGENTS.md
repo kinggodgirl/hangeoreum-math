@@ -62,7 +62,7 @@
 - `DB._me`: 포인트(`pts`), 연속 일수(`streak`), 최근 학습일 목록(`days`), 1회 보상(`once`), 배지(`badges`)
 - `DB._shop`: 꾸미기 상점 보유·착용 상태(`own`, `eq`, `spent`, `gachaDay`, `gachaCnt`, `freeGachaDay`)
 - `DB._calc[topicId]`: `stars`(0~주제의 단계 수), `unlock`(1~단계 수) · 단계 수는 `lv` 배열 길이(기본 3, `pi`는 5), `calcLvN(id)`로 구해요, `best`, `ways`, `box`(0~5), `due`(YYYY-MM-DD)
-- `DB._calcDiag`: 시작점 찾기 결과(`d`, `res`, `lvRes`, `plan`)
+- `DB._calcDiag`: 시작점 찾기 결과(`d`, `res`, `lvRes`, `plan`). 2판(T149, `js/05d-calc-diag.js` `HG_DIAG`)은 `v:2`, `flu{주제:'bad'|'slow'|'ok'}`, `slow[주제]`, `t{주제:[생각 ms]}`, `k` 한 번 누르는 ms, `n` 문항 수를 더해요. `plan`은 예전처럼 흔들림만, 시간은 정답·잠금을 바꾸지 않고 복습 간격만(느림 내일·탄탄 이틀 뒤)
 - `DB._calcErrs`: 기초 연산 오개념 누적(`{tid, m, n, d}`, `tidyDB()`에서 상위 25건 유지)
 - `DB._facts[key]`: 곱셈구구 36칸 익힘 상태(`lv`, `d`, `n`, `w`)
 - `DB._addFacts[key]`: 덧셈·뺄셈 사실 표 20칸(T134, `js/05f-add-facts.js` `HG_ADDF`). key는 작은 수 먼저 `'5+8'`, 값은 구구단과 같은 `{lv, d, n, w}`. 뺄셈 `13 − 5`도 같은 칸. `factRecord`가 `+`가 든 꼬리표를 여기로 넘겨요

@@ -437,6 +437,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTerm()});
 /* ───────── 답 입력(패드용 키패드) ───────── */
 let activeBox=null;
 function answerUI(step,onTry){
+  /* [T148] 지우기 단추: 글꼴마다 ⌫ 글자가 아주 작게 나와서 그림으로(숫자만 한 크기) */
+  const KP_DEL='<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true" style="display:block;margin:auto"><path d="M9 2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9L1.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 6.5l7 7M20 6.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const wrap=el('<div class="answer"></div>');
   if(step.type==='choice'){
     const box=el('<div class="choices"></div>');
@@ -450,7 +452,7 @@ function answerUI(step,onTry){
   const press=k=>{if(k==='⌫')val=val.slice(0,-1);else if(k==='확인'){if(!val)return;if(onTry(val)===false){field.classList.add('shake');setTimeout(()=>field.classList.remove('shake'),400)}return}
     else if(k==='−'||k==='+'){const s0=val[0]==='−'||val[0]==='+'?val[0]:'',rest=s0?val.slice(1):val;val=(s0===k?'':k)+rest}else if(k==='/'){if(val&&!val.includes('/')&&!val.includes('.')&&/\d$/.test(val))val+='/'}
     else if(k==='π'){if(!val.includes('π'))val+='π'}else if(k==='.'){const seg=val.split('/').pop();if(!seg.includes('.')&&!val.includes('π'))val+=(/\d$/.test(val)?'':'0')+'.'}else{if(val.includes('π'))return;if(val.length<8)val=(val==='0'?'':val==='−0'?'−':val==='+0'?'+':val)+k}render()};
-  L.forEach(k=>{if(k===''){keys.appendChild(el('<span></span>'));return}const b=el(`<button type="button" class="${k==='확인'?'ok':k==='0'&&!SN?'zero':k==='⌫'||k==='/'?'fn':k==='−'||k==='+'?'sg':''}">${k==='π'?'<span class="rm">π</span>':k}</button>`);b.onclick=()=>press(k);keys.appendChild(b)});
+  L.forEach(k=>{if(k===''){keys.appendChild(el('<span></span>'));return}const b=el(`<button type="button" class="${k==='확인'?'ok':k==='0'&&!SN?'zero':k==='⌫'||k==='/'?'fn':k==='−'||k==='+'?'sg':''}"${k==='⌫'?' aria-label="지우기"':''}>${k==='π'?'<span class="rm">π</span>':k==='⌫'?KP_DEL:k}</button>`);b.onclick=()=>press(k);keys.appendChild(b)});
   wrap.append(field,keys);render();
   activeBox={press,node:wrap};
   return wrap}

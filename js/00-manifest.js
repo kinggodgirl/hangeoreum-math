@@ -47,6 +47,7 @@ window.HG_MANIFEST = {
     'js/06y-unit-geo.js',       // Ⅴ 기본 도형 · Ⅵ 다각형 임시판: 단원 등록 · 그림 · 생성기 (T133)
     'js/06z-unit-stat.js',      // Ⅷ 자료의 정리와 해석 임시판: 단원 등록 · 그림 · 생성기 (T133)
     'js/06g-goal.js',           // 나의 길
+    'js/05d-calc-diag.js',      // 시작점 찾기 2판: 정답 + 응답시간 · 적응형 (T149)
     'js/boss-bank.js',          // 보스 도전 문제 은행
     'js/02t-track-engine.js',   // 3탭 × 3걸음 화면 틀(엔진)
     'js/02p-pick-play.js',      // 부엉극장 '골라 보기' 공용 조작 HG_PICK (T95)
