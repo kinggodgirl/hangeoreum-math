@@ -336,11 +336,11 @@ function howOpen(){const h=(location.hash||'').replace('#','');if(window.HG_TOUR
    학생용은 처음 화면의 큰 칸 다섯 순서 + 막힐 때 ✋. 절마다 두 줄, 상자는 한 겹. 처음 시작 안내는 '👋 처음 왔나요?'(09w) 한 곳만. */
 function viewHowto(t){const T=t==='t';crumbs.innerHTML=T?`<span class="sep">›</span><a href="#howto">사용법</a><span class="sep">›</span><span>수업에서 쓰는 법</span>`:`<span class="sep">›</span><span>사용법</span>`;
   /* 열어 보기: 그 화면으로 가서(홈이면 그 칸을 열고) 화면이 다 그려지면 ? 둘러보기를 시작해요 */
-  const les=()=>{try{const S=typeof guideSteps==='function'?guideSteps():[],r=(S||[]).find(x=>x&&x.les&&typeof x.href==='string'),m=r?/^#([a-z0-9]+)/.exec(r.href):null;if(m)return m[1]}catch(e){}
+  const W=/** @type {any} */(window),les=()=>{try{const S=typeof W.guideSteps==='function'?W.guideSteps():[],r=(S||[]).find(x=>x&&x.les&&typeof x.href==='string'),m=r?/^#([a-z0-9]+)/.exec(r.href):null;if(m)return m[1]}catch(e){}
     const L=LESSONS.find(l=>l.ready&&(typeof OPEN_UNITS==='undefined'||OPEN_UNITS.includes(l.unit)));return L?L.id:'coord'};
   const go=(hash,cell)=>{const h=hash.slice(1);if(location.hash===hash)route();else location.hash=hash;let n=0;
     const tm=setInterval(()=>{n++;if(cell){const g=$('.h2-guest');if(g&&g.offsetParent)g.click();const c=$(`.h2-card[data-v="${cell}"]`);if(!c&&n<20)return;if(c&&c.offsetParent)c.click();cell=''}
-      const ok=window.HG_TOUR&&HG_TOUR.stepsFor(h).length>2;if(!ok&&n<20)return;clearInterval(tm);if(!(window.HG_TOUR&&HG_TOUR.start(h)))howOpen()},150)};
+      const ok=W.HG_TOUR&&W.HG_TOUR.stepsFor(h).length>2;if(!ok&&n<20)return;clearInterval(tm);if(!(W.HG_TOUR&&W.HG_TOUR.start(h)))howOpen()},150)};
   const sec=(nm,body,btn)=>`<section class="hx-s"><h2>${nm}</h2><p>${body}</p>${btn?`<button type="button" class="btn ghost hx-go" data-k="${btn[0]}">${btn[1]} →</button>`:''}</section>`;
   const S=T?[
     ['처음 안내할 때',`학생은 처음 화면 <b>로그인하고 시작하기</b>에서 학년 · 반 · 번호와 비밀번호 4자리로 들어와요(학생 넣기 · 이름표는 교사 화면). 로그인하면 <b>👋 처음 왔나요?</b>가 로그인 → 나의 길 → 오늘의 길잡이 순서로 이끌고, 차시를 하나 시작하면 사라져요.<br>화면에 띄워 보여 줄 땐 어느 화면에서든 맨 위 <b>? 어떻게 하나요?</b> → <b>▶ 시연 보기</b>를 눌러요. 손가락이 버튼을 하나씩 누르며 저절로 넘어가요.`,['#home','','처음 화면 시연해 보기']],
