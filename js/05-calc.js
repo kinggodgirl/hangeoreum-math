@@ -145,7 +145,9 @@ const fk=(a,b)=>a<b?a+'x'+b:b+'x'+a;
 const FACT_LV=([a,b])=>(a<=3||a===5||b===5)?1:(a===4||b===9)?2:3;
 const FAST_MS=4000;
 const fs0=k=>{const s=OBJ(OBJ(DB._facts)[k]);return{lv:Math.min(4,NUM(s.lv)),d:typeof s.d==='string'?s.d:''}};
-function factRecord(k,ok,ms){const F=DB._facts=OBJ(DB._facts),s=F[k]=OBJ(F[k]),t=today();s.lv=Math.min(4,NUM(s.lv));s.n=NUM(s.n)+1;
+function factRecord(k,ok,ms){if(typeof HG_CSIG==='object')HG_CSIG.ms(k,ok,ms);   /* [T138] 주별 응답 시간 */
+  if(/\+/.test(k)&&typeof HG_ADDF==='object')return HG_ADDF.record(k,ok,ms);   /* [T134] 덧셈 표 칸은 덧셈 표로 */
+  const F=DB._facts=OBJ(DB._facts),s=F[k]=OBJ(F[k]),t=today();s.lv=Math.min(4,NUM(s.lv));s.n=NUM(s.n)+1;
   if(!ok){s.lv=s.lv>=3?2:1;s.w=NUM(s.w)+1;return}
   if(!(ms<=FAST_MS)){if(s.lv<1)s.lv=1;return}
   if(s.lv<=1){s.lv=2;s.d=t}else if(s.lv===2&&s.d!==t){s.lv=3;s.d=t}else if(s.lv===3&&s.d&&Math.round((Date.parse(t)-Date.parse(s.d))/864e5)>=7){s.lv=4;s.d=t}}

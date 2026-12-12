@@ -111,7 +111,7 @@ function omrUnbits(b){if(b.length!==40||b[0]!==1||b[1]!==0||b[39]!==1)return nul
   const ver=get(2,2);
   if(ver===0){let cs=0;for(let i=2;i<37;i++)cs=(cs*3+b[i]+i)%4;if(cs!==get(37,2))return null;
     const m=get(4,19),ni=get(23,3),seed=get(26,11)+1000;if(!m||ni>=OMR_NS.length)return null;
-    const lids=omrSlots(4).filter((l,i)=>m>>i&1).map(l=>l.id);return{lids,n:OMR_NS[ni],seed}}
+    const lids=omrSlots(4).filter((l,i)=>i<19&&(m>>i&1)).map(l=>l.id);/* [T133] 19칸 밖 차시는 읽지 않아요(32번째부터 비트가 겹쳐요) */return{lids,n:OMR_NS[ni],seed}}
   if(ver===3){let cs=0;for(let i=2;i<37;i++)cs=(cs*3+b[i]+i)%4;if(cs!==get(37,2))return null;
     const m=get(4,15),n=get(19,4)+1,seed=get(23,14)+1000;if(!m||n<1||n>16||seed<1000||seed>9999)return null;
     const lids=omrSlots(3).filter((l,i)=>m>>i&1);return{lids,n,seed,legacy:true}}

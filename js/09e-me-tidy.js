@@ -1,6 +1,6 @@
 /* ───────── [T146] 내 기록 정리 HG_ME2 ─────────
  * 내 기록(#me)을 다 그린 뒤(me 끼울 자리 90번) 화면만 다듬어요. 기록·포인트·배지 규칙은 건드리지 않아요.
- *  1) 맨 위에 숫자 한 줄(포인트 · 연속 · 배지 · 숙달), 그 아래 나의 길 · 🙋 모르겠어요(있을 때만) · 내 캐릭터
+ *  1) 맨 위에 숫자 한 줄(포인트 · 연속 · 배지 · 숙달), 그 아래 나의 길 · 주간 목표 · 처음과 지금 · 🙋 모르겠어요(있을 때만) · 내 캐릭터
  *  2) 배지는 받은 것만 보이고, 못 받은 배지 · 차시별 진도표 · 포인트 받는 방법은 '… 보기 ▾'로 접어요(휴대폰 13장 → 2~3장)
  *  3) 상자 안 상자 없이: 큰 상자는 없애고 여백 · 나눔 줄로 묶어요. 못 받은 배지는 흐리게가 아니라 🔒로
  *  4) 로그인 상자는 맨 아래로, 로그아웃은 한 번 더 묻고 해요
@@ -73,6 +73,7 @@ function tidy(root) {
   const put = e => { if (e) { at.after(e); at = e; } };
   if (stats) put(stats);
   put(goal);
+  put(root.querySelector('#wkCard')); put(root.querySelector('#growCard'));
   if (ask && !ask.querySelector('li')) ask.hidden = true; else put(ask);
   put(av);
   if (av) av.querySelectorAll('.btn.primary').forEach(b => b.classList.remove('primary'));

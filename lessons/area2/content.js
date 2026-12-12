@@ -11,7 +11,7 @@ HG_TRACKS.register('area2',{
   kind:'proc',
   owlScenes:[
     {lv:1,cap:'장면 ① 원기둥을 펼치면?',svg:()=>figCyl3D(3,5,{hl:'all'}),
-      play:HG_PICK({key:'net',at:0,predict:true,choices:['원 2개 + 직사각형 1개','원 1개 + 직사각형 1개','원 2개 + 삼각형 1개'],goal:'원기둥을 펼치면 어떤 도형들이 나올지 예상해 보세요',ans:'원 2개 + 직사각형 1개',ok:'좋은 예상이에요!',no:'돌려 보며 위, 아래, 옆을 하나씩 봐요.'}),beats:[
+      play:HG_PICK({key:'net',at:0,predict:true,choices:['원 2개 + 직사각형 1개','원 1개 + 직사각형 1개','원 2개 + 삼각형 1개'],goal:'원기둥을 펼치면 어떤 도형들이 나올지 예상해 보세요',ans:'원 2개 + 직사각형 1개',ok:'예상이 맞았어요.',no:'돌려 보며 위, 아래, 옆을 하나씩 봐요.'}),beats:[
       {say:'원기둥을 쫙 펼치면 어떤 도형들이 나올까요? 돌려 보고 예상해 보세요.',task:'net'},   /* [T97] 예상 먼저 */
       {say:'원기둥을 펼치면 위아래 <span class="kw">원 2개</span>와 옆면 <span class="kw">직사각형 1개</span>예요. 겉넓이는 이 세 장을 모두 더해요.'}]},
     {lv:1,cap:'장면 ② 옆면을 굴려 찍으면 직사각형!',svg:()=>figCyl3D(3,5,{hl:'side'}),play:playRoll,beats:[
@@ -19,7 +19,7 @@ HG_TRACKS.register('area2',{
       {say:'원기둥을 끌어서 굴려 보세요. 🎯 빨간 점이 다시 바닥에 닿으면 딱 한 바퀴예요.',task:'roll'},
       '한 바퀴 찍힌 자국이 바로 옆면을 펼친 모양, <b>직사각형</b>이에요. 세로는 <span class="kw">높이 5 cm</span>, 가로는 한 바퀴 굴린 거리, 곧 <span class="kw">밑면의 둘레</span>예요.',
       {say:'밑면의 둘레 = <span class="num">지름 × π</span> = 6π cm! 그래서 <b>옆넓이 = (밑면의 둘레) × (높이)</b> = 6π × 5 = <span class="num">30π cm²</span>예요.',exp:'happy'}],
-      ask:{q:'밑면 반지름 3 cm, 높이 5 cm인 원기둥 전개도에서 옆면 직사각형의 가로는?',choices:['6π cm','3π cm','9π cm'],ans:'6π cm',hint:'지름 × π = (3 × 2) × π예요!',ok:'정확해요! 가로 = 밑면 원의 둘레 = 6π cm예요.'}},
+      ask:{q:'밑면 반지름 3 cm, 높이 5 cm인 원기둥 전개도에서 옆면 직사각형의 가로는?',choices:['6π cm','3π cm','9π cm'],ans:'6π cm',hint:'옆면의 가로는 밑면 원의 둘레와 같아요. 둘레 = 지름 × π',ok:'맞아요. 가로 = 밑면 원의 둘레 = 6π cm예요.'}},
   ],
   owlSummary:['원기둥 겉넓이 = (밑넓이) × 2 + (옆넓이)','밑넓이 = 반둘레 × 반지름(r²π), 옆면 직사각형의 가로 = 밑면의 둘레(지름 × π)'],
   schemaQs:[
@@ -51,7 +51,7 @@ HG_TRACKS.register('area2',{
         title:`밑면의 반지름이 <b>${rad} cm</b>인 원기둥의 옆넓이가 <b>${side}π cm²</b>일 때, 이 원기둥의 높이를 구하시오.`,
         fig:figCyl3D(rad,'?'),finalQ:'원기둥의 높이는 몇 cm인가요?',
         steps:[
-          {tag:'1단계 · 옆면의 가로 = 밑면의 둘레',q:`밑면의 둘레(지름 × π)는 몇 π cm인가요? (π 앞 숫자)`,type:'num',ans:circ,hint:`지름 ${circ} × π`},
+          {tag:'1단계 · 옆면의 가로 = 밑면의 둘레',q:`밑면의 둘레(지름 × π)는 몇 π cm인가요? (π 앞 숫자)`,type:'num',ans:circ,hint:'지름 = 반지름 × 2예요.'},
           {tag:'2단계 · 높이 = 옆넓이 ÷ 가로',q:`${side}π ÷ ${circ}π = ?`,type:'num',ans:h,suffix:'cm',hint:`${side} ÷ ${circ}`,ok:`높이는 ${h} cm예요.`}
         ]};
     },

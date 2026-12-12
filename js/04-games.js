@@ -1,5 +1,4 @@
 /* ───────── 게임: 길잡이 포인트 · 꾸미기 상점 · 우리 반 보스전 ───────── */
-const hashStr=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 function celebrate(msg){if(msg)toast(msg);if(reduced)return;const box=el('<div class="confetti" aria-hidden="true"></div>');
   const cols=['#ffe266','#8ec5ff','#ff8f8f','#7fdcb8','#c7a7ff','#ffb59b'];
   for(let i=0;i<36;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.background=cols[i%cols.length];p.style.animationDelay=(Math.random()*0.35)+'s';p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');box.appendChild(p)}
@@ -22,9 +21,6 @@ function checkMissions(){if(_misBusy||typeof guideSteps!=='function'||!DB||typeo
   catch(e){}finally{_misBusy=false}}
 /* 홈 길잡이 카드 아래 한 줄: 받는 포인트와 연속 일수 */
 function guidePtsNote(){const sk=missionStreak();return`<p class="g-pts">한 줄 끝낼 때마다 <b class="rm">+3</b> · 다 하면 보너스 <b class="rm">+10</b>${sk?` · 길잡이 다 한 날 <b>연속 ${sk}일</b>`:''}</p>`}
-/* 예전 이름(다른 파일·옛 화면이 부를 수 있어요): 카드가 없으니 아무것도 그리지 않아요 */
-function missionCardHTML(){return''}
-function refreshMissionCard(){}
 /* 차시에서 돌아오거나 다른 화면으로 옮길 때 길잡이 줄이 끝났는지 확인해요(차시 화면은 dayBump를 부르지 않아요) */
 if(typeof addEventListener==='function')addEventListener('hashchange',()=>setTimeout(()=>{try{if(!/^#teacher/.test(location.hash||''))checkMissions()}catch(e){}},0));
 /* 배지 '미션 수집가' 설명을 길잡이 기준으로(01-core.js BADGES는 그대로 두고 글만 바꿔요) */
