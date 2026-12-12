@@ -137,11 +137,13 @@ const calcNm=id=>(CALC.find(t=>t.id===id)||{}).nm||'';
 /* [T36] 미리 도전을 이틀 연속 맞힌 칸(DB._calcSkip[id]=날짜)도 시작점 찾기에서 맞힌 칸처럼 건너뛰어요 */
 const diagOk=id=>OBJ(OBJ(DB._calcDiag).res)[id]===true||!!OBJ(DB._calcSkip)[id];
 const pathNow=ids=>ids.find(id=>NUM(calcPeek(id).stars)<1&&!diagOk(id))||ids.find(id=>!calcDone(id)&&!diagOk(id))||ids.find(id=>!calcDone(id))||null;
-function ladderHTML(P,dueIds,plan,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';
-  const now=pathNow(ids),done=ids.filter(calcDone).length,start=plan.find(id=>ids.includes(id)&&NUM(calcPeek(id).stars)<1);
-  return`<section class="card panel ladder" aria-label="${P.nm} 사다리"><div class="lad-h"><span class="lad-ic" aria-hidden="true">${P.ic}</span><div><h2>${P.nm} <small class="muted">${done} / ${ids.length}칸</small></h2><p class="muted">${P.d}</p></div></div>
+/* [T147] 화면 규칙: '지금 여기'는 목록 전체에서 한 칸만(viewCalc의 now). 갈래는 접어 두고 지금 칸·복습 칸이 있는 갈래만 펴요.
+   갈래 설명·시험 범위 꼬리표는 title로만(인지 부하), 끝낸 칸은 옅게, 지금 칸만 진한 테두리(시각적 위계) */
+function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';
+  const done=ids.filter(calcDone).length,open=ids.includes(now)||ids.some(id=>dueIds.includes(id));
+  return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 사다리"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
-     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${id===start&&!isNow?'<i class="ctag rec">추천</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${ex?`<i class="ctag exam">${exam?'':'시험 · '}${ex}</i>`:''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}</a></li>`}).join('')}</ol></section>`}
+     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}</a></li>`}).join('')}</ol></details>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
 const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts'],divr:['div'],mul:['facts','place'],est:['place','mul'],
  order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],
@@ -201,17 +203,22 @@ function viewCalcMap(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</span
 function calcFromLesson(){const n=OBJ(DB._needCalc);if(!n.from||!(Date.now()-NUM(n.at)<864e5))return null;return(typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from))||null}
 function calcBackBar(){const L=calcFromLesson();return L?`<a class="calc-back" href="#${L.id}-steps">← ${L.no}차시 ${L.title}로 돌아가기</a>`:''}
 function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 연산</span>`;stopSpeak();
-  const dueIds=dueList().map(t=>t.id),dg=OBJ(DB._calcDiag),plan=calcPlan();
-  app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p>짧게, 자주, 정확하게. <b>생각하는 법</b>을 익히고 쉬운 수부터 연습해요.</p></div></div>
-   ${!dg.d?`<a class="card start-card" href="#calc-start"><span><b>처음이라면 여기부터 · 시작점 찾기</b><small>${DIAG.length}문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="go" aria-hidden="true">→</span></a>`:''}
-   <div class="card panel calc-sum"><div class="stat"><small>모은 별</small><b class="rm">${CALC.filter(t=>calcVisible(t)&&inExam(t)).reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0)} / ${CALC.filter(t=>calcVisible(t)&&inExam(t)).reduce((n,t)=>n+calcLvN(t.id),0)}</b></div><div class="stat"><small>구구단 익힘</small><b class="rm">${factsKnown()} / 36</b></div><div class="stat"><small>오늘 복습</small><b class="rm">${dueIds.length>2?`2 / ${dueIds.length}`:dueIds.length}</b></div>
-    <div class="calc-acts"><a class="btn${dg.d?' primary':''}" href="#drill">오늘의 계산${dueIds.length?` · 복습 ${Math.min(2,dueIds.length)}개`:''}</a>${dg.d?'<a class="btn ghost" href="#calc-start">시작점 다시 찾기</a>':''}</div></div>
-   ${dueIds.length>2?`<p class="calc-due">밀린 복습이 ${dueIds.length}개 있지만 괜찮아요! 오늘은 부담 없이 <b>2개만</b> 먼저 챙겨도 충분해요.</p>`:''}
-   ${EXAM_FOCUS.length?`<div class="seg exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}">🎯 시험 모드 · ${EXAM_NM}</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체 사다리</button></div>`:''}
-   <a class="card map-link" href="#calc-map"><span><b>🗺 연결맵 보기</b><small>어떤 계산이 어떤 계산의 바탕인지 한눈에 봐요.</small></span><span class="go" aria-hidden="true">→</span></a>
-   <p class="lad-intro">${calcExamMode()?`이번 시험에 나오는 계산만 모았어요. 갈래마다 <b>지금 여기</b> 칸부터 해요. 어떤 계산에서 막히면 그 계산의 바탕 칸이 <i class="ctag base">바탕 다지기</i>로 함께 열려요.`:`사다리는 <b>위 칸이 아래 칸의 바탕</b>이에요. 갈래마다 <b>지금 여기</b> 칸부터 하면 돼요. <i class="ctag exam">시험</i> 꼬리표는 이번 시험 범위에 바로 쓰이는 계산이에요.`}</p>
-   ${dg.d&&plan.filter(id=>inExam(CALC.find(t=>t.id===id))).length?`<div class="card panel calc-plan"><b>내 추천 순서</b> ${plan.filter(id=>inExam(CALC.find(t=>t.id===id))).map((id,i)=>`<a class="chip" href="#calc-${id}">${i+1}. ${CALC.find(x=>x.id===id).nm}</a>`).join(' ')}</div>`:''}
-   <div class="ladders">${(()=>{const B=examBase();return CALC_PATHS.map(P=>ladderHTML(P,dueIds,plan,B)).join('')})()}</div>`;
+  /* [T147] 화면 규칙: 주 버튼은 하나(처음이면 시작점 찾기, 그다음부터는 오늘의 계산) · 고를 수 있는 길(연결맵 · 시작점 다시 찾기)은 작은 한 줄 ·
+     별·구구단은 제목 밑 한 줄 · '지금 여기'는 한 칸 · 갈래는 접어 두기 */
+  const dueIds=dueList().map(t=>t.id),dg=OBJ(DB._calcDiag),B=examBase(),exam=calcExamMode();
+  /* '지금 여기' 한 칸 = 오늘의 계산 집중할 칸(calcNowT)과 같게. 사다리에 없으면 시작점 찾기 추천 순서 → 첫 갈래의 지금 칸 */
+  const inL=id=>CALC_PATHS.some(P=>P.ids.includes(id))&&calcVisible(CALC.find(c=>c.id===id)||{})&&(!exam||EXAM_FOCUS.includes(id)||B.has(id));
+  const now=(()=>{const f=calcNowT();if(f&&inL(f.id))return f.id;const p=calcPlan().find(id=>inL(id)&&NUM(calcPeek(id).stars)<1&&!diagOk(id));if(p)return p;
+    for(const P of CALC_PATHS){const n=pathNow(P.ids.filter(inL));if(n)return n}return null})(),focus=calcNowT(),fresh=!dg.d&&!CALC.some(t=>calcStarted(t.id));
+  const vis=CALC.filter(t=>calcVisible(t)&&inExam(t)),stars=vis.reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0),starAll=vis.reduce((n,t)=>n+calcLvN(t.id),0),fk=factsKnown();
+  const dueN=Math.min(2,dueIds.length);
+  app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p class="calc-sum">⭐ 모은 별 <b>${stars}</b>/${starAll}${fk?` · 구구단 <b>${fk}</b>/36`:''}</p></div></div>
+   ${fresh?`<a class="card calc-hero start-card" href="#calc-start"><span class="ch-b"><b>처음이라면 시작점 찾기</b><small>${DIAG.length}문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="ch-go">시작하기 →</span></a>`
+     :`<div class="card calc-hero"><span class="ch-b"><b>오늘의 계산</b><small>${calcLenPref()}문제${focus?` · 집중할 칸 <b>${focus.nm}</b>`:''}${dueN?` · 복습 ${dueN}개`:''}</small></span><a class="btn primary" href="#drill">시작하기 →</a></div>`}
+   ${dueIds.length>2?`<p class="calc-due">밀린 복습이 ${dueIds.length}개 있지만 괜찮아요. 오늘은 <b>2개만</b> 챙겨도 충분해요.</p>`:''}
+   <p class="calc-more">${fresh?'<a href="#drill">바로 오늘의 계산</a>':!dg.d?'<a class="start-card" href="#calc-start">시작점 찾기</a>':'<a href="#calc-start">시작점 다시 찾기</a>'}<a class="map-link" href="#calc-map">🗺 연결맵</a></p>
+   <div class="lad-top"><h2>계산 사다리</h2>${EXAM_FOCUS.length?`<div class="seg seg-thin exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}" title="${EXAM_NM}">🎯 시험 범위</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체</button></div>`:''}</div>
+   <div class="ladders">${CALC_PATHS.map(P=>ladderHTML(P,dueIds,now,B)).join('')}</div>`;
   app.querySelectorAll('.exam-mode button').forEach(b=>b.onclick=()=>{lsSet('hangeoreum-calc-exam',b.dataset.m==='1');viewCalc()})}
 /* ── 곱셈구구 표 ── */
 const FLV_NM=['아직','연습 중','빠르게 맞힘','익힘','오래 기억'];

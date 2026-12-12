@@ -12,11 +12,11 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
       <p style="margin:12px 0 0">${canSpeak?'<button type="button" class="say kSay">🔊 듣기</button> ':''}<button type="button" class="btn${st.key?'':' primary'} kGo">낱말 잇기 ${keyRounds(id,mulberry(1)).length}문제</button></p><div class="kHost"></div></div>`:''}
      <div class="card panel"><h2 style="margin-top:0">생각하는 법 <small class="muted" style="font-size:15px">${wd}/${T.ways.length}</small></h2><p class="muted" style="margin-top:-4px">${KEYS[id]&&!st.key?'핵심 낱말을 먼저 이어 보고 시작하면 좋아요. ':''}보기 → 같이 → 혼자 순서로 익혀요.</p>
       <div class="ways">${T.ways.map((w,k)=>`<div class="way ${st.ways[k]?'done':''}" data-k="${k}"><button type="button" class="wayHead" aria-expanded="false"><span class="wn">${k+1}</span><b>${w.t}</b><span class="wst">${st.ways[k]?CHECK:'익히기'}</span></button><div class="wayBody" hidden></div></div>`).join('')}</div></div>
-     <div class="card panel"><h2 style="margin-top:0">연습</h2><div class="seg calcLv" role="tablist">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k}단계${k<=st.stars?' ★':''}</button>`).join('')}</div>
+     <div class="card panel"><h2 style="margin-top:0">연습</h2><div class="seg seg-thin calcLv" role="tablist" aria-label="단계">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}${k}단계${k<=st.stars?' ★':''}</button>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">${LV[L-1]}${st.best[L]!=null?` · 내 최고 ${NUM(st.best[L])}%`:''}</p>
-      ${wd===0&&L===1?'<p class="calc-nudge">처음이라면 위의 <b>생각하는 법</b>을 하나 먼저 익혀요.</p>':''}
-      <div class="calc-len"><div class="seg calcCnt" role="tablist"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게 (3분)</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
-      <p style="margin:14px 0 0"><button type="button" class="btn primary calcGo">${CNT}문제 시작</button></p></div>
+      ${wd===0&&L===1?'<p class="calc-hint">처음이라면 위의 <b>생각하는 법</b>을 하나 먼저 익혀요.</p>':''}
+      <div class="calc-len"><div class="seg seg-thin calcCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
+      <p style="margin:14px 0 0"><button type="button" class="btn${KEYS[id]&&!st.key?'':' primary'} calcGo">${CNT}문제 시작 →</button></p></div>
      <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
     $$('.way',app).forEach(wb=>{const k=+wb.dataset.k,w=T.ways[k],head=$('.wayHead',wb),body=$('.wayBody',wb);
       head.onclick=()=>{const open=body.hidden;stopSpeak();$$('.wayBody',app).forEach(b=>{b.hidden=true;b.innerHTML=''});$$('.wayHead',app).forEach(h=>h.setAttribute('aria-expanded','false'));if(!open)return;
@@ -140,10 +140,10 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
   const g6=DRILL_G;DRILL_G=false;
   const D=DB._drill=DB._drill||{},CNT=g6?DRILL_GUIDE_N:calcLenPref(),tm=!!lsGet('hangeoreum-drill-timer',false),{Q,due,totalDue,focus}=drillPlan(mulberry(newSeed()),CNT);
   const nQ=Q.filter(q=>!q.extra).length,hasPre=Q.some(q=>q.pre),firstWay=focus&&!calcStarted(focus.id)&&focus.ways&&focus.ways.length;
-  app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>오늘의 계산</h1><p>${g6?`길잡이 ${nQ}문제 · <b>집중할 칸 ${focus?DRILL_FOCUS:0}</b> + 섞기 ${nQ-(focus?DRILL_FOCUS:0)}`:`섞어서 ${nQ}문제`}${hasPre?' + ⭐ 미리 도전 1':''}. 빠르기보다 <b>정확하게</b>가 먼저예요. 막히면 쪼개서 같이 풀어요.</p></div>
-    ${g6?'':`<div class="seg drillCnt" role="tablist"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 (3분)</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제</button></div>`}</div>
+  app.innerHTML=`${calcBackBar()}<div class="unit-head drill-head"><div><h1>오늘의 계산</h1><p>${g6?`길잡이 ${nQ}문제 · <b>집중할 칸 ${focus?DRILL_FOCUS:0}</b> + 섞기 ${nQ-(focus?DRILL_FOCUS:0)}`:`섞어서 ${nQ}문제`}${hasPre?' + ⭐ 미리 도전 1':''}. 빠르기보다 <b>정확하게</b>가 먼저예요.</p></div>
+    ${g6?'':`<div class="seg seg-thin drillCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제</button></div>`}</div>
    ${focus?`<p class="drill-due drill-focus"><b>집중할 칸</b> <a class="chip" href="#calc-${focus.id}">${focus.nm}</a> <small class="muted">${calcNowWhy(focus)}</small></p>`:''}
-   ${due.length?`<p class="drill-due"><b>오늘 복습</b> ${due.map(t=>`<span class="chip">${t.nm}</span>`).join(' ')}${totalDue>due.length?` <small class="muted">(밀린 복습 ${totalDue}개 중 부담 없이 ${due.length}개만 먼저 해요)</small>`:''}</p>`:''}${!OBJ(DB._calcDiag).d&&!CALC.some(t=>calcStarted(t.id))?'<p class="calc-due">처음이라면 <a href="#calc-start">시작점 찾기</a>를 먼저 해 보세요. 나에게 맞는 문제가 나와요.</p>':''}
+   ${due.length?`<p class="drill-due"><b>오늘 복습</b> ${due.map(t=>`<span class="chip">${t.nm}</span>`).join(' ')}${totalDue>due.length?` <small class="muted">(밀린 복습 ${totalDue}개 중 부담 없이 ${due.length}개만 먼저 해요)</small>`:''}</p>`:''}${!OBJ(DB._calcDiag).d&&!CALC.some(t=>calcStarted(t.id))?'<p class="drill-hint">처음이라면 <a href="#calc-start">시작점 찾기</a>부터 해도 좋아요.</p>':''}
    <div class="drillHost"></div>
    <p class="drill-opt"><label><input type="checkbox" class="tmT"${tm?' checked':''}> 시간 재기</label> <span class="muted">· 시간은 내 기록과 비교할 때만 써요.</span></p>`;
   const hostBox=$('.drillHost',app);let t0=performance.now(),timer=null;const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};

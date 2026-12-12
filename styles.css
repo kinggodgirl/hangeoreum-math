@@ -1135,6 +1135,49 @@ body.t-dopen{overflow:hidden}
 .calc-back{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:var(--r-pill);background:#eef3fc;color:#1f4fa0;font-weight:700;font-size:var(--fs-15);text-decoration:none}
 .calc-ret{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-md);background:#eef8f0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:var(--fs-15)}.calc-ret .btn{margin-left:auto}
 .dflash.pre{color:#6b4a00}.drill-focus small{font-size:var(--fs-13)}.drill-way .wayBody{margin-top:8px}
+/* ── [T147] 기초 연산 · 오늘의 계산 화면 규칙(AGENT-ONBOARDING 4-6절) ──
+   주 버튼 하나(.calc-hero) · 고르기는 얇게(.seg-thin, 고른 것 = 노랑) · 고를 수 있는 길은 작은 한 줄(.calc-more)
+   상자 안 상자·노란 안내 상자 없이 · '지금 여기' 한 칸만 진한 잉크 테두리 · 끝낸 칸은 옅게 · 갈래는 접기 */
+.calc-sum{margin:2px 0 0;font-size:var(--fs-15);color:var(--ink-soft)}.calc-sum b{display:inline;color:var(--ink)}
+.calc-hero{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:16px 18px;margin:4px 0 6px;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card);color:var(--ink);text-decoration:none}
+.calc-hero .ch-b{flex:1 1 200px;min-width:0}.calc-hero .ch-b>b{display:block;font-size:var(--fs-20)}.calc-hero .ch-b small{display:block;margin-top:2px;font-size:var(--fs-15);color:var(--ink-soft)}.calc-hero .ch-b small b{color:var(--ink)}
+.calc-hero .btn.primary,.calc-hero .ch-go{min-height:48px;margin:0 0 0 auto;display:inline-flex;align-items:center;padding:0 20px;border-radius:var(--r-pill);background:var(--ink);color:#fff;font-weight:700;font-size:var(--fs-16)}
+.calc-hero.start-card{border:2.5px solid var(--ink)}
+.calc-more{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:var(--fs-15)}
+.calc-more a,.calc-more a.map-link{display:inline-flex;align-items:center;min-height:40px;padding:0;margin:0;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.calc-due{margin:0 0 6px;padding:0;background:none;color:var(--ink-soft);font-size:var(--fs-14)}
+.lad-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:14px 0 10px}.lad-top h2{margin:0;font-size:var(--fs-18)}
+.lad-top .exam-mode{margin:0 0 0 auto}
+.seg.seg-thin{border:1.5px solid var(--line-strong);border-radius:var(--r-pill);flex-wrap:nowrap}
+.seg.seg-thin button{min-height:40px;padding:6px 14px;font-size:var(--fs-15);background:var(--card);color:var(--ink)}
+.seg.seg-thin button+button{border-left:1.5px solid var(--line-strong)}
+.seg.seg-thin button.on{background:var(--hi);color:var(--ink);font-weight:700}
+.seg.seg-thin button:disabled{color:var(--ink-soft);cursor:default}
+.ladders{gap:10px}
+.ladder{padding:0;border:1.5px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.ladder>summary.lad-h{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;min-height:52px;cursor:pointer;list-style:none}
+.ladder>summary::-webkit-details-marker{display:none}
+.ladder>summary::after{content:'▾';margin-left:4px;color:var(--ink-soft);transition:transform .15s}.ladder:not([open])>summary::after{transform:rotate(-90deg)}
+.ladder .lad-ic{font-size:var(--fs-22);line-height:1}.ladder .lad-nm{font-size:var(--fs-18)}.ladder .lad-cnt{margin-left:auto;font-size:var(--fs-14);color:var(--ink-soft)}
+.ladder .lad{padding:0 12px 12px}
+.lad a{border-color:var(--line-strong)}
+.lad li.fin a{background:#f7f8fa;border-color:var(--line)}
+.lad li.fin .lad-no{background:transparent;color:var(--ok)}
+.lad li.now a{border:2.5px solid var(--ink);background:var(--card);box-shadow:0 3px 0 var(--ink)}
+.lad li.now .lad-no{background:var(--ink);color:#fff}
+.lad-b .kw{color:var(--ink-soft)}
+.ctag.now{background:var(--ink);color:#fff}
+.ctag.base{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+.drill-head{align-items:center}.drill-head p{margin-top:2px}
+.drill-hint{margin:0 0 8px;font-size:var(--fs-14);color:var(--ink-soft)}.drill-hint a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
+.drill-way h2{font-size:var(--fs-20)}
+.drill-due span.chip{border:0;background:none;padding:0 4px;font-weight:600}
+.dcue .kchip,.dcue .kchip.ask{border:1.5px solid var(--line-strong);background:var(--card);min-height:40px}
+.lad-bar{padding:0;border:0;background:none;margin:0 0 12px}
+.lad-tip{background:none;padding:0;color:var(--ink-soft)}
+.calc-hint{margin:8px 0 0;font-size:var(--fs-14);color:var(--ink-soft)}
+.kpanel .kcard{border:0;background:none;padding:0;border-radius:0}.kpanel .klab{font-size:var(--fs-13);color:var(--ink-soft);background:transparent;border:1px solid var(--line-strong)}
+.calcGo:not(.primary){background:var(--card);color:var(--ink);border:1.5px solid var(--line-strong)}
 
 /* [T38] 오늘의 길잡이 포인트 한 줄(미션 카드 대신) */
 .guide .g-pts{margin:10px 0 0;font-size:13.5px;color:var(--muted,#5b6475)}
