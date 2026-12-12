@@ -1,5 +1,5 @@
 /* [T213] 생각하는 법 단일 방법 집중 화면(.wfocus) · 보기 3박자 분리(핵심 생각+예시 → 예시 풀이 → 생각 질문) */
-export default function ({ read }) {
+export default function ({ sandbox, vm, read }) {
   const E = [];
   const drill = read('js/05-calc-drill.js');
   const vt = drill.slice(drill.indexOf('function viewCalcTopic('), drill.indexOf('function calcNextNudge('));
@@ -23,6 +23,13 @@ export default function ({ read }) {
   }
   if (/k:\s*'key'/.test(vt) || !/ppanel-goal/.test(vt) || !/calcStop/.test(vt)) {
     E.push('칸 화면은 생각하는 법 → 연습 2단계 로드맵이고, 연습 설정에 별 목표(.ppanel-goal)와 풀이 집중 바(calcStop)가 있어야 해요');
+  }
+  if (!/wayLines/.test(wf) || !/figSol/.test(wf)) {
+    E.push('생각하는 법 설명은 문장별 줄바꿈(.wayLines)을 쓰고 예시 풀이에서만 완성 그림(figSol)을 보여 줘야 해요');
+  }
+  const divAskSvg = vm.runInContext(`svgArray(4, 9, { div: 36, ask: true })`, sandbox);
+  if (!/\?개/.test(divAskSvg) || !/모두 36개/.test(divAskSvg) || />9개</.test(divAskSvg)) {
+    E.push(`나눗셈 문제용 그림(svgArray div+ask)은 전체 36개와 ?개를 보여 주고 정답 9를 미리 적지 않아야 해요`);
   }
   return E;
 }

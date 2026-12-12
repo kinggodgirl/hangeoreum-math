@@ -1263,10 +1263,10 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .wbeat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}
 .wbeat-tag{font-size:var(--fs-13);font-weight:700;color:var(--ink-soft)}
 .wayEx-lab{display:block;font-size:var(--fs-13);font-weight:700;color:var(--ink-soft);margin-bottom:2px}
-.wayEx .cfig{max-height:108px;width:auto;max-width:100%;height:auto;margin:6px auto 2px}
+.wayEx .cfig{max-height:126px;width:auto;max-width:100%;height:auto;margin:6px auto 2px}
 .wayEx.compact{padding:7px 10px;margin:0 0 6px}
 .wayEx.compact .wayQ{font-size:var(--fs-20)}
-.wayEx.compact .cfig{max-height:86px}
+.wayEx.compact .cfig{max-height:106px}
 .wfocus .swlist.seen,.drill-way .swlist.seen{gap:4px;margin:0 0 6px}
 .wfocus .swlist.seen li,.drill-way .swlist.seen li{padding:5px 10px}
 .wfocus .swlist.seen .swt,.drill-way .swlist.seen .swt{font-size:var(--fs-12)}
@@ -1298,3 +1298,8 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .ptable-fold .addf-card h2{display:none}
 @media (max-width:600px){.pdr-card{padding:14px}}
 .dcue .kchip.ask{min-height:40px;padding:4px 12px;font-size:var(--fs-13);border:1px solid var(--line);color:var(--ink-soft)}
+
+/* [T221] 핵심 생각 문장별 줄바꿈 · 들여쓰기 정렬(.wayLines) */
+.wayIdeaBox .wayLines{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.wayIdeaBox .wayLines li{position:relative;padding-left:14px;font-size:var(--fs-16);line-height:1.55;word-break:keep-all;color:var(--ink)}
+.wayIdeaBox .wayLines li::before{content:'·';position:absolute;left:2px;top:0;font-weight:700;color:var(--ink-soft)}
