@@ -51,6 +51,7 @@ function wrapToday() {
 wrapToday();
 const CSS = `.tt-btn{position:fixed;left:16px;bottom:68px;z-index:56;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--card);font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(29,38,64,.2)}
 body:has(.ld-fs) .tt-btn{bottom:128px}
+@media (max-width:760px){.tt-btn{left:10px;bottom:56px;width:40px;height:40px;font-size:18px;opacity:.75}}
 .tt-pop{position:fixed;left:12px;right:12px;bottom:12px;z-index:58;max-width:420px;max-height:80vh;overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r-lg);padding:14px;box-shadow:0 10px 30px rgba(29,38,64,.25);display:flex;flex-direction:column;gap:10px}
 .tt-pop h3{margin:0;font-size:var(--fs-16);display:flex;justify-content:space-between;align-items:center}
 .tt-pop h4{margin:6px 0 0;font-size:var(--fs-13);color:var(--ink-soft)}

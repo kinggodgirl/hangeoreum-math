@@ -28,7 +28,7 @@ HG_TRACKS.register('poly',{
     ]},
     /* [T31] 선생님 의견: 지금 무엇을 세는지 보이게 박자마다 그 부분만 주황으로 깜빡이고, 센 곳은 파랑으로 남겨요. */
     {lv:1,cap:'장면 ③ 층 건물로 세기 (1층·2층·층사이)',exp:'happy',svg:figPolyFloors,
-      play:HG_PICK({key:'vmore',at:0,predict:true,goal:'꼭짓점이 더 많을 것 같은 입체를 눌러 보세요',ans:0,ok:'좋은 예상이에요! 층마다 세어서 확인해 봐요.',no:'이제 층마다 세어서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'vmore',at:0,predict:true,goal:'꼭짓점이 더 많을 것 같은 입체를 눌러 보세요',ans:0,ok:'예상이 맞았어요. 층마다 세어서 확인해 봐요.',no:'이제 층마다 세어서 확인해 봐요.'}),beats:[
       {say:'오각기둥과 오각뿔 중 <b>꼭짓점</b>이 더 많은 것은 어느 쪽일까요? 예상해 보세요.',task:'vmore'},   /* [T95] 예상 먼저 */
       {say:'입체도형을 <span class="kw">층 건물</span>처럼 봐요. 먼저 <b>꼭짓점</b>! 아래 밑면, <span class="kw">1층</span>에 꼭짓점이 <span class="num">5</span>개 있어요.',hl:[floorHL('v',['lo']),floorHL('v',['lo'])]},
       {say:'이번엔 <span class="kw">2층</span>! 오각기둥은 2층에도 <span class="num">5</span>개라 5 + 5 = <span class="num">2n</span>. 오각뿔은 꼭대기 점 <span class="num">1</span>개뿐이라 5 + 1 = <span class="num">n+1</span>이에요.',hl:[floorHL('v',['hi'],['lo']),floorHL('v',['hi'],['lo'])]},
@@ -106,8 +106,8 @@ HG_TRACKS.register('poly',{
         title:`직육면체의 한 꼭짓점을 평면으로 잘라 낸 상패 모양 입체의 <b>${ask}</b>의 개수를 구하시오.`,
         fig:figCutCube3D(),finalQ:`이 입체의 ${ask}의 개수는?`,
         steps:[
-          {tag:'1단계 · 자른 단면 확인',q:'한 꼭짓점을 평면으로 자르면 단면(삼각형)이 새로 몇 개 생기나요?',type:'num',ans:1,suffix:'개',hint:'자른 자리에 삼각형 면 1개가 새로 생겨요.'},
-          {tag:'2단계 · 전체 개수 세기',q:`직육면체(면6, 모12, 꼭8)에서 한 꼭짓점이 잘려 삼각형 모서리 3개·꼭짓점 3개(기존 1개→3개, 즉 +2)가 됐어요. ${josaAsk} 모두 몇 개인가요?`,type:'num',ans,suffix:'개',hint:'면 6+1=7, 모서리 12+3=15, 꼭짓점 8−1+3=10',ok:`${josaAsk} ${ans}개예요!`}
+          {tag:'1단계 · 자른 단면 확인',q:'한 꼭짓점을 평면으로 자르면 단면(삼각형)이 새로 몇 개 생기나요?',type:'num',ans:1,suffix:'개',hint:'잘린 자리를 그림에서 찾아 세어 봐요.'},
+          {tag:'2단계 · 전체 개수 세기',q:`직육면체(면 6개, 모서리 12개, 꼭짓점 8개)에서 한 꼭짓점이 잘려 삼각형 모서리 3개·꼭짓점 3개(기존 1개→3개, 즉 +2)가 됐어요. ${josaAsk} 모두 몇 개인가요?`,type:'num',ans,suffix:'개',hint:'처음 개수에 새로 생긴 것은 더하고, 없어진 것은 빼요.',ok:`${josaAsk} ${ans}개예요!`}
         ]};
     }
   },

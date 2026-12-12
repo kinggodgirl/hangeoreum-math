@@ -117,6 +117,9 @@ window.HG_MANIFEST = {
     'js/09d-routine.js',        // 첫 화면 하루 루틴: 길잡이를 맨 위로 · 복습 → 바탕 → 차시 (T92)
     'js/09p-place.js',          // 처음 배치: 차시 출발점 찾기 6문제 → 걸음 (T99)
     'js/09g-goalmap.js',        // 목표 띠 · 한 걸음 수학 지도 (T81)
+    'js/09k-deep.js',           // 📖 개념 자세히 배우기 HG_DEEP: #deep-차시 (T140)
+    'lessons/pfac/deep.js',     // 차시 pfac 개념 자세히 배우기 글 (T140)
+    'lessons/prime/deep.js',    // 차시 prime 개념 자세히 배우기 글: 타일 · 거듭제곱 (T143)
     'js/04b-boss-mix.js',       // 보스전 문제 섞기
     'js/02s-split19.js',        // 15→19차시 기록 옮기기
     'js/07-print-omr-boot.js',  // 인쇄·OMR·라우터·첫 실행 (끝에서 두 번째)
