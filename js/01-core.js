@@ -543,7 +543,7 @@ function renderProblem(host,prob,opt={}){
       ol.appendChild(li)});
     if(!gate&&S.length>cur+2)ol.appendChild(el(`<li class="step more">남은 단계 ${S.length-cur-2}개 더 있어요</li>`));
   }
-  function finish(){const good=!revealed;tail.innerHTML='';const r=el(`<div class="result ${good?'ok':'bad'}"><span>${good?(mode==='final'?'단계 없이 혼자 풀었어요!':'모든 단계를 해냈어요!'):'정답을 확인한 단계가 있어요. 비슷한 문제를 다시 풀어 봐요.'}</span></div>`);tail.appendChild(r);
+  function finish(){const good=!revealed,hb=/** @type {any} */(window).HG_HABIT,hbT=hb?hb.done(opt.rep,good,wrongs):'';tail.innerHTML='';const r=el(`<div class="result ${good?'ok':'bad'}"><span>${good?(hbT||(mode==='final'?'단계 없이 혼자 풀었어요!':'모든 단계를 해냈어요!')):'정답을 확인한 단계가 있어요. 비슷한 문제를 다시 풀어 봐요.'}</span></div>`);tail.appendChild(r);
     const n=list().length,stepWrongs=range(n).map(k=>sw[k]||0),revealedArr=range(n).map(k=>rv[k]||0);
     if(opt.onDone)opt.onDone({good,usedSteps,mode,wrongs,stepWrongs,revealed:revealedArr,box:r})}
   prob.steps.forEach(s=>delete s._shown);

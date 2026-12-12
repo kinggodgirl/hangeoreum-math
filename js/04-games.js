@@ -16,7 +16,7 @@ let _misBusy=false;
 function checkMissions(){if(_misBusy||typeof guideSteps!=='function'||!DB||typeof DB!=='object')return;_misBusy=true;
   try{const D=dayState(),S=guideSteps();if(!Array.isArray(S)||!S.length)return;let got=0;
     S.forEach((x,i)=>{if(x.done&&award(3,'mis:'+D.d+':'+guideRowKey(x,i),'오늘의 길잡이 한 줄을 끝냈어요')){got++;toast(`오늘의 길잡이 · ${x.t} 끝! (+3)`)}});
-    if(S.every(x=>x.done)&&award(10,'misall:'+D.d,'오늘의 길잡이를 다 했어요')){const M=DB._mis=OBJ(DB._mis);M.streak=(M.last===addDays(D.d,-1))?NUM(M.streak)+1:1;M.last=D.d;bump('misall');setTimeout(()=>celebrate(`오늘의 길잡이를 다 했어요! 보너스 +10 · 연속 ${M.streak}일`),700);got++}
+    if(S.every(x=>x.done)&&award(10,'misall:'+D.d,'오늘의 길잡이를 다 했어요')){const M=DB._mis=OBJ(DB._mis);M.streak=(M.last===addDays(D.d,-1))?NUM(M.streak)+1:1;M.last=D.d;bump('misall');setTimeout(()=>celebrate(window.HG_HABIT?`오늘 할 일 끝! +10 · ${HG_HABIT.line('daily',M.streak)}`:`오늘의 길잡이를 다 했어요! 보너스 +10 · 연속 ${M.streak}일`),700)   /* [T224] 공부법 칭찬 */;got++}
     if(got)save()}
   catch(e){}finally{_misBusy=false}}
 /* 홈 길잡이 카드 아래 한 줄: 받는 포인트와 연속 일수 */
