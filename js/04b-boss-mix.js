@@ -7,7 +7,7 @@
    - 약화·일반 보스에서는 가끔(UP_RATE 15%) 한 단계 위 문제가 '⭐ 더 강한 문제!' 표시와 함께 나와요.
    - [T37] 차시 문제의 1/3쯤은 7일 넘게 안 본 차시에서 내요(STALE_SHARE).
    - [T37] 출제 무게: '다시 확인' 유형 + 놓친 유형(보스전에서 놓친 것 · [복습 추천]에서 틀린 것). 예전 3·7·14일 일정은 쓰지 않아요.
-   - [T37] 보스전에서 숙달 ✓ 유형을 놓치면 '다시 확인'을 붙여요(HG_TRACKS.markRecheck → 다음 날 [복습 추천]).
+   - [T37] 보스전에서 오래 기억 ✓ 유형을 놓치면 '다시 확인'을 붙여요(HG_TRACKS.markRecheck → 다음 날 [복습 추천]).
    - 전투 중에는 '복습'이라는 말을 쓰지 않고, 끝난 뒤 결과 화면에서만 "오늘 n개 차시를 복습했어요"라고 알려 줘요.
    - 📍 위치 보고(HG_LOC)와 ⚑ 이 문제 이상해요(HG_REPORT)를 보스전 화면에도 붙여요.
    js/04-games-raid.js의 오늘의 보스 도전(raidOpen)이 부르는 이름: window.BOSS_MIX.{pick, bankSrc, show, miss, summary, reset} */
@@ -113,7 +113,7 @@ function show(stage,q,G){if(!stage||!q)return;const box=$('.rb-q',stage),m=q.mix
 
 /* 맞힘/놓침 기록(다음 판 출제 무게) */
 function miss(q,ok){const m=q&&q.mix;if(!m||!m.lid)return;if(m.kind==='gen'){bump(m.lid+':'+m.key,ok?-1:1);
-  /* [T37] 숙달 ✓ 유형을 놓치면 '다시 확인' */
+  /* [T37] 오래 기억 ✓ 유형을 놓치면 '다시 확인' */
   if(!ok&&m.tyNo&&typeof HG_TRACKS==='object'&&HG_TRACKS&&HG_TRACKS.markRecheck)HG_TRACKS.markRecheck(m.lid,m.tyNo);
   if(typeof save==='function')save()}}
 
