@@ -29,6 +29,7 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 .pf-fs>*:not(.pf-top){max-width:960px;margin-left:auto;margin-right:auto}
 .pf-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pf-prog>div{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pf-prog i{display:block;height:6px;border-radius:3px;background:var(--ink)}.pf-prog span{flex:none;font-size:var(--fs-13);font-weight:700;color:var(--ink-soft)}
 .choices button.pf-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.choices button.pf-wrong::after{content:"✕";margin-left:12px;font-weight:700}
+.choices button.pf-right,.choices button.pf-right:disabled{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);opacity:1}.choices button.pf-right::after{content:"○";margin-left:12px;font-weight:700}
 @media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:250px;width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
 @media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}
 /* [T153] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */

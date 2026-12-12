@@ -526,7 +526,12 @@ function renderProblem(host,prob,opt={}){
         const hm=el('<div class="hintmsg" hidden></div>');
         const ui=answerUI(s,v=>{if(s.also&&s.also[v]){hm.hidden=false;hm.innerHTML=`<span class="ok">○ ${s.also[v]}</span>`;return'also'}  /* also: 틀리진 않았지만 더 정확한 답이 있는 보기(예: 지름 → 현) */
           const r=check(s,v);livePing(true);if(r===true){tries=0;cur++;draw();if(cur>=S.length)finish();return true}
-          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':tries<hintAt(s)?HINT_WAIT:(s.hint||'다시 생각해 봐요.');
+          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;
+          /* [T159] 고르기 문제는 틀리면 다시 고르지 않아요(설계 총정리 1-4: 남은 보기를 찍게 돼요). 바른 답 + 까닭 한 줄 → 다음. 정답을 본 단계라 숙달로 세지 않고, 끝나면 비슷한 새 문제로 */
+          if(s.type==='choice'){const bs=[...sb.querySelectorAll('.choices button')];bs.forEach(x=>{x.disabled=true;if(x.textContent===String(s.ans))x.classList.add('pf-right')});
+            s._shown=true;revealed=true;rv[i]=1;tries=0;
+            hm.innerHTML=`<b>바른 답: ${fmtAns(s)}</b>${s.hint?` ${s.hint}`:''}`;
+            const nb=/** @type {HTMLElement} */(el('<button type="button" class="btn primary" style="margin-top:10px">다음 ▶</button>'));nb.onclick=()=>{cur++;draw();if(cur>=S.length)finish()};sb.appendChild(nb);setTimeout(()=>{try{nb.scrollIntoView({block:'nearest'})}catch(e){}},50);return false}hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':tries<hintAt(s)?HINT_WAIT:(s.hint||'다시 생각해 봐요.');
           if(tries>=3&&!$('.reveal',li)){const rb=el('<button type="button" class="btn ghost reveal" style="margin-top:8px">정답 확인하고 넘어가기</button>');rb.onclick=()=>{s._shown=true;revealed=true;rv[i]=1;tries=0;cur++;draw();if(cur>=S.length)finish()};sb.appendChild(rb)}
           return false});
         sb.append(ui,hm);
