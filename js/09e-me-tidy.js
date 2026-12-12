@@ -18,6 +18,9 @@ const CSS = `.me2 .unit-head p{display:none}
 .me2 .badge{border-color:var(--line-strong)}
 .me2 .badge.off{opacity:1;background:var(--paper);border-color:var(--line)}
 .me2 .badge small{font-size:var(--fs-13)}
+/* [T185] 규칙 14: '나의 길 고르기' 옆 같은 뜻 한 줄 빼기 · 받은 날짜는 한 줄로 */
+.me2 #goalCard:has(.goalOk) .g-head .k{display:none}
+.me2 .badge:not(.off) small{white-space:nowrap}
 .me2 #goalCard .goal-opt{border-color:var(--line-strong)}
 .me2-fold{margin:10px 0 0}
 .me2-fold>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);font-weight:700;font-size:var(--fs-15);cursor:pointer;list-style:none}

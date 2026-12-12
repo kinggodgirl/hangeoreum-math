@@ -70,12 +70,17 @@ function teacher(box,students,nm){
   const chip=c=>{const x=C[c.key],t=tone(x,n);
     return`<button type="button" class="tm-chip" data-k="${esc(c.key)}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;margin:4px;padding:6px 10px;border:2px solid;border-radius:var(--r-xs);font:inherit;text-align:left;cursor:pointer;${TC[t]}">
       <span style="font-size:12px" class="muted">${KIND[c.kind]}</span><b style="font-size:15px">${esc(c.nm)}</b><span style="font-size:13px">${x.weak.length?`⚠ ${x.weak.length}`:''}${x.weak.length&&x.ok.length?' · ':''}${x.ok.length?`✓ ${x.ok.length}`:''}${!x.weak.length&&!x.ok.length?'기록 없음':''}</span></button>`};
-  const units=M.UNITS.map((u,i)=>({u,i,cs:all.filter(c=>c.u===i)})).filter(g=>g.cs.length);
+  /* [T185] 화면 규칙 4: 기록 없는 칸은 접어 둬요(펴면 지금처럼 단원별 전체 지도). 반 전체에 기록이 없으면 한 줄만 */
+  const has=c=>C[c.key].weak.length||C[c.key].ok.length,on=all.filter(has);
+  if(!on.length){box.innerHTML=`<div class="t-head"><h2>🗺️ 우리 반 개념 지도 <span class="muted" style="font-size:15px">${n?`학생 ${n}명`:''}</span></h2></div><p class="muted t-lead" style="margin:0">아직 지도에 올릴 기록이 없어요. 학생들이 바탕 다지기 · 기초 연산 · 차시를 하면 칸이 생겨요.</p>`;return}
+  const group=list=>M.UNITS.map((u,i)=>({u,i,cs:list.filter(c=>c.u===i)})).filter(g=>g.cs.length);
+  const units=group(on),rest=all.length-on.length;
   const hot=all.filter(c=>tone(C[c.key],n)==='hot').sort((a,b)=>C[b.key].weak.length-C[a.key].weak.length);
   box.innerHTML=`<div class="t-head"><h2>🗺️ 우리 반 개념 지도 <span class="muted" style="font-size:15px">${n?`학생 ${n}명`:''}</span></h2></div>
     <p class="muted t-lead">칸 하나가 개념 하나예요. <b>⚠ 흔들림</b>(통과 못 함·🌱로 내려감·출발점 찾기에서 흔들림)과 <b>✓ 다짐</b> 학생 수를 겹쳐 봤어요. 칸을 누르면 누구인지, 그 칸의 바탕과 이어지는 칸이 보여요.</p>
     ${hot.length?`<p style="margin:0 0 6px"><b>먼저 볼 칸</b> ${hot.slice(0,4).map(c=>`<span class="chip">${esc(c.nm)} ⚠ ${C[c.key].weak.length}</span>`).join(' ')}</p>`:''}
     ${units.map(g=>`<div style="margin-top:10px"><div class="muted" style="font-size:14px;font-weight:700">${esc(g.u)}</div><div>${g.cs.map(chip).join('')}</div></div>`).join('')}
+    ${rest?`<details style="margin-top:10px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700">전체 지도 보기 (기록 없는 칸 ${rest}개 포함) ▾</summary>${group(all).map(g=>`<div style="margin-top:10px"><div class="muted" style="font-size:14px;font-weight:700">${esc(g.u)}</div><div>${g.cs.map(chip).join('')}</div></div>`).join('')}</details>`:''}
     <div class="tm-detail" style="margin-top:12px"></div>
     <p class="muted" style="font-size:13px;margin:10px 0 0">색: <span style="${TC.hot};border:2px solid;padding:0 6px;border-radius:var(--r-xs)">흔들림 많음</span> <span style="${TC.warm};border:2px solid;padding:0 6px;border-radius:var(--r-xs)">흔들림 있음</span> <span style="${TC.ok};border:2px solid;padding:0 6px;border-radius:var(--r-xs)">다짐</span> · 지도 연결은 「중1 개념 지도」 초안이에요.</p>`;
   const det=/** @type {any} */(box.querySelector('.tm-detail'));

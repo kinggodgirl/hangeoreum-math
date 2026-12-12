@@ -38,7 +38,7 @@ const CSS = `.dp-entry{display:flex;align-items:center;gap:12px;margin:0 0 12px;
 .dp-key small{display:block;font-size:var(--fs-13);color:var(--ink-soft);margin-bottom:4px;font-weight:700}
 .dp-next{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .dp-next .btn{min-height:48px}
-.dp-play{margin-top:10px}.dp-play .dp-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.dp-play .chip:disabled{opacity:.45;cursor:default}
+.dp-play{margin-top:10px}.dp-play .dp-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.dp-play .chip:disabled{color:var(--ink-soft);border-style:dashed;cursor:default}
 .dp-read{text-align:center;font-size:var(--fs-15);line-height:1.55;margin:6px 0}.dp-read .dp-big{font-size:var(--fs-20);font-weight:700}
 .dp-found{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;font-size:var(--fs-14);color:var(--ink-soft)}
 @keyframes dpPulse{0%,100%{stroke-width:2}50%{stroke-width:5}}.dp-pulse{animation:dpPulse 1.1s ease-in-out infinite}
