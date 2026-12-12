@@ -2,52 +2,58 @@
 /* ── 화면: 주제 하나 ── */
 function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'){viewCalcMap();return}const T=CALC.find(t=>t.id===id);if(!T){location.hash='#calc';return}stopSpeak();
   crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>${T.nm}</span>`;
-  let L=calcMaxLv(id),CNT=calcLenPref();const LV=T.lv||CALC_LV;
-  const st0=calcState(id),wN0=T.ways.filter(Boolean).length,wd0=T.ways.filter((w,k)=>w&&st0.ways[k]).length;
-  /*[T207] 처음 들어오면 아직 안 끝낸 첫 탭(별 1개 이상이면 연습)이 바로 열리게*/
-  let tab=st0.stars>=1?'prac':(KEYS[id]&&!st0.key)?'key':(wN0>0&&wd0<wN0)?'way':'prac';
-  const draw=()=>{const st=calcState(id),wd=T.ways.filter((w,k)=>w&&st.ways[k]).length,wN=T.ways.filter(Boolean).length;let wn=0;
-    if(tab==='key'&&!KEYS[id])tab=wN>0?'way':'prac';
-    if(tab==='way'&&wN===0)tab='prac';
-    const tabs=[];
-    if(KEYS[id])tabs.push({k:'key',l:'핵심 낱말',d:!!st.key});
-    if(wN>0)tabs.push({k:'way',l:'생각하는 법',s:wd>=wN?'':`${wd}/${wN}`,d:wd>=wN});
-    tabs.push({k:'prac',l:'연습',s:st.stars>0?`★${st.stars}`:'',d:st.stars>=LV.length});
-    const tabBar=`<div class="seg seg-thin ctabs" role="tablist" aria-label="칸 활동">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${t.k===tab}" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l}${t.d?' <span class="ct-ok" aria-hidden="true">✓</span>':t.s?` <small>${t.s}</small>`:''}</button>`).join('')}</div>`;
+  let L=calcMaxLv(id),CNT=calcLenPref(),mode='home';const LV=T.lv||CALC_LV;
+  const draw=()=>{const st=calcState(id),wList=T.ways.filter(Boolean),wN=wList.length,wd=T.ways.filter((w,k)=>w&&st.ways[k]).length;let wn=0;
+    const nowStep=st.stars>=1?'prac':(KEYS[id]&&!st.key)?'key':(wN>0&&wd<wN)?'way':'prac';
+    const steps=[];
+    if(KEYS[id])steps.push({k:'key',nm:'핵심 낱말',sub:`💡 ${KEYS[id].w} — ${KEYS[id].cue}`,done:!!st.key,go:'시작하기 →',re:'다시 보기'});
+    if(wN>0)steps.push({k:'way',nm:'생각하는 법',badge:wd>=wN?'':`${wd}/${wN}`,sub:wList.map(w=>w.t).join(' · '),done:wd>=wN,go:wd>0?'이어서 익히기 →':'익히기 시작 →',re:'다시 보기'});
+    steps.push({k:'prac',nm:'연습해서 별 모으기',badge:st.stars>0?`★ ${st.stars}/${LV.length}`:'',sub:st.stars>=LV.length?`별 ${LV.length}개 완료 · 원하는 별로 다시 연습`:LV[L-1],done:st.stars>=LV.length,go:'연습하러 가기 →',re:'연습하기'});
+    if(mode==='key'&&!KEYS[id])mode='home';
+    if(mode==='way'&&wN===0)mode='home';
+    if(mode==='home'){
+      const wk=weakPre(id),W=calcPath(id);
+      const ladMeta=W?`<div class="lad-bar lad-bar-foot"><span class="lad-where">${W.P.ic} ${W.P.nm} 갈래 · <b>${W.i+1}</b> / ${W.ids.length}칸</span><span class="lad-nav">${W.prev?`<a class="chip" href="#calc-${W.prev}">← 앞 칸 ${calcNm(W.prev)}</a>`:''}${W.next?`<a class="chip" href="#calc-${W.next}">다음 칸 ${calcNm(W.next)} →</a>`:''}<a class="chip" href="#calc-map">🗺 연결맵</a></span></div>`:'';
+      app.innerHTML=`${calcBackBar()}<div class="unit-head ctop"><div class="ctop-h"><h1>${T.nm}</h1><div class="ctop-r">${starRow(st.stars,LV.length)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</div></div><p class="ctop-use">${st.stars>=LV.length?`별 ${LV.length}개를 모두 모았어요. 언제든 다시 연습할 수 있어요.`:`차례대로 익히고 별 ${LV.length}개를 모아 봐요.`}${typeof HG_FIRM==='object'?HG_FIRM.note(id):''}</p></div>
+       ${calcDue(id)?'<p class="calc-due">복습할 때예요! 하루 이틀 지나 다시 떠올리면 더 오래 기억해요.</p>':''}
+       <ol class="croad">${steps.map((s,idx)=>{const isNow=s.k===nowStep&&!s.done;
+         return`<li class="cr-item${isNow?' now':s.done?' done':''}"><span class="cr-no" aria-hidden="true">${s.done?CHECK:idx+1}</span><div class="cr-b"><div class="cr-t"><b>${s.nm}</b>${isNow?'<i class="ctag now">지금 할 일</i>':''}${s.badge?`<small class="cr-bg">${s.badge}</small>`:''}</div><p class="cr-sub">${s.sub}</p></div>${isNow?`<button type="button" class="btn primary cr-go" data-open="${s.k}">${s.go}</button>`:`<button type="button" class="btn ghost cr-open" data-open="${s.k}">${s.done?s.re:'열기'}</button>`}</li>`}).join('')}</ol>
+       ${wk.length&&NUM(calcPeek(id).stars)<1?`<p class="croad-pre">막히면 먼저: ${wk.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}</p>`:''}
+       <details class="cmeta-fold"><summary>어디에 쓰여요? · 다른 칸 보기</summary><div class="cmeta-body"><p class="cmeta-use">어디에 쓰여요? <b>${T.use}</b></p>${ladMeta}</div></details>
+       <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
+      $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;stopSpeak();draw()});
+      return;
+    }
+    const curIdx=steps.findIndex(s=>s.k===mode),curStep=steps[curIdx]||steps[0];
     let panel='';
-    if(tab==='key'){
+    if(mode==='key'){
       panel=`<div class="card panel kpanel">${keyCardHTML(id)}
        <div class="kacts"><button type="button" class="btn primary kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제 →</button>${canSpeak?'<button type="button" class="say kSay" aria-label="핵심 낱말 듣기">🔊 듣기</button>':''}<button type="button" class="toPrac">건너뛰고 연습</button></div><div class="kHost"></div></div>`;
-    }else if(tab==='way'){
+    }else if(mode==='way'){
       panel=`<div class="card panel wpanel"><p class="wpanel-sub">보기 → 같이 → 혼자 순서로 익혀요.</p>
        <div class="ways">${T.ways.map((w,k)=>w?`<div class="way ${st.ways[k]?'done':''}" data-k="${k}"><button type="button" class="wayHead" aria-expanded="false"><span class="wn">${++wn}</span><b>${w.t}</b><span class="wst">${st.ways[k]?CHECK:'익히기'}</span></button><div class="wayBody" hidden></div></div>`:'').join('')}</div>
        <p class="calc-more ctab-skip"><button type="button" class="toPrac">바로 연습하기</button></p></div>`;
     }else{
       panel=`<div class="card panel ppanel"><div class="seg seg-thin calcLv" role="tablist" aria-label="별 번호">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}별 ${k}${k<=st.stars?' ★':''}</button>`).join('')}</div>
        <p class="muted ppanel-lv">${LV[L-1]}${st.best[L]!=null?` · 내 최고 ${NUM(st.best[L])}%`:''}</p>
-       ${wd===0&&L===1&&wN>0?'<p class="calc-hint">처음이라면 위의 <b>생각하는 법</b>을 먼저 봐도 좋아요.</p>':''}
+       ${wd===0&&L===1&&wN>0?'<p class="calc-hint">처음이라면 앞의 <b>생각하는 법</b>을 먼저 봐도 좋아요.</p>':''}
        <div class="calc-len"><div class="seg seg-thin calcCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
        <p style="margin:14px 0 0"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>
       ${id==='facts'?`<div class="card panel"><h2 style="margin-top:0">내 구구단 표 <small class="muted" style="font-size:15px">익힘 ${factsKnown()}/36</small></h2>${factGridHTML()}<div class="fLearn"></div></div>`:''}${id==='add'&&typeof HG_ADDF==='object'?HG_ADDF.card():''}`;
     }
-    app.innerHTML=`${calcBackBar()}<div class="unit-head ctop"><div class="ctop-h"><h1>${T.nm}</h1><div class="ctop-r">${starRow(st.stars,LV.length)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</div></div><p class="ctop-use">${T.use}${typeof HG_FIRM==='object'?HG_FIRM.note(id):''}</p></div>
-     ${calcDue(id)?'<p class="calc-due">복습할 때예요! 하루 이틀 지나 다시 떠올리면 더 오래 기억해요.</p>':''}
-     ${tabBar}${panel}
-     ${(()=>{const W=calcPath(id);if(!W)return'';const pv=W.prev,nx=W.next;return`<nav class="lad-bar lad-bar-foot" aria-label="갈래에서 이 칸의 자리"><span class="lad-where">${W.P.ic} ${W.P.nm} 갈래 · <b>${W.i+1}</b> / ${W.ids.length}칸</span><span class="lad-nav">${pv?`<a class="chip" href="#calc-${pv}">← 앞 칸 ${calcNm(pv)}</a>`:''}${nx?`<a class="chip" href="#calc-${nx}">다음 칸 ${calcNm(nx)} →</a>`:''}</span>${(()=>{const wk=weakPre(id);return wk.length&&NUM(calcPeek(id).stars)<1?`<p class="lad-tip">${wk.map(x=>`<a href="#calc-${x}"><b>${calcNm(x)}</b></a>`).join(', ')}${josa(calcNm(wk[wk.length-1]),'이','가').slice(calcNm(wk[wk.length-1]).length)} 이 계산의 바탕이에요. 어렵게 느껴지면 그 칸부터 해도 좋아요. <a href="#calc-map">연결맵</a></p>`:''})()}</nav>`})()}
-     <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
-    $$('.ctabs button',app).forEach(b=>b.onclick=()=>{tab=b.dataset.tab;stopSpeak();draw()});
-    const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{tab='prac';stopSpeak();draw()};
-    if(tab==='key'){
-      const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const tb=$('.ctabs button[data-tab="key"]',app);if(tb&&!$('.ct-ok',tb))tb.innerHTML='핵심 낱말 <span class="ct-ok" aria-hidden="true">✓</span>';const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'생각하는 법으로 →':'연습으로 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{tab=nx;stopSpeak();draw()}}})};
+    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back">‹ ${T.nm} 할 일</button><span class="cfoc-step">${curIdx+1} / ${steps.length} · ${curStep.nm}</span></div>${panel}`;
+    $('.cfoc-back',app).onclick=()=>{mode='home';stopSpeak();draw()};
+    const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{mode='prac';stopSpeak();draw()};
+    if(mode==='key'){
+      const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'다음: 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{mode=nx;stopSpeak();draw()}}})};
       const ks=$('.kSay',app);if(ks)ks.onclick=()=>{const K=KEYS[id];speak(sayText(`${K.cue}, ${josa(K.w,'을','를')} 떠올려요. ${K.say}. 예를 들어 ${K.eq}`),ks)}
-    }else if(tab==='way'){
+    }else if(mode==='way'){
       const openWay=(wb,k,w)=>{const head=$('.wayHead',wb),body=$('.wayBody',wb);stopSpeak();$$('.wayBody',app).forEach(b=>{b.hidden=true;b.innerHTML=''});$$('.wayHead',app).forEach(h=>h.setAttribute('aria-expanded','false'));
         body.hidden=false;head.setAttribute('aria-expanded','true');
-        wayFlow(body,T,w,()=>{const S=calcState(id),firstTime=!S.ways[k];S.ways[k]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+k);wb.classList.add('done');$('.wst',wb).innerHTML=CHECK;
-          const nd=T.ways.filter((x,i)=>x&&S.ways[i]).length,tb=$('.ctabs button[data-tab="way"]',app);if(tb)tb.innerHTML=nd>=wN?'생각하는 법 <span class="ct-ok" aria-hidden="true">✓</span>':`생각하는 법 <small>${nd}/${wN}</small>`},
+        wayFlow(body,T,w,()=>{const S=calcState(id),firstTime=!S.ways[k];S.ways[k]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+k);wb.classList.add('done');$('.wst',wb).innerHTML=CHECK},
           {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nx=[...$$('.way',app)].find(el=>+el.dataset.k!==k&&!S.ways[+el.dataset.k]);
-            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary">${nx?'다음 생각하는 법 →':'연습 시작하러 가기 →'}</button></div>`);box.appendChild(row);
-            $('button',row).onclick=()=>{if(nx){const nk=+nx.dataset.k;openWay(nx,nk,T.ways[nk])}else{tab='prac';stopSpeak();draw()}}}})};
+            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary">${nx?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);box.appendChild(row);
+            $('button',row).onclick=()=>{if(nx){const nk=+nx.dataset.k;openWay(nx,nk,T.ways[nk])}else{mode='prac';stopSpeak();draw()}}}})};
       $$('.way',app).forEach(wb=>{const k=+wb.dataset.k,w=T.ways[k];$('.wayHead',wb).onclick=()=>{const closed=$('.wayBody',wb).hidden;if(!closed){stopSpeak();$('.wayBody',wb).hidden=true;$('.wayBody',wb).innerHTML='';$('.wayHead',wb).setAttribute('aria-expanded','false');return}openWay(wb,k,w)}});
       if(wN===1){const only=$('.way',app);if(only){const k=+only.dataset.k;openWay(only,k,T.ways[k])}}
     }else{
@@ -75,7 +81,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
           ${(()=>{const FL=OBJ(DB._needCalc).id===id&&calcFromLesson();if(!FL)return'';if(first>=need){delete DB._needCalc;save()}
             return`<div class="calc-ret"><b>${first>=need?'막혔던 계산을 해냈어요!':'잘 연습했어요.'}</b> 이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`})()}
           <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 별':'한 번 더'}</button></div>`;
-        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>draw();$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
+        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
   draw()}
 /* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));

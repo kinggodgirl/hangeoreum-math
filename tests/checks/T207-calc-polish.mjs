@@ -1,4 +1,4 @@
-/* [T207] 기초 연산 다듬기: 추천 칸 우선순위(막힘 > 시작점 찾기 > 차시 바탕) · 생각 질문 다시 고르기 금지 · 칸 화면 3탭 */
+/* [T207] 기초 연산 다듬기: 추천 칸 우선순위(막힘 > 시작점 찾기 > 차시 바탕) · 생각 질문 다시 고르기 금지 · 칸 화면 할 일 로드맵 */
 export default function ({ sandbox, vm, read }) {
   const E = [];
   const res = JSON.parse(vm.runInContext(`(()=>{
@@ -33,6 +33,6 @@ export default function ({ sandbox, vm, read }) {
 
   const drill = read('js/05-calc-drill.js');
   const vt = drill.slice(drill.indexOf('function viewCalcTopic('), drill.indexOf('function calcNextNudge('));
-  if (!/ctabs/.test(vt) || !/data-tab=/.test(vt)) E.push('칸 화면은 핵심 낱말 · 생각하는 법 · 연습 3탭 전환이어야 해요');
+  if (!/croad/.test(vt) || !/cfoc-bar/.test(vt)) E.push('칸 화면은 할 일 로드맵(croad)과 활동 집중 화면(cfoc-bar) 구조여야 해요');
   return E;
 }

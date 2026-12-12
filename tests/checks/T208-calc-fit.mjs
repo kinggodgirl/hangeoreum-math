@@ -10,8 +10,8 @@ export default function ({ sandbox, vm, read }) {
 
   const drill = read('js/05-calc-drill.js');
   const vt = drill.slice(drill.indexOf('function viewCalcTopic('), drill.indexOf('function calcNextNudge('));
-  const iTabs = vt.indexOf('${tabBar}${panel}');
-  const iLad = vt.indexOf('lad-bar-foot');
-  if (iTabs < 0 || iLad < 0 || iTabs > iLad) E.push('칸 화면은 탭·카드가 갈래 앞/뒤 칸 안내보다 위에 있어야 해요(규칙 2)');
+  const iRoad = vt.indexOf('class="croad"');
+  const iMeta = vt.indexOf('class="cmeta-fold"');
+  if (iRoad < 0 || iMeta < 0 || iRoad > iMeta) E.push('칸 화면은 할 일 로드맵(.croad)이 위치·다른 칸 접힘(.cmeta-fold)보다 위에 있어야 해요(규칙 2)');
   return E;
 }
