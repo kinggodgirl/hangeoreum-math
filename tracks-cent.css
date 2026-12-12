@@ -109,7 +109,8 @@
 .ct-solo-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-weight:700;color:#1b683b}
 
 .ct-calchelp{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-.ct-calchelp-toggle{background:#fff8ee;border:1.5px solid #eab364;color:#7a4100;border-radius:var(--r-md);padding:8px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:var(--fs-14)}
+/* [T148] 주황은 '구할 것' 색이라 도움 단추는 잉크·회색으로(규칙 15) */
+.ct-calchelp-toggle{background:var(--card);border:1.5px solid var(--line-strong);color:var(--ink);border-radius:var(--r-md);padding:8px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:var(--fs-14)}
 .ct-calchelp-box{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:#eef3fb;border:1.5px solid #9fbcf2;font-size:var(--fs-15);line-height:1.55}
 .ct-calchelp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 
@@ -413,6 +414,8 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .owl-wrap .owl-hint[hidden]{display:none}
 .owl-bar [hidden]{display:none!important}
 .owl-wrap .owl-hint{margin:10px 0 0}
+/* [T148] 조작·질문 차례의 안내 줄은 빼요: 같은 말을 부엉 쌤 자막 · 그림 속 목표 · 아래 버튼('✋ 그림에서 해 봐요')이 이미 해요(규칙 1·14) */
+.owl-wrap .owl-hint{display:none!important}
 .owl-top .owl-title{font-size:var(--fs-14);font-weight:600}
 @media (prefers-reduced-motion:reduce){.owl-prog i{transition:none}}
 .owl-bar.fin .owl-prog,.owl-bar.fin .owl-pg{display:none}
