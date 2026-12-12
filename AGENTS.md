@@ -92,7 +92,7 @@
 
 두 AI가 GitHub 저장소(`kinggodgirl/hangeoreum-math`)를 중심으로 사용자(비전공자 선생님)의 코드 리뷰 부담 없이 **자동 검증 후 자율적으로 반영·머지**하기 위한 규칙입니다.
 
-1. **작업 시작 전 필독**: `main` 최신 기준으로 `AGENTS.md`, `COLLAB.md`(짧음), 스펙 문서(`docs/specs/Txx-*.md`, 있으면)를 읽고, `node tests/board.mjs`로 진행 중 작업을 본 뒤 내 쪽지 `tasks/Txx.md`(할 일·허용 파일)를 만들어요. 옛 기록(`docs/log/`)은 통째로 읽지 말고 필요한 줄만 찾아요(토큰 아끼기).
+1. **작업 시작 전 필독**: `main` 최신 기준으로 설계지침 한 장 `docs/design/README.md`(그 차례가 가리키는 총정리 절만 이어서), `AGENTS.md`, `COLLAB.md`(짧음), 스펙 문서(`docs/specs/Txx-*.md`, 있으면)를 읽고, `node tests/board.mjs`로 진행 중 작업을 본 뒤 내 쪽지 `tasks/Txx.md`(할 일·허용 파일)를 만들어요. 옛 기록(`docs/log/`)은 통째로 읽지 말고 필요한 줄만 찾아요(토큰 아끼기).
 2. **자동 검증 후 AI 자율 반영 (사용자 코드 리뷰 생략)**:
    - 코드 수정 시 반드시 `node tests/verify.mjs` 통과를 먼저 확인한 뒤 `main`에 반영하세요(문서 전용 수정은 즉시 반영 가능).
    - **Antigravity**: 검증 통과 후 `main`에 직접 반영하고 쪽지 `tasks/Txx.md` 상태를 갱신합니다.
