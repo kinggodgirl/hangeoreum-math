@@ -259,3 +259,5 @@ declare var HG_WEEK: { done(): any; [k: string]: any };
 declare var HG_GROW: { first(id: string, L: number, pct: number): void; [k: string]: any };
 /** [T157] 떠 있는 ✋ 도움 단추 하나(js/09u-help.js): 손 들기 · 🙋 모르겠어요 · ⚑ 이상해요 */
 declare var HG_HELP: { items(o: any): { k: string; t: string; s: string }[]; sync(): void; open(): any; close(): void };
+/** [T224] 공부법 칭찬 한마디(js/09v-habit.js): line('daily'|'again'|'fix', 연속 일수) · done(rep, good, wrongs) → 'fix' 한마디 또는 '' */
+declare var HG_HABIT: { line(kind: string, n?: number): string; done(rep: any, good: boolean, wrongs: number): string };

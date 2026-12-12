@@ -1465,7 +1465,7 @@ window.viewDailyRev=function(){
       if(!typeOutcomes[k])typeOutcomes[k]={lid:item.lid,tyNo:item.tyNo,L:item.L,T:item.T,allGood:true};
       if(!ok)typeOutcomes[k].allGood=false;
       if(typeof logAttempt==='function')logAttempt({lesson:item.lid,kind:'review',good,wrongs,mode,gen:item.genKey,seed:item.seed,ptype:prob.ptype,stepWrongs,revealed});
-      box.insertAdjacentHTML('afterbegin',`<span style="flex-basis:100%">${ok?'⭐ 한 번에 통과!':'💡 내일 같은 유형을 한 번 더 보여 드릴게요.'}</span>`);
+      box.insertAdjacentHTML('afterbegin',`<span style="flex-basis:100%">${ok?'⭐ '+(window.HG_HABIT?HG_HABIT.line('again'):'한 번에 통과!'):'💡 내일 같은 유형을 한 번 더 보여 드릴게요.'}</span>`);
       const nb=document.createElement('button');nb.type='button';nb.className='btn primary';
       nb.textContent=idx+1<queue.length?'다음 복습 문제 →':'결과 확인하기 →';
       nb.onclick=()=>{idx++;draw()};
