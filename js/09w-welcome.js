@@ -70,61 +70,61 @@
     const tab = n => pick(`.ct-tabs .ct-tab[data-tab="${['', 'concept', 'steps', 'practice'][n]}"]`);
     switch (k) {
       case 'home': {
-        if (!hasGoal() && q('#goalCard')) return N('먼저 <b>나의 길</b>을 하나 골라요. 고른 길에 맞춰 문제가 나와요. 잘 모르겠으면 🌿 한걸음이면 돼요.', pick('#goalCard .goal-pick', '#goalCard'));
-        const dr = pick('#dailyRevBanner'); if (dr) return N('📅 <b>[복습 추천]</b>부터 해요. 어제 익힌 유형을 2분 동안 다시 확인해요.', dr);
+        if (!hasGoal() && q('#goalCard')) return N('<b>나의 길</b>을 골라요. 모르겠으면 🌿.', pick('#goalCard .goal-pick', '#goalCard'));
+        const dr = pick('#dailyRevBanner'); if (dr) return N('📅 <b>복습 추천</b>부터 해요.', dr);
         const g = pick('#guide li.cur .btn'), gt = q('#guide li.cur .gt b'), gn = gt ? gt.textContent.trim() : '';
-        if (g) return N(`${G ? G.home + ' ' : ''}<b>오늘의 길잡이</b>에서 색칠된 <b>시작</b>을 눌러요${gn ? `. 지금은 <b>${gn}</b> 차례예요` : ''}.`, g);
-        return N('오늘 할 일을 다 했어요! 더 하고 싶으면 <b>오늘의 보스 도전</b>이나 게임을 해 봐요.', pick('#bossCard', '.bb-strip'));
+        if (g) return N(`<b>시작</b>을 눌러요${gn ? ` · ${gn}` : ''}.`, g);
+        return N('오늘 할 일 끝! 더 하고 싶으면 <b>놀이</b>.', pick('#bossCard', '.bb-strip'));
       }
-      case 'unit': return N('색칠된 <b>시작하기</b> 버튼을 누르면 다음에 할 차시로 가요. 차시 이름을 눌러 골라도 돼요.', pick('.uc-go', '.card.lesson.ready', '.ct-pl-row'));
+      case 'unit': return N('<b>시작하기</b>를 눌러요.', pick('.uc-go', '.card.lesson.ready', '.ct-pl-row'));
       case 'concept': {
-        if (I && I.tabs && I.tabs.concept) return N(tr === 3 ? '개념 보기는 끝났어요. 위쪽 <b>유형 익히기</b>에서 복합 문제를 쪼개 풀어요.' : '개념 보기는 끝났어요. 위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
+        if (I && I.tabs && I.tabs.concept) return N('위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
-          if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>따라 풀기</b>가 열려요.', sum);
-          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>따라 풀기</b>로 가요.', ow || tab(2));
+          if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요.', sum);
+          return N('<b>다음 ▶</b>을 눌러 끝까지 봐요.', ow || tab(2));
         }
-        if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 연습</b>으로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
-        if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>유형 익히기</b>로 가요.', sum);
-        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>유형 익히기</b>로 가요.', ow);
-        return N('다 읽었으면 위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
+        if (tr === 3) return N('헷갈리는 곳만 보고 넘어가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
+        if (det && !det.open) return N('헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 펼쳐 봐요.', sum);
+        if (ow) return N('<b>다음 ▶</b>을 눌러 끝까지 봐요.', ow);
+        return N('위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
       }
       case 'steps': {
-        if (I && I.tabs && I.tabs.steps) return N('유형 익히기를 마쳤어요. 위쪽 <b>차시 마무리</b>로 가서 확인해요.', tab(3));
+        if (I && I.tabs && I.tabs.steps) return N('위쪽 <b>차시 마무리</b>를 눌러요.', tab(3));
         if (tr === 1) {
           const sub = qa('.ct-subtab'), bOn = sub[1] && sub[1].classList.contains('on');
-          if (sub.length && !bOn) return N('🌱 <b>구별하기</b>부터 해요. 그림을 잘 보고 맞는지 아닌지 골라요. 다 하면 <b>따라 풀기</b>로 가요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
-          return N('🌱 선생님 말을 따라 <b>한 줄씩</b> 풀어요. 계산이 어려우면 <b>계산이 어렵나요?</b>를 눌러도 돼요. 다 하면 <b>차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
+          if (sub.length && !bOn) return N('그림을 보고 골라요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
+          return N('<b>한 줄씩</b> 따라 풀어요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
         }
-        if (tr === 3) return N('🌳 복합 문제는 <b>두 유형이 합쳐진</b> 문제예요. 막히면 <b>📌 핵심 유형</b> 카드를 펼쳐 보고, 단계마다 하나씩 풀어요.', pick('details.ct-keyty summary', 'details.ct-keyty', '#ctBody .chip', '#ctBody'));
+        if (tr === 3) return N('막히면 <b>📌 핵심 유형</b>을 펼쳐 봐요.', pick('details.ct-keyty summary', 'details.ct-keyty', '#ctBody .chip', '#ctBody'));
         const c = pick('.tpick .tpc');
-        if (c) return N('<b>유형 1</b>부터 골라요. 막히면 안에 있는 <b>👩‍🏫 선생님 대표 예제</b>를 펼쳐 따라 해요.', c);
-        return N('여기 문제를 풀어요. 유형을 다 해 봤으면 위쪽 <b>차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .btn.primary', '#ctBody'));
+        if (c) return N('<b>유형 1</b>부터 골라요.', c);
+        return N('이 문제를 풀어요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .btn.primary', '#ctBody'));
       }
       case 'practice': {
-        if (I && I.isDone) return N(`이 차시를 마쳤어요!${tr < 3 ? ` 쉬웠다면 위쪽 ${TG[tr + 1].slice(0, 2)}을 눌러 한 걸음 올려 봐도 돼요.` : ''} 맨 위 <b>한 걸음 수학</b>을 누르면 <b>길잡이</b>가 다음 할 일을 알려 줘요.`, pick('header .brand'));
+        if (I && I.isDone) return N('이 차시 끝! 맨 위 <b>한 걸음 수학</b>을 눌러요.', pick('header .brand'));
         const where = pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody', '.ct-card');
-        if (tr === 1) return N('🌱 마무리는 짧아요. 그림을 잘 보고 골라요. <b>끝까지 하면</b> 이 차시를 마쳐요(+15).', where);
-        if (tr === 3) return N('🌳 실전처럼 복합 문제가 섞여 나와요. 어려우면 <b>단계로 나누어 풀기</b>를 눌러요. 끝까지 하면 +15.', where);
-        return N('여러 유형이 섞여 나와요. <b>끝까지 풀면</b> 이 차시를 마쳐요(+15). 틀리면 힌트를 보고 다시 해요.', where);
+        if (tr === 1) return N('<b>끝까지</b> 풀면 이 차시 끝(+15).', where);
+        if (tr === 3) return N('<b>끝까지</b> 풀면 이 차시 끝(+15).', where);
+        return N('<b>끝까지</b> 풀면 이 차시 끝(+15).', where);
       }
-      case 'explore': return N('하고 싶을 때만 하는 활동이에요. 차시 공부는 위쪽 <b>개념 보기 → 유형 익히기 → 차시 마무리</b> 순서로 해요.', tab(2));
+      case 'explore': return N('하고 싶을 때만 해요.', tab(2));
       case 'calc': {
-        const st = pick('.start-card'); if (st && !(typeof DB === 'object' && DB && DB._calcDiag)) return N('처음이라면 <b>시작점 찾기</b>부터 해요. 11문제로 나에게 맞는 칸을 찾아 줘요.', st);
+        const st = pick('.start-card'); if (st && !(typeof DB === 'object' && DB && DB._calcDiag)) return N('<b>시작점 찾기</b>부터 해요.', st);
         const now = pick('.ctag.now'), nowEl = now && (now.closest('a, .card, li') || now), ex = pick('.ctag.exam'), exEl = ex && (ex.closest('a, .card, li') || ex);
-        if (goalK() === 'calc' && nowEl) return N('🌱 첫걸음 길은 <b>지금 여기</b> 칸부터 하나씩 별을 모아요. 구구단도 같이 하면 좋아요.', nowEl);
-        if (goalK() === 'up' && exEl) return N('🌳 두걸음 길은 시험 범위 표시가 있는 칸을 <b>별 3개</b>까지 채워요.', exEl);
-        if (nowEl) return N('<b>지금 여기</b> 표시가 있는 칸부터 해요. 시작점 찾기에서 흔들린 계산이에요.', nowEl);
-        return N('오늘 할 계산은 <b>오늘의 계산</b>을 눌러요.', pick('a.btn[href="#drill"]'));
+        if (goalK() === 'calc' && nowEl) return N('<b>지금 여기</b> 칸부터 해요.', nowEl);
+        if (goalK() === 'up' && exEl) return N('시험 범위 칸을 <b>별 3개</b>까지.', exEl);
+        if (nowEl) return N('<b>지금 여기</b> 칸부터 해요.', nowEl);
+        return N('<b>오늘의 계산</b>을 눌러요.', pick('a.btn[href="#drill"]'));
       }
-      case 'calcTopic': return N('<b>생각하는 법</b>을 먼저 보고 아래 연습을 풀어요. 별을 다 모으면 이 칸을 익힌 거예요.', pick('#app .btn.primary', '#app .card'));
-      case 'drill': return N(goalK() === 'up' ? '문제를 하나씩 풀어요. 익숙해지면 <b>10문제</b>로 도전해 봐요. 빠르기보다 정확하게가 먼저예요.' : goalK() === 'calc' ? '🌱 짧게 해도 괜찮아요. 하나씩 <b>정확하게</b> 풀어요. 막히면 쪼개서 같이 풀어요.' : '문제를 하나씩 풀어요. 빠르기보다 <b>정확하게</b>가 먼저예요.', pick('#app .answer', '#app .choices', '#app .card'));
-      case 'dailyrev': return N('어제 익힌 유형이에요. 숫자만 바뀌었어요. <b>한 번에 맞히면</b> ✓ 도장이 찍혀요.', pick('#app .answer', '#app .choices', '#app .card'));
-      case 'review': return N('틀렸던 문제가 차시별로 모여 있어요. <b>다시 풀어 보기</b>를 눌러 봐요.', pick('#app .card .btn', '#app .card'));
-      case 'me': return N('내 포인트·배지·진도를 볼 수 있어요. <b>나의 길</b>도 여기서 바꿔요. 다 봤으면 맨 위 <b>한 걸음 수학</b>을 눌러 처음 화면으로 가요.', pick('#goalCard', 'header .brand'));
-      case 'login': return N('<b>학년 · 반 · 번호</b>를 고르고, 선생님께 받은 <b>비밀번호 4자리</b>를 넣어요.', pick('#app select', '#app input', '#app .card'));
-      case 'boss': return N('보스 강함을 골라 도전해요. 배운 차시 문제를 풀면 폭탄이 터져요.', pick('#app .btn.primary', '#app .card'));
-      case 'scan': return N('<b>📷 답안지 찍기</b>를 누르고, 네 모서리의 검은 네모가 다 보이게 찍어요.', pick('#app .btn.primary', '#app .card'));
+      case 'calcTopic': return N('<b>생각하는 법</b>을 보고 연습해요.', pick('#app .btn.primary', '#app .card'));
+      case 'drill': return N('하나씩 <b>정확하게</b> 풀어요.', pick('#app .answer', '#app .choices', '#app .card'));
+      case 'dailyrev': return N('<b>한 번에 맞히면</b> ✓ 도장.', pick('#app .answer', '#app .choices', '#app .card'));
+      case 'review': return N('<b>다시 풀어 보기</b>를 눌러요.', pick('#app .card .btn', '#app .card'));
+      case 'me': return N('<b>나의 길</b>을 여기서 바꿔요.', pick('#goalCard', 'header .brand'));
+      case 'login': return N('학년 · 반 · 번호와 <b>비밀번호 4자리</b>.', pick('#app select', '#app input', '#app .card'));
+      case 'boss': return N('강함을 골라 시작해요.', pick('#app .btn.primary', '#app .card'));
+      case 'scan': return N('<b>📷 답안지 찍기</b>를 눌러요.', pick('#app .btn.primary', '#app .card'));
     }
     return null;
   }
@@ -207,7 +207,7 @@
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';
     bub = document.createElement('div'); bub.className = 'hw-bub'; bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-live', 'polite');
     bub.innerHTML = `<div class="hw-bh"><span>🦉</span><b>처음 왔네요!</b><button type="button" class="hw-bx" aria-label="닫기">✕</button></div>
-      <p class="hw-bw">${C ? fixNum(WHAT[k]) : WHAT[k]}${tag}</p>${n ? `<p class="hw-bn">👉 <b>다음에 할 일</b> · ${n.t}</p>` : ''}
+      ${n ? `<p class="hw-bn">👉 ${n.t}${tag}</p>` : `<p class="hw-bw">${C ? fixNum(WHAT[k]) : WHAT[k]}${tag}</p>`}
       <div class="hw-bb">${n ? '<button type="button" class="btn primary mini hw-bwhere">어디예요?</button>' : ''}<button type="button" class="btn ghost mini hw-btour">👆 둘러보기</button><button type="button" class="btn ghost mini hw-bok">알겠어요</button></div>`;
     document.body.appendChild(bub);
     q('.hw-bx', bub).onclick = closeBub; q('.hw-bok', bub).onclick = closeBub;
