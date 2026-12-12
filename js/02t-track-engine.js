@@ -666,7 +666,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
     if(idx>=QS.length){
       p.t1SchemaDone=true;p.tday=today();if(typeof save==='function')save();
       if(typeof award==='function')award(5,lid+':t1schema','맞는지 아닌지 모두 구별했어요');
-      host.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>구별 연습 ${QS.length}문항 완료!</b> ${t1AfterSchemaHTML(lid,spec,p)}</div>`;
+      host.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>구별하기 ${QS.length}문항 완료!</b> ${t1AfterSchemaHTML(lid,spec,p)}</div>`;
       const gb=$('#toGuideBtn',host);if(gb)gb.onclick=onNextPart;
       return;
     }
@@ -1377,7 +1377,7 @@ function viewTrackLesson(id,tab){
     <div class="ct-head">
       <div class="ct-head-top">
         <span class="ct-brand-tag">${L.no}차시</span>
-        <div class="ct-tr-pills" role="group" aria-label="학습 단계 선택">
+        <div class="ct-tr-pills" role="group" aria-label="걸음 고르기">
           ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true"':''}>${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?'🔒':t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
         </div>
       </div>
@@ -1532,7 +1532,7 @@ function lessonCompleteCrossroadsHTML(lid,finishedTrack){
     return`<div class="ct-crossroads unit-done">
       <div class="ct-cr-txt">
         <b>🏆 『${I.name}』 ${TRACK_NM[finishedTrack]} 완주! (${uList.length}/${uList.length}차시 완료)</b>
-        <span>${nextTr&&!upOk?'이 단원의 차시를 모두 마쳤어요.':nextTr?'이번 단원 학습 내용이 쉬웠나요? 쉬웠다면 다음 단계에 도전해 봐요!':'가장 높은 단계인 🌳 두걸음까지 모두 마쳤어요.'}</span>
+        <span>${nextTr&&!upOk?'이 단원의 차시를 모두 마쳤어요.':nextTr?'이번 단원 학습 내용이 쉬웠나요? 쉬웠다면 다음 걸음에 도전해 봐요!':'가장 깊은 걸음인 🌳 두걸음까지 모두 마쳤어요.'}</span>
       </div>
       <div class="next-row" style="justify-content:flex-start;margin-top:10px">
         ${nextTr&&upOk?`<button type="button" class="btn primary" id="crUpUnit">쉬웠어요 · ${TRACK_NM[nextTr]}으로 올라가기 →</button>`:''}
@@ -1549,7 +1549,7 @@ function lessonCompleteCrossroadsHTML(lid,finishedTrack){
     ${nextTr&&(!window.HG_JUDGE||HG_JUDGE.canChallenge(lid,finishedTrack))?`<div class="ct-crossroads">
       <div class="ct-cr-txt">
         <b>${finishedTrack===2&&window.HG_JUDGE?'🌳 두걸음 문이 열렸어요':'이번 학습 내용이 쉬웠나요?'}</b>
-        <span>${finishedTrack===2&&window.HG_JUDGE?`한 문제 맛보기부터 해 봐요. (안 해도 ${L.no}차시는 이미 완료예요)`:`쉬웠다면 다음 단계에 도전해 봐요! (안 해도 ${L.no}차시는 이미 완료예요)`}</span>
+        <span>${finishedTrack===2&&window.HG_JUDGE?`한 문제 맛보기부터 해 봐요. (안 해도 ${L.no}차시는 이미 완료예요)`:`쉬웠다면 다음 걸음에 도전해 봐요! (안 해도 ${L.no}차시는 이미 완료예요)`}</span>
       </div>
       <button type="button" class="btn ct-cr-up t${nextTr}" id="crUpLesson">${TRACK_NM[nextTr]} 도전해 보기 →</button>
     </div>`:''}`;
@@ -1606,7 +1606,7 @@ function unitCrossroadsHTML(u,uTr,d,len,isBanner){
   const nxtUInfo=nxtU&&typeof unitOf==='function'?unitOf(nxtU):null;
   return`<div class="uc-crossroads${isBanner?' unit-banner':''}">
     <div class="uc-cr-h">${nextTr?`🏆 ${TRACK_NM[uTr]} 완주! 이번 단원이 쉬웠나요?`:uTr<3?`🏆 ${TRACK_NM[uTr]} 완주!`:'🏆 🌳 두걸음까지 모두 완주했어요!'}</div>
-    ${nextTr?`<p class="uc-cr-sub">쉬웠다면 다음 단계에 도전해 봐요!</p>`:`<p class="uc-cr-sub">${uTr<3?'이 단원을 끝까지 마쳤어요. 복습이나 다른 단원으로 이어가도 좋아요.':'단원의 모든 단계를 끝냈어요. 복습이나 다른 단원으로 이어가도 좋아요.'}</p>`}
+    ${nextTr?`<p class="uc-cr-sub">쉬웠다면 다음 걸음에 도전해 봐요!</p>`:`<p class="uc-cr-sub">${uTr<3?'이 단원을 끝까지 마쳤어요. 복습이나 다른 단원으로 이어가도 좋아요.':'단원의 모든 단계를 끝냈어요. 복습이나 다른 단원으로 이어가도 좋아요.'}</p>`}
     <div class="uc-cr-acts">
       ${nextTr?`<button type="button" class="btn primary uc-cr-up" data-u="${u}" data-next="${nextTr}">쉬웠어요 · ${TRACK_NM[nextTr]} 도전 →</button>`:''}
       ${nxtUInfo?`<a class="btn ${nextTr?'ghost':'primary'}" href="#unit-${nxtU}">다음 단원 · ${nxtUInfo.name} →</a>`:(!isBanner?`<a class="btn ${nextTr?'ghost':'primary'}" href="#unit-${u}">단원 다시 보기 →</a>`:'')}
