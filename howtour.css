@@ -106,3 +106,10 @@ body:has(.hghelp-back) .hw-bub{display:none}
 .hx-go{min-height:44px;font-size:var(--fs-15)}
 .hx-foot{border-top:1px solid var(--line);margin:0;padding-top:12px;font-size:var(--fs-14);line-height:1.7;color:var(--ink-soft)}
 .hx-foot a{color:var(--ink);min-height:40px;display:inline-block;line-height:40px}
+/* [T195 후속] 학생용 사용법: 글 없이 줄 여섯 개(이름 + 짧은 한마디), 줄 전체가 버튼 */
+.hx-rows{display:grid;gap:10px;margin:12px 0 14px}
+.hx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:10px 16px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line-strong);border-radius:var(--r-lg);cursor:pointer}
+.hx-row b{display:block;font-size:var(--fs-18)}
+.hx-row small{display:block;margin-top:2px;font-size:var(--fs-14);color:var(--ink-soft)}
+.hx-row i{font-style:normal;font-size:var(--fs-22);color:var(--ink-soft)}
+.hx:not(.hx-t) .hx-foot{border-top:0;padding-top:0}

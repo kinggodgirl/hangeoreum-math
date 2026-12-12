@@ -350,18 +350,24 @@ function viewHowto(t){const T=t==='t';crumbs.innerHTML=T?`<span class="sep">›<
     ['교사 화면에서 볼 것',`<b>🙋 지금 도울 학생</b>(손 든 학생 · 모르겠어요) · 오늘 학생 현황 · <b>🌱🌳 걸음 판정</b> · <b>🗺️ 우리 반 개념 지도</b> · 기초 연산 도움 신호 · <b>⚑ 학생 문제 신고</b>를 봐요.`,['#teacher','','교사 화면 열기']],
     ['점검 학습지와 사진 채점',`<b>점검 학습지</b>를 인쇄해 시험처럼 풀게 하고, 뒤쪽 <b>OMR 답안지</b>에 답을 칠하게 해요(숫자 답은 십의 자리 · 일의 자리에 하나씩). 학생이 <b>📷 채점</b> 화면에서 답안지를 찍으면 바로 채점되고, 처음 찍은 점수가 교사 화면에 와요.`,['#print','','점검 학습지 인쇄하기']]
   ]:[
-    ['오늘의 길잡이','오늘 할 일이 순서대로 있어요. 색칠된 <b>시작</b>을 위에서부터 누르면 돼요. 📅 <b>복습 추천</b>이 보이면 그것부터 해요.',['#home','guide','길잡이 열어 보기']],
-    ['교과서 차시','차시마다 <b>개념 보기 → 유형 익히기 → 차시 마무리</b> 순서로 해요. 🏁 차시 마무리를 통과하면 그 차시를 해낸 거예요.',['les','','차시 화면 열어 보기']],
-    ['기초 연산','계산을 칸마다 연습해요. 처음이면 <b>시작점 찾기</b>, 그다음엔 <b>지금 여기</b> 칸부터 별을 모아요.',['#calc','','기초 연산 열어 보기']],
-    ['놀이','<b>⚔️ 보스 도전</b>은 차시 3개를 해결하면 열려요. 숫자야구 · ⚓ 좌표 해전도 있어요.',['#home','play','놀이 열어 보기']],
-    ['내 기록','포인트 · 배지 · 진도표 · 복습 노트를 봐요. <b>나의 길</b>(🌱 · 🌿 · 🌳)도 여기서 바꿔요.',['#me','','내 기록 열어 보기']],
-    ['막힐 때 ✋','오른쪽 아래 <b>✋ 도움</b>을 누르면 선생님 부르기 · 🙋 모르겠어요 · ⚑ 이상해요를 골라요. 맨 위 <b>? 어떻게 하나요?</b>는 지금 화면의 버튼을 하나씩 비춰 줘요.']
+    /* [T195 후속] 선생님 2026-12-12: 학생용은 긴 글 없이 이름 + 짧은 한마디. 줄 전체가 '열어 보기' 버튼이에요 */
+    ['오늘의 길잡이','오늘 할 일',['#home','guide']],
+    ['교과서 차시','개념 → 유형 → 마무리',['les','']],
+    ['기초 연산','계산 연습',['#calc','']],
+    ['놀이','보스 · 숫자야구 · 좌표 해전',['#home','play']],
+    ['내 기록','포인트 · 배지 · 나의 길',['#me','']],
+    ['막힐 때 ✋','오른쪽 아래 ✋ 도움',['help','']]
   ];
-  const B=[];app.innerHTML=`<div class="card panel hx${T?' hx-t':''}"><h1>${T?'📖 수업에서 쓰는 법':'📖 사용법'}</h1>
-    <p class="hx-lead">${T?'선생님이 수업에서 안내하고 확인할 것만 모았어요. <b>시연해 보기</b>는 그 화면에서 둘러보기를 바로 켜요.':'처음 화면의 큰 칸 순서예요. <b>열어 보기</b>를 누르면 그 화면에서 버튼을 하나씩 비춰 줘요.'}</p>
+  const B=[];app.innerHTML=T?`<div class="card panel hx hx-t"><h1>📖 수업에서 쓰는 법</h1>
+    <p class="hx-lead">선생님이 수업에서 안내하고 확인할 것만 모았어요. <b>시연해 보기</b>는 그 화면에서 둘러보기를 바로 켜요.</p>
     ${S.map(([nm,body,b])=>{if(b)B.push(b);return sec(nm,body,b?[B.length-1,b[2]]:null)}).join('')}
-    <p class="hx-foot">${T?'<a href="#howto">‹ 학생용 사용법</a> · <a href="#scan">📷 채점 화면</a>':'처음이라면 처음 화면의 <b>👋 처음 왔나요?</b> 순서대로 해요 · <a href="#howto-t">선생님용 · 수업에서 쓰는 법</a>'}</p></div>`;
-  $$('.hx-go',app).forEach(x=>x.onclick=()=>{const b=B[+x.dataset.k];if(b[0]==='#teacher'||b[0]==='#print'){location.hash=b[0];return}go(b[0]==='les'?'#'+les():b[0],b[1])})}
+    <p class="hx-foot"><a href="#howto">‹ 학생용 사용법</a> · <a href="#scan">📷 채점 화면</a></p></div>`
+  :`<div class="hx"><h1>📖 사용법</h1><p class="hx-lead">누르면 그 화면에서 하나씩 알려 줘요.</p>
+    <div class="hx-rows">${S.map(([nm,body,b])=>{B.push(b);return `<button type="button" class="hx-row hx-go" data-k="${B.length-1}"><span><b>${nm}</b><small>${body}</small></span><i aria-hidden="true">›</i></button>`}).join('')}</div>
+    <p class="hx-foot"><a href="#howto-t">선생님용 · 수업에서 쓰는 법</a></p></div>`;
+  $$('.hx-go',app).forEach(x=>x.onclick=()=>{const b=B[+x.dataset.k];if(b[0]==='#teacher'||b[0]==='#print'){location.hash=b[0];return}
+    if(b[0]==='help'){const e=$('#helpBtn');if(e&&W.HG_NEXT)W.HG_NEXT.show({el:e});else toast('문제를 풀 때 오른쪽 아래에 <b>✋ 도움</b>이 있어요.');return}
+    go(b[0]==='les'?'#'+les():b[0],b[1])})}
 function route(soft){SUB_BACK=null;
   document.body.classList.remove('pw-mode');hideTerm();stopSpeak();activeBox=null;pinKeyHandler=null;themePreview=null;applyTheme();if(!$('#labov').hidden)closeLab();
   const h=(location.hash||'').replace('#','');
