@@ -79,7 +79,7 @@ function checkBadges(){const M=me();BADGES.forEach(b=>{if(!M.badges[b.k]&&b.ok(M
 function badgeIcon(i,on){const n=3+(i%4),R=17,c=22;const pts=regPoly(n,R,-Math.PI/2).map(p=>`${(c+p[0]).toFixed(1)},${(c+p[1]).toFixed(1)}`).join(' ');
   return`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><polygon points="${pts}" fill="${on?FC[i%5]:'#eef0f4'}" stroke="${on?'#1d2640':'#c3c8d2'}" stroke-width="2" stroke-linejoin="round"/>${on?`<text x="22" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2640" font-family="IBM Plex Sans KR,sans-serif">${n}</text>`:''}</svg>`}
 function updatePill(){applyTheme();const P=$('#mePts'),S=$('#meStreak');if(P)P.textContent=me().pts;if(S){const k=liveStreak();S.textContent=k>=2?`${k}일 연속`:`이번 주 ${weekDays()}일`}}
-function popPts(n,why){const pill=$('#mePill');if(!pill||n<=0)return;const r=pill.getBoundingClientRect(),k=$$('.ptpop').length;const f=el(`<div class="ptpop${why?' why':''}">+${n}${why?` <small>${why}</small>`:''}</div>`);
+function popPts(n,why){const pill=$('#mePill');if(!pill||n<=0)return;if(why&&$('.pf-fs, .ld, #plHost'))return;/* [T128] 문제 화면에서는 머리줄을 가리는 이유 쪽지를 띄우지 않아요(포인트 숫자는 그대로 올라가요) */const r=pill.getBoundingClientRect(),k=$$('.ptpop').length;const f=el(`<div class="ptpop${why?' why':''}">+${n}${why?` <small>${why}</small>`:''}</div>`);
   if(why)f.style.right=Math.max(8,innerWidth-r.right)+'px';else f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.bottom+4+k*34)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),why?2400:1100)}
 /* [T37] 복습 노트 = 차시별 틀린 문제 모음(설계 총정리 2-5). 일정(1·3·7일)·졸업은 없어요.
    다시 풀 문제를 날짜에 맞춰 내주는 일은 [복습 추천](유형 단위, js/02t-track-engine.js)이 해요.
@@ -522,7 +522,7 @@ function renderProblem(host,prob,opt={}){
         const hm=el('<div class="hintmsg" hidden></div>');
         const ui=answerUI(s,v=>{if(s.also&&s.also[v]){hm.hidden=false;hm.innerHTML=`<span class="ok">○ ${s.also[v]}</span>`;return'also'}  /* also: 틀리진 않았지만 더 정확한 답이 있는 보기(예: 지름 → 현) */
           const r=check(s,v);livePing(true);if(r===true){tries=0;cur++;draw();if(cur>=S.length)finish();return true}
-          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':(tries===1?'다시 생각해 볼까요? ':'')+(s.hint||'');
+          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':(s.hint||'다시 생각해 봐요.');
           if(tries>=3&&!$('.reveal',li)){const rb=el('<button type="button" class="btn ghost reveal" style="margin-top:8px">정답 확인하고 넘어가기</button>');rb.onclick=()=>{s._shown=true;revealed=true;rv[i]=1;tries=0;cur++;draw();if(cur>=S.length)finish()};sb.appendChild(rb)}
           return false});
         sb.append(ui,hm);

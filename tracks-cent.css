@@ -42,7 +42,6 @@
 .ct-stage{display:grid;grid-template-columns:minmax(250px,.92fr) 1.08fr;gap:18px;align-items:start}
 .ct-fig{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:center}
 .ct-svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
-.ct-hl{filter:drop-shadow(0 0 6px rgba(224,138,30,.55))}
 .ct-fig-cap{margin-top:6px;font-size:var(--fs-14);color:var(--ink-soft)}
 
 .ct-pass-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:var(--r);background:#f4f7fd;border:1px solid #c9d8f4;margin-bottom:14px;font-size:var(--fs-14)}
@@ -69,7 +68,6 @@
 .owl-bub .warn{color:var(--bad);font-weight:700}
 .owl-ask{margin-top:12px;padding:12px 14px;border-radius:var(--r);background:#fff8eb;border:1.5px solid #f0c476}
 .owl-ask-q{font-weight:700;font-size:var(--fs-15);margin-bottom:8px}
-.owl-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 .owl-sum{margin-top:12px;padding:12px 14px;border-radius:var(--r);background:var(--ok-soft);border:1.5px solid #84c79d;font-size:var(--fs-14);line-height:1.6}
 .owl-sum ul{margin:6px 0 0;padding-left:18px}
 
@@ -115,11 +113,6 @@
 .ct-calchelp-toggle{background:var(--card);border:1.5px solid var(--line-strong);color:var(--ink);border-radius:var(--r-md);padding:8px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:var(--fs-14)}
 .ct-calchelp-box{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:#eef3fb;border:1.5px solid #9fbcf2;font-size:var(--fs-15);line-height:1.55}
 .ct-calchelp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.ct-timer-bar{height:6px;border-radius:var(--r-pill);background:#d6e2fa;overflow:hidden;margin-top:8px}
-.ct-timer-bar i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
-
-.ct-click-concept{display:grid;gap:14px}
-.ct-nameplate{margin-top:10px;padding:10px 14px;border-radius:var(--r-md);background:var(--hi-soft);border:1.5px solid #d9be52;font-size:var(--fs-15);line-height:1.5}
 
 /* 🌿 한걸음: 접이식 선생님 대표 예제 & 자주 나오는 복합 뱃지 */
 .ct-wx{border:1.5px solid #bfd3f7;background:#f9fbff;border-radius:var(--r);margin-bottom:12px;overflow:hidden}
@@ -189,13 +182,9 @@
 @keyframes obRot{from{transform:rotate(var(--r0,0deg))}to{transform:rotate(0deg)}}
 .owl-stage .ob-pop{transform-box:fill-box;transform-origin:center;animation:obPop .45s cubic-bezier(.3,1.6,.6,1) both}
 @keyframes obPop{from{transform:scale(0)}to{transform:scale(1)}}
-.owl-hint{margin-top:10px;text-align:center;font-size:13.5px;color:#5c6a8a;animation:owlHint 1.8s ease-in-out infinite}
+.owl-hint{margin-top:10px;text-align:center;font-size:13.5px;color:#5c6a8a}
 .owl-hint.ask{color:#b0661a;animation:none;font-weight:700}
 .owl-hint.fin{color:var(--ok);animation:none;font-weight:700}
-@keyframes owlHint{0%,100%{opacity:.55}50%{opacity:1}}
-.owl-bdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
-.owl-bdots i{width:6px;height:6px;border-radius:50%;background:#d8e1f0}
-.owl-bdots i.on{background:#7c98d6}
 .owl-dot:disabled{opacity:.45;cursor:default}
 .owl-shake{animation:owlShake .4s ease}
 @keyframes owlShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -362,7 +351,7 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .ct-owl-cta.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fff6e8;border:2px solid var(--ask);box-shadow:0 4px 14px rgba(224,138,30,.18)}
 .ct-owl-cta-ic{font-size:34px;line-height:1}
 .ct-owl-cta-t{flex:1 1 220px}
-.ct-owl-cta-btn{flex:1 1 100%;font-size:var(--fs-17);padding:14px 16px;text-align:center;animation:ctaPulse 1.6s ease-in-out infinite}
+.ct-owl-cta-btn{flex:1 1 100%;font-size:var(--fs-17);padding:14px 16px;text-align:center;animation:ctaPulse 1.6s ease-in-out 3}
 .ct-owl-cta-skip{flex:1 1 100%;text-align:center;font-size:var(--fs-13);color:#7a819a}
 @keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,.45)}50%{box-shadow:0 0 0 9px rgba(224,138,30,0)}}
 @media (prefers-reduced-motion:reduce){.ct-owl-cta-btn{animation:none}}
@@ -386,7 +375,7 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 /* [T56] 정비례·반비례 조작 그림: 표 · a 버튼 · 분수 */
 .owl-play .opl-tw{width:100%;overflow-x:auto;display:flex;justify-content:center}
 .owl-play .opl-tbl{border-collapse:collapse;margin:4px auto 2px;font-family:'Times New Roman',Times,serif;font-size:var(--fs-15)}
-.owl-play .opl-tbl th{font:600 12px 'IBM Plex Sans KR',sans-serif;color:#5b6478;padding:4px 8px;background:#f4f6fa;border:1px solid #d5dcea;white-space:nowrap}
+.owl-play .opl-tbl th{font:600 var(--fs-14) 'IBM Plex Sans KR',sans-serif;color:var(--ink);padding:4px 8px;background:#f4f6fa;border:1px solid #d5dcea;white-space:nowrap}
 .owl-play .opl-tbl td{min-width:34px;height:26px;padding:2px 6px;text-align:center;border:1px solid #d5dcea;background:#fff}
 .owl-play .opl-tbl td.hi{background:#fde3c3;font-weight:700}
 .owl-play .opl-tbl td.mk{background:#dbe5f7;font-weight:700}

@@ -60,7 +60,7 @@ function practice(lid,spec,items){
     const seed=(typeof newSeed==='function'?newSeed():77)%99999+1;
     const at=1+seed%items.length;   /* 맨 앞은 피해요 */
     items.splice(at,0,{key:'odd',tyNo:0,label:O.label||'먼저 살펴보기',genKey:ok,seed,makeProb:sd=>GEN[ok](sd),
-      rescueDesc:O.rescue||'문제를 풀기 전에 먼저 살펴볼 것이 있어요. 유형을 다시 보고 오면 다음엔 맞힐 수 있어요.',rescueBtn:'유형 다시 보러 가기 →'});
+      rescueDesc:O.rescue||'문제를 풀기 전에 먼저 살펴볼 것이 있어요. 유형 카드를 다시 보고 와요.',rescueBtn:'유형 다시 보러 가기 →'});
   }
   return items;
 }
@@ -248,7 +248,7 @@ function mount(host,lid,spec,no,ctx){
           finish('d');draw();
         }else{
           toLadder(R);if(typeof save==='function')save();
-          box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">괜찮아요. 단계를 밟으면 풀 수 있게 돼요.</span>');
+          box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">단계로 나눠 한 줄씩 풀어 봐요.</span>');
           btn('단계로 배우기 →',draw);
         }
         return;
