@@ -158,7 +158,10 @@
     const cur = S[ci];
     q('.hw-wgo', c).onclick = () => {
       if (cur.k === 'login') { location.hash = '#login'; return }
-      if (cur.k === 'goal') { show({ el: pick('#goalCard .goal-pick', '#goalCard') }); return }
+      if (cur.k === 'goal') {   /* [T150] 새 홈(09n)에서는 홈의 나의 길 카드가 가려져 있어요 → 내 기록의 나의 길로 가요 */
+        const g = pick('#goalCard .goal-pick', '#goalCard'); if (g) { show({ el: g }); return }
+        location.hash = '#me'; let n = 0; const t = setInterval(() => { const e = pick('#goalCard .goal-pick', '#goalCard'); if (e || ++n > 20) { clearInterval(t); if (e) show({ el: e }) } }, 100); return
+      }
       const a = pick('#guide li.cur a.btn', '#guide a.btn'); if (a) location.hash = a.getAttribute('href'); else show(get('home'));
     };
     const sk = q('.hw-wskip', c); if (sk) sk.onclick = () => { lsSet(LS_NOLOGIN, '1'); c.remove(); mountWelcome() };
