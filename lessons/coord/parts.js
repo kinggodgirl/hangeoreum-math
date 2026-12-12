@@ -19,6 +19,16 @@ function nlBase(){
   return s;
 }
 function nlStatic(){return gB(NL.W,NL.H,nlBase().replace(/ data-b="\d"/g,'')+`<circle cx="${nlX(-3)}" cy="${NL.y0}" r="7" fill="${RD}"/><text x="${nlX(-3)}" y="${NL.y0-14}" text-anchor="middle" font-size="13" font-weight="700" fill="${RD}">A</text>`,'수직선')}
+/* [T227] 구별하기 수직선 문제 그림: 점은 잉크, 답한 뒤 0에서 그 점까지 파랑 화살표와 칸 수 */
+function nlQuiz(o){
+  const y0=NL.y0;let s=nlBase().replace(/<g data-b="2">[\s\S]*$/,'').replace(/ data-b="\d"/g,'')+'</g>';
+  s=s.replace(/<\/g><\/g>$/,'</g>');
+  if(o.walk){const v=o.walk,x1=nlX(0),x2=nlX(v),d=v>0?-1:1;
+    s+=`<line x1="${x1}" y1="${y0-22}" x2="${x2}" y2="${y0-22}" stroke="${BL}" stroke-width="3"/><polygon points="${x2},${y0-22} ${x2+d*9},${y0-27} ${x2+d*9},${y0-17}" fill="${BL}"/>`+
+      `<text x="${f1((x1+x2)/2)}" y="${y0-50}" text-anchor="middle" font-size="14" font-family="${SF}" font-weight="700" fill="${BL}">${v<0?'왼쪽':'오른쪽'}으로 ${Math.abs(v)}칸</text>`}
+  (o.pts||[]).forEach(([v,lab])=>{s+=`<circle cx="${nlX(v)}" cy="${y0}" r="6" fill="${INK}"/><text x="${nlX(v)}" y="${y0-(o.walk?30:14)}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="${INK}">${lab}</text>`});
+  return gB(NL.W,NL.H,s,'수직선');
+}
 function playNumLine(slot,ctl){
   const F=plFrame(slot,gB(NL.W,NL.H,nlBase()+`<g class="opl-pt" style="display:none"><circle r="9" fill="${RD}"/><text y="-14" text-anchor="middle" font-size="14" font-weight="700" fill="${RD}">A</text></g>`,'수직선 위의 점 A를 끌어 보세요'));
   const pt=F.svg.querySelector('.opl-pt');
@@ -86,7 +96,7 @@ function playPair(slot,ctl){
   const pt=Q('.opl-pt'),gh=Q('.opl-ghost'),path=Q('.opl-path'),sw=Q('.opl-swap'),ex=Q('.opl-ex'),cd=Q('.opl-cand'),c23=Q('.opl-c23'),drop=Q('.opl-drop');
   const T=[[-2,3],[4,-1],[1,4],[-3,-2],[3,2],[-4,1]];let ti=0,b=0,cur=null,solved=null,inCell=false;const vis=new Set();
   const tg=()=>T[ti];
-  const live=()=>b===1||b===4||b===5;
+  const live=()=>b===4||b===5; /* [T227] 박자 1 '보물 쪽지 찍기'는 구별하기 첫 문제와 겹쳐 빼고 두 곳만 보여 줘요 */
   const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 직접 찍어 보세요`;
   const toVal=p=>{const fx=(p.x-PP.cx)/PP.st,fy=(PP.cy-p.y)/PP.st;inCell=Math.abs(fx-Math.round(fx))>0.3&&Math.abs(fy-Math.round(fy))>0.3;return ppVal(p)};
   const CELL='점은 칸 안이 아니라 <b>선과 선이 만나는 곳</b>에 찍어요. 가장 가까운 곳으로 옮겼어요.';
@@ -123,14 +133,14 @@ function playPair(slot,ctl){
     if(b===4&&!ctl.isDone('drag')){vis.add(v.x+','+v.y);if(vis.size>=4){ctl.log('drag',true);ctl.done('drag');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','옆으로 가면 <b>앞의 수(x)</b>, 위아래로 가면 <b>뒤의 수(y)</b>가 바뀌지요?')}}},end);
   return{beat(nb){
     b=nb;plTouch(F.svg,live());ex.style.display=b===3?'':'none';
-    cd.style.display=b===2||(b===1&&ctl.isDone('guess'))?'':'none';c23.style.opacity=b===2?'.3':'';
+    cd.style.display=b===1||b===2?'':'none';c23.style.opacity=b===2?'.3':'';
     if(b<1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
-    if(b===1&&!ctl.isDone('guess'))cur=null;
+    if(b===1)cur=null;
     if(b===2||b===3){cur=null;F.msg.innerHTML=''}
     if(b===4){cur=cur&&b===4?cur:{x:3,y:2};if(!ctl.isDone('drag'))F.msg.innerHTML=''}
     if(b===5&&!ctl.isDone('pair')){cur=null;F.msg.innerHTML=''}
     if(b>=6){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none';F.msg.innerHTML=''}
-    plSetGoal(F,b===1&&!ctl.isDone('guess')?'🗺️ 보물 쪽지: <b>3, 2</b> — 보물이 있을 것 같은 곳을 찍어 보세요':b===4&&!ctl.isDone('drag')?'🎯 점 P를 여기저기 끌어 보세요':b===5&&!ctl.isDone('pair')?goalTxt():'');
+    plSetGoal(F,b===4&&!ctl.isDone('drag')?'🎯 점 P를 여기저기 끌어 보세요':b===5&&!ctl.isDone('pair')?goalTxt():'');
     show();
   }};
 }
@@ -186,5 +196,5 @@ function playQuad(slot,ctl){
 }
 
 window.HG_LES=window.HG_LES||{};
-window.HG_LES.coord={nlStatic,playNumLine,playPair,playQuad};
+window.HG_LES.coord={nlQuiz,nlStatic,playNumLine,playPair,playQuad};
 })();
