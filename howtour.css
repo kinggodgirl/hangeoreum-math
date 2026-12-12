@@ -82,9 +82,6 @@ body:has(.hghelp-back) .hw-bub{display:none}
 .ht-nextbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff3df;border:1px solid #f1cf9a;border-radius:var(--r);padding:8px 10px;margin:8px 0 4px;font-size:.93rem;line-height:1.5}
 .ht-nextbox span{flex:1;min-width:200px}
 @media (prefers-reduced-motion:reduce){.hw-pulse{animation:none;outline:3px solid var(--ask)}.hw-bub{animation:none}}
-.hw-quick{background:transparent;border:0;border-top:1.5px solid var(--line);border-radius:0;padding:12px 0 0;margin-top:12px;font-size:var(--fs-16);line-height:1.7}
-.hw-quick ol{margin:6px 0;padding-left:22px}
-.hw-quick p{margin:6px 0 0}
 .hw-btag{display:inline-block;font-size:.8rem;font-weight:700;background:#eef0f6;border-radius:var(--r-pill);padding:1px 8px;margin-left:2px;white-space:nowrap}
 /* 차시 마무리 = 이 차시의 목표 (T54) */
 .ct-tab.hw-goal-tab{position:relative}
@@ -98,3 +95,14 @@ body:has(.hghelp-back) .hw-bub{display:none}
 .hw-goalbar .hw-ggo{border-color:var(--ask);color:#b8650a}
 /* [T185] 화면 규칙 3 · 13: 아직 로그인 · 나의 길 단계면 그 버튼 하나만 진하게, 아래 길잡이의 '시작'은 테두리 버튼으로 */
 #hwWelcome[data-k="login"]~#guide li.cur .btn,#hwWelcome[data-k="goal"]~#guide li.cur .btn{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);box-shadow:none}
+/* [T195] 사용법 페이지(#howto · #howto-t): 상자 한 겹, 절은 나눔 줄로만, 절마다 두 줄 + 열어 보기 하나 */
+.hx{max-width:720px;margin:0 auto}
+.hx h1{margin:0 0 6px;font-size:var(--fs-22)}
+.hx-lead{margin:0 0 4px;font-size:var(--fs-15);line-height:1.6;color:var(--ink-soft);word-break:keep-all}
+.hx-s{border-top:1px solid var(--line);padding:14px 0 16px}
+.hx-s h2{margin:0 0 4px;font-size:var(--fs-18)}
+.hx-s p{margin:0 0 10px;font-size:var(--fs-16);line-height:1.65;word-break:keep-all}
+.hx-t .hx-s p{font-size:var(--fs-15)}
+.hx-go{min-height:44px;font-size:var(--fs-15)}
+.hx-foot{border-top:1px solid var(--line);margin:0;padding-top:12px;font-size:var(--fs-14);line-height:1.7;color:var(--ink-soft)}
+.hx-foot a{color:var(--ink);min-height:40px;display:inline-block;line-height:40px}

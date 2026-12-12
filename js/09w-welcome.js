@@ -78,28 +78,28 @@
       }
       case 'unit': return N('색칠된 <b>시작하기</b> 버튼을 누르면 다음에 할 차시로 가요. 차시 이름을 눌러 골라도 돼요.', pick('.uc-go', '.card.lesson.ready', '.ct-pl-row'));
       case 'concept': {
-        if (I && I.tabs && I.tabs.concept) return N(tr === 3 ? '개념 보기는 끝났어요. 위쪽 <b>② 유형 익히기</b>에서 복합 문제를 쪼개 풀어요.' : '개념 보기는 끝났어요. 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
+        if (I && I.tabs && I.tabs.concept) return N(tr === 3 ? '개념 보기는 끝났어요. 위쪽 <b>유형 익히기</b>에서 복합 문제를 쪼개 풀어요.' : '개념 보기는 끝났어요. 위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
           if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>따라 풀기</b>가 열려요.', sum);
           return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>따라 풀기</b>로 가요.', ow || tab(2));
         }
         if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 연습</b>으로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
-        if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>② 유형 익히기</b>로 가요.', sum);
-        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
-        return N('다 읽었으면 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
+        if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>유형 익히기</b>로 가요.', sum);
+        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>유형 익히기</b>로 가요.', ow);
+        return N('다 읽었으면 위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
       }
       case 'steps': {
-        if (I && I.tabs && I.tabs.steps) return N('유형 익히기를 마쳤어요. 위쪽 <b>③ 차시 마무리</b>로 가서 확인해요.', tab(3));
+        if (I && I.tabs && I.tabs.steps) return N('유형 익히기를 마쳤어요. 위쪽 <b>차시 마무리</b>로 가서 확인해요.', tab(3));
         if (tr === 1) {
           const sub = qa('.ct-subtab'), bOn = sub[1] && sub[1].classList.contains('on');
           if (sub.length && !bOn) return N('🌱 <b>구별하기</b>부터 해요. 그림을 잘 보고 맞는지 아닌지 골라요. 다 하면 <b>따라 풀기</b>로 가요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
-          return N('🌱 선생님 말을 따라 <b>한 줄씩</b> 풀어요. 계산이 어려우면 <b>계산이 어렵나요?</b>를 눌러도 돼요. 다 하면 <b>③ 차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
+          return N('🌱 선생님 말을 따라 <b>한 줄씩</b> 풀어요. 계산이 어려우면 <b>계산이 어렵나요?</b>를 눌러도 돼요. 다 하면 <b>차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
         }
         if (tr === 3) return N('🌳 복합 문제는 <b>두 유형이 합쳐진</b> 문제예요. 막히면 <b>📌 핵심 유형</b> 카드를 펼쳐 보고, 단계마다 하나씩 풀어요.', pick('details.ct-keyty summary', 'details.ct-keyty', '#ctBody .chip', '#ctBody'));
         const c = pick('.tpick .tpc');
         if (c) return N('<b>유형 1</b>부터 골라요. 막히면 안에 있는 <b>👩‍🏫 선생님 대표 예제</b>를 펼쳐 따라 해요.', c);
-        return N('여기 문제를 풀어요. 유형을 다 해 봤으면 위쪽 <b>③ 차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .btn.primary', '#ctBody'));
+        return N('여기 문제를 풀어요. 유형을 다 해 봤으면 위쪽 <b>차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .btn.primary', '#ctBody'));
       }
       case 'practice': {
         if (I && I.isDone) return N(`이 차시를 마쳤어요!${tr < 3 ? ` 쉬웠다면 위쪽 ${TG[tr + 1].slice(0, 2)}을 눌러 한 걸음 올려 봐도 돼요.` : ''} 맨 위 <b>한 걸음 수학</b>을 누르면 <b>길잡이</b>가 다음 할 일을 알려 줘요.`, pick('header .brand'));
@@ -108,7 +108,7 @@
         if (tr === 3) return N('🌳 실전처럼 복합 문제가 섞여 나와요. 어려우면 <b>단계로 나누어 풀기</b>를 눌러요. 끝까지 하면 +15.', where);
         return N('여러 유형이 섞여 나와요. <b>끝까지 풀면</b> 이 차시를 마쳐요(+15). 틀리면 힌트를 보고 다시 해요.', where);
       }
-      case 'explore': return N('하고 싶을 때만 하는 활동이에요. 차시 공부는 위쪽 <b>① ② ③</b> 순서로 해요.', tab(2));
+      case 'explore': return N('하고 싶을 때만 하는 활동이에요. 차시 공부는 위쪽 <b>개념 보기 → 유형 익히기 → 차시 마무리</b> 순서로 해요.', tab(2));
       case 'calc': {
         const st = pick('.start-card'); if (st && !(typeof DB === 'object' && DB && DB._calcDiag)) return N('처음이라면 <b>시작점 찾기</b>부터 해요. 11문제로 나에게 맞는 칸을 찾아 줘요.', st);
         const now = pick('.ctag.now'), nowEl = now && (now.closest('a, .card, li') || now), ex = pick('.ctag.exam'), exEl = ex && (ex.closest('a, .card, li') || ex);
@@ -154,7 +154,7 @@
     /* [T185] 화면 규칙 1 · 11 · 14: 상자 한 겹, 소개 문장 빼기. 마지막 단계(길잡이 시작)는 바로 아래 길잡이의 '시작'이 같은 일을 하니 버튼을 두지 않아요 */
     const goBtn = x => x.k === 'lesson' ? '' : `<div class="hw-wb"><button type="button" class="btn primary hw-wgo">${x.go} →</button>${x.k === 'login' ? '<button type="button" class="btn ghost mini hw-wskip">비밀번호가 없어요 · 나중에</button>' : ''}</div>`;
     c.innerHTML = `<div class="hw-wh"><span class="hw-wi">👋</span><div><b>처음 왔나요? 이 순서로 시작해요</b></div></div>
-      <ol class="hw-ws">${S.map((x, i) => `<li class="${x.done ? 'done' : i === ci ? 'cur' : ''}" data-k="${x.k}"><span class="hw-wn">${x.done ? '✓' : i + 1}</span><div class="hw-wt"><b>${x.t}</b>${i === ci ? `<p>${x.k === 'lesson' ? '아래 길잡이의 ① 줄부터 <b>시작</b>을 눌러요. 막히면 <b>✋ 도움</b>을 눌러요.' : x.s}</p>${goBtn(x)}` : ''}</div></li>`).join('')}</ol>
+      <ol class="hw-ws">${S.map((x, i) => `<li class="${x.done ? 'done' : i === ci ? 'cur' : ''}" data-k="${x.k}"><span class="hw-wn">${x.done ? '✓' : i + 1}</span><div class="hw-wt"><b>${x.t}</b>${i === ci ? `<p>${x.k === 'lesson' ? '아래 길잡이 맨 위 줄부터 <b>시작</b>을 눌러요. 막히면 <b>✋ 도움</b>을 눌러요.' : x.s}</p>${goBtn(x)}` : ''}</div></li>`).join('')}</ol>
       <div class="hw-wf"><button type="button" class="hw-wtour">👆 처음 화면 버튼 둘러보기</button><button type="button" class="hw-woff">다 알아요, 숨기기</button></div>`;
     app.insertBefore(c, app.firstChild);
     const cur = S[ci];
@@ -175,9 +175,9 @@
   /* ── ② 화면마다 처음 들어오면 말풍선 ── */
   const WHAT = {
     unit: '여기는 <b>단원</b> 화면이에요. 이 단원의 차시가 교과서 순서대로 있어요.',
-    concept: '여기는 차시의 <b>① 개념 보기</b>예요. 차시의 목표는 <b>③ 차시 마무리 통과</b>이고, ①·②는 그 준비예요.',
-    steps: '여기는 <b>② 유형 익히기</b>예요. 목표인 <b>③ 차시 마무리</b>를 위해 문제 모양(유형)을 하나씩 연습해요.',
-    practice: '여기는 <b>③ 차시 마무리</b>, 이 차시의 <b>🏁 목표</b>예요. 여기를 통과하면 이 차시를 해낸 거예요.',
+    concept: '여기는 차시의 <b>개념 보기</b>예요. 차시의 목표는 <b>차시 마무리 통과</b>이고, 개념 보기와 유형 익히기는 그 준비예요.',
+    steps: '여기는 <b>유형 익히기</b>예요. 목표인 <b>차시 마무리</b>를 위해 문제 모양(유형)을 하나씩 연습해요.',
+    practice: '여기는 <b>차시 마무리</b>, 이 차시의 <b>🏁 목표</b>예요. 여기를 통과하면 이 차시를 해낸 거예요.',
     explore: '여기는 <b>더 알아보기</b>예요. 도형을 돌리고 펼쳐 보는 선택 활동이에요.',
     calc: '여기는 <b>기초 연산</b>이에요. 시험에 필요한 계산을 칸마다 연습해요.',
     calcTopic: '여기는 <b>기초 연산 칸</b> 하나예요.',
@@ -239,9 +239,9 @@
     if (bar) bar.remove();
     const L = C.L, tg = TG[C.tr], goal = `<b>${L.no}차시 ${L.title}</b>${typeof jo === 'function' ? jo(L.title, '을', '를').slice(L.title.length) : '을(를)'}`;
     let html;
-    if (done) html = `<span class="hw-gi">🏆</span><span class="hw-gt"><b>${tg} 목표 달성!</b> ③ 차시 마무리를 통과해서 이 차시를 해냈어요.</span>`;
+    if (done) html = `<span class="hw-gi">🏆</span><span class="hw-gt"><b>${tg} 목표 달성!</b> 차시 마무리를 통과해서 이 차시를 해냈어요.</span>`;
     else if (C.tab === 'practice') html = `<span class="hw-gi">🏁</span><span class="hw-gt"><b>여기가 이 차시의 목표예요.</b> 끝까지 통과하면 ${goal} 해낸 거예요 (+15).</span>`;
-    else html = `<span class="hw-gi">🏁</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${(n => n === 1 ? '①은' : n === 2 ? '②는' : '여기는')(tabNo(C.tab))} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
+    else html = `<span class="hw-gi">🏁</span><span class="hw-gt"><b>이 차시의 목표 = 차시 마무리 통과</b> · 여기는 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">차시 마무리로 →</button>`;
     bar = document.createElement('div'); bar.className = 'hw-goalbar' + (C.tab === 'practice' && !done ? ' on' : '') + (done ? ' done' : ''); bar.dataset.k = key; bar.innerHTML = html;
     tabs.insertAdjacentElement('afterend', bar);
     const g = q('.hw-ggo', bar); if (g && q('#app .lh-now')) g.remove(); else if (g && t3) g.onclick = () => t3.click();   /* [T128] '지금 할 일' 상자가 있으면 버튼은 그것 하나만 */

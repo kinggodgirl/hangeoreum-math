@@ -307,19 +307,19 @@ function backGuardInit(){try{if(!history.state){history.replaceState({hgRoot:1},
       if(h&&h!=='home'){try{history.pushState({hg:1},'','#home')}catch(er){}route()}
       else toast('한 번 더 뒤로 가면 한 걸음 수학을 나가요. 다른 화면은 위쪽 <b>한 걸음 수학</b>이나 경로를 눌러 가요.')}})}
 
-/* 화면마다 '어떻게 하나요?' */
-const HOW_NAV='<b>이동하는 법</b> · 맨 위 <b>한 걸음 수학</b>을 누르면 처음 화면이에요. 그 옆의 <b>› 1차시</b> 같은 글자를 누르면 한 칸 위 목록으로 가요. 휴대폰의 뒤로 가기를 눌러도 앱이 꺼지지 않아요.';
+/* 화면마다 '어떻게 하나요?' (둘러보기 HG_TOUR가 없는 화면에서만 이 짧은 창이 떠요) */
+const HOW_NAV='<b>이동하는 법</b> · 맨 위 <b>한 걸음 수학</b>을 누르면 처음 화면이에요. 그 옆 경로 글자를 누르면 한 칸 위 목록으로 가요. 휴대폰의 뒤로 가기를 눌러도 앱이 꺼지지 않아요.';
 function howFor(h){const [id,tab]=h.split('-'),L=LESSONS.find(l=>l.id===id);
-  if(!h||h==='home')return{t:'처음 화면',s:['처음 왔다면 맨 위 <b>👋 처음 왔나요?</b> 카드를 따라 해요. 로그인 → 나의 길 고르기 → 길잡이 ①번이에요.','무엇을 할지 모르겠으면 <b>오늘의 길잡이</b>에서 색칠된 <b>시작</b> 버튼만 누르면 돼요. 오늘 할 일이 순서대로 있어요.','배울 <b>차시 카드</b>를 누르면 그 차시로 들어가요.','차시 안에서는 <b>개념 보기 → 유형 익히기 → 차시 마무리</b> 순서로 해요. 길잡이 한 줄을 끝낼 때마다 +3, 다 하면 +10이에요.','<b>기초 연산</b>과 <b>오늘의 계산</b>은 계산 연습이에요. 짧게 매일 하면 좋아요.']};
-  if(L&&tab==='concept')return{t:`${L.no}차시 · 개념 보기`,s:['차시는 <b>① 개념 보기 → ② 유형 익히기 → ③ 차시 마무리</b> 순서로 해요. <b>🏁 ③ 차시 마무리가 이 차시의 목표</b>이고, 지금은 그 준비인 ①이에요.','🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고, 그림을 누를 때마다 한 줄씩 넘어가요. 부엉 쌤이 말하는 곳이 주황색으로 깜빡여요.','다 보면 위쪽 <b>② 유형 익히기</b>를 눌러요.']};
-  if(L&&tab==='steps')return{t:`${L.no}차시 · 유형 익히기`,s:['🌱 첫걸음은 <b>구별하기 → 따라 풀기</b> 순서로 해요.','🌿·🌳는 <b>유형 카드</b>를 골라요. <b>유형 1</b>부터 차례로 하면 돼요.','막히면 <b>👩‍🏫 선생님 대표 예제</b>를 펼쳐 따라 해요.','다른 유형으로 바꾸려면 <b>🔀 다른 유형 고르기</b>를 눌러요. 유형을 다 해 봤으면 위쪽 <b>③ 차시 마무리</b>로 가요.']};
-  if(L&&tab==='practice')return{t:`${L.no}차시 · 차시 마무리`,s:['<b>🏁 여기가 이 차시의 목표예요.</b> 여러 유형이 섞여 나와요. 끝까지 통과하면 이 차시를 해낸 거예요(+15). 마치면 처음 화면 <b>길잡이</b>가 다음 차시를 알려 줘요.','답이 틀리면 <b>힌트</b>가 나와요. 세 번 틀리면 정답을 보고 넘어갈 수 있어요.','어려우면 <b>단계로 나누어 풀기</b>를 눌러요.','문제가 이상하면 <b>⚑ 이 문제 이상해요</b>를 눌러 선생님께 알려요.']};
-  if(L&&tab==='explore')return{t:`${L.no}차시 · 더 알아보기`,s:['하고 싶을 때만 하는 <b>선택</b> 활동이에요.','도형을 돌려 보고, 잘라 보고, 펼쳐 보며 탐구해요.']};
-  if(h==='calc'||/^calc-/.test(h))return{t:'기초 연산',s:['처음이라면 <b>시작점 찾기</b>를 먼저 해요. 나에게 맞는 칸을 알려 줘요.','칸을 누르면 <b>생각하는 법 → 연습</b> 순서로 해요.','별을 다 모으면 그 칸을 익힌 거예요.']};
-  if(h==='drill')return{t:'오늘의 계산',s:['집중할 칸과 섞기 문제를 풀어요. 길잡이에서는 <b>6문제</b>, 메뉴에서는 5문제나 10문제예요.','빠르기보다 <b>정확하게</b>가 먼저예요.','막히면 <b>쪼개서</b> 같이 풀어요.']};
-  if(h==='review')return{t:'복습 노트',s:['틀렸거나 헤맨 문제가 모여 있어요.','차시별로 모아 두었어요. 시험 전에 훑어보고, 숫자 그대로 다시 풀어 볼 수 있어요.','다음 날 확인은 [복습 추천]이 같은 유형, 다른 숫자로 해 줘요.']};
-  if(h==='me'||h==='shop')return{t:'내 기록',s:['포인트, 연속 일수, 배지를 볼 수 있어요.','포인트로 <b>꾸미기 상점</b>에서 꾸밀 수 있어요.']};
-  if(h==='scan')return{t:'점검 학습지 채점',s:['다 푼 <b>OMR 답안지</b>를 평평한 곳에 놓아요.','<b>📷 답안지 찍기</b>를 누르고, 네 모서리의 검은 네모가 모두 보이게 위에서 찍어요.','틀린 문제는 먼저 다시 풀어 보고 <b>정답 보기</b>를 눌러요. <b>이 유형 다시 풀기</b>로 연습해요.']};
+  if(!h||h==='home')return{t:'처음 화면',s:['오늘 할 일은 <b>오늘의 길잡이</b>에 순서대로 있어요. 색칠된 <b>시작</b>을 위에서부터 눌러요.','<b>교과서 차시</b> · <b>기초 연산</b> · <b>놀이</b> · <b>내 기록</b> 칸을 누르면 그 내용만 보여요. 돌아올 땐 <b>‹ 홈</b>을 눌러요.']};
+  if(L&&tab==='concept')return{t:`${L.no}차시 · 개념 보기`,s:['🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고, <b>다음 ▶</b>을 누를 때마다 한 줄씩 넘어가요.','다 보면 위쪽 <b>유형 익히기</b>로 가요. 이 차시의 목표는 🏁 <b>차시 마무리</b> 통과예요.']};
+  if(L&&tab==='steps')return{t:`${L.no}차시 · 유형 익히기`,s:['🌱 첫걸음은 <b>구별하기 → 따라 풀기</b> 순서로 해요.','🌿 한걸음은 유형을 골라 <b>목표 문제</b>부터 풀어요. 한 번에 맞히면 그 유형은 끝, 틀리면 계단을 하나씩 올라가요.','🌳 두걸음은 복합 문제를 단계로 쪼개 풀어요. 다 했으면 위쪽 <b>차시 마무리</b>로 가요.']};
+  if(L&&tab==='practice')return{t:`${L.no}차시 · 차시 마무리`,s:['🏁 <b>여기가 이 차시의 목표예요.</b> 여러 유형이 섞여 나와요. 끝까지 통과하면 이 차시를 해낸 거예요(+15).','틀리면 힌트가 나와요. 어려우면 <b>단계로 나누어 풀기</b>를 눌러요.']};
+  if(L&&tab==='explore')return{t:`${L.no}차시 · 더 알아보기`,s:['하고 싶을 때만 하는 <b>선택</b> 활동이에요. 도형을 돌려 보고, 잘라 보고, 펼쳐 봐요.']};
+  if(h==='calc'||/^calc-/.test(h))return{t:'기초 연산',s:['처음이라면 <b>시작점 찾기</b>를 먼저 해요. 그다음엔 <b>지금 여기</b> 칸부터 해요.','칸을 누르면 <b>생각하는 법 → 연습</b> 순서로 하고, 별을 다 모으면 그 칸을 익힌 거예요.']};
+  if(h==='drill')return{t:'오늘의 계산',s:['집중할 칸과 섞기 문제를 풀어요. 길잡이에서 하면 <b>6문제</b>예요.','빠르기보다 <b>정확하게</b>가 먼저예요.']};
+  if(h==='review')return{t:'복습 노트',s:['틀렸거나 헤맨 문제가 차시별로 모여 있어요. 시험 전에 숫자 그대로 다시 풀어 봐요.']};
+  if(h==='me'||h==='shop')return{t:'내 기록',s:['포인트 · 배지 · 진도표를 봐요. <b>나의 길</b>도 여기서 바꿔요.','포인트로 <b>꾸미기 상점</b>에서 꾸밀 수 있어요.']};
+  if(h==='scan')return{t:'점검 학습지 채점',s:['다 푼 <b>OMR 답안지</b>를 평평한 곳에 놓고 <b>📷 답안지 찍기</b>를 눌러요. 네 모서리의 검은 네모가 모두 보이게 찍어요.','틀린 문제는 다시 풀어 보고 <b>이 유형 다시 풀기</b>로 연습해요.']};
   if(h==='login')return{t:'로그인',s:['학년, 반, 번호를 고르고 선생님께 받은 <b>비밀번호 4자리</b>를 넣어요.','로그인하면 다른 기기에서도 이어서 하고, 선생님이 내 진도를 볼 수 있어요.']};
   return{t:'한 걸음 수학',s:['화면에 있는 큰 버튼을 눌러 시작해요.']}}
 function howBtn(){let b=$('#howBtn');const h=(location.hash||'').replace('#','');const show=!/^(teacher|bossview|howto|print)/.test(h);
@@ -328,56 +328,40 @@ function howBtn(){let b=$('#howBtn');const h=(location.hash||'').replace('#','')
 function howOpen(){const h=(location.hash||'').replace('#','');if(window.HG_TOUR&&HG_TOUR.start(h))return;const H=howFor(h);let ov=$('#howPop');if(ov)ov.remove();
   ov=el(`<div id="howPop" class="howpop" role="dialog" aria-modal="true" aria-label="사용법"><div class="howcard"><div class="howh"><b>❓ ${H.t} · 이렇게 해요</b><button type="button" class="howx" aria-label="닫기">✕</button></div>
     <ol class="howol">${H.s.map(x=>`<li>${x}</li>`).join('')}</ol><p class="hownav">${HOW_NAV}</p>
-    <div class="howact"><a class="btn ghost" href="#howto">📖 자세한 사용법 보기</a><button type="button" class="btn primary howok">알겠어요</button></div></div></div>`);
+    <div class="howact"><a class="btn ghost" href="#howto">📖 전체 사용법</a><button type="button" class="btn primary howok">알겠어요</button></div></div></div>`);
   document.body.appendChild(ov);const close=()=>ov.remove();$('.howx',ov).onclick=close;$('.howok',ov).onclick=close;$('a',ov).onclick=close;ov.onclick=e=>{if(e.target===ov)close()};$('.howok',ov).focus()}
 
-/* 시연용 사용법 페이지 (#howto): 선생님이 화면에 띄워 설명하기 좋게 크게, 자세히 */
-function viewHowto(){crumbs.innerHTML=`<span class="sep">›</span><span>사용법</span>`;
-  const B=(t,c='')=>`<span class="hw-b ${c}">${t}</span>`,sec=(n,t,body,go)=>`<section class="card panel hw-s" id="hw${n}"><h2><span class="hw-n">${n}</span>${t}</h2>${body}${go?`<p class="hw-go"><a class="btn ghost" href="${go[0]}">${go[1]} →</a></p>`:''}</section>`;
-  const S=[
-    ['로그인하기',`<ol><li>오른쪽 위 ${B('로그인')}을 눌러요.</li><li><b>학년 · 반 · 번호</b>를 고르고, 선생님께 받은 <b>비밀번호 4자리</b>를 넣어요.</li><li>로그인하면 기록이 학교 서버에 저장돼서 <b>다른 기기에서도 이어서</b> 할 수 있어요. 선생님도 내 진도를 볼 수 있어요.</li></ol>
-      <div class="hw-tip">💡 로그인하지 않아도 쓸 수 있지만, 기록이 그 기기에만 남아요.</div>`,['#login','로그인 화면 열어 보기']],
-    ['처음 화면 보기',`<div class="hw-mock"><div class="hw-bar">${B('한 걸음 수학','logo')} ${B('?','round')} <span style="margin-left:auto">${B('1반 5번','dark')} ${B('⭐ 120')}</span></div>
-        <div class="hw-row"><div class="hw-card on">오늘의 길잡이<br><small>다음 · 1차시 순서쌍과 좌표</small></div><div class="hw-card">교과서 차시<br><small>단원과 차시</small></div><div class="hw-card">기초 연산</div><div class="hw-card">놀이</div><div class="hw-card">내 기록</div></div></div>
-      <ol><li>로그인하면 <b>큰 칸 다섯 개</b>가 보여요. 칸을 누르면 그 내용만 보이고, ${B('‹ 홈')}을 누르면 돌아와요.</li><li><b>오늘의 길잡이</b>: 오늘 할 일이 순서대로 있어요. 맨 위에 <b>📅 [복습 추천]</b>이 보이면 먼저 해요. 그다음 위에서부터 하나씩 ${B('시작')}을 누르면 돼요.</li>
-      <li><b>교과서 차시</b>: 단원마다 차시가 있어요. 차시를 누르면 들어가고, 어디까지 했는지 보여요.</li><li><b>내 기록</b> 칸이나 오른쪽 위 ${B('⭐ 포인트')}를 누르면 배지, 진도표, 나의 길을 볼 수 있어요.</li></ol>`,['#home','처음 화면 열어 보기']],
-    ['나의 길과 세 걸음',`<div class="hw-mock"><div class="hw-row"><div class="hw-card">🌱 첫걸음<br><small>뜻 구별 · 따라 풀기</small></div><div class="hw-card on">🌿 한걸음<br><small>기본 유형 · 대표 예제</small></div><div class="hw-card">🌳 두걸음<br><small>시험 복합 문제</small></div></div></div>
-      <ol><li><b>내 기록</b>에서 <b>나의 길</b>을 골라요. 🌱 첫걸음은 계산과 뜻부터, 🌿 한걸음은 교과서 기본 문제, 🌳 두걸음은 시험에 나오는 복합 문제까지예요.</li>
-      <li>고른 길이 차시마다의 <b>걸음</b>이 돼요. 차시 위쪽의 ${B('🌱')}${B('🌿','on')}${B('🌳')}를 눌러 그 차시만 걸음을 바꿀 수도 있어요.</li>
-      <li>단원을 다 마치면 다음 걸음에 도전할지, 다음 단원으로 갈지 고를 수 있어요. 길은 <b>내 기록</b>에서 언제든 바꿔요.</li></ol>`,['#me','내 기록에서 길 보기']],
-    ['차시 하나 공부하는 순서',`<div class="hw-mock"><div class="hw-tabs">${B('1 개념 보기','tab on')}${B('2 유형 익히기','tab')}${B('3 차시 마무리 🏁 목표','tab')}</div></div>
-      <ol><li><b>① 개념 보기</b>: 🦉 <b>부엉 쌤 그림극</b>을 봐요. 그림을 누를 때마다 한 줄씩 넘어가고, 말하는 곳이 주황색으로 깜빡여요. 수업에서 이미 배웠다면 건너뛰어도 돼요.</li>
-      <li><b>② 유형 익히기</b>: 🌱 첫걸음은 <b>구별하기</b>(주황색이 무엇인지 고르기) → <b>따라 풀기</b>(선생님과 한 단계씩). 🌿·🌳는 <b>유형 카드</b>를 골라 <b>👩‍🏫 선생님 대표 예제</b>를 보며 같은 유형 문제를 풀어요.</li>
-      <li><b>③ 차시 마무리 = 🏁 이 차시의 목표</b>: 여러 유형이 섞여 나와요. 끝까지 통과하면 이 걸음의 차시를 해낸 거예요(+15). ①·②는 이 목표를 위한 준비예요.</li>
-      <li>차시 위 <b>도장판</b>: 다음 날 [복습 추천]에서 한 번에 맞힌 유형에 ✓ 도장이 찍혀요.</li></ol>
-      <div class="hw-tip">💡 탭은 화면 위쪽에 있어요. 1 → 2 → 3 순서대로 누르면 돼요.</div>`,['#coord','1차시 열어 보기']],
-    ['유형 고르기와 바꾸기',`<div class="hw-mock"><div class="hw-row"><div class="hw-card on"><small>유형 1</small><br>수직선 위 점의 좌표</div><div class="hw-card"><small>유형 2</small><br>좌표평면 점 읽기</div></div>
-        <div class="hw-bar" style="margin-top:10px"><span class="hw-c">유형 1</span> <b>수직선 위 점의 좌표</b> <span style="margin-left:auto">${B('🔀 다른 유형 고르기','hot')}</span></div></div>
-      <ol><li>② 유형 익히기에서 먼저 <b>유형 카드</b>를 골라요. 유형 1부터 하면 좋아요.</li><li>카드를 고르면 <b>그 유형 문제만</b> 나와요. ${B('🔄 새 숫자 문제')}로 숫자만 바꿔 더 풀 수 있어요.</li>
-      <li><b>다른 유형으로 바꾸려면</b> ${B('🔀 다른 유형 고르기','hot')}를 눌러요. 휴대폰 <b>뒤로 가기</b>를 눌러도 유형 고르기 화면으로 돌아와요.</li></ol>`,['#coord-steps','유형 익히기 열어 보기']],
-    ['문제 푸는 법',`<div class="hw-mock"><div class="hw-q"><b>(1)</b> 옆면은 몇 개인가요? <div class="hw-row" style="margin-top:8px">${B('1')}${B('2')}${B('3')}${B('⌫')}${B('확인','dark')}</div>
-        <div class="hw-hint">💡 무엇을 묻고 있나요? 밑면의 변 하나마다 옆면이 하나씩 붙어 있어요.</div></div></div>
-      <ol><li>숫자는 <b>화면 키패드</b>로 넣고 ${B('확인','dark')}을 눌러요. 고르는 문제는 답 버튼을 눌러요.</li>
-      <li><b>고르는 문제를 틀리면</b> 고른 보기에 ✕, 바른 보기에 ○와 까닭 한 줄이 나와요. 같은 문제를 다시 고르지 않고 ${B('다음 ▶')}을 눌러 <b>숫자가 바뀐 비슷한 문제</b>를 풀어요.</li>
-      <li><b>숫자 답을 틀리면</b> 힌트가 한 칸씩 나와요(무엇을 묻나 → 쓸 성질 · 식 → 첫 줄 빈칸). 힌트를 보고 다시 넣어 봐요. 문제에 따라 처음 틀리면 '한 번 더 생각해 봐요'만 나와요. 힌트에 정답은 없어요.</li>
-      <li>어려우면 ${B('단계로 나누어 풀기')}로 작은 단계로 나눠 풀어요. 세 번 틀리면 ${B('정답 확인하고 넘어가기')}가 나와요. 정답을 보고 넘어간 문제는 <b>복습 노트</b>에 모이고, 다음에 숫자를 바꿔 다시 풀어요.</li>
-      <li>보기를 너무 빨리 누르면 "🐢 잠깐!"이 나와요. 무엇을 묻는지, 그림을 먼저 살펴봐요.</li><li>입체도형 그림은 손가락으로 <b>끌어서 돌려</b> 볼 수 있어요.</li></ol>`],
-    ['막힐 때',`<ol><li>맨 위 ${B('?','round')} <b>어떻게 하나요?</b>를 누르면 먼저 <b>👉 지금 할 일</b>을 알려 주고(<b>어디예요?</b>를 누르면 그 버튼이 깜빡여요), 지금 화면의 버튼을 하나씩 비추며 알려 줘요. <b>👆 하나씩 알아보기</b>는 내가 넘기고, <b>▶ 시연 보기</b>는 손가락이 버튼을 누르며 저절로 넘어가요.</li><li>오른쪽 아래 ${B('✋','round red')} <b>도움</b>을 눌러요. <b>선생님 불러요</b>(로그인했을 때) · <b>🙋 모르겠어요</b>(기록해 두고 나중에 같이 보기) · <b>⚑ 이상해요</b>(선생님께 알리기) 가운데 골라요.</li>
-      <li>개념이 헷갈리면 <b>① 개념 보기</b>의 🦉 부엉 쌤 그림극이나 <b>👩‍🏫 선생님 대표 예제</b>를 다시 봐요. 너무 어려우면 위쪽 🌱을 눌러 걸음을 낮춰도 돼요.</li></ol>`],
-    ['화면 옮겨 다니기',`<div class="hw-mock"><div class="hw-bar">${B('한 걸음 수학','logo')} <span class="hw-c"><u>› 1차시</u> › 차시 마무리</span></div></div>
-      <ol><li>맨 위 ${B('한 걸음 수학','logo')}을 누르면 언제든 <b>처음 화면</b>으로 가요.</li><li>그 옆 <b>› 1차시</b> 같은 경로 글자를 누르면 <b>한 칸 위 목록</b>으로 가요.</li>
-      <li>휴대폰 <b>뒤로 가기</b>도 써도 돼요. 유형 안에서는 유형 고르기로, 처음 들어온 화면에서는 처음 화면으로 가요. 처음 화면에서 한 번 더 누르면 나가요.</li></ol>`],
-    ['계산 연습 · 복습 · 포인트',`<ol><li><b>기초 연산</b>: 처음엔 <b>시작점 찾기</b>를 해요. <b>지금 여기</b> 칸부터 <b>생각하는 법 → 연습</b> 순서로 하고, 별을 다 모으면 그 칸을 익힌 거예요.</li><li><b>오늘의 계산</b>: 길잡이에서 하면 6문제(집중할 칸 2 + 섞기 4). 매일 짧게 해요.</li>
-      <li><b>📅 [복습 추천]</b>: 오늘의 길잡이 칸 맨 위에 나와요. 어제 익힌 유형을 숫자만 바꿔 풀고, 한 번에 맞히면 <b>오래 기억 ✓ 도장</b>이 찍혀요.</li><li><b>복습 노트</b>: 틀렸거나 헤맨 문제를 차시별로 모아 둬요. 시험 전에 숫자 그대로 다시 풀어 봐요.</li>
-      <li><b>포인트</b>: 길잡이 한 줄 +3, 다 하면 +10, 차시 마무리 통과 +15, 부엉 쌤 그림극 끝까지 +5. 맞힌 것보다 <b>끝까지 해 본 것</b>에 더 많이 줘요. 자세한 표는 <b>내 기록</b>에 있어요.</li>
-      <li><b>⚔️ 오늘의 보스 도전</b>: 차시 3개를 해결하면 열려요. 배운 차시 문제 폭탄을 풀어 보스를 물리쳐요. 보스 강함(약화 · 일반 · 광폭)를 고를 수 있어요. 포인트로 <b>꾸미기 상점</b>에서 내 캐릭터를 꾸며요.</li></ol>`,['#calc','기초 연산 열어 보기']],
-    ['점검 학습지와 사진 채점',`<ol><li>선생님이 나눠 준 <b>점검 학습지</b>를 시험처럼 풀어요.</li><li>뒤쪽 <b>OMR 답안지</b>에 답을 칠해요. 숫자 답은 십의 자리, 일의 자리에 하나씩 칠해요.</li>
-      <li><b>📷 채점</b> 화면에서 답안지를 찍으면 바로 채점돼요. 처음 찍은 점수가 선생님께 가요.</li><li>틀린 문제는 다시 풀어 보고, <b>이 유형 다시 풀기</b>로 연습해요.</li></ol>`,['#scan','채점 화면 열어 보기']]];
-  app.innerHTML=`<div class="card panel hw-top"><h1>📖 한 걸음 수학 사용법</h1><p class="muted">선생님이 화면에 띄워 함께 보거나, 학생이 혼자 읽어도 되도록 차례대로 정리했어요. 각 칸의 <b>열어 보기</b>를 누르면 실제 화면으로 가요.</p>
-    <div class="hw-quick"><b>👋 처음 왔다면 딱 세 가지만</b><ol><li><b>로그인</b> · 오른쪽 위 ${B('로그인')}에서 학년 · 반 · 번호, 비밀번호 4자리</li><li><b>나의 길 고르기</b> · 잘 모르겠으면 🌿 한걸음</li><li><b>오늘의 길잡이</b> · 색칠된 ${B('시작')}을 누르면 돼요</li></ol><p>그다음부터는 <b>길잡이를 위에서부터</b> 하면 되고, 막히면 맨 위 ${B('?','round')}를 눌러요. <b>👉 지금 할 일</b>을 먼저 알려 줘요.</p><p class="hw-go"><a class="btn primary" href="#home">처음 화면으로 가서 시작하기 →</a></p></div>
-    <nav class="hw-toc">${S.map((x,i)=>`<a href="#howto" data-j="hw${i+1}">${i+1}. ${x[0]}</a>`).join('')}</nav></div>
-    <div class="hw-list">${S.map((x,i)=>sec(i+1,x[0],x[1],x[2])).join('')}</div>`;
-  $$('.hw-toc a',app).forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.j);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
+/* [T195] 사용법 (#howto 학생용 · #howto-t 선생님용 '수업에서 쓰는 법'). 선생님 결정 2026-12-12: 학생용 · 선생님용 나누기,
+   손그림 대신 '열어 보기' → 그 화면에서 ? 둘러보기(HG_TOUR)가 이어서 비춰 줌, 사용법은 짧은 목차 · 둘러보기와 서로 이어요.
+   학생용은 처음 화면의 큰 칸 다섯 순서 + 막힐 때 ✋. 절마다 두 줄, 상자는 한 겹. 처음 시작 안내는 '👋 처음 왔나요?'(09w) 한 곳만. */
+function viewHowto(t){const T=t==='t';crumbs.innerHTML=T?`<span class="sep">›</span><a href="#howto">사용법</a><span class="sep">›</span><span>수업에서 쓰는 법</span>`:`<span class="sep">›</span><span>사용법</span>`;
+  /* 열어 보기: 그 화면으로 가서(홈이면 그 칸을 열고) 화면이 다 그려지면 ? 둘러보기를 시작해요 */
+  const W=/** @type {any} */(window),les=()=>{try{const S=typeof W.guideSteps==='function'?W.guideSteps():[],r=(S||[]).find(x=>x&&x.les&&typeof x.href==='string'),m=r?/^#([a-z0-9]+)/.exec(r.href):null;if(m)return m[1]}catch(e){}
+    const L=LESSONS.find(l=>l.ready&&(typeof OPEN_UNITS==='undefined'||OPEN_UNITS.includes(l.unit)));return L?L.id:'coord'};
+  const go=(hash,cell)=>{const h=hash.slice(1);if(location.hash===hash)route();else location.hash=hash;let n=0;
+    const tm=setInterval(()=>{n++;if(cell){const g=$('.h2-guest');if(g&&g.offsetParent)g.click();const c=$(`.h2-card[data-v="${cell}"]`);if(!c&&n<20)return;if(c&&c.offsetParent)c.click();cell=''}
+      const ok=W.HG_TOUR&&W.HG_TOUR.stepsFor(h).length>2;if(!ok&&n<20)return;clearInterval(tm);if(!(W.HG_TOUR&&W.HG_TOUR.start(h)))howOpen()},150)};
+  const sec=(nm,body,btn)=>`<section class="hx-s"><h2>${nm}</h2><p>${body}</p>${btn?`<button type="button" class="btn ghost hx-go" data-k="${btn[0]}">${btn[1]} →</button>`:''}</section>`;
+  const S=T?[
+    ['처음 안내할 때',`학생은 처음 화면 <b>로그인하고 시작하기</b>에서 학년 · 반 · 번호와 비밀번호 4자리로 들어와요(학생 넣기 · 이름표는 교사 화면). 로그인하면 <b>👋 처음 왔나요?</b>가 로그인 → 나의 길 → 오늘의 길잡이 순서로 이끌고, 차시를 하나 시작하면 사라져요.<br>화면에 띄워 보여 줄 땐 어느 화면에서든 맨 위 <b>? 어떻게 하나요?</b> → <b>▶ 시연 보기</b>를 눌러요. 손가락이 버튼을 하나씩 누르며 저절로 넘어가요.`,['#home','','처음 화면 시연해 보기']],
+    ['세 걸음과 나의 길',`🌱 첫걸음은 계산 없이 뜻부터(그림 보고 구별하기 → 따라 풀기), 🌿 한걸음은 교과서 기본 유형, 🌳 두걸음은 시험 복합 문제예요. 학생이 고른 <b>나의 길</b>이 기본 걸음이고, 차시에 처음 들어오면 <b>🧭 내 걸음 찾기</b>(6문항, 건너뛸 수 있음)로 그 차시 걸음을 정해요.<br>🌿 차시 마무리를 기준대로 마친 학생에게는 🌳 맛보기 한 문제를 주고, 다음 날 📅 복습 추천에서 확정해요. 거듭 막히면 🌱로 내려가고 바탕 다지기가 열려요.`],
+    ['차시 하나의 흐름',`탭 세 개: <b>개념 보기</b>(🦉 부엉 쌤 그림극) · <b>유형 익히기</b> · <b>차시 마무리</b>(🏁 목표, 통과 +15). 탭의 작은 번호는 추천 순서예요(🌱 개념형 차시는 유형 익히기가 먼저).<br>유형 익히기는 🌱 <b>구별하기 → 따라 풀기</b>, 🌿 유형마다 <b>계단</b>(목표 문제를 한 번에 맞히면 끝, 아니면 예제 채우기 → 혼자 풀기 → 거꾸로 구하기), 🌳 복합 문제를 단계로 쪼개 풀어요. 다음 날 📅 복습 추천에서 한 번에 맞힌 유형은 <b>오래 기억 ✓</b>가 돼요.`,['les','','차시 화면 시연해 보기']],
+    ['기초 연산',`처음엔 <b>시작점 찾기</b>로 흔들리는 계산을 찾고, <b>지금 여기</b> 칸부터 <b>생각하는 법 → 연습</b>(별 1 · 2 · 3)으로 익혀요. <b>오늘의 계산</b>은 길잡이에서 6문제(집중할 칸 2 + 섞기 4)예요.`,['#calc','','기초 연산 시연해 보기']],
+    ['교사 화면에서 볼 것',`<b>🙋 지금 도울 학생</b>(손 든 학생 · 모르겠어요) · 오늘 학생 현황 · <b>🌱🌳 걸음 판정</b> · <b>🗺️ 우리 반 개념 지도</b> · 기초 연산 도움 신호 · <b>⚑ 학생 문제 신고</b>를 봐요.`,['#teacher','','교사 화면 열기']],
+    ['점검 학습지와 사진 채점',`<b>점검 학습지</b>를 인쇄해 시험처럼 풀게 하고, 뒤쪽 <b>OMR 답안지</b>에 답을 칠하게 해요(숫자 답은 십의 자리 · 일의 자리에 하나씩). 학생이 <b>📷 채점</b> 화면에서 답안지를 찍으면 바로 채점되고, 처음 찍은 점수가 교사 화면에 와요.`,['#print','','점검 학습지 인쇄하기']]
+  ]:[
+    ['오늘의 길잡이','오늘 할 일이 순서대로 있어요. 색칠된 <b>시작</b>을 위에서부터 누르면 돼요. 📅 <b>복습 추천</b>이 보이면 그것부터 해요.',['#home','guide','길잡이 열어 보기']],
+    ['교과서 차시','차시마다 <b>개념 보기 → 유형 익히기 → 차시 마무리</b> 순서로 해요. 🏁 차시 마무리를 통과하면 그 차시를 해낸 거예요.',['les','','차시 화면 열어 보기']],
+    ['기초 연산','계산을 칸마다 연습해요. 처음이면 <b>시작점 찾기</b>, 그다음엔 <b>지금 여기</b> 칸부터 별을 모아요.',['#calc','','기초 연산 열어 보기']],
+    ['놀이','<b>⚔️ 보스 도전</b>은 차시 3개를 해결하면 열려요. 숫자야구 · ⚓ 좌표 해전도 있어요.',['#home','play','놀이 열어 보기']],
+    ['내 기록','포인트 · 배지 · 진도표 · 복습 노트를 봐요. <b>나의 길</b>(🌱 · 🌿 · 🌳)도 여기서 바꿔요.',['#me','','내 기록 열어 보기']],
+    ['막힐 때 ✋','오른쪽 아래 <b>✋ 도움</b>을 누르면 선생님 부르기 · 🙋 모르겠어요 · ⚑ 이상해요를 골라요. 맨 위 <b>? 어떻게 하나요?</b>는 지금 화면의 버튼을 하나씩 비춰 줘요.']
+  ];
+  const B=[];app.innerHTML=`<div class="card panel hx${T?' hx-t':''}"><h1>${T?'📖 수업에서 쓰는 법':'📖 사용법'}</h1>
+    <p class="hx-lead">${T?'선생님이 수업에서 안내하고 확인할 것만 모았어요. <b>시연해 보기</b>는 그 화면에서 둘러보기를 바로 켜요.':'처음 화면의 큰 칸 순서예요. <b>열어 보기</b>를 누르면 그 화면에서 버튼을 하나씩 비춰 줘요.'}</p>
+    ${S.map(([nm,body,b])=>{if(b)B.push(b);return sec(nm,body,b?[B.length-1,b[2]]:null)}).join('')}
+    <p class="hx-foot">${T?'<a href="#howto">‹ 학생용 사용법</a> · <a href="#scan">📷 채점 화면</a>':'처음이라면 처음 화면의 <b>👋 처음 왔나요?</b> 순서대로 해요 · <a href="#howto-t">선생님용 · 수업에서 쓰는 법</a>'}</p></div>`;
+  $$('.hx-go',app).forEach(x=>x.onclick=()=>{const b=B[+x.dataset.k];if(b[0]==='#teacher'||b[0]==='#print'){location.hash=b[0];return}go(b[0]==='les'?'#'+les():b[0],b[1])})}
 function route(soft){SUB_BACK=null;
   document.body.classList.remove('pw-mode');hideTerm();stopSpeak();activeBox=null;pinKeyHandler=null;themePreview=null;applyTheme();if(!$('#labov').hidden)closeLab();
   const h=(location.hash||'').replace('#','');
@@ -392,7 +376,7 @@ function route(soft){SUB_BACK=null;
   else if(h==='teacher')viewTeacher();
   else if(h==='shop')viewShop();
   else if(h==='scan')viewScan();
-  else if(h==='howto')viewHowto();
+  else if(h==='howto'||h==='howto-t')viewHowto(h.slice(6));   /* [T195] 학생용 · 선생님용 */
   else if(h==='print'||/^print-[a-z]+$/.test(h))viewPrint(h.slice(6)||null);
   else if(/^base-[a-z]+$/.test(h)&&window.HG_BASE&&HG_BASE.has(h.slice(5)))HG_BASE.view(h.slice(5));   /* [T90] 의미 바탕 다지기 */
   else if(/^deep-/.test(h)&&window.HG_DEEP&&HG_DEEP.route(h)){}   /* [T140] 개념 자세히 배우기 */

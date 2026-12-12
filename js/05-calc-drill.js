@@ -108,7 +108,7 @@ function viewCalcStart(){if(/** @type {any} */(window).HG_DIAG){/** @type {any} 
     function ask(){$('.dbar',app).innerHTML=Q.map((q,k)=>`<i class="${k<i?'seen':k===i?'cur':''}"></i>`).join('');if(i>=Q.length){done();return}
       const q=Q[i];window.__cq=q;$('.dNo',app).textContent=`${i+1} / ${Q.length}`;$('.dq',app).innerHTML=q.q;const io=$('.dIn',app);io.innerHTML='';const t0=performance.now();let busy=false;
       io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v=>{if(busy)return true;const c=check({type:q.type,ans:q.ans},v);if(c==='nopi'){$('.dflash',app).textContent='π를 붙여서 답해요.';return false}busy=true;rec(q,c===true,performance.now()-t0);return true}));
-      const sk=el('<p class="dhelp"><button type="button" class="t-mini">모르겠어요</button></p>');sk.firstChild.onclick=()=>{if(busy)return;busy=true;rec(q,false,null)};io.appendChild(sk)}
+      const sk=el('<p class="dhelp"><button type="button" class="t-mini">모르겠어요</button></p>');/** @type {any} */(sk.firstChild).onclick=()=>{if(busy)return;busy=true;rec(q,false,null)};io.appendChild(sk)}
     function done(){const plan=DIAG_ORDER.filter(id=>res[id]===false),good=DIAG_ORDER.filter(id=>res[id]),nm=id=>CALC.find(t=>t.id===id).nm;DB._calcDiag={d:today(),res,lvRes,plan};
       DIAG_ORDER.forEach(id=>{const s=calcState(id),lr=lvRes[id]||{};if(res[id]){s.unlock=calcLvN(id);if(!s.due){s.box=Math.max(s.box,1);s.due=addDays(today(),2)}}else if(lr[1]&&!lr[2]&&!lr[3]){s.unlock=Math.max(s.unlock,2)}else if(lr[1]&&lr[2]&&lr[3]===false){s.unlock=calcLvN(id)}});save();dayBump('diag');award(5,'calcdiag');
       app.innerHTML=`<div class="unit-head"><div><h1>시작점을 찾았어요</h1><p>잘하는 것은 지키고, 흔들리는 것부터 다져요.</p></div></div>

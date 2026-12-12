@@ -718,7 +718,7 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if (r40.sc.join(',') !== 'home,home,concept,steps,practice,calc,calcTopic,drill,review,me,boss,dailyrev,unit,') errors.push(`[T40] 화면 구분 ${r40.sc}`);
   if (!help.includes('HG_TOUR.start(h)')) errors.push('[T40] 어떻게 하나요? 버튼이 따라 보기 안내를 부르지 않아요');
   const hw = help.slice(help.indexOf('function viewHowto'), help.indexOf('function route('));
-  if (/미리 보기|같이 풀기|혼자 풀기|5문제/.test(hw)) errors.push('[T40] 사용법 페이지에 옛 탭 이름이 남아 있어요');
+  if (/미리 보기|같이 풀기|5문제/.test(hw))   /* [T195] '혼자 풀기'는 지금 계단 칸 이름이라 뺐어요 */ errors.push('[T40] 사용법 페이지에 옛 탭 이름이 남아 있어요');
 }
 // [T41] 정다면체 🌱 A = 비교하며 두 조건 찾기(스키마 만들기): 짝 그림의 ○는 색 1가지, ✕는 2가지 이상 · 360° 문항은 🌱에서 빼기
 {
