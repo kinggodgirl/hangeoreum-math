@@ -102,7 +102,7 @@ function scan() {
   const c = document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema, #app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
 }
 /* [T188] 휴대폰 키패드 화면: 그림은 150px에서 시작해, 확인 단추까지 첫 화면에 남는 만큼 250px까지 키워요(그림 글자가 너무 작지 않게, 1-7 가 문제 화면 2).
-   답 칸 · 힌트가 늘면 다시 줄여요. 스크롤한 뒤에는 건드리지 않아요 */
+   답 칸 · 키패드 밑 힌트가 늘면 다시 줄여요. 스크롤한 뒤에는 건드리지 않아요 */
 function fitH(svgH, keysBottom, viewH) { return Math.max(150, Math.min(250, Math.floor(svgH + viewH - 12 - keysBottom))); }
 function fit() {
   if (typeof innerWidth !== 'number' || innerWidth > 600) return;
@@ -110,7 +110,8 @@ function fit() {
     const k = c.querySelector('.keys'), g = /** @type {any} */ (c.querySelector('.prob-fig.svgfig svg'));
     if (!k || !g || c.scrollTop > 0) return;
     const h = g.getBoundingClientRect().height; if (!h) return;
-    const want = fitH(h, k.getBoundingClientRect().bottom, innerHeight);
+    const hm = /** @type {any} */ (c.querySelector('.step.cur .hintmsg:not([hidden])')), kb = Math.max(k.getBoundingClientRect().bottom, hm ? hm.getBoundingClientRect().bottom : 0);
+    const want = fitH(h, kb, innerHeight);
     if (Math.abs(want - h) > 4) g.style.maxHeight = want + 'px';
   });
 }
