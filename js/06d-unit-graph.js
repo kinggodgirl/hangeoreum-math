@@ -28,7 +28,7 @@ if(typeof LESSONS!=='undefined'&&Array.isArray(LESSONS)){
 }
 
 /* ── 2. SVG 도우미 (수직선 · 좌표평면 · 꺾은선 그래프 · 물병) ── */
-const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#e08a1e',HLs='#fde3c3',RD='#b83a3a',OK='#2b7a4b',GY='#94a3b8';
+const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',RD='#b42335',OK='#2b7a4b',GY='#94a3b8';
 const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
 const f1=n=>Math.round(n*10)/10;
 const neg=n=>n<0?'−'+(-n):String(n);

@@ -220,7 +220,7 @@ function applyTrackHl(v,m,hl,interactive){
   if(typeof h==='function'){h(v,m,!!interactive);return}
   if(h==='baseAsk'){const b=m.base||[],c=typeof HL_SIDE!=='undefined'?HL_SIDE:'#f7c97f';v.fcol=i=>b.includes(i)?c:null;return}
   if(h==='one'){const b=m.base||[0],t=b.length>1?b[1]:b[0],c=typeof HL_SIDE!=='undefined'?HL_SIDE:'#f7c97f';v.fcol=i=>i===t?c:null;return}
-  if(h==='allV'){v.mode='v';v.vcol=()=>'#e08a1e';return}
+  if(h==='allV'){v.mode='v';v.vcol=()=>'#bf5500';return}
   if(h==='cut'&&typeof m.cutFace==='number'){const c=typeof HL_SIDE!=='undefined'?HL_SIDE:'#f7c97f';v.fcol=i=>i===m.cutFace?c:null;return}
   if(typeof applyHl==='function')applyHl(v,m,h);
 }
@@ -275,7 +275,7 @@ function owlAvatarSVG(exp='normal'){
    장면 = {cap, exp, svg()→SVG 문자열, beats:['한 줄', {say, exp}, …] (없으면 say), ask}
    그림 안 <g data-b="n">는 n번째 줄에서 나타나요(0이면 장면 시작). 그 안의 class="dr" 선은 펜으로 그리듯 나타나요.
    data-b가 없는 예전 장면은 주황 선이 그려지듯 나타나고, 자막은 문장마다 나눠서 보여 줘요. */
-const OWL_HL_RE=/^#e08a1e$/i;
+const OWL_HL_RE=/^#bf5500$/i;
 function owlReduce(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 /* 호 기호: <span class="arc-sym">AB</span>를 글자 위 굽은 선(SVG)으로 바꿔요. 글꼴·브라우저와 상관없이 같은 모양이에요 */
 function arcSymHTML(html){return String(html||'').replace(/<span class="arc-sym">([^<]+)<\/span>/g,(m,t)=>`<span class="arc-sym" role="img" aria-label="호 ${t}"><svg class="arc-sym-c" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 21 Q50 -5 94 21"/></svg>${t}</span>`)}

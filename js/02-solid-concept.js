@@ -1,7 +1,7 @@
 /* ───────── 입체도형: 개념 카드·탐구 활동(몇 층 건물·면의 모양·면 줄이기·활동 고르기) (T79에서 js/02-unit-solid.js에서 나눔) ───────── */
 /* ───────── 개념 카드 ───────── */
 const CONCEPT={};
-const GC=['#2a4d9e','#e08a1e','#3f9e6e','#c0504d','#7b5ea7'];
+const GC=['#2a4d9e','#bf5500','#3f9e6e','#b42335','#7b5ea7'];
 const FC=['#c9d6f2','#f6d9b0','#c5e6d4','#efc6c4','#dccff0'];
 function drawPlates(ctx,vw,base,I,labels){
   I.lv.forEach((z,f)=>{const ids=I.G.v.find(q=>q.key==='v'+f).ids;let cx=0,cy=0;ids.forEach(i=>{cx+=base.V[i][0];cy+=base.V[i][1]});cx/=ids.length;cy/=ids.length;

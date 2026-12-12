@@ -7,7 +7,7 @@
  *   HG_UI.chip('복습')                                 → <span class="chip">복습</span>
  *   HG_UI.crumbs(['교사 화면','#teacher'], '1학년 2반')   → 화면 위 위치 줄(› 교사 화면 › 1학년 2반)
  *   HG_UI.esc(학생이 쓴 글)                             → < > & " ' 를 안전하게
- *   HG_UI.C.ask                                        → '#e08a1e' (SVG 칠하기용 색, tokens.css와 같은 값)
+ *   HG_UI.C.ask                                        → '#bf5500' (SVG 칠하기용 색, tokens.css와 같은 값)
  * 예전 화면 코드는 그대로 두고, 새로 만들거나 고치는 곳부터 써요.
  */
 (() => {
@@ -17,8 +17,8 @@
   /* 색: tokens.css의 :root와 같은 값. SVG fill·stroke처럼 var()를 못 쓰는 곳에서 써요 */
   const C = Object.freeze({
     ink: '#1d2640', inkSoft: '#5a6377', line: '#d8dce4', paper: '#f6f7f3',
-    accent: '#2a4d9e', given: '#2a4d9e', ask: '#e08a1e', hi: '#ffe266',
-    ok: '#2b7a4b', bad: '#b83a3a',
+    accent: '#2a4d9e', given: '#2a4d9e', ask: '#bf5500', hi: '#ffe680',
+    ok: '#2b7a4b', bad: '#b42335',
   });
   /** @param {string} html @param {{kind?:'primary'|'ghost'|'', cls?:string, attrs?:Object}} [o] */
   const btn = (html, o = {}) => `<button class="${cls('btn', o.kind, o.cls)}"${attrs(o.attrs)}>${html}</button>`;

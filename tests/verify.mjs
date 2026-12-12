@@ -439,7 +439,7 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   for (let sd = 1; sd <= 30; sd++) {
     const svg = GEN.centThree(sd).fig.svg(true, 0);
     const dashes = (svg.match(/stroke-dasharray="5 4"/g) || []).length;
-    if (dashes !== 3 || !svg.includes('#e08a1e') || !svg.includes('?°')) {
+    if (dashes !== 3 || !svg.includes('#bf5500') || !svg.includes('?°')) {
       errors.push(`centThree seed ${sd} missing 3 radii or orange target arc/?° (dashes=${dashes})`);
       break;
     }

@@ -4,7 +4,7 @@
    1차시 원과 부채꼴(이름) · 2차시 중심각과 호(비례) · 3차시 부채꼴의 호의 길이와 넓이.
    다른 단원 모듈과 이름이 겹치지 않게 함수 안에 넣고, 공유 객체(GEN · CONCEPT · EXPLORE · PTYPES …)에만 덧붙여요. */
 (()=>{
-const INK='#1d2640',SH='#d6dcea',HL='#e08a1e',HLs='#fde3c3',BL='#2a4d9e',BLs='#dbe5f7',MF="'Times New Roman',Times,serif";
+const INK='#1d2640',SH='#d6dcea',HL='#bf5500',HLs='#fde3c3',BL='#2a4d9e',BLs='#dbe5f7',MF="'Times New Roman',Times,serif";
 const rad=a=>a*Math.PI/180,pol=(C,R,a)=>[C[0]+R*Math.cos(rad(a)),C[1]-R*Math.sin(rad(a))];
 const f1=n=>Math.round(n*10)/10,pt=P=>`${f1(P[0])} ${f1(P[1])}`;
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
@@ -109,7 +109,7 @@ CONCEPT.arc=body=>{const A=pol(CC,CR,140),B=pol(CC,CR,40);
    fold(2,'호와 현','굽은 선과 곧은 선',`<div class="figbox">${svgW(300,270,circ(CC,CR)+`<path d="${arcD(CC,CR,40,140)}" fill="none" stroke="${HL}" stroke-width="6" stroke-linecap="round"/>`+ln(A,B,{col:BL,w:3.4})+dot(A)+dot(B)+dot(CC)+tx(pol(CC,CR+20,140),'A',{it:true})+tx(pol(CC,CR+20,40),'B',{it:true})+tx(pol(CC,CR+24,90),'호 AB',{size:17,sans:true,col:HL})+tx([CC[0],A[1]+20],'현 AB',{size:17,sans:true,col:BL})+tx([CC[0]+4,CC[1]+20],'O',{size:20}))}</div>
      <p>원 위의 두 점 A, B를 <b style="color:${HL}">원을 따라 이은 굽은 선</b>이 호 AB, <b style="color:${BL}">곧게 이은 선분</b>이 현 AB예요.</p>
      <div class="box" style="margin:0">호 AB는 기호로 <span class="arcs">AB</span>처럼 AB 위에 둥근 표시를 해서 써요. 보통 길이가 짧은 쪽 호를 말해요.</div>`)+
-   fold(3,'부채꼴 · 중심각 · 활꼴','반지름 2개 + 호, 현 + 호',`<div class="duo"><div class="figbox">${svgW(300,270,circ(CC,CR)+`<path d="${secD(CC,CR,40,140)}" fill="${HLs}" stroke="${INK}" stroke-width="2.4"/>`+angMk(CC,40,140,'중심각',{col:'#b83a3a',lr:46,size:16})+dot(CC)+tx([CC[0]+4,CC[1]+20],'O',{size:20}))}<div class="figcap"><b>부채꼴</b> = 반지름 2개 + 호</div></div>
+   fold(3,'부채꼴 · 중심각 · 활꼴','반지름 2개 + 호, 현 + 호',`<div class="duo"><div class="figbox">${svgW(300,270,circ(CC,CR)+`<path d="${secD(CC,CR,40,140)}" fill="${HLs}" stroke="${INK}" stroke-width="2.4"/>`+angMk(CC,40,140,'중심각',{col:'#b42335',lr:46,size:16})+dot(CC)+tx([CC[0]+4,CC[1]+20],'O',{size:20}))}<div class="figcap"><b>부채꼴</b> = 반지름 2개 + 호</div></div>
      <div class="figbox">${svgW(300,270,circ(CC,CR)+`<path d="${arcD(CC,CR,40,140)} Z" fill="${BLs}" stroke="${INK}" stroke-width="2.4"/>`+dot(CC)+tx([CC[0]+4,CC[1]+20],'O',{size:20}))}<div class="figcap"><b>활꼴</b> = 현 + 호</div></div></div>
      <p>두 반지름과 호로 둘러싸인 도형이 ${T('부채꼴')}, 두 반지름이 이루는 각이 ${T('중심각')}이에요. 현과 호로 둘러싸인 도형은 ${T('활꼴')}이에요.</p>`)+
    fold(4,'헷갈리는 그림','꼭짓점이 중심인가?',`<div class="duo"><div class="figbox">${idFig('none-sector',mulberry(7))}<div class="figcap">꼭짓점이 중심이 아니에요 → 부채꼴 ✕</div></div>

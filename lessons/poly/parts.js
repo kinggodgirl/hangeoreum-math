@@ -10,7 +10,7 @@ const figPolyDuo=()=>({items:[
   {mesh:SOLIDS.cyl.mk(),cap:'캔',yaw:-0.45,pitch:0.34,pad:0.38}
 ]});
 /* [T31] 층으로 세기 표시: kind v·e·f, on=지금 세는 곳(주황, 깜빡), done=이미 센 곳(파랑). 곳 이름 lo=1층 · hi=2층 · bt=층 사이 */
-const FLOOR_ON='#e08a1e',FLOOR_DONE={v:'#2a4d9e',e:'rgba(42,77,158,.55)',f:'#dbe5f7'},FLOOR_ONF='#fde3c3';
+const FLOOR_ON='#bf5500',FLOOR_DONE={v:'#2a4d9e',e:'rgba(42,77,158,.55)',f:'#dbe5f7'},FLOOR_ONF='#fde3c3';
 const floorHL=(kind,on,done=[])=>(v,m,inter)=>{
   if(typeof floorInfo!=='function')return;
   const I=floorInfo(m),top=I.n-1,ids=part=>{const g=I.G[kind].filter(g=>kind==='v'?(part==='lo'?g.key==='v0':g.key==='v'+top&&top>0)
@@ -23,7 +23,7 @@ const floorHL=(kind,on,done=[])=>(v,m,inter)=>{
   if(inter&&ON.size)for(let t=1;t<=6;t++)v._pulse.push(setTimeout(()=>{lit=t%2===0;v.dirty=true},230*t));
 };
 /* [T32] 두 밑면의 모서리만 주황(아래 밑면은 가려져도 굵은 선으로 보여요) */
-const baseEdgesHL=(v,m)=>{const K=new Set();(m.base||[]).forEach(fi=>{const f=m.F[fi];f.forEach((a,j)=>{const b=f[(j+1)%f.length];K.add(Math.min(a,b)+'-'+Math.max(a,b))})});v.ecol=k=>K.has(k)?'#e08a1e':null};
+const baseEdgesHL=(v,m)=>{const K=new Set();(m.base||[]).forEach(fi=>{const f=m.F[fi];f.forEach((a,j)=>{const b=f[(j+1)%f.length];K.add(Math.min(a,b)+'-'+Math.max(a,b))})});v.ecol=k=>K.has(k)?'#bf5500':null};
 const figPolyFloors=()=>({items:[
   {mesh:TYPE.prism.mk(5),hl:floorHL('v',['lo']),cap:'오각기둥',yaw:-0.5,pitch:0.34,pad:0.38},
   {mesh:TYPE.pyramid.mk(5),hl:floorHL('v',['lo']),cap:'오각뿔',yaw:-0.5,pitch:0.34,pad:0.38}

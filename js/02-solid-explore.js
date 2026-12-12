@@ -113,8 +113,8 @@ CONCEPT.regular=body=>{
   body.innerHTML=foldPanel('정다면체',`<p class="lead">${T('정다면체')}가 되려면 무엇이 같아야 할까요? 정규 수업에서 ${T('정다각형')}을 떠올리며 함께 찾아요. <span class="muted">(수업 뒤에 1번을 펼쳐 확인하세요)</span></p>`,
    fold(1,'정다면체의 두 조건 (정규 수업 뒤에 펼쳐 보기)','수업에서 찾은 조건을 예시와 비예시로 확인해요',`<div class="trio">
       <div class="figbox"><canvas id="rgEx" style="height:230px"></canvas><div class="figcap"><b>정팔면체</b> · 정다면체예요<br>면: 모두 합동인 정삼각형<br>꼭짓점마다 면이 <b>4개</b>씩</div></div>
-      <div class="figbox"><canvas id="rgNon" style="height:230px"></canvas><div class="figcap"><b>삼각쌍뿔</b> · 정다면체가 <b>아니에요</b><br>면: 모두 합동인 정삼각형<br>꼭짓점에 면이 <b style="color:#c0504d">3개</b>인 곳, <b style="color:#2a4d9e">4개</b>인 곳이 섞여 있어요</div></div>
-      <div class="figbox"><canvas id="rgCub" style="height:230px"></canvas><div class="figcap"><b>직육면체</b> · 정다면체가 <b>아니에요</b><br>꼭짓점마다 면이 3개씩이지만<br>면이 <b style="color:#c0504d">직사각형</b> (정다각형 ✕)</div></div></div>
+      <div class="figbox"><canvas id="rgNon" style="height:230px"></canvas><div class="figcap"><b>삼각쌍뿔</b> · 정다면체가 <b>아니에요</b><br>면: 모두 합동인 정삼각형<br>꼭짓점에 면이 <b style="color:#b42335">3개</b>인 곳, <b style="color:#2a4d9e">4개</b>인 곳이 섞여 있어요</div></div>
+      <div class="figbox"><canvas id="rgCub" style="height:230px"></canvas><div class="figcap"><b>직육면체</b> · 정다면체가 <b>아니에요</b><br>꼭짓점마다 면이 3개씩이지만<br>면이 <b style="color:#b42335">직사각형</b> (정다각형 ✕)</div></div></div>
      <div class="box" style="margin-bottom:0"><b>정다면체</b>: ① 모든 면이 <b>합동인 정다각형</b>이고 ② <b>각 꼭짓점에 모인 면의 개수가 같은</b> 다면체<br><small>직육면체는 ①을, 삼각쌍뿔은 ②를 만족하지 않아요. 두 조건을 모두 확인해야 해요.</small></div>`)+
    fold(2,'정다면체는 다섯 가지','이름은 면의 개수로 지어요',`<div class="reg5">${REG.map(R=>`<div class="figbox"><canvas data-rg="${R.k}" style="height:170px"></canvas><div class="figcap"><b>${R.nm}</b><br>${R.face} · 꼭짓점마다 ${R.deg}개</div></div>`).join('')}</div>
      <p style="margin-bottom:0">면의 모양은 ${T('정삼각형')}, ${T('정사각형')}, 정오각형 세 가지뿐이에요. 정삼각형으로 된 것이 세 가지(정사면체, 정팔면체, 정이십면체)예요.</p>`)+
@@ -129,8 +129,8 @@ CONCEPT.regular=body=>{
      <p class="muted" style="margin:6px 0 0;font-size:14px">모인 면: 한 꼭짓점에 모인 면의 개수</p><p>표를 외우지 않아도 돼요. <b>층으로</b> 세면 돼요. 꼭짓점은 층마다 더하고, 모서리는 층 사이와 층 둘레를 위층부터 차례로 더해요.</p>
      <div class="box" style="margin-top:0">정이십면체: 꼭짓점 = ${M_('1 + 5 + 5 + 1 = 12')} · 모서리 = ${M_('5 + 5 + 10 + 5 + 5 = 30')} · 면 = 이름에 있는 ${M_('20')}</div>`));
   wireFolds(body,'regular');
-  const oc=SOLIDS.oct.mk();vtxFig($('#rgEx',body),oc,[{i:4,c:'#e08a1e',f:'#f6d9b0'},{i:0,c:'#e08a1e'}]);
-  figure($('#rgCub',body),{visual:true,mesh:cuboid(),pitch:0.36,pad:0.40});const bp=bipyramid();vtxFig($('#rgNon',body),bp,[{i:3,c:'#c0504d',f:'#efc6c4'},{i:0,c:'#2a4d9e'}]);
+  const oc=SOLIDS.oct.mk();vtxFig($('#rgEx',body),oc,[{i:4,c:'#bf5500',f:'#f6d9b0'},{i:0,c:'#bf5500'}]);
+  figure($('#rgCub',body),{visual:true,mesh:cuboid(),pitch:0.36,pad:0.40});const bp=bipyramid();vtxFig($('#rgNon',body),bp,[{i:3,c:'#b42335',f:'#efc6c4'},{i:0,c:'#2a4d9e'}]);
   $$('canvas[data-rg]',body).forEach(cv=>figure(cv,{visual:true,mesh:SOLIDS[cv.dataset.rg].mk(),pitch:0.36,pad:0.40}));
   $$('canvas[data-rf]',body).forEach(cv=>{const k=cv.dataset.rf,I=floorFig(cv,SOLIDS[k].mk(),'v');$(`[data-rfc="${k}"]`,body).innerHTML=`${I.lv.length}층 · `+floorCap(I,'v')});
 };
@@ -141,7 +141,7 @@ function vertexActivity(host,done){
   host.innerHTML=`<div class="explore"><div class="stage"><canvas class="vxCv"></canvas><span class="hint">끌어서 돌려 보세요</span></div><div class="ctrl"><p class="vxQ" style="margin-top:0"></p><div class="choices vxC"></div><div class="flmsg vxMsg"></div><div class="vxLog"></div></div></div>`;
   let v=null;
   function show(){const q=Q[idx];if(!q)return end();const m=q.k==='bip'?bipyramid():SOLIDS[q.k].mk(),t=q.i??topVertex(m);if(v&&v.destroy)v.destroy();
-    $('.vxCv',host).replaceWith(el('<canvas class="vxCv"></canvas>'));v=vtxFig($('.vxCv',host),m,[{i:t,c:'#e08a1e',f:'#f6d9b0'}],{auto:false,yaw:-0.6,pitch:q.i===0?0.05:0.45});
+    $('.vxCv',host).replaceWith(el('<canvas class="vxCv"></canvas>'));v=vtxFig($('.vxCv',host),m,[{i:t,c:'#bf5500',f:'#f6d9b0'}],{auto:false,yaw:-0.6,pitch:q.i===0?0.05:0.45});
     $('.vxQ',host).innerHTML=`<b>${q.nm}</b>${q.k==='bip'?` (${q.i===3?'꼭대기':'가운데'} 꼭짓점)`:''} · 주황색 꼭짓점에 모인 면은 몇 개인가요?`;$('.vxMsg',host).textContent='';
     $('.vxC',host).innerHTML=[3,4,5,6].map(n=>`<button type="button">${n}개</button>`).join('');
     const right=q.k==='bip'?(q.i===3?3:4):REG.find(R=>R.k===q.k).deg;

@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 
-const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#e08a1e',HLs='#fde3c3',RD='#b83a3a',OK='#2b7a4b',GY='#94a3b8';
+const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',RD='#b42335',OK='#2b7a4b',GY='#94a3b8';
 const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
 const svgB=(w,h,s,lab)=>`<svg viewBox="0 0 ${w} ${h}" class="ct-svg" role="img" aria-label="${lab||'입체도형'}" style="font-family:${MF}">${s}</svg>`;
 const tx=(x,y,t,c=INK,sz=14,sans=false)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" fill="${c}" ${sans?`font-family="${SF}" font-weight="700"`:''}>${t}</text>`;

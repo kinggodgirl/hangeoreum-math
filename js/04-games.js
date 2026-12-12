@@ -1,6 +1,6 @@
 /* ───────── 게임: 길잡이 포인트 · 꾸미기 상점 · 우리 반 보스전 ───────── */
 function celebrate(msg){if(msg)toast(msg);if(reduced)return;const box=el('<div class="confetti" aria-hidden="true"></div>');
-  const cols=['#ffe266','#8ec5ff','#ff8f8f','#7fdcb8','#c7a7ff','#ffb59b'];
+  const cols=['#ffe680','#8ec5ff','#ff8f8f','#7fdcb8','#c7a7ff','#ffb59b'];
   for(let i=0;i<36;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.background=cols[i%cols.length];p.style.animationDelay=(Math.random()*0.35)+'s';p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');box.appendChild(p)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),2600)}
 

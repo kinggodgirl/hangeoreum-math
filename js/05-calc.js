@@ -55,12 +55,12 @@ function svgSplit(a,b){const t=Math.floor(a/10)*10,u=a-t;const W=260,H=96,x0=34,
 function svgGrid(n){const c=Math.min(16,Math.floor(150/n)),W=n*c+60;let g='';for(let i=0;i<n;i++)for(let j=0;j<n;j++)g+=`<rect x="${30+j*c}" y="${8+i*c}" width="${c-2}" height="${c-2}" rx="2" fill="#cfe0fb"/>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${n*c+40}" width="${W}" role="img" aria-label="한 변에 ${n}칸인 정사각형">${g}<text x="${30+n*c/2}" y="${n*c+32}" text-anchor="middle" class="ct sm">${n} × ${n}</text><text x="22" y="${8+n*c/2+5}" text-anchor="end" class="ct sm">${n}</text></svg>`}
 function svgHalf(a,h){return`<svg class="cfig" viewBox="0 0 230 130" width="230" role="img" aria-label="밑변 ${a}, 높이 ${h}인 삼각형은 직사각형의 절반"><rect x="30" y="14" width="170" height="90" fill="none" stroke="#1d2640" stroke-width="1.6" stroke-dasharray="6 4"/>
-  <polygon points="30,104 200,104 120,14" fill="#cfe0fb" stroke="#1d2640" stroke-width="2"/><line x1="120" y1="14" x2="120" y2="104" stroke="#c0504d" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <polygon points="30,104 200,104 120,14" fill="#cfe0fb" stroke="#1d2640" stroke-width="2"/><line x1="120" y1="14" x2="120" y2="104" stroke="#b42335" stroke-width="1.6" stroke-dasharray="4 3"/>
   <text x="115" y="124" text-anchor="middle" class="ct sm">밑변 ${a}</text><text x="126" y="66" class="ct sm" fill="#b02a2a">높이 ${h}</text></svg>`}
 /* [T170] o.bare: 문제용 — 식·남은 수 글 없이 그림만(선생님 2026-12-12) */
 function svgTenFrame(a,b,o={}){const need=10-a,rest=b-need,c=26,W=10*c+40,H=o.bare?2*c+16:2*c+46;let g='';
   const frame=(x0,fill)=>{for(let i=0;i<10;i++){const x=x0+(i%5)*c,y=8+Math.floor(i/5)*c;g+=`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1d2640" stroke-width="1.5"/>`;const f=fill(i);if(f)g+=`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*0.33}" fill="${f}"/>`}};
-  frame(10,i=>i<a?'#2a64c8':'#e08a1e');frame(30+5*c,i=>i<rest?'#e08a1e':null);
+  frame(10,i=>i<a?'#2a64c8':'#bf5500');frame(30+5*c,i=>i<rest?'#bf5500':null);
   if(!o.bare)g+=`<text x="${10+2.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">${a} + ${need} = 10</text><text x="${30+7.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">남은 ${rest}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${o.bare?`10칸 틀 두 개: 파란 점 ${a}개와 주황 점 ${b}개`:`10칸 틀: ${a}에 ${need}를 채워 10을 만들고 ${rest}가 남아요`}">${g}</svg>`}
 function svgBlocks(a,b){const u=7,rw=u*1.6;let g='',y=8;[a,b].forEach(n=>{const T=Math.floor(n/10),O=n%10;let x=50;g+=`<text x="40" y="${y+u*5+6}" text-anchor="end" class="ct">${n}</text>`;
@@ -68,31 +68,31 @@ function svgBlocks(a,b){const u=7,rw=u*1.6;let g='',y=8;[a,b].forEach(n=>{const 
     x+=10;for(let i=0;i<O;i++){const cx=x+(i%5)*(u+5),cy=y+u*10-(Math.floor(i/5)+1)*(u+5);g+=`<rect x="${cx}" y="${cy}" width="${u+1}" height="${u+1}" rx="1.5" fill="#fde2b8" stroke="#1d2640" stroke-width="1.2"/>`}
     y+=u*10+16});
   return`<svg class="cfig" viewBox="0 0 300 ${y}" width="300" role="img" aria-label="${a}와 ${b}를 십 막대와 낱개로 나타낸 그림">${g}</svg>`}
-function svgJumps(s,Js){const id=++SVGID,pts=[s];Js.forEach(j=>pts.push(pts[pts.length-1]-j));const lo=pts[pts.length-1]-3,hi=s+3,W=320,X=v=>20+(v-lo)/(hi-lo)*(W-40),col=['#2a64c8','#e08a1e'];
+function svgJumps(s,Js){const id=++SVGID,pts=[s];Js.forEach(j=>pts.push(pts[pts.length-1]-j));const lo=pts[pts.length-1]-3,hi=s+3,W=320,X=v=>20+(v-lo)/(hi-lo)*(W-40),col=['#2a64c8','#bf5500'];
   let g=`<defs>${Js.map((_,i)=>`<marker id="ah${id}_${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col[i%2]}"/></marker>`).join('')}</defs><line x1="14" y1="84" x2="${W-10}" y2="84" stroke="#1d2640" stroke-width="2"/>`;
   pts.forEach(p=>{g+=`<line x1="${X(p)}" y1="76" x2="${X(p)}" y2="92" stroke="#1d2640" stroke-width="2"/><text x="${X(p)}" y="110" text-anchor="middle" class="ct sm">${p}</text>`});
   for(let i=0;i<Js.length;i++){const x1=X(pts[i]),x2=X(pts[i+1]),mx=(x1+x2)/2,h=Math.min(46,Math.abs(x1-x2)*0.45+12);
     g+=`<path d="M${x1} 76 Q${mx} ${76-h*1.6} ${x2+3} 76" fill="none" stroke="${col[i%2]}" stroke-width="2.2" marker-end="url(#ah${id}_${i})"/><text x="${mx}" y="${76-h*0.8-6}" text-anchor="middle" class="ct sm" fill="${i%2?'#b0600e':'#1f4fa0'}">−${Js[i]}</text>`}
   return`<svg class="cfig" viewBox="0 0 ${W} 118" width="${W}" role="img" aria-label="수직선: ${s}에서 ${Js.join(', ')}만큼 차례로 뛰어 내려가요">${g}</svg>`}
 function svgArray(R,C,o={}){const c=Math.min(20,Math.floor(230/C)),r=c*0.32,x0=36,y0=24,W=x0+C*c+20,H=y0+R*c+(o.split||o.cross?40:12);let g='';
-  for(let i=0;i<R;i++)for(let j=0;j<C;j++){const cx=x0+j*c+c/2,cy=y0+i*c+c/2,last=o.cross&&j===C-1,p2=o.split&&j>=o.split;g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${last?'#d9dde6':p2?'#e08a1e':'#2a64c8'}"/>`;
-    if(last)g+=`<path d="M${cx-r} ${cy-r}L${cx+r} ${cy+r}M${cx+r} ${cy-r}L${cx-r} ${cy+r}" stroke="#c0504d" stroke-width="1.6"/>`}
+  for(let i=0;i<R;i++)for(let j=0;j<C;j++){const cx=x0+j*c+c/2,cy=y0+i*c+c/2,last=o.cross&&j===C-1,p2=o.split&&j>=o.split;g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${last?'#d9dde6':p2?'#bf5500':'#2a64c8'}"/>`;
+    if(last)g+=`<path d="M${cx-r} ${cy-r}L${cx+r} ${cy+r}M${cx+r} ${cy-r}L${cx-r} ${cy+r}" stroke="#b42335" stroke-width="1.6"/>`}
   g+=`<text x="${x0-8}" y="${y0+R*c/2+5}" text-anchor="end" class="ct sm">${R}</text><text x="${x0+C*c/2}" y="${y0-8}" text-anchor="middle" class="ct sm">${C}</text>`;
   if(o.split){const xs=x0+o.split*c;g+=`<line x1="${xs}" y1="${y0-4}" x2="${xs}" y2="${y0+R*c+4}" stroke="#1d2640" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x0+o.split*c/2}" y="${y0+R*c+24}" text-anchor="middle" class="ct sm">${R} × ${o.split}</text><text x="${xs+(C-o.split)*c/2}" y="${y0+R*c+24}" text-anchor="middle" class="ct sm">${R} × ${C-o.split}</text>`}
   if(o.cross)g+=`<text x="${x0+C*c/2}" y="${y0+R*c+24}" text-anchor="middle" class="ct sm">${R} × 10 − ${R}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="한 줄에 ${C}개씩 ${R}줄인 점 배열">${g}</svg>`}
 const svgArray2=(a,b)=>`<div class="figrow">${svgArray(a,b)}<b class="rm">=</b>${svgArray(b,a)}</div>`;
 function svgGroups(T,d,n,cap){const k=T/d,gc=Math.ceil(Math.sqrt(k)),gr=Math.ceil(k/gc),c=14,gw=gc*c+12,gh=gr*c+12,W=d*(gw+8)+12,H=gh+42;let g='';
-  for(let i=0;i<d;i++){const x=10+i*(gw+8),on=i<n;g+=`<rect x="${x}" y="8" width="${gw}" height="${gh}" rx="8" fill="${on?'#fde2b8':'#fff'}" stroke="${on?'#e08a1e':'#1d2640'}" stroke-width="1.6"/>`;
+  for(let i=0;i<d;i++){const x=10+i*(gw+8),on=i<n;g+=`<rect x="${x}" y="8" width="${gw}" height="${gh}" rx="8" fill="${on?'#fde2b8':'#fff'}" stroke="${on?'#bf5500':'#1d2640'}" stroke-width="1.6"/>`;
     for(let j=0;j<k;j++)g+=`<circle cx="${x+6+(j%gc)*c+c/2}" cy="${14+Math.floor(j/gc)*c+c/2}" r="4.5" fill="#2a64c8"/>`}
   g+=`<text x="${W/2}" y="${gh+34}" text-anchor="middle" class="ct sm">${cap||`${d}묶음 중 ${n}묶음`}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${T}개를 ${d}묶음으로 똑같이 나눈 것 중 ${n}묶음">${g}</svg>`}
 function svgBars(A,B,p,q){const W=280,x0=60,w=W-x0-10,h=26;let g='';const bar=(y,n,d,lab)=>{for(let i=0;i<d;i++)g+=`<rect x="${x0+i*w/d}" y="${y}" width="${w/d}" height="${h}" fill="${i<n?'#fde2b8':'#fff'}" stroke="#1d2640" stroke-width="1.4"/>`;g+=`<text x="${x0-10}" y="${y+h/2+6}" text-anchor="end" class="ct">${lab}</text>`};
-  bar(10,A,B,`${A}/${B}`);bar(10+h+18,p,q,`${p}/${q}`);g+=`<line x1="${x0+w*p/q}" y1="4" x2="${x0+w*p/q}" y2="${10+2*h+24}" stroke="#c0504d" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  bar(10,A,B,`${A}/${B}`);bar(10+h+18,p,q,`${p}/${q}`);g+=`<line x1="${x0+w*p/q}" y1="4" x2="${x0+w*p/q}" y2="${10+2*h+24}" stroke="#b42335" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${2*h+40}" width="${W}" role="img" aria-label="${B}칸 중 ${A}칸과 ${q}칸 중 ${p}칸은 길이가 같아요">${g}</svg>`}
 function svgRound(a,R){const lo=R-10,hi=R+10,W=300,X=v=>20+(v-lo)/(hi-lo)*(W-40);let g=`<line x1="14" y1="54" x2="${W-14}" y2="54" stroke="#1d2640" stroke-width="2"/>`;
   for(let v=lo;v<=hi;v++){const big=v%10===0;g+=`<line x1="${X(v)}" y1="${big?44:49}" x2="${X(v)}" y2="${big?64:59}" stroke="#1d2640" stroke-width="${big?2:1}"/>`;if(big)g+=`<text x="${X(v)}" y="82" text-anchor="middle" class="ct sm">${v}</text>`}
-  g+=`<circle cx="${X(a)}" cy="54" r="6" fill="#e08a1e"/><text x="${X(a)}" y="34" text-anchor="middle" class="ct sm" fill="#b0600e">${a}</text>`;
+  g+=`<circle cx="${X(a)}" cy="54" r="6" fill="#bf5500"/><text x="${X(a)}" y="34" text-anchor="middle" class="ct sm" fill="#b0600e">${a}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} 90" width="${W}" role="img" aria-label="수직선에서 ${a}는 ${R}에 가장 가까워요">${g}</svg>`}
 function svgMeter(){let g=`<rect x="20" y="16" width="260" height="34" fill="#fff6dc" stroke="#1d2640" stroke-width="1.6"/>`;for(let i=0;i<=100;i+=5){const x=20+i*2.6,big=i%10===0;g+=`<line x1="${x}" y1="16" x2="${x}" y2="${big?32:26}" stroke="#1d2640" stroke-width="${big?1.4:.8}"/>`;if(i%50===0)g+=`<text x="${x}" y="68" text-anchor="${i===0?'start':i===100?'end':'middle'}" class="ct sm">${i} cm</text>`}
   return`<svg class="cfig" viewBox="0 0 300 96" width="300" role="img" aria-label="1 m 자는 100 cm">${g}<text x="150" y="90" text-anchor="middle" class="ct sm">1 m = 100 cm</text></svg>`}
