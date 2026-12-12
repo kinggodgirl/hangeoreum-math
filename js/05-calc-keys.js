@@ -91,11 +91,11 @@ function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g
   const head=p=>`<div class="wph" aria-label="${p+1}단계 / ${PH.length}단계">${PH.map((t,i)=>`<span class="${i<p?'done':i===p?'on':''}">${i+1} ${t}</span>`).join('<i aria-hidden="true">›</i>')}</div>`;
   const ansTxt=e=>(e.type==='choice'?'답: ':'정답은 ')+M_(fmtAns({type:e.type||'num',ans:e.ans,suffix:e.suffix}));
   const ideaHTML=raw=>{const m=String(raw).match(/^((?:(?:<span class="rm">(?:[^<]|<i>[^<]+<\/i>)+<\/span>|<span class="frs"><span>[^<]+<\/span><span>[^<]+<\/span><\/span>|\d+)(?:\s*(?:[+−×÷=]|의)\s*)?)+)(은|는)\s+([\s\S]+)$/);
-    if(!m)return`<p class="wayIdea">${raw}</p>`;const expr=m[1].trim(),j=m[2]==='은'?'을':'를',rest=m[3];
-    if(!/[+−×÷=²³:]|frs/.test(expr)||/(?:,|\.)\s*<span class="rm">[^<]+<\/span>(?:은|는)/.test(rest))return`<p class="wayIdea">${raw}</p>`;
-    return`<div class="waySit"><span class="waySit-q">${expr}</span><span class="waySit-t">${j} 풀 때</span></div><p class="wayIdea">${rest}</p>`};
+    if(m){const expr=m[1].trim(),j=m[2]==='은'?'을':'를',rest=m[3];
+      if(/[+−×÷=²³:]|frs/.test(expr)&&!/(?:,|\.)\s*<span class="rm">[^<]+<\/span>(?:은|는)/.test(rest))return`<div class="waySit"><span class="waySit-q">${expr}</span><span class="waySit-t">${j} 풀 때</span></div><p class="wayIdea">${rest}</p>`}
+    return`<div class="wbeat-h"><span class="wbeat-tag">핵심 생각</span></div><p class="wayIdea">${raw}</p>`};
   function seeIdea(){const e=ex[0];
-    body.innerHTML=head(0)+`<div class="wayIdeaBox"><div class="wbeat-h"><span class="wbeat-tag">핵심 생각</span></div>${ideaHTML(w.idea)}</div>
+    body.innerHTML=head(0)+`<div class="wayIdeaBox">${ideaHTML(w.idea)}</div>
       <div class="wayEx"><span class="wayEx-lab">예시 문제</span><div class="wayQ">${e.q}</div>${e.fig||''}</div>
       <div class="next-row wbeat-acts"><button type="button" class="btn primary wNext">풀이 보기 →</button></div>`;
     $('.wNext',body).onclick=()=>{stopSpeak();seeSteps()}}

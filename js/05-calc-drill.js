@@ -4,13 +4,12 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
   crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>${T.nm}</span>`;
   let L=calcMaxLv(id),CNT=calcLenPref(),mode='home',wayIdx=-1;const LV=T.lv||CALC_LV;
   const draw=()=>{const st=calcState(id),wList=T.ways.filter(Boolean),wN=wList.length,wd=T.ways.filter((w,k)=>w&&st.ways[k]).length;let wn=0;
-    const nowStep=st.stars>=1?'prac':(KEYS[id]&&!st.key)?'key':(wN>0&&wd<wN)?'way':'prac';
+    const nowStep=st.stars>=1?'prac':(wN>0&&wd===0)?'way':'prac';
     const steps=[];
-    if(KEYS[id])steps.push({k:'key',nm:'핵심 낱말',sub:`💡 ${KEYS[id].w} — ${KEYS[id].cue}`,done:!!st.key,go:'시작하기 →',re:'다시 보기'});
     if(wN>0)steps.push({k:'way',nm:'생각하는 법',badge:wd>=wN?'':`${wd}/${wN}`,sub:wList.map(w=>w.t).join(' · '),done:wd>=wN,go:wd>0?'이어서 익히기 →':'익히기 시작 →',re:'다시 보기'});
     steps.push({k:'prac',nm:'연습해서 별 모으기',badge:st.stars>0?`★ ${st.stars}/${LV.length}`:'',sub:st.stars>=LV.length?`별 ${LV.length}개 완료 · 원하는 별로 다시 연습`:LV[L-1],done:st.stars>=LV.length,go:'연습하러 가기 →',re:'연습하기'});
-    if(mode==='key'&&!KEYS[id])mode='home';
     if(mode==='way'&&wN===0)mode='home';
+    if(mode!=='home'&&mode!=='way'&&mode!=='prac')mode='home';
     if(mode==='home'){
       const wk=weakPre(id),W=calcPath(id);
       const ladMeta=W?`<div class="lad-bar lad-bar-foot"><span class="lad-where">${W.P.ic} ${W.P.nm} 갈래 · <b>${W.i+1}</b> / ${W.ids.length}칸</span><span class="lad-nav">${W.prev?`<a class="chip" href="#calc-${W.prev}">← 앞 칸 ${calcNm(W.prev)}</a>`:''}${W.next?`<a class="chip" href="#calc-${W.next}">다음 칸 ${calcNm(W.next)} →</a>`:''}<a class="chip" href="#calc-map">🗺 연결맵</a></span></div>`:'';
@@ -27,44 +26,45 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     const curIdx=steps.findIndex(s=>s.k===mode),curStep=steps[curIdx]||steps[0];
     const validKs=T.ways.map((w,k)=>w?k:-1).filter(k=>k>=0),activeK=mode==='way'?(wN===1?validKs[0]:(wayIdx>=0&&T.ways[wayIdx]?wayIdx:-1)):-1;
     let panel='';
-    if(mode==='key'){
-      panel=`<div class="card panel kpanel">${keyCardHTML(id)}
-       <div class="kacts"><button type="button" class="btn primary kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제 →</button><button type="button" class="toPrac">건너뛰고 연습</button></div><div class="kHost"></div></div>`;
-    }else if(mode==='way'){
+    if(mode==='way'){
       if(activeK>=0){
         const w=T.ways[activeK];
         panel=`<div class="card panel wfocus"><div class="wfocus-h"><h2>${w.t}</h2>${st.ways[activeK]?`<span class="wfocus-done">${CHECK} 익힘</span>`:''}</div><div class="wayBody"></div></div>`;
       }else{
-        const nextUndoneK=validKs.find(k=>!st.ways[k]);
-        panel=`<div class="card panel wpanel"><p class="wpanel-sub">하나씩 눌러서 익혀요.${wd>0?` (${wd}/${wN})`:''}</p>
+        const nextUndoneK=validKs.find(k=>!st.ways[k]),K=KEYS[id];
+        const keyNote=K?(K.fig?`<details class="cmeta-fold wkey-fold"><summary>💡 ${K.w} — 그림으로 뜻 보기</summary><div class="cmeta-body wkey-body">${keyCardHTML(id)}</div></details>`:`<p class="wpanel-key">💡 <b>${K.w}</b> · ${K.cue}</p>`):'';
+        panel=`<div class="card panel wpanel"><p class="wpanel-sub">하나씩 눌러서 익혀요.${wd>0?` (${wd}/${wN})`:''}</p>${keyNote}
          <div class="ways">${T.ways.map((w,k)=>w?`<div class="way ${st.ways[k]?'done':k===nextUndoneK?'now':''}" data-k="${k}"><button type="button" class="wayHead" data-k="${k}"><span class="wn">${st.ways[k]?CHECK:++wn}</span><b>${w.t}</b><span class="wst">${st.ways[k]?'완료':k===nextUndoneK?'익히기 →':'보기'}</span></button></div>`:'').join('')}</div>
          <p class="calc-more ctab-skip"><button type="button" class="toPrac">바로 연습하기</button></p></div>`;
       }
     }else{
+      const lvDesc=LV[L-1].replace(/^별\s*\d+\s*·\s*/,''),needN=Math.ceil(CNT*0.8);
+      const addFold=id==='add'&&typeof HG_ADDF==='object'?`<details class="cmeta-fold ptable-fold"><summary>내 덧셈 표 · 익힘 ${typeof HG_ADDF.known==='function'?HG_ADDF.known():0}/${HG_ADDF.PAIRS.length}</summary><div class="cmeta-body">${HG_ADDF.card()}</div></details>`:'';
+      const factFold=id==='facts'?`<details class="cmeta-fold ptable-fold"><summary>내 구구단 표 · 익힘 ${factsKnown()}/36</summary><div class="cmeta-body">${factGridHTML()}<div class="fLearn"></div></div></details>`:'';
       panel=`<div class="card panel ppanel"><div class="seg seg-thin calcLv" role="tablist" aria-label="별 번호">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}별 ${k}${k<=st.stars?' ★':''}</button>`).join('')}</div>
-       <p class="muted ppanel-lv">${LV[L-1]}${st.best[L]!=null?` · 내 최고 ${NUM(st.best[L])}%`:''}</p>
-       ${wd===0&&L===1&&wN>0?'<p class="calc-hint">처음이라면 앞의 <b>생각하는 법</b>을 먼저 봐도 좋아요.</p>':''}
+       <p class="ppanel-lv"><b>${lvDesc}</b>${st.best[L]!=null?` <small class="muted">· 내 최고 ${NUM(st.best[L])}%</small>`:''}</p>
+       <p class="ppanel-goal">${CNT}문제 중 <b>${needN}문제 이상</b> 맞히면 별 ${L}${L<=st.stars?' <span class="muted">(이미 받은 별)</span>':''}</p>
+       ${wd===0&&L===1&&wN>0?'<p class="calc-hint">처음이라면 <button type="button" class="hint-way">생각하는 법 먼저 보기 →</button></p>':''}
        <div class="calc-len"><div class="seg seg-thin calcCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
-       <p style="margin:14px 0 0"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>
-      ${id==='facts'?`<div class="card panel"><h2 style="margin-top:0">내 구구단 표 <small class="muted" style="font-size:15px">익힘 ${factsKnown()}/36</small></h2>${factGridHTML()}<div class="fLearn"></div></div>`:''}${id==='add'&&typeof HG_ADDF==='object'?HG_ADDF.card():''}`;
+       <p class="ppanel-go"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>${factFold}${addFold}`;
     }
     const backLbl=(mode==='way'&&activeK>=0&&wN>1)?'‹ 생각하는 법':`‹ ${T.nm} 할 일`;
     const stepLbl=(mode==='way'&&activeK>=0&&wN>1)?`방법 ${validKs.indexOf(activeK)+1} / ${wN}`:`${curIdx+1} / ${steps.length} · ${curStep.nm}`;
     app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back">${backLbl}</button><span class="cfoc-step">${stepLbl}</span></div>${panel}`;
     $('.cfoc-back',app).onclick=()=>{if(mode==='way'&&activeK>=0&&wN>1){wayIdx=-1}else{mode='home';wayIdx=-1}stopSpeak();draw()};
     const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{mode='prac';wayIdx=-1;stopSpeak();draw()};
-    if(mode==='key'){
-      const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'다음: 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{mode=nx;wayIdx=-1;stopSpeak();draw()}}})};
-    }else if(mode==='way'){
+    if(mode==='way'){
       if(activeK>=0){
         wayFlow($('.wayBody',app),T,T.ways[activeK],()=>{const S=calcState(id),firstTime=!S.ways[activeK];S.ways[activeK]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+activeK);const h=$('.wfocus-h',app);if(h&&!$('.wfocus-done',h))h.insertAdjacentHTML('beforeend',`<span class="wfocus-done">${CHECK} 익힘</span>`)},
-          {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nxK=validKs.find(k=>k!==activeK&&!S.ways[k]);
-            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary">${nxK!=null?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);box.appendChild(row);
-            $('button',row).onclick=()=>{if(nxK!=null){wayIdx=nxK}else{mode='prac';wayIdx=-1}stopSpeak();draw()}}});
+          {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nxK=validKs.find(k=>k!==activeK&&!S.ways[k]),canPrac=S.stars<1&&nxK!=null;
+            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px;gap:8px;flex-wrap:wrap">${canPrac?'<button type="button" class="btn ghost cwMore">다음 생각하는 법</button><button type="button" class="btn primary cwPrac">연습하러 가기 →</button>':`<button type="button" class="btn primary cwMain">${nxK!=null?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button>`}</div>`);box.appendChild(row);
+            if(canPrac){$('.cwMore',row).onclick=()=>{wayIdx=nxK;stopSpeak();draw()};$('.cwPrac',row).onclick=()=>{mode='prac';wayIdx=-1;stopSpeak();draw()}}
+            else{$('.cwMain',row).onclick=()=>{if(nxK!=null){wayIdx=nxK}else{mode='prac';wayIdx=-1}stopSpeak();draw()}}}});
       }else{
         $$('.wayHead',app).forEach(b=>b.onclick=()=>{wayIdx=+b.dataset.k;stopSpeak();draw()});
       }
     }else{
+      const hw=$('.hint-way',app);if(hw)hw.onclick=()=>{mode='way';wayIdx=-1;stopSpeak();draw()};
       if(id==='facts')$$('.fgrid .fc',app).forEach(c=>c.onclick=()=>factLearn($('.fLearn',app),+c.dataset.a,+c.dataset.b));
       $$('.calcLv button',app).forEach(b=>b.onclick=()=>{L=+b.dataset.l;draw()});
       $$('.calcCnt button',app).forEach(b=>b.onclick=()=>{CNT=+b.dataset.n;lsSet('hangeoreum-calc-len',CNT);draw()});
@@ -74,8 +74,8 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     if(id==='facts')Q=factSet(L,r,CNT);
     else{Q=[];const seen=new Set(),mk=()=>calcQ(T,L,r);for(let i=0;i<80&&Q.length<CNT;i++){const q=mk(),k=q.q+'|'+q.ans;if(seen.has(k))continue;seen.add(k);Q.push(q)}
       for(let i=0;i<40&&Q.length<CNT;i++){const q=mk();if(Q.slice(-3).some(x=>x.q===q.q))continue;Q.push(q)}Q=Q.slice(0,CNT)}  /* 문제가 적은 단계는 간격을 두고 다시 묻기 */
-    app.innerHTML=`<div class="unit-head"><div><h1>${T.nm} <small class="muted" style="font-size:18px">별 ${L}</small></h1><p>${LV[L-1]}</p></div></div>
-     <div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr"><button type="button" class="t-mini calcStop">그만하기</button></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
+    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back calcStop">‹ 그만하기</button><span class="cfoc-step">${T.nm} · 별 ${L}</span></div>
+     <div class="card panel pdr-card"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
     $('.calcStop',app).onclick=()=>{if(id==='facts')save();draw()};
     drillRun(Q,{label:`${T.nm} 별 ${L} 연습`,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms)},
       onFinish:(first,info)=>{const st=calcState(id),n=info.total,rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
@@ -94,7 +94,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
 /* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));
   box.insertAdjacentHTML('afterbegin',`<div class="calc-nudge"><b>🎉 ${first?'오늘의 할 일 하나를 끝냈어요!':'하나 더 해냈어요!'}</b><span>${nx?`다른 것을 하러 가 볼까요? 다음 할 일은 <b>${nx.t}</b>예요.`:'오늘의 길잡이에 있는 할 일을 모두 했어요.'}</span>
-    <span class="cn-go">${nx?`<a class="btn primary" href="${nx.href}">${nx.t} →</a>`:''}<a class="btn ghost" href="#home">오늘의 길잡이 보기</a></span></div>`);}
+    <span class="cn-go">${nx?`<a class="btn ghost" href="${nx.href}">${nx.t} →</a>`:''}<a class="btn ghost" href="#home">오늘의 길잡이 보기</a></span></div>`);}
 /* ── 시작점 찾기: 맞았는지 하나씩 알려 주지 않고, 끝나고 추천 순서만 ── */
 const DIAG=[['add',1],['add2',2],['facts',1],['facts',2],['facts',3],['div',1],['div',2],['order',1],['order',2],['fracbase',1],['fracbase',2]];
 const DIAG_ORDER=['add','add2','facts','div','order','fracbase'];
