@@ -478,3 +478,53 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .ct-pick .tpc.done{background:#f7f8fa}
 .ct-pick .tpc.next{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
 .ct-pick .tpc.next .tpgo{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);background:var(--ink);color:#fff!important;font-weight:700;font-size:var(--fs-15)}
+
+/* ── [T196] 차시 학습 화면 디자인 점검(총정리 1-7 나 15가지): 차시 첫 화면 · 개념 보기 · 🌱 구별하기 · 따라 풀기 ── */
+/* 규칙 8: 걸음 고르기 누르는 곳 40px(보기는 얇게 그대로) · 구별하기 번호 · 3D 안내 글자 13px 이상 */
+.ct-tr-pills .ct-tr-pill{height:40px;min-height:40px}
+.ct-schema-prog .ct-dot-step,.ct-rapid .ct-schema-prog .ct-dot-step{font-size:var(--fs-12)}.ct-rapid .ct-schema-prog .ct-dot-step{width:22px;height:22px}
+.ct-3d-hint{font-size:var(--fs-12)}
+/* 규칙 12: 답한 뒤 남은 보기 · 잠긴 단계는 투명도로 흐리게 하지 않아요(색으로, 잠금은 🔒) */
+.ct-hit:disabled{opacity:1}.ct-hit:disabled:not(.ok):not(.bad):not(.sel){color:var(--ink-soft);border-color:var(--line-strong)}
+@media (hover:none){.ct-hit:hover:not(:disabled){background:var(--card)}}
+/* 규칙 3 · 15: 구별하기 / 따라 풀기 · 1번 2번 3번은 고르는 장치라 얇게, 고른 것은 노랑(주 버튼처럼 까맣게 칠하지 않아요) */
+.ct-subtab{min-height:40px;padding:6px 14px;border-color:var(--line-strong);font-weight:600}
+.ct-subtab.on{background:var(--hi);border-color:var(--ink);color:var(--ink);font-weight:700}
+.ct-subtabs:has(>.ct-subtab:only-child){display:none}   /* 규칙 4: 고를 것이 하나뿐이면 고르기 줄을 숨겨요 */
+#t1SubHost .ct-card-h .chip{min-height:40px;border-color:var(--line-strong)}
+#t1SubHost .ct-card-h .chip.on{background:var(--hi);border-color:var(--ink);color:var(--ink);font-weight:700}
+/* 규칙 11: 상자 안 상자 빼기 — 구별하기 · 따라 풀기 카드 안의 문제 · 그림 · 단계는 테두리 없이 여백으로 묶어요 */
+#t1SubHost .ct-card:not(.pf-fs) .ct-fig{border-color:transparent;padding:0}
+#t1SubHost .ct-fig .figbox{border:0;padding:0;background:none}
+#t1SubHost .ct-card>.box.plain{border:0;background:var(--paper);border-radius:var(--r-md);padding:10px 14px}
+#t1SubHost .ct-gstep{border:0;border-radius:0;padding:8px 0 8px 14px;background:none;box-shadow:inset 3px 0 0 var(--line)}
+#t1SubHost .ct-gstep.cur{box-shadow:inset 4px 0 0 var(--hi);background:none}
+#t1SubHost .ct-gstep.done{background:none;box-shadow:inset 3px 0 0 var(--ok)}
+#t1SubHost .ct-gstep.lock{opacity:1;padding-top:4px;padding-bottom:4px}
+#t1SubHost .ct-gstep.lock .ct-gstep-h{color:var(--ink-soft);font-weight:600;margin:0}
+#t1SubHost .ct-gstep.lock .ct-gnum{background:none;font-size:0}#t1SubHost .ct-gstep.lock .ct-gnum::after{content:"🔒";font-size:var(--fs-13)}
+#t1SubHost .ct-gstep.lock>small.muted{display:none}
+#t1SubHost .ct-guide{gap:6px}
+/* 규칙 5 · 14: 그림 밑 설명 글('안내에 따라 눌러 보면…')은 빼요 · 규칙 2: 휴대폰에서 첫 단계 보기까지 첫 화면에 */
+#fgFig .ct-fig-cap{display:none}
+@media (max-width:600px){#fgFig svg{max-height:180px;width:auto;max-width:100%;display:block;margin:0 auto}#fgFig .ct-3d-stage{height:190px}
+  #t1SubHost .ct-card:not(.pf-fs){padding:14px}#t1SubHost .ct-card-h{margin-bottom:8px}}
+/* 개념 보기: 규칙 11 부엉 쌤 무대는 상자 한 겹 · 꾸밈 색 빼기(15) */
+.owl-wrap{background:var(--card);border-color:var(--line)}
+.owl-panel{border:0;border-radius:0}
+/* 규칙 3 · 13: 개념 보기 화면의 큰 버튼은 부엉 쌤 '다음 ▶' 하나. 그림극 밑 '유형 익히기로 · 차시 마무리로'는 보조 버튼 */
+#ctBody:has(#owlConceptHost)>.next-row .btn.primary{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
+/* 규칙 6: 고를 수 있는 길(더 알아보기 · 건너뛰기 · 자세히 배우기)은 작은 한 줄 */
+.ct-bonus-explore{border:0;background:none;padding:0;margin-top:10px;justify-content:flex-start;gap:0 8px}
+.ct-bonus-explore>div{display:flex;align-items:center}.ct-bonus-explore b{display:inline;font-size:var(--fs-15);font-weight:600;margin:0;color:var(--ink-soft)}.ct-bonus-explore small{display:none}
+.ct-bonus-explore .btn,#ctBody .ct-pass-bar .btn{min-height:40px;padding:0;border:0;background:none;box-shadow:none;color:var(--accent);font-weight:600;font-size:var(--fs-15);text-decoration:underline;text-underline-offset:3px}
+#ctBody .ct-pass-bar{border:0;background:none;padding:0;justify-content:flex-start;gap:0 8px;color:var(--ink-soft);flex-wrap:wrap}
+.cp-strat-table{border:0}
+a.dp-entry.dp-entry{border:0;padding:0;margin:0 0 8px;min-height:40px;gap:6px;background:none}
+a.dp-entry.dp-entry b{display:inline;font-size:var(--fs-15);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;font-size:var(--fs-15)}
+/* 규칙 4 · 11: 개념형 🌱 '끝까지 보면 따라 풀기가 열려요'는 상자 없이 한 줄 · 건너뛰기 줄 대비(12) · 누르는 곳(8) */
+.ct-owl-cta.wait{background:none;border:0;padding:0 2px;color:var(--ink-soft);font-size:var(--fs-14)}
+.ct-owl-cta-skip{color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+/* 규칙 7: 떠 있는 ✋이 부엉 쌤 '다음 ▶'과 개념 보기 아래 버튼을 가리지 않게(휴대폰) */
+@media (max-width:600px){body:has(.helpbtn) .owl-bar{padding-right:60px;flex-wrap:nowrap}#ctBody:has(#owlConceptHost)>.next-row,#ctBody:has(#t2OwlHost)>.next-row{justify-content:flex-start}}
