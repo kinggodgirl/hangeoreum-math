@@ -46,7 +46,7 @@
   /* 화면: 홈 한 줄 */
   function barHTML(D = db(), t = day()) {
     const G = state(D, t), k = G.dd.length, ok = k >= G.n;
-    const pick = `<span class="seg wkPick" role="group" aria-label="이번 주 목표 일수">${CHOICES.map(n => `<button type="button" data-n="${n}" class="${n === G.n && G.c ? 'on' : ''}">${n}일</button>`).join('')}</span>`;
+    const pick = `<span class="seg seg-thin wkPick" role="group" aria-label="이번 주 목표 일수">${CHOICES.map(n => `<button type="button" data-n="${n}" class="${n === G.n && G.c ? 'on' : ''}">${n}일</button>`).join('')}</span>`;
     return `<b>이번 주 목표</b> 오늘의 계산 <b class="rm">${k}</b> / ${G.n}일${ok ? ' · <b class="wk-stamp">이번 주 목표 달성</b>' : ''}
       ${G.c ? ` <button type="button" class="t-mini wkEdit">목표 바꾸기</button><span class="wkPickBox" hidden> ${pick}</span>` : `<br><span class="muted">이번 주에 며칠 할까요? 직접 골라요.</span> ${pick}`}`;
   }

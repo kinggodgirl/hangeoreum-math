@@ -195,7 +195,7 @@
     const C = ['concept', 'steps', 'practice'].includes(k) ? lessonCtx(h) : null; if (C && C.tab) k = C.tab;
     if (!k || k === 'home' || !WHAT[k]) return;
     const seenK = C ? k + ':' + C.tr : ['calc', 'drill'].includes(k) && goalK() ? k + ':' + goalK() : k;
-    if (/^(teacher|bossview|print|howto)/.test(h)) return;
+    if (/^(teacher|bossview|print|howto|calc-start$|calc-map$)/.test(h) || q('#app .drill .dIn')) return;   /* [T187] 시작점 찾기 · 연결맵은 칸 안내가 아니에요 · 키패드 문제가 보이면 가리지 않아요 */
     if (tipsSeen().includes(seenK) || startedCount() > 3) return;
     if (q('.ht-intro, .ht-tip, #howPop')) return;
     if (k === 'concept' && q('#app .owl-wrap')) return;
@@ -215,6 +215,7 @@
   let tm = 0;
   const later = () => { clearTimeout(tm); closeBub(); tm = setTimeout(() => { try { maybeBubble() } catch (e) { } }, 700) };
   addEventListener('hashchange', later);
+  document.addEventListener('click', e => { const t = /** @type {any} */ (e.target); if (bub && t && t.closest && t.closest('#app button')) closeBub() }, true);   /* [T187] 학생이 화면 단추를 누르면(연습 시작 등) 말풍선을 닫아요: 아래 키패드를 가리지 않게 */
   if (document.readyState === 'complete') later(); else addEventListener('load', later);
 
   /* ── ④ 차시 마무리 = 이 차시의 목표 (T54) ──
