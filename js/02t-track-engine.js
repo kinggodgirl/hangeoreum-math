@@ -987,12 +987,17 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
   const draw=()=>{
     if(!curNo){
       if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:2,tab:'steps',subtab:'유형 고르기',section:'',file:'js/02t-track-engine.js',fn:'renderT2Steps',tyNo:0,workedOpen:false,prob:null});
-      body.innerHTML=`<div class="ct-card">
-        <div class="ct-card-h"><h2>유형 고르기</h2><span class="muted">각 유형마다 대표 예제를 접어 두고 변형 문제를 연습해요</span></div>
+      /* [T145] 화면 규칙: 상자 안 상자 없이 · 다음에 할 유형 하나만 강조 · 끝낸 유형은 옅게 */
+      const tyDone=no=>!!(p.tyS[no]>0||(p.ld&&p.ld[no]&&p.ld[no].done));
+      const nextTy=TL.find(t=>!tyDone(t.no));
+      body.innerHTML=`<div class="ct-pick">
+        <h2 class="ct-pick-h">유형 고르기</h2>
         <div class="tpick">${TL.map(t=>{
           const st=typeStampState(lid,t.no);
           const isBridge=spec.compoundBridgeNo===t.no;
-          return`<button type="button" class="tpc" data-no="${t.no}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s"><span>${t.tb}</span><span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:'아직 안 풀었어요'}</span></div></button>`;
+          const isNext=!!nextTy&&nextTy.no===t.no,going=isNext&&!!(p.ld&&p.ld[t.no]&&p.ld[t.no].st>0);
+          const state=isNext?`<span class="tpgo">${going?'이어서 하기':'시작하기'} →</span>`:`<span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:tyDone(t.no)?'✓ 끝냈어요':'아직 안 풀었어요'}</span>`;
+          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${t.tb||''}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s">${state}</div></button>`;
         }).join('')}</div>
       </div>`;
       $$('.tpc',body).forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;wxOpen=false;wxStep=0;probSeed=typeof newSeed==='function'?newSeed():1;draw()});
@@ -1364,7 +1369,7 @@ function viewTrackLesson(id,tab){
 
   const doneMap=window.lessonProgressInfo(id).tabs;
 
-  const stampRow=TL.length&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
+  const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
     return`<span class="ct-stamp ${st.cls}" title="${st.title}">유형 ${t.no}${st.tag?' · '+st.tag:''}</span>`;
   }).join('')}</div>`:'';
@@ -1374,7 +1379,7 @@ function viewTrackLesson(id,tab){
       <div class="ct-head-top">
         <span class="ct-brand-tag">${L.no}차시</span>
         <div class="ct-tr-pills" role="group" aria-label="학습 단계 선택">
-          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true" style="opacity:.4"':''}>${t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
+          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true"':''}>${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?'🔒':t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
         </div>
       </div>
       <div class="ct-title-row"><h1>${L.title}</h1></div>

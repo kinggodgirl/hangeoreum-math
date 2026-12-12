@@ -14,8 +14,8 @@ const CSS = `.lh-now{display:flex;flex-direction:column;gap:10px;margin:0 0 12px
 .lh-sub{font-size:var(--fs-13);color:var(--ink-soft)}
 .lh-now.fin{background:var(--ok-soft);border-color:var(--ok)}
 .ct-tr-pill{width:auto;height:32px;min-height:32px;padding:0 9px;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-15);transform:none}
-.ct-tr-pill.on{transform:none}
 .ct-tr-pill .ct-tr-nm{font-size:var(--fs-13);font-weight:700;color:var(--ink)}
+.ct-tr-pill:not(.on) .ct-tr-nm{color:var(--ink-soft);font-weight:400}
 .ct-tr-pills{padding:2px;gap:2px}
 .ct-head{gap:4px;margin-bottom:8px}
 .ct-head-top{gap:8px}
