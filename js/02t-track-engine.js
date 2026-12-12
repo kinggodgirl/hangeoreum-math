@@ -387,7 +387,7 @@ function mountOwlShow(host,lid,spec,opt={}){
   };
   const paint=anim=>{
     const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1&&sub>=partsOf(bt).length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
-    {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
+    {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim,sub)}   /* [T227] sub: 그 박자 안 몇째 말 토막인지(말하는 곳을 그림에서 짚을 때 써요) */
     const svg=$('.owl-fig-slot svg',host);   /* [T94] 말풍선(부엉 쌤 얼굴 그림)이 무대 안으로 들어와서 그림 자리만 찾아요 */
     if(svg){
       const gs=$$('[data-b]',svg);

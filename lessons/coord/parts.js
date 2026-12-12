@@ -71,13 +71,19 @@ const ppX=v=>f1(PP.cx+v*PP.st),ppY=v=>f1(PP.cy-v*PP.st);
 const QD=(x,y)=>x===0||y===0?0:x>0?(y>0?1:4):(y>0?2:3);
 const QSG={1:'(+, +)',2:'(−, +)',3:'(−, −)',4:'(+, −)'};
 function ppBase(extra=''){
-  const {W,H,R,cx,cy}=PP;let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-qs"></g>`;
+  const {W,H,R,cx,cy}=PP;let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-qs"></g><g class="opl-foc"></g>`;
   for(let i=-R;i<=R;i++)if(i)s+=`<line x1="${ppX(-R)}" y1="${ppY(i)}" x2="${ppX(R)}" y2="${ppY(i)}" stroke="#dce3ef" stroke-width="0.9"/><line x1="${ppX(i)}" y1="${ppY(-R)}" x2="${ppX(i)}" y2="${ppY(R)}" stroke="#dce3ef" stroke-width="0.9"/>`;
   s+=`<g data-b="0"><line class="dr" x1="${ppX(-R)-12}" y1="${cy}" x2="${ppX(R)+12}" y2="${cy}" stroke="${INK}" stroke-width="2"/><line class="dr" x1="${cx}" y1="${ppY(-R)+12}" x2="${cx}" y2="${ppY(R)-12}" stroke="${INK}" stroke-width="2"/>`;
   s+=`<text x="${ppX(R)+14}" y="${cy+5}" font-size="15" font-style="italic" fill="${INK}">x</text><text x="${cx+7}" y="${ppY(R)-10}" font-size="15" font-style="italic" fill="${INK}">y</text><text x="${cx-14}" y="${cy+16}" font-size="13" font-style="italic" fill="${INK}">O</text>`;
-  for(let i=-R;i<=R;i++)if(i)s+=`<text x="${ppX(i)}" y="${cy+15}" text-anchor="middle" font-size="10" fill="${GY}">${neg(i)}</text><text x="${cx-5}" y="${ppY(i)+3.5}" text-anchor="end" font-size="10" fill="${GY}">${neg(i)}</text>`;
+  for(let i=-R;i<=R;i++)if(i)s+=`<text x="${ppX(i)}" y="${cy+16}" text-anchor="middle" font-size="12.5" fill="${TK}">${neg(i)}</text><text x="${cx-6}" y="${ppY(i)+4.5}" text-anchor="end" font-size="12.5" fill="${TK}">${neg(i)}</text>`;
   return s+'</g>'+extra;
 }
+/* [T227] 선생님 2026-12-13: 지금 말하는 곳을 그림에서 짚어요. 표시는 한 가지(노란 형광펜, 말풍선의 노란 낱말과 같은 뜻 = 지금 말하는 것) */
+const TK='#5a6377',FOC='#ffe680';
+const focLine=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${FOC}" stroke-width="11" stroke-linecap="round"/>`;
+const focDot=(x,y,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${FOC}"/>`;
+const focBox=(x,y,w,h=20)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="5" fill="${FOC}"/>`;
+const ppFocus=(svg,html)=>{const g=svg.querySelector('.opl-foc');if(g)g.innerHTML=html||''};
 const ppMove=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${ppX(x)},${ppY(y)})`);const t=g.querySelector('.opl-lab');if(t){t.textContent=lab==null?'':lab;t.setAttribute('x',x>=3?-10:10);t.setAttribute('text-anchor',x>=3?'end':'start');t.setAttribute('y',y>=3?24:-11)}};
 const ppVal=p=>({x:Math.max(-PP.R,Math.min(PP.R,Math.round((p.x-PP.cx)/PP.st))),y:Math.max(-PP.R,Math.min(PP.R,Math.round((PP.cy-p.y)/PP.st)))});
 function ppShade(svg,q){const g=svg.querySelector('.opl-qs'),R=PP.R*PP.st;if(!g)return;const r={1:[PP.cx,PP.cy-R],2:[PP.cx-R,PP.cy-R],3:[PP.cx-R,PP.cy],4:[PP.cx,PP.cy]}[q];g.innerHTML=r?`<rect x="${r[0]}" y="${r[1]}" width="${R}" height="${R}" fill="${HLs}" fill-opacity=".75"/>`:''}
@@ -90,8 +96,8 @@ function playPair(slot,ctl){
   const cand=(x,y,col,t,ty)=>`<g class="opl-c${x}${y}" transform="translate(${ppX(x)},${ppY(y)})"><circle r="8" fill="${col}"/><text x="0" y="${ty}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${col}">${t}</text></g>`;
   const F=plFrame(slot,gB(PP.W,PP.H,ppBase(
     `<g class="opl-cand" style="display:none">${cand(3,2,HL,'가로 3 · 세로 2',24)}${cand(2,3,BL,'가로 2 · 세로 3',-14)}</g>`+
-    `<g class="opl-ex" style="display:none"><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(3)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(0)}" y2="${ppY(2)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ppX(3)}" cy="${ppY(0)}" r="5" fill="${HL}"/><circle cx="${ppX(0)}" cy="${ppY(2)}" r="5" fill="${BL}"/><text x="${ppX(3)}" y="${ppY(0)+30}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">x좌표 3</text><text x="${ppX(0)-6}" y="${ppY(2)-8}" text-anchor="end" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">y좌표 2</text><g transform="translate(${ppX(3)},${ppY(2)})"><circle r="8" fill="${RD}"/><text x="10" y="-11" font-size="13" font-weight="700" fill="${RD}">P(3, 2)</text></g></g>`+
-    `<g class="opl-drop"></g><g data-b="6" class="opl-path"></g><g data-b="7" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
+    `<g class="opl-ex" style="display:none"><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(3)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(0)}" y2="${ppY(2)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ppX(3)}" cy="${ppY(0)}" r="5" fill="${HL}"/><circle cx="${ppX(0)}" cy="${ppY(2)}" r="5" fill="${BL}"/><text x="${ppX(3)}" y="${ppY(0)+30}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">x좌표 3</text><text x="${ppX(0)-6}" y="${ppY(2)-8}" text-anchor="end" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">y좌표 2</text><g transform="translate(${ppX(3)},${ppY(2)})"><circle r="8" fill="${INK}"/><text class="opl-exn" x="10" y="-11" font-size="15" font-weight="700" fill="${INK}">P(3, 2)</text></g></g>`+
+    `<g class="opl-drop"></g><g data-b="6" class="opl-path"></g><g data-b="7" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',INK)),'좌표평면에 점을 찍어 보세요'));
   const Q=c=>F.svg.querySelector(c);
   const pt=Q('.opl-pt'),gh=Q('.opl-ghost'),path=Q('.opl-path'),sw=Q('.opl-swap'),ex=Q('.opl-ex'),cd=Q('.opl-cand'),c23=Q('.opl-c23'),drop=Q('.opl-drop');
   const T=[[-2,3],[4,-1],[1,4],[-3,-2],[3,2],[-4,1]];let ti=0,b=0,cur=null,solved=null,inCell=false;const vis=new Set();
@@ -131,8 +137,13 @@ function playPair(slot,ctl){
   };
   plPointer(F.svg,live,toVal,v=>{cur=v;show();
     if(b===4&&!ctl.isDone('drag')){vis.add(v.x+','+v.y);if(vis.size>=4){ctl.log('drag',true);ctl.done('drag');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','옆으로 가면 <b>앞의 수(x)</b>, 위아래로 가면 <b>뒤의 수(y)</b>가 바뀌지요?')}}},end);
-  return{beat(nb){
+  const exn=Q('.opl-exn'),exL=[...ex.querySelectorAll('text')].filter(t=>t!==exn);
+  return{beat(nb,_a,sb){
     b=nb;plTouch(F.svg,live());ex.style.display=b===3?'':'none';
+    /* [T227] 짚기: 박자마다 지금 말하는 것 하나에만 노란 형광펜. 지난 것(x좌표 · y좌표 이름)은 회색으로 한 단계 낮춰요 */
+    {const {cx,cy,R}=PP,s2=b===3&&sb>=1;
+      exn.style.display=s2?'':'none';exL.forEach(t=>t.setAttribute('fill',s2?TK:t.dataset.c||(t.dataset.c=t.getAttribute('fill'))));
+      ppFocus(F.svg,b===0?focLine(ppX(-R),cy,ppX(R),cy)+focLine(cx,ppY(-R),cx,ppY(R)):b===1?focDot(ppX(3),ppY(2))+focDot(ppX(2),ppY(3)):b===3&&!s2?focBox(ppX(3)-30,ppY(0)+15,60)+focBox(ppX(0)-64,ppY(2)-23,60):s2?focBox(ppX(3)+6,ppY(2)-27,62,22):'')}
     cd.style.display=b===1||b===2?'':'none';c23.style.opacity=b===2?'.3':'';
     if(b<1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
     if(b===1)cur=null;
