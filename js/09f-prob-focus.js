@@ -12,14 +12,16 @@ const W = /** @type {any} */ (window);
 const CSS = `.pf-fs{position:fixed!important;inset:0;z-index:40;overflow-y:auto;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;background:var(--paper)!important;padding:0 16px 150px!important;box-shadow:none!important}
 body:has(.pf-fs){overflow:hidden}
 /* [T148] 떠 있는 버튼이 문제·키패드를 가리지 않게(계단 집중 화면 .ld-fs도 같이): ✋은 아래 고정 막대 오른쪽 빈자리에,
-   🧪 · 📍(테스트 계정만)는 머리줄 ⭐ 오른쪽에 붙여요. 막대 밑으로는 글이 지나가지 않아요(아래 여백 150px) */
+   🧪(테스트 계정만)는 머리줄 ⭐ 오른쪽에 붙여요. 막대 밑으로는 글이 지나가지 않아요(아래 여백 150px)
+   [T152] 📍(테스트 계정만)는 선생님 요청으로 다른 화면처럼 왼쪽 아래. 아래 막대는 그만큼 왼쪽을 비워요 */
 html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{bottom:10px}
 .pf-fs .rep-row,.ld-fs .rep-row{min-height:68px;padding-right:76px!important}
 @media (min-width:761px){html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{bottom:8px;right:16px}.pf-fs .rep-row,.ld-fs .rep-row{min-height:76px;padding-right:250px!important}}
-html body:has(.pf-fs) .dbgloc-btn,html body:has(.ld-fs) .dbgloc-btn{top:8px;bottom:auto;left:auto;right:12px;width:40px;height:40px;padding:0;justify-content:center;font-size:18px;opacity:1;box-shadow:none}
+html body:has(.pf-fs) .dbgloc-btn,html body:has(.ld-fs) .dbgloc-btn{left:10px;bottom:14px;width:40px;height:40px;padding:0;justify-content:center;font-size:18px;box-shadow:none}
 html body:has(.pf-fs) .dbgloc-btn .dt,html body:has(.ld-fs) .dbgloc-btn .dt{display:none}
-html body:has(.pf-fs) .tt-btn,html body:has(.ld-fs) .tt-btn{top:8px;bottom:auto;left:auto;right:58px;width:40px;height:40px;font-size:18px;opacity:1;box-shadow:none}
-body:has(.dbgloc-btn:not([hidden])) .pf-pts,body:has(.dbgloc-btn:not([hidden])) .ld-pts{margin-right:96px}
+body:has(.dbgloc-btn:not([hidden])) .pf-fs .rep-row,body:has(.dbgloc-btn:not([hidden])) .ld-fs .rep-row{padding-left:60px!important}
+html body:has(.pf-fs) .tt-btn,html body:has(.ld-fs) .tt-btn{top:8px;bottom:auto;left:auto;right:12px;width:40px;height:40px;font-size:18px;opacity:1;box-shadow:none}
+body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 /* [T148] 키패드: 누르는 곳 테두리는 진하게(규칙 12), 지우기 ⌫ 는 숫자만큼 크게. 휴대폰은 한 줄을 조금 낮춰 확인 단추까지 첫 화면에 */
 .pf-fs .keys button,.ld-fs .keys button{border-color:var(--line-strong)}
 .pf-fs .keys .fn,.ld-fs .keys .fn{font-family:var(--body);font-size:var(--fs-22)}
@@ -35,7 +37,7 @@ body:has(.dbgloc-btn:not([hidden])) .pf-pts,body:has(.dbgloc-btn:not([hidden])) 
 .choices button.pf-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.choices button.pf-wrong::after{content:"✕";margin-left:12px;font-weight:700}
 @media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:250px;width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
 @media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}
-/* [T152] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
+/* [T153] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
 .pf-fs.ct-schema .ct-hit:disabled{opacity:1}.pf-fs.ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
 .pf-fs.ct-schema .next-row .btn{scroll-margin-bottom:96px}
 @media (max-width:600px){.pf-fs.ct-schema .ct-card-h{margin-bottom:8px;gap:6px}.pf-fs.ct-schema .ct-card-h h2{font-size:var(--fs-17)}.pf-fs.ct-schema .ct-schema-prog>span:not(.ct-dot-step){display:none}

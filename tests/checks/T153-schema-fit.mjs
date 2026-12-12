@@ -1,4 +1,4 @@
-/* [T152] 🌱 구별하기 · 빠른 구별: 휴대폰에서 문제 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
+/* [T153] 🌱 구별하기 · 빠른 구별: 휴대폰에서 문제 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
 export default function ({ read }) {
   const E = [], eng = read('js/02t-track-engine.js'), s = read('js/09f-prob-focus.js');
   const css = (s.match(/const CSS = `([\s\S]*?)`;/) || [])[1] || '';
