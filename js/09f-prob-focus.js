@@ -9,9 +9,22 @@
  * 차시에 막 들어와 '지금 할 일' 상자가 보일 때는 덮지 않아요. */
 (() => {
 const W = /** @type {any} */ (window);
-const CSS = `.pf-fs{position:fixed!important;inset:0;z-index:40;overflow-y:auto;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;background-color:var(--paper)!important;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:0 16px 150px!important;box-shadow:none!important}
+const CSS = `.pf-fs{position:fixed!important;inset:0;z-index:40;overflow-y:auto;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;background:var(--paper)!important;padding:0 16px 150px!important;box-shadow:none!important}
 body:has(.pf-fs){overflow:hidden}
-body:has(.pf-fs) .helpbtn,body:has(.pf-fs) .dbgloc-btn{bottom:76px}body:has(.pf-fs) .tt-btn{bottom:128px}
+/* [T148] 떠 있는 버튼이 문제·키패드를 가리지 않게(계단 집중 화면 .ld-fs도 같이): ✋은 아래 고정 막대 오른쪽 빈자리에,
+   🧪 · 📍(테스트 계정만)는 머리줄 ⭐ 오른쪽에 붙여요. 막대 밑으로는 글이 지나가지 않아요(아래 여백 150px) */
+html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{bottom:10px}
+.pf-fs .rep-row,.ld-fs .rep-row{min-height:68px;padding-right:76px!important}
+@media (min-width:761px){html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{bottom:8px;right:16px}.pf-fs .rep-row,.ld-fs .rep-row{min-height:76px;padding-right:250px!important}}
+html body:has(.pf-fs) .dbgloc-btn,html body:has(.ld-fs) .dbgloc-btn{top:8px;bottom:auto;left:auto;right:12px;width:40px;height:40px;padding:0;justify-content:center;font-size:18px;opacity:1;box-shadow:none}
+html body:has(.pf-fs) .dbgloc-btn .dt,html body:has(.ld-fs) .dbgloc-btn .dt{display:none}
+html body:has(.pf-fs) .tt-btn,html body:has(.ld-fs) .tt-btn{top:8px;bottom:auto;left:auto;right:58px;width:40px;height:40px;font-size:18px;opacity:1;box-shadow:none}
+body:has(.dbgloc-btn:not([hidden])) .pf-pts,body:has(.dbgloc-btn:not([hidden])) .ld-pts{margin-right:96px}
+/* [T148] 키패드: 누르는 곳 테두리는 진하게(규칙 12), 지우기 ⌫ 는 숫자만큼 크게. 휴대폰은 한 줄을 조금 낮춰 확인 단추까지 첫 화면에 */
+.pf-fs .keys button,.ld-fs .keys button{border-color:var(--line-strong)}
+.pf-fs .keys .fn,.ld-fs .keys .fn{font-family:var(--body);font-size:var(--fs-22)}
+.pf-fs .keys .ok,.ld-fs .keys .ok{border-color:var(--ink)}
+@media (max-width:600px){.pf-fs .keys,.ld-fs .keys{grid-auto-rows:48px}.pf-fs .field,.ld-fs .field{min-height:48px}html .pf-fs:has(.keys) .prob-fig.svgfig svg,html .ld-fs:has(.keys) .prob-fig.svgfig svg{max-height:150px;width:auto;max-width:100%}}
 .pf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -16px 12px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .pf-back{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
 .pf-tt{flex:1;min-width:0;font-size:var(--fs-14);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,7 +95,7 @@ function wrap() {
   const f = function () { const r = orig.apply(this, arguments); try { after(arguments[0]); } catch (e) { if (typeof console === 'object') console.error('[HG_PFOCUS]', e); } return r; };
   f._hgPf = 1; W.renderProblem = f;   /* 맨 바깥 function 선언은 window 속성이라 엔진 안의 호출까지 바뀌어요 */
 }
-wrap(); watch();
+css(); wrap(); watch();   /* [T148] 떠 있는 버튼 자리 · 키패드 모양은 계단 집중 화면도 같이 써서 처음부터 넣어요 */
 if (typeof addEventListener === 'function') addEventListener('hashchange', () => { off = null; document.querySelectorAll('.pf-fs').forEach(unfocus); });
 W.HG_PFOCUS = { where, prog, after, unfocus };
 })();

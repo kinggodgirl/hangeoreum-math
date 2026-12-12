@@ -131,9 +131,8 @@ const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
 .ld-sm .prob-fig{padding:8px}.ld-sm .prob-fig svg{display:block;max-width:300px;margin:0 auto}
 @media (min-width:700px){.ld-sm .prob-body{grid-template-columns:minmax(220px,.7fr) 1.3fr}}
 /* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대 · 아래 고정 막대 */
-.ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding-bottom:150px}
+.ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--paper);padding-bottom:150px}
 body:has(.ld-fs){overflow:hidden}
-body:has(.ld-fs) .helpbtn,body:has(.ld-fs) .dbgloc-btn{bottom:76px}
 .ld-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .ld-back{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
 .ld-tt{flex:1;min-width:0;font-size:var(--fs-14);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -141,8 +140,8 @@ body:has(.ld-fs) .helpbtn,body:has(.ld-fs) .dbgloc-btn{bottom:76px}
 .ld-body{max-width:960px;margin:0 auto;padding:12px 16px 0}
 .ld-prog{display:flex;gap:6px;margin:0 0 10px}
 .ld-seg{flex:1 1 0;min-width:0}.ld-seg i{display:block;height:6px;border-radius:3px;background:var(--line)}
-.ld-seg span{display:block;margin-top:4px;font-size:var(--fs-12);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ld-seg.done i{background:var(--ok)}.ld-seg.done span{color:var(--ok)}.ld-seg.on i{background:var(--ink)}.ld-seg.on span{color:var(--ink);font-weight:700}.ld-seg.dim{opacity:.45}
+.ld-seg span{display:block;margin-top:4px;font-size:var(--fs-13);line-height:1.3;color:var(--ink-soft);word-break:keep-all}
+.ld-seg.done i{background:var(--ok)}.ld-seg.done span{color:var(--ok)}.ld-seg.on i{background:var(--ink)}.ld-seg.on span{color:var(--ink);font-weight:700}
 .ld-fs .rep-row{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0;padding:10px 16px 14px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ld .choices button.ld-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.ld .choices button.ld-wrong::after{content:"✕";margin-left:12px;font-weight:700}
 .ld-fin{border:1.5px solid var(--ok);background:var(--ok-soft);border-radius:var(--r);padding:20px 18px;margin:6px 0 14px}
@@ -153,7 +152,10 @@ body:has(.ld-fs) .helpbtn,body:has(.ld-fs) .dbgloc-btn{bottom:76px}
 .ld-fs .ld-goal{padding:6px 10px;margin:0 0 10px;background:var(--card)}
 .ld-fs .ldx .step.done .ldx-r{display:none}.ld-fs .ldx .step.done{padding:8px 14px}
 @media (max-width:600px){.ld-sm .prob-fig svg{max-width:230px}.ld-fs .prob-q{font-size:var(--fs-17)}.ld-fs .ld-goal .ldc-g{display:none}}
-.ldx .step .ans,.ldx .step .expl{margin-left:30px}`;
+.ldx .step .ans,.ldx .step .expl{margin-left:30px}
+/* [T148] 목표 문제: 파란 안내 상자 대신 작은 한 줄(주황 = 목표). 버튼 둘은 문제 바로 밑 */
+.ld-kick{margin:4px 0 6px;font-size:var(--fs-14);font-weight:700;color:var(--ink)}.ld-kick span{font-weight:400;color:var(--ink-soft)}
+.ld-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.ld-go .btn{min-height:48px}`;
 function exCSS(){if(typeof document==='undefined'||document.getElementById('hg-ldx-css'))return;const t=document.createElement('style');t.id='hg-ldx-css';t.textContent=EX_CSS;document.head.appendChild(t)}
 const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h])=>`<span class="ldx-n">${n||''}</span><div>${h}</div>`).join('')}</div>`:'')+
   (ask?`<div class="ldx-q"><span class="ldx-n">${ask[0]||''}</span><div>${ask[1]}</div></div>`:'');
@@ -199,7 +201,8 @@ function mount(host,lid,spec,no,ctx){
     loc(st);
     const goalP=GEN[key(lid,no,'goal')](R.gs);
     const inStage=st!=='done'&&!(st==='goal'&&!trying),wide=typeof innerWidth!=='number'||innerWidth>600;
-    const focus=(inStage||(st==='done'&&justDone))&&!peek;
+    const atGoal=st==='goal'&&!trying;   /* [T148] 목표 문제도 같은 집중 화면에서 시작해요(계단 내내 틀이 같게). ‹ 를 누르면 차시 화면 안에 */
+    const focus=(inStage||atGoal||(st==='done'&&justDone))&&!peek;
     const prog=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st)||(R.done==='d'&&i===0);
       return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'① 예제':s==='rev'?'③ '+hEsc(revSh(L)):String(labOf(L,s))}</span></div>`}).join('');
     const pinned=!inStage||st==='goal'?'':`<details class="ld-goal"${wide?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · 이 문제를 풀 수 있게 돼요</span></summary><div>${goalP.title}</div></details>`;
@@ -209,10 +212,11 @@ function mount(host,lid,spec,no,ctx){
     host.innerHTML=focus?`<div class="ld ld-in ld-fs"><div class="ld-top"><button type="button" class="ld-back" id="ldBack" aria-label="차시 화면으로 돌아가기">‹</button><div class="ld-tt">유형 ${no}${tyNm?' · '+hEsc(tyNm):''}</div><div class="ld-pts">⭐ ${pts}</div></div><div class="ld-body">${inner}</div></div>`:`<div class="ld">${inner}</div>`;
     const main=host.querySelector('#ldMain'),help=host.querySelector('#ldHelp'),bk=host.querySelector('#ldBack');
     if(bk)bk.onclick=()=>{if(st==='done')justDone=false;else peek=true;draw()};
+    if(peek&&atGoal)peek=false;   /* 목표 문제는 '하는 중' 상자 대신 차시 화면 안에 그대로 보여요(다음에 열면 다시 집중 화면) */
     /* 틀린 보기는 그 자리에 남겨요(공용 화면은 흔들기만 해요) */
     main.addEventListener('click',e=>{const t=/** @type {any} */(e.target),b=t&&t.closest?t.closest('.choices button'):null;if(b&&b.classList.contains('shake')){b.classList.add('ld-wrong');b.disabled=true}});
 
-    if(peek){
+    if(peek&&!atGoal){
       main.innerHTML=`<div class="ld-peek"><b>${String(labOf(L,st==='mix'?S[S.length-1]:st)).replace('🎯 ','')} 하는 중이에요</b><button type="button" class="btn primary" id="ldResume">이어서 하기 →</button></div>`;
       main.querySelector('#ldResume').onclick=()=>{peek=false;draw()};
       return;
@@ -223,9 +227,10 @@ function mount(host,lid,spec,no,ctx){
     }
     if(st==='goal'&&!trying){
       const f=figHTML(goalP);
-      main.innerHTML=`<div class="feedback info"><b>🎯 이 유형의 목표 문제예요.</b> 아래 단계를 밟으면 이 문제를 풀 수 있게 돼요.</div>
-        <div class="prob-q" style="margin:12px 0 6px">${goalP.title}</div>${f?`<div class="prob-fig svgfig">${f}</div>`:''}
-        <div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="ldLearn">단계로 배우기 →</button><button type="button" class="btn ghost" id="ldTry">바로 풀어 보기</button></div>`;
+      main.classList.toggle('ld-sm',/:table$/.test(goalP.ptype||''));
+      main.innerHTML=`<div class="ld-kick">🎯 목표 문제 <span>· 단계를 밟으면 풀 수 있게 돼요</span></div>
+        <div class="prob-q" style="margin:0 0 10px">${goalP.title}</div>${f?`<div class="prob-fig svgfig">${f}</div>`:''}
+        <div class="ld-go"><button type="button" class="btn primary" id="ldLearn">단계로 배우기 →</button><button type="button" class="btn ghost" id="ldTry">바로 풀어 보기</button></div>`;
       main.querySelector('#ldLearn').onclick=()=>{toLadder(R);if(typeof save==='function')save();draw()};
       main.querySelector('#ldTry').onclick=()=>{trying=true;draw()};
       return;
