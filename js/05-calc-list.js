@@ -130,7 +130,7 @@ const pathNow=ids=>ids.find(id=>NUM(calcPeek(id).stars)<1&&!diagOk(id))||ids.fin
    갈래 설명·시험 범위 꼬리표는 title로만(인지 부하), 끝낸 칸은 옅게, 지금 칸만 진한 테두리(시각적 위계) */
 function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';
   const done=ids.filter(calcDone).length,open=ids.includes(now)||ids.some(id=>dueIds.includes(id));
-  return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 사다리"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
+  return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 갈래"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
      return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</a></li>`}).join('')}</ol></details>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
@@ -206,7 +206,7 @@ function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 �
      :`<div class="card calc-hero"><span class="ch-b"><b>오늘의 계산</b><small>${calcLenPref()}문제${focus?` · 집중할 칸 <b>${focus.nm}</b>`:''}${dueN?` · 복습 ${dueN}개`:''}</small></span><a class="btn primary" href="#drill">시작하기 →</a></div>`}
    ${dueIds.length>2?`<p class="calc-due">밀린 복습 ${dueIds.length}개 가운데 오늘은 <b>2개만</b> 해요.</p>`:''}
    <p class="calc-more">${fresh?'<a href="#drill">바로 오늘의 계산</a>':!dg.d?'<a class="start-card" href="#calc-start">시작점 찾기</a>':'<a href="#calc-start">시작점 다시 찾기</a>'}<a class="map-link" href="#calc-map">🗺 연결맵</a></p>
-   <div class="lad-top"><h2>계산 사다리</h2>${EXAM_FOCUS.length?`<div class="seg seg-thin exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}" title="${EXAM_NM}">🎯 시험 범위</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체</button></div>`:''}</div>
+   <div class="lad-top"><h2>계산 갈래</h2>${EXAM_FOCUS.length?`<div class="seg seg-thin exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}" title="${EXAM_NM}">🎯 시험 범위</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체</button></div>`:''}</div>
    <div class="ladders">${CALC_PATHS.map(P=>ladderHTML(P,dueIds,now,B)).join('')}</div>`;
   app.querySelectorAll('.exam-mode button').forEach(b=>b.onclick=()=>{lsSet('hangeoreum-calc-exam',b.dataset.m==='1');viewCalc()})}
 /* ── 곱셈구구 표 ── */
