@@ -421,7 +421,7 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .owl-bar.fin .owl-prog,.owl-bar.fin .owl-pg{display:none}
 .owl-bar .owl-next{margin-left:auto}
 .owl-bar{flex-wrap:wrap}
-.owl-bar.fin #owlSay{display:none}
+
 /* [T94] 말로 이목 집중: 박자 big:true → 그림은 흐리게, 말만 크게 가운데 */
 .owl-panel.owl-v2 .owl-stage .owl-fig-slot,.owl-panel.owl-v2 .owl-stage .owl-cap{transition:opacity .3s ease}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-fig-slot,.owl-panel.owl-v2 .owl-stage.owl-big .owl-cap{opacity:.12;pointer-events:none}
