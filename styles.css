@@ -1197,3 +1197,20 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .drill-meta{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md)}
 .drill-meta p.drill-due{margin:0}
 .drill .dbar{gap:4px;margin-bottom:10px}.drill .dbar i{height:8px;border-radius:var(--r-pill)}
+
+/* [T208] 칸 화면 360px 한 화면 맞춤(압축 헤더 · 탭 아래 갈래 · 그림 높이 제한) */
+@media (max-width:600px){main{padding-top:12px}}
+.ctop{display:block;margin-bottom:10px}
+.ctop-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.ctop-h h1{font-size:clamp(22px,5.5vw,32px);margin:0}
+.ctop-use{margin:3px 0 0;font-size:var(--fs-14);line-height:1.4;color:var(--ink-soft)}
+.ctabs{margin:0 0 10px}
+.kpanel .krow{margin:0;padding:5px 0;font-size:var(--fs-15);line-height:1.45}
+.kpanel .kword{font-size:var(--fs-18)}
+.kpanel .kfig{margin:4px 0;display:flex;justify-content:center}
+.kpanel .kfig svg{max-height:86px;width:auto;max-width:100%;height:auto}
+.kacts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:12px}
+.kacts .kGo{min-height:44px;padding:8px 16px;font-size:var(--fs-15)}
+.kacts .toPrac{min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent);font-weight:600;font-size:var(--fs-14);border-bottom:1.5px solid var(--accent-soft);cursor:pointer;margin-left:auto}
+.wpanel-sub{margin:0 0 10px;font-size:var(--fs-14);color:var(--ink-soft)}
+.lad-bar-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}

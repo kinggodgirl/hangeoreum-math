@@ -82,10 +82,10 @@ function svgArray(R,C,o={}){const c=Math.min(20,Math.floor(230/C)),r=c*0.32,x0=3
   if(o.cross)g+=`<text x="${x0+C*c/2}" y="${y0+R*c+24}" text-anchor="middle" class="ct sm">${R} × 10 − ${R}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="한 줄에 ${C}개씩 ${R}줄인 점 배열">${g}</svg>`}
 const svgArray2=(a,b)=>`<div class="figrow">${svgArray(a,b)}<b class="rm">=</b>${svgArray(b,a)}</div>`;
-function svgGroups(T,d,n,cap){const k=T/d,gc=Math.ceil(Math.sqrt(k)),gr=Math.ceil(k/gc),c=14,gw=gc*c+12,gh=gr*c+12,W=d*(gw+8)+12,H=gh+42;let g='';
-  for(let i=0;i<d;i++){const x=10+i*(gw+8),on=i<n;g+=`<rect x="${x}" y="8" width="${gw}" height="${gh}" rx="8" fill="${on?'#fde2b8':'#fff'}" stroke="${on?'#bf5500':'#1d2640'}" stroke-width="1.6"/>`;
-    for(let j=0;j<k;j++)g+=`<circle cx="${x+6+(j%gc)*c+c/2}" cy="${14+Math.floor(j/gc)*c+c/2}" r="4.5" fill="#2a64c8"/>`}
-  g+=`<text x="${W/2}" y="${gh+34}" text-anchor="middle" class="ct sm">${cap||`${d}묶음 중 ${n}묶음`}</text>`;
+function svgGroups(T,d,n,cap){const k=T/d,gc=Math.ceil(Math.sqrt(k)),gr=Math.ceil(k/gc),c=14,gw=gc*c+12,gh=gr*c+12,capTxt=cap||`${d}묶음 중 ${n}묶음`,boxW=d*(gw+8)+12,W=Math.max(boxW,Math.ceil(capTxt.length*13.5)+20),ox=Math.round((W-boxW)/2),H=gh+40;let g='';
+  for(let i=0;i<d;i++){const x=ox+10+i*(gw+8),on=i<n;g+=`<rect x="${x}" y="6" width="${gw}" height="${gh}" rx="8" fill="${on?'#fde2b8':'#fff'}" stroke="${on?'#bf5500':'#1d2640'}" stroke-width="1.6"/>`;
+    for(let j=0;j<k;j++)g+=`<circle cx="${x+6+(j%gc)*c+c/2}" cy="${12+Math.floor(j/gc)*c+c/2}" r="4.5" fill="#2a64c8"/>`}
+  g+=`<text x="${W/2}" y="${gh+32}" text-anchor="middle" class="ct sm">${capTxt}</text>`;
   return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${T}개를 ${d}묶음으로 똑같이 나눈 것 중 ${n}묶음">${g}</svg>`}
 function svgBars(A,B,p,q){const W=280,x0=60,w=W-x0-10,h=26;let g='';const bar=(y,n,d,lab)=>{for(let i=0;i<d;i++)g+=`<rect x="${x0+i*w/d}" y="${y}" width="${w/d}" height="${h}" fill="${i<n?'#fde2b8':'#fff'}" stroke="#1d2640" stroke-width="1.4"/>`;g+=`<text x="${x0-10}" y="${y+h/2+6}" text-anchor="end" class="ct">${lab}</text>`};
   bar(10,A,B,`${A}/${B}`);bar(10+h+18,p,q,`${p}/${q}`);g+=`<line x1="${x0+w*p/q}" y1="4" x2="${x0+w*p/q}" y2="${10+2*h+24}" stroke="#b42335" stroke-width="1.6" stroke-dasharray="4 3"/>`;
