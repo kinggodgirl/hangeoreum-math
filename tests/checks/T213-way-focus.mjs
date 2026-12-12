@@ -27,6 +27,10 @@ export default function ({ sandbox, vm, read }) {
   if (!/wayLines/.test(wf) || !/figSol/.test(wf)) {
     E.push('생각하는 법 설명은 문장별 줄바꿈(.wayLines)을 쓰고 예시 풀이에서만 완성 그림(figSol)을 보여 줘야 해요');
   }
+  const calc = read('js/05-calc.js');
+  if (!/sameAns2/.test(wf) || !/focus:true/.test(wf) || !/sw-focus/.test(calc) || !/swtrail/.test(calc)) {
+    E.push('같이·혼자 단계는 한 단계 집중(.sw-focus/.swtrail)과 무지성 답 베끼기 방지(sameAns2)를 써야 해요');
+  }
   const divAskSvg = vm.runInContext(`svgArray(4, 9, { div: 36, ask: true })`, sandbox);
   if (!/\?개/.test(divAskSvg) || !/모두 36개/.test(divAskSvg) || />9개</.test(divAskSvg)) {
     E.push(`나눗셈 문제용 그림(svgArray div+ask)은 전체 36개와 ?개를 보여 주고 정답 9를 미리 적지 않아야 해요`);
