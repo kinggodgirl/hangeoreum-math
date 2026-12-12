@@ -457,10 +457,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     const sc=scenes[idx],hadFocus=typeof host.contains==='function'&&typeof document==='object'&&host.contains(document.activeElement);
     seenS.add(sc);
     host.innerHTML=`<div class="owl-wrap owl-tap" tabindex="0" role="group" aria-label="부엉 쌤 개념 그림극. 화면을 누르면 다음으로 넘어가요.">
-      <div class="owl-top">
-        <span class="owl-title">🦉 부엉 쌤의 개념 그림극 <span class="owl-lv l${lvOf(sc)}" title="이 장면은 ${LV_NM[lvOf(sc)]} 내용이에요">${LV_NM[lvOf(sc)]}</span></span>
-        <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div>
-      </div>
+      <!-- [T227] 선생님 2026-12-13: 그림 위 제목 · 걸음 배지는 뺐어요(탭이 이미 말해요). 장면 점은 아래 막대로 -->
       <div class="owl-panel owl-v2">
         <div class="owl-stage owl-new"><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}<div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div>
       </div>
@@ -469,13 +466,17 @@ function mountOwlShow(host,lid,spec,opt={}){
       <div class="owl-bar">
         <button type="button" class="btn ghost mini" id="owlPrev" aria-label="이전 말로">◀</button>
         <button type="button" class="btn ghost mini" id="owlReplay" hidden>↺ 다시 보기</button>
-        <span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
+        <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div><span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
         <button type="button" class="btn primary owl-next" id="owlNext">다음 ▶</button>
       </div>
     </div>`;
     mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl){sl._figK=-1;
       if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}}}
     const wrap=$('.owl-wrap',host);
+    /* [T227] 휴대폰: 탭 줄이 맨 위에 붙었을 때 무대가 화면 바닥까지 차게 높이를 맞춰요 → 다음 단추가 늘 화면 바닥 같은 자리(박자마다 움직이지 않게) */
+    try{if(typeof innerWidth==='number'&&innerWidth<=600){const tb=document.querySelector('#app .ct-tabs'),tp=document.querySelector('.top');
+      if(tb&&tp){const h=innerHeight-tp.getBoundingClientRect().height-(wrap.getBoundingClientRect().top-tb.getBoundingClientRect().top)-10;if(h>360)wrap.style.minHeight=Math.round(h)+'px'}
+      const sv=$('.owl-fig-slot svg',host),sl=$('.owl-fig-slot',host);if(sv&&sl){const sh=sv.getBoundingClientRect().height;if(sh>0&&sh<200)sl.style.paddingTop=Math.round(Math.min(70,(230-sh)/2))+'px'}}}catch(e){}   /* 낮은 그림(수직선)은 조금 내려 말풍선과 너무 멀지 않게. 장면 안에서는 늘 같은 자리 */
     wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;sub=0;finished=false;extra=false;enter()}});

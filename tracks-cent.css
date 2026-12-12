@@ -553,3 +553,15 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 #t1SubHost .ct-follow .ct-gstep.done .ct-eq-box{font-size:var(--fs-15);padding:4px 8px;margin:2px 0;text-align:left;border:0;background:none;color:var(--ink)}
 #t1SubHost .ct-follow .ct-guide{gap:6px}
 @media(max-width:600px){#t1SubHost .ct-follow .ct-card-h{margin-bottom:6px}#t1SubHost .ct-follow .box.plain{padding:8px 12px;margin-bottom:6px}#t1SubHost .ct-follow .ct-stage{gap:8px}}
+/* [T227] 그림극 걷어내기 · 자리 고정(선생님 2026-12-13): 그림 위 제목 줄 없음, 장면 물음은 맨 위 한 줄, 그림은 늘 위에 붙고(해 볼 일 · 읽은 값은 그림 아래에 나와요),
+   말풍선은 무대 바닥 · 다음 단추는 화면 바닥에 붙어 박자가 바뀌어도 움직이지 않아요. 움직이는 것은 짚는 곳뿐이게 */
+.owl-wrap{display:flex;flex-direction:column}
+.owl-wrap>.owl-panel{flex:1 0 auto;display:flex;flex-direction:column}
+.owl-panel.owl-v2 .owl-stage{flex:1 0 auto;justify-content:flex-start}
+.owl-panel.owl-v2 .owl-stage>.owl-cap{order:-1;align-self:stretch;margin:0 0 8px;text-align:left;font-size:var(--fs-14)}
+.owl-panel.owl-v2 .owl-stage>.owl-row{margin-top:auto;min-height:104px}
+.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{min-height:0}
+.owl-play>svg{order:-1}
+.owl-bar .owl-prog{display:none}
+.owl-bar .owl-dots{flex:none;gap:7px;margin:0 2px}
+.owl-wrap>.owl-bar{margin-top:0}
