@@ -11,22 +11,28 @@ HG_TRACKS.register('coord',{
   kind:'proc',
   /* [T49] 선생님 요청(2026-12-02): 읽고 넘기는 장면 대신 직접 끌고 찍어 보며 확인해요(play). */
   owlScenes:[
+    /* [T218] 선생님 2026-12-12 '근거를 토대로 더 교육적으로': 알아낼 수 있는 것(+ · −, 사분면 부호)은 먼저 해 보고 이름, 약속(가로 먼저 · 사분면 이름)은 왜 필요한지 느낀 뒤 이름 → 해 보기 */
     {lv:1,cap:'장면 ① 수직선 위의 점은 어떻게 나타낼까?',svg:nlStatic,play:playNumLine,beats:[
       {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
-      {say:'0에서 <b>오른쪽으로 가면 +</b>, <span class="warn">왼쪽으로 가면 −</span>예요. 점 A가 걸어가는 걸 봐요.'},
-      {say:'이번엔 직접 점 A를 끌어 보세요. 점이 있는 곳의 수가 어떻게 바뀌나요?',task:'free'},
-      {say:'점 A가 3에 살고 있어요. 이렇게 <b>점이 사는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
-      {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요. 좌표가 어떻게 바뀌나요?',task:'nl'},
-      {say:'점 A가 −3에 살면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
+      {say:'점 A를 끌어서 0의 오른쪽에도, 왼쪽에도 놓아 보세요. 점이 있는 곳의 수가 어떻게 달라지나요?',task:'free'},
+      {say:'0의 오른쪽은 <b>양수(+)</b>, 왼쪽은 <span class="warn">−가 붙은 음수</span>예요. 0에서 멀어질수록 칸 수가 커져요.'},
+      {say:'점 A가 3에 있어요. 이렇게 <b>점이 있는 곳의 수</b>를 <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
+      {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요.',task:'nl'},
+      {say:'점 A가 −3에 있으면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 평면 위의 점은 어떻게 나타낼까?',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
-      {say:'좌표평면은 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 원점 O에서 만나요.'},
-      {say:'점 P에서 x축으로 내려간 수 2가 <b>x좌표</b>, y축으로 간 수 3이 <b>y좌표</b>예요. 이 두 수를 순서대로 짝지은 <span class="kw">(2, 3)</span>을 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(2, 3)</b>처럼 써요.'},
+      {say:'평면에서는 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 <b>원점 O</b>에서 만나요.'},
+      {say:'부엉 쌤이 보물을 숨기고 쪽지에 <b>"3, 2"</b>라고만 적었어요. 보물은 어디 있을까요? 찍어 보세요.',task:'guess'},
+      {say:'수 두 개만으로는 헷갈려요. 그래서 약속했어요. <span class="kw">앞의 수는 가로, 뒤의 수는 세로!</span>',big:true},
+      {say:'가로로 간 수 3을 <b>x좌표</b>, 세로로 간 수 2를 <b>y좌표</b>라고 해요. 순서를 정해 짝지은 <span class="kw">(3, 2)</span>를 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(3, 2)</b>처럼 써요.'},
+      {say:'점 P를 끌어 보세요. 옆으로, 위아래로 움직이면 두 수가 어떻게 바뀌나요?',task:'drag'},
       {say:'이제 직접 해 봐요. 🎯 점은 어디일까요? 그림에 찍어 보세요.',task:'pair'},
       {say:'부엉 쌤 길: 원점 O에서 <span class="kw">가로로 먼저</span> x만큼, 그다음 <b>세로로</b> y만큼 가요.'},
       {say:'순서를 바꾼 <b style="color:#2a4d9e">파란 점</b>은 전혀 다른 곳이에요. 순서쌍은 <span class="warn">순서가 중요해요</span>!',exp:'warn'}]},
     {lv:1,cap:'장면 ③ 좌표축이 나눈 네 부분은?',svg:()=>owlPlane({qHL:2,pts:[{x:-2,y:2,lab:'제2 (−,+)'}]}),play:playQuad,beats:[
-      {say:'두 축이 평면을 네 칸으로 나눠요. 오른쪽 위부터 시곗바늘 반대 방향으로 <span class="kw">제1·제2·제3·제4사분면</span>이에요.'},
-      {say:'점을 끌고 다니며 네 칸을 모두 가 보세요. 칸이 바뀌면 부호가 어떻게 바뀌나요?',task:'visit'},
+      {say:'두 축이 평면을 네 부분으로 나눠요. 오른쪽 위부터 시곗바늘 반대 방향으로 <span class="kw">제1·제2·제3·제4사분면</span>이라고 해요.'},
+      {say:'제2, 제1, 제3사분면에 점을 하나씩 찍어 보세요. 찍을 때마다 x와 y의 부호를 봐요.',task:'three'},
+      {say:'그럼 제4사분면의 점은 부호가 어떨까요? 찍기 전에 먼저 맞혀 봐요.',task:'pred4'},
+      {say:'칸마다 부호 짝이 정해져 있어요. 제1 <b>(+, +)</b>, 제2 <b>(−, +)</b>, 제3 <b>(−, −)</b>, 제4 <b>(+, −)</b>예요.'},
       {say:'이번엔 점을 <b>축 위</b>에 올려 보세요. 칸 색이 어떻게 되나요?',task:'axis'},
       {say:'<span class="warn">축 위의 점</span>(좌표에 0이 있는 점)은 어느 사분면에도 속하지 않아요!',exp:'warn'}],
       ask:{key:'axisQ',q:'점 (0, −4)는 어느 사분면에 속할까요?',choices:['제1사분면','제3사분면','제4사분면','어느 사분면에도 속하지 않아요'],ans:'어느 사분면에도 속하지 않아요',

@@ -12,7 +12,7 @@ function nlBase(){
   s+=`<g data-b="0"><line class="dr" x1="${nlX(-R)-16}" y1="${y0}" x2="${nlX(R)+16}" y2="${y0}" stroke="${INK}" stroke-width="2"/>`;
   s+=`<polygon points="${nlX(R)+20},${y0} ${nlX(R)+10},${y0-5} ${nlX(R)+10},${y0+5}" fill="${INK}"/>`;
   for(let v=-R;v<=R;v++)s+=`<line x1="${nlX(v)}" y1="${y0-6}" x2="${nlX(v)}" y2="${y0+6}" stroke="${INK}" stroke-width="${v?1.4:2.2}"/><text x="${nlX(v)}" y="${y0+25}" text-anchor="middle" font-size="${v?14:16}" font-weight="${v?400:700}" fill="${INK}">${neg(v)}</text>`;
-  s+=`</g><g data-b="1"><line class="dr" x1="${nlX(0.4)}" y1="${y0-30}" x2="${nlX(4.4)}" y2="${y0-30}" stroke="${BL}" stroke-width="2.6"/><polygon points="${nlX(4.4)+8},${y0-30} ${nlX(4.4)-2},${y0-35} ${nlX(4.4)-2},${y0-25}" fill="${BL}"/>`+
+  s+=`</g><g data-b="2"><line class="dr" x1="${nlX(0.4)}" y1="${y0-30}" x2="${nlX(4.4)}" y2="${y0-30}" stroke="${BL}" stroke-width="2.6"/><polygon points="${nlX(4.4)+8},${y0-30} ${nlX(4.4)-2},${y0-35} ${nlX(4.4)-2},${y0-25}" fill="${BL}"/>`+
     `<text x="${nlX(2.4)}" y="${y0-38}" text-anchor="middle" font-size="13" font-family="${SF}" font-weight="700" fill="${BL}">오른쪽은 +</text>`+
     `<line class="dr" x1="${nlX(-0.4)}" y1="${y0-30}" x2="${nlX(-4.4)}" y2="${y0-30}" stroke="${HL}" stroke-width="2.6"/><polygon points="${nlX(-4.4)-8},${y0-30} ${nlX(-4.4)+2},${y0-35} ${nlX(-4.4)+2},${y0-25}" fill="${HL}"/>`+
     `<text x="${nlX(-2.4)}" y="${y0-38}" text-anchor="middle" font-size="13" font-family="${SF}" font-weight="700" fill="${HL}">왼쪽은 −</text></g>`;
@@ -23,14 +23,15 @@ function playNumLine(slot,ctl){
   const F=plFrame(slot,gB(NL.W,NL.H,nlBase()+`<g class="opl-pt" style="display:none"><circle r="9" fill="${RD}"/><text y="-14" text-anchor="middle" font-size="14" font-weight="700" fill="${RD}">A</text></g>`,'수직선 위의 점 A를 끌어 보세요'));
   const pt=F.svg.querySelector('.opl-pt');
   F.svg.setAttribute('tabindex','0');
-  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,walkT=[],moved=false,sP=false,sN=false;
-  /* [T52] 선생님 결정: 수직선은 조작 먼저(박자 2, '좌표' 말 없이 수만) → 이름 붙이기(박자 3) → 해 보기(박자 4) */
+  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,moved=false,sP=false,sN=false;
+  /* [T52] 조작 먼저 → 이름 붙이기. [T218] 선생님 2026-12-12(근거 기반 개편): '오른쪽 +, 왼쪽 −'도 말하기 전에 먼저 끌어 봐요.
+     박자 1 끌어 보기(부호 낱말 없이 수만) → 박자 2 양수·음수 이름(화살표) → 박자 3 '좌표' 이름 → 박자 4 해 보기 */
   const show=()=>{pt.style.display=b>=1?'':'none';pt.setAttribute('transform',`translate(${nlX(v)},${NL.y0})`);
-    F.read.innerHTML=b===2?`점 A가 있는 곳: <b class="opl-big">${neg(v)}</b>`:b>=3?`점 A의 좌표: <b class="opl-big"${b===3?' style="background:#fde3c3;padding:0 6px;border-radius:6px"':''}>A(${neg(v)})</b>`:'';
-    if(b===2&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
-      F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">오른쪽 (+)</span><span class="${sN?'on':''}">왼쪽 (−)</span></div>`;
-      if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽은 양수, 왼쪽은 <b>−가 붙은 음수</b>였지요? 점이 있는 곳을 이렇게 수 하나로 말할 수 있어요.')}}};
-  const live=()=>b===2||b>=4;
+    F.read.innerHTML=b>=1&&b<=2?`점 A가 있는 곳: <b class="opl-big">${neg(v)}</b>`:b>=3?`점 A의 좌표: <b class="opl-big"${b===3?' style="background:#fde3c3;padding:0 6px;border-radius:6px"':''}>A(${neg(v)})</b>`:'';
+    if(b===1&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
+      F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">0의 오른쪽</span><span class="${sN?'on':''}">0의 왼쪽</span></div>`;
+      if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽과 왼쪽에서 수가 어떻게 달랐나요? 왼쪽 수에는 무엇이 붙었나요?')}}};
+  const live=()=>b===1||b>=4;
   const goalTxt=()=>`🎯 점 A를 끌어서 <b>${neg(goal)}</b>에 놓아 보세요`;
   const judge=()=>{
     if(b<4||ctl.isDone('nl')||!moved)return;moved=false;
@@ -44,13 +45,12 @@ function playNumLine(slot,ctl){
   };
   plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},judge);
   F.svg.addEventListener('keydown',e=>{if(!live())return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();v=Math.max(-NL.R,Math.min(NL.R,v+(e.key==='ArrowRight'?1:-1)));moved=true;show()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();judge()}});
-  return{beat(nb,anim){
-    b=nb;walkT.forEach(clearTimeout);walkT=[];plTouch(F.svg,live());
-    if(b===1&&anim&&!ctl.reduce){const seq=[1,2,3,3,2,1,0,-1,-2,-3,-3,-2,-1,0];v=0;show();seq.forEach((x,i)=>walkT.push(setTimeout(()=>{v=x;show()},380*(i+1))))}
-    else if(b<=1)v=0;
+  return{beat(nb){
+    b=nb;plTouch(F.svg,live());
+    if(b<1)v=0;
     if(b===3)v=3;
-    plSetGoal(F,b===2&&!ctl.isDone('free')?'🎯 점 A를 끌어서 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
-    if(b<2||b===3)F.msg.innerHTML='';
+    plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 점 A를 끌어서 0의 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
+    if(b<1||b===2||b===3)F.msg.innerHTML='';
     show();
   }};
 }
@@ -72,70 +72,116 @@ const ppMove=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`transl
 const ppVal=p=>({x:Math.max(-PP.R,Math.min(PP.R,Math.round((p.x-PP.cx)/PP.st))),y:Math.max(-PP.R,Math.min(PP.R,Math.round((PP.cy-p.y)/PP.st)))});
 function ppShade(svg,q){const g=svg.querySelector('.opl-qs'),R=PP.R*PP.st;if(!g)return;const r={1:[PP.cx,PP.cy-R],2:[PP.cx-R,PP.cy-R],3:[PP.cx-R,PP.cy],4:[PP.cx,PP.cy]}[q];g.innerHTML=r?`<rect x="${r[0]}" y="${r[1]}" width="${R}" height="${R}" fill="${HLs}" fill-opacity=".75"/>`:''}
 
-/* 장면 ② 순서쌍: 먼저 짐작해서 찍고 → 부엉 쌤 길(가로 먼저 → 세로 나중)로 확인 */
+/* 장면 ② 순서쌍 — [T218] 선생님 2026-12-12(근거 기반 개편). 순서는 정해진 약속이라 '왜 약속이 필요한지' 먼저 느끼고 → 이름 → 해 보기.
+   박자 1 보물 쪽지 "3, 2" 찍기(두 곳이 다 될 수 있어 헷갈림) → 2 약속: 앞 수 = 가로 → 3 x좌표·y좌표 이름 → 4 점을 끌면 두 수가 함께 바뀜
+   → 5 🎯 점 찍기(틀린 까닭별 힌트) → 6 부엉 쌤 길 → 7 순서를 바꾼 점.
+   점은 칸 안이 아니라 선과 선이 만나는 곳(Sarama 외 2003: 격자의 '칸'과 '선' 헷갈림) → 칸 한가운데를 누르면 한 줄 안내. */
 function playPair(slot,ctl){
-  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(`<g class="opl-ex" style="display:none"><line x1="${ppX(2)}" y1="${ppY(3)}" x2="${ppX(2)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(2)}" y1="${ppY(3)}" x2="${ppX(0)}" y2="${ppY(3)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ppX(2)}" cy="${ppY(0)}" r="5" fill="${HL}"/><circle cx="${ppX(0)}" cy="${ppY(3)}" r="5" fill="${BL}"/><text x="${ppX(2)}" y="${ppY(0)+30}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">x좌표 2</text><text x="${ppX(0)-6}" y="${ppY(3)-8}" text-anchor="end" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">y좌표 3</text><g transform="translate(${ppX(2)},${ppY(3)})"><circle r="8" fill="${RD}"/><text x="10" y="-11" font-size="13" font-weight="700" fill="${RD}">P(2, 3)</text></g></g><g data-b="3" class="opl-path"></g><g data-b="4" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
-  const pt=F.svg.querySelector('.opl-pt'),gh=F.svg.querySelector('.opl-ghost'),path=F.svg.querySelector('.opl-path'),sw=F.svg.querySelector('.opl-swap'),ex=F.svg.querySelector('.opl-ex');
-  const T=[[3,2],[-2,3],[4,-1],[-3,-2],[1,4],[-4,1]];let ti=0,b=0,cur=null,solved=null;
+  const cand=(x,y,col,t,ty)=>`<g class="opl-c${x}${y}" transform="translate(${ppX(x)},${ppY(y)})"><circle r="8" fill="${col}"/><text x="0" y="${ty}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${col}">${t}</text></g>`;
+  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(
+    `<g class="opl-cand" style="display:none">${cand(3,2,HL,'가로 3 · 세로 2',24)}${cand(2,3,BL,'가로 2 · 세로 3',-14)}</g>`+
+    `<g class="opl-ex" style="display:none"><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(3)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(3)}" y1="${ppY(2)}" x2="${ppX(0)}" y2="${ppY(2)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${ppX(3)}" cy="${ppY(0)}" r="5" fill="${HL}"/><circle cx="${ppX(0)}" cy="${ppY(2)}" r="5" fill="${BL}"/><text x="${ppX(3)}" y="${ppY(0)+30}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">x좌표 3</text><text x="${ppX(0)-6}" y="${ppY(2)-8}" text-anchor="end" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">y좌표 2</text><g transform="translate(${ppX(3)},${ppY(2)})"><circle r="8" fill="${RD}"/><text x="10" y="-11" font-size="13" font-weight="700" fill="${RD}">P(3, 2)</text></g></g>`+
+    `<g class="opl-drop"></g><g data-b="6" class="opl-path"></g><g data-b="7" class="opl-swap"></g>`+ppPt('opl-ghost',GY)+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
+  const Q=c=>F.svg.querySelector(c);
+  const pt=Q('.opl-pt'),gh=Q('.opl-ghost'),path=Q('.opl-path'),sw=Q('.opl-swap'),ex=Q('.opl-ex'),cd=Q('.opl-cand'),c23=Q('.opl-c23'),drop=Q('.opl-drop');
+  const T=[[-2,3],[4,-1],[1,4],[-3,-2],[3,2],[-4,1]];let ti=0,b=0,cur=null,solved=null,inCell=false;const vis=new Set();
   const tg=()=>T[ti];
-  const live=()=>b>=2;
+  const live=()=>b===1||b===4||b===5;
   const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 직접 찍어 보세요`;
+  const toVal=p=>{const fx=(p.x-PP.cx)/PP.st,fy=(PP.cy-p.y)/PP.st;inCell=Math.abs(fx-Math.round(fx))>0.3&&Math.abs(fy-Math.round(fy))>0.3;return ppVal(p)};
+  const CELL='점은 칸 안이 아니라 <b>선과 선이 만나는 곳</b>에 찍어요. 가장 가까운 곳으로 옮겼어요.';
   const drawSolved=()=>{const [x,y]=solved||T[0];
     path.innerHTML=`<polyline class="dr" points="${ppX(0)},${ppY(0)} ${ppX(x)},${ppY(0)}" fill="none" stroke="${HL}" stroke-width="3.4" stroke-linecap="round"/>`+
       `<polyline class="dr" points="${ppX(x)},${ppY(0)} ${ppX(x)},${ppY(y)}" fill="none" stroke="${BL}" stroke-width="3.4" stroke-linecap="round"/>`+
       `<text x="${f1((ppX(0)+ppX(x))/2)}" y="${ppY(0)+(y>0?32:-9)}" text-anchor="middle" font-size="12.5" font-family="${SF}" font-weight="700" fill="${HL}">① 가로 ${neg(x)}</text>`+
       `<text x="${ppX(x)+(x>0?7:-7)}" y="${f1((ppY(0)+ppY(y))/2+4)}" text-anchor="${x>0?'start':'end'}" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">② 세로 ${neg(y)}</text>`;
     sw.innerHTML=x===y?'':`<g transform="translate(${ppX(y)},${ppY(x)})"><circle r="8" fill="${BL}"/><text x="${y>=3?-10:10}" y="${x>=3?24:-11}" text-anchor="${y>=3?'end':'start'}" font-size="13" font-weight="700" fill="${BL}">${pairTxt(y,x)}</text></g>`;};
-  const show=()=>{if(cur)ppMove(pt,cur.x,cur.y,pairTxt(cur.x,cur.y));else pt.style.display='none';
-    F.read.innerHTML=cur&&b>=2?`찍은 점: <b class="opl-big">${pairTxt(cur.x,cur.y)}</b>`:''};
-  const judge=()=>{
-    if(!cur||b!==2||ctl.isDone('pair'))return;
+  const xy=(x,y)=>`(<b style="color:${HL}">${neg(x)}</b>, <b style="color:${BL}">${neg(y)}</b>)`;
+  const show=()=>{if(cur)ppMove(pt,cur.x,cur.y,b===4?'P':b===1?'':pairTxt(cur.x,cur.y));else pt.style.display='none';
+    drop.innerHTML=b===4&&cur?`<line x1="${ppX(cur.x)}" y1="${ppY(cur.y)}" x2="${ppX(cur.x)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(cur.x)}" y1="${ppY(cur.y)}" x2="${ppX(0)}" y2="${ppY(cur.y)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/>`:'';
+    F.read.innerHTML=!cur?'':b===4?`P<span class="opl-big">${xy(cur.x,cur.y)}</span>`:b>=5?`찍은 점: <b class="opl-big">${pairTxt(cur.x,cur.y)}</b>`:''};
+  const end=()=>{
+    if(!cur)return;
+    const tip=inCell?PL_MSG('bad','💡 '+CELL):'';
+    if(b===1&&!ctl.isDone('guess')){const {x,y}=cur,k=x===3&&y===2?'h':x===2&&y===3?'v':'o';
+      ctl.log('guess',true,k==='o'?'other':k);cd.style.display='';ctl.done('guess');plSetGoal(F,'');
+      F.msg.innerHTML=tip+PL_MSG('ok',k==='o'?'보물은 어디일까요? 보통은 이 두 곳 가운데 하나로 생각해요.':'그럴 수 있어요! 그런데 <b>두 곳</b> 모두 "3, 2"로 읽을 수 있어요. 어느 쪽일까요?');return}
+    if(b===4&&!ctl.isDone('drag')){F.msg.innerHTML=tip||F.msg.innerHTML;return}
+    if(b!==5||ctl.isDone('pair'))return;
     const [tx,ty]=tg(),{x,y}=cur;
     if(x===tx&&y===ty){ctl.log('pair',true);solved=[tx,ty];drawSolved();gh.style.display='none';
-      F.msg.innerHTML=PL_MSG('ok',`맞아요! 원점에서 가로로 ${neg(tx)}, 세로로 ${neg(ty)}인 곳이에요.`);plSetGoal(F,'');ctl.done('pair');return}
+      F.msg.innerHTML=tip+PL_MSG('ok',`맞아요! 원점에서 가로로 ${neg(tx)}, 세로로 ${neg(ty)}인 곳이에요.`);plSetGoal(F,'');ctl.done('pair');return}
     let err,why;
     if(x===ty&&y===tx){err='swap';why=`x와 y를 바꿔 찍었어요. <b>앞의 수 ${neg(tx)}${plJo(tx,'이','가')} 가로(x)</b>, 뒤의 수 ${neg(ty)}${plJo(ty,'이','가')} 세로(y)예요.`}
     else if(Math.abs(x)===Math.abs(tx)&&Math.abs(y)===Math.abs(ty)){err='sign';why='칸 수는 맞았어요. 방향을 봐요. 양수는 오른쪽·위, <b>음수는 왼쪽·아래</b>예요.'}
-    else{err='far';why=`원점 O에서 가로로 몇 칸, 세로로 몇 칸인지 세어 봐요. 찍은 점은 ${pairTxt(x,y)}${plJo(y,'이에요','예요')}.`}
+    else{err=inCell?'cell':'far';why=`원점 O에서 가로로 몇 칸, 세로로 몇 칸인지 세어 봐요. 찍은 점은 ${pairTxt(x,y)}${plJo(y,'이에요','예요')}.`}
     ctl.log('pair',false,err);ppMove(gh,x,y,pairTxt(x,y)+' ✕');
     ti=(ti+1)%T.length;cur=null;show();
-    F.msg.innerHTML=PL_MSG('bad','💡 '+why+' 이번엔 다른 점으로 해 봐요.');plSetGoal(F,goalTxt());
+    F.msg.innerHTML=tip+PL_MSG('bad','💡 '+why+' 이번엔 다른 점으로 해 봐요.');plSetGoal(F,goalTxt());
   };
-  plPointer(F.svg,live,ppVal,v=>{cur=v;show()},judge);
+  plPointer(F.svg,live,toVal,v=>{cur=v;show();
+    if(b===4&&!ctl.isDone('drag')){vis.add(v.x+','+v.y);if(vis.size>=4){ctl.log('drag',true);ctl.done('drag');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','옆으로 가면 <b>앞의 수(x)</b>, 위아래로 가면 <b>뒤의 수(y)</b>가 바뀌지요?')}}},end);
   return{beat(nb){
-    b=nb;plTouch(F.svg,live());ex.style.display=b===1?'':'none';
-    if(b<=1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
-    if(b>=3){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none'}
-    plSetGoal(F,b===2&&!ctl.isDone('pair')?goalTxt():'');
-    if(b>=3)F.msg.innerHTML='';
+    b=nb;plTouch(F.svg,live());ex.style.display=b===3?'':'none';
+    cd.style.display=b===2||(b===1&&ctl.isDone('guess'))?'':'none';c23.style.opacity=b===2?'.3':'';
+    if(b<1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
+    if(b===1&&!ctl.isDone('guess'))cur=null;
+    if(b===2||b===3){cur=null;F.msg.innerHTML=''}
+    if(b===4){cur=cur&&b===4?cur:{x:3,y:2};if(!ctl.isDone('drag'))F.msg.innerHTML=''}
+    if(b===5&&!ctl.isDone('pair')){cur=null;F.msg.innerHTML=''}
+    if(b>=6){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none';F.msg.innerHTML=''}
+    plSetGoal(F,b===1&&!ctl.isDone('guess')?'🗺️ 보물 쪽지: <b>3, 2</b> — 보물이 있을 것 같은 곳을 찍어 보세요':b===4&&!ctl.isDone('drag')?'🎯 점 P를 여기저기 끌어 보세요':b===5&&!ctl.isDone('pair')?goalTxt():'');
     show();
   }};
 }
 
-/* 장면 ③ 사분면: 점을 끌고 다니면 그 칸이 칠해지고 부호가 보여요. 축 위면 칸 색이 꺼져요 */
+/* 장면 ③ 사분면 — [T218] 선생님 2026-12-12(근거 기반 개편). 사분면 이름(약속)은 먼저, 부호 짝(알아낼 수 있는 것)은 직접 찾기.
+   박자 0 이름만 → 1 제2·1·3사분면에 점 찍으며 부호 보기 → 2 제4사분면 부호를 먼저 맞혀 보고(예상) 찍어서 확인 → 3 부호 짝 정리 → 4 축 위에 올리기 → 5 축 위의 점.
+   점을 끌면 그 칸이 칠해지고, 축 위면 칸 색이 꺼져요 */
 function playQuad(slot,ctl){
-  const R=PP.R*PP.st,lab=(q,x,y,i)=>`<text class="ob-pop" style="animation-delay:${(0.35+i*0.45).toFixed(2)}s" x="${x}" y="${y}" text-anchor="middle" font-size="14" font-family="${SF}" font-weight="700" fill="${BL}">제${q}사분면</text><text class="ob-pop" style="animation-delay:${(0.35+i*0.45).toFixed(2)}s" x="${x}" y="${y+17}" text-anchor="middle" font-size="13" fill="${BL}">${QSG[q]}</text>`;
-  const labs=`<g data-b="0"><g class="opl-qlab">${lab(1,PP.cx+R/2,PP.cy-R/2-6,0)}${lab(2,PP.cx-R/2,PP.cy-R/2-6,1)}${lab(3,PP.cx-R/2,PP.cy+R/2-6,2)}${lab(4,PP.cx+R/2,PP.cy+R/2-6,3)}</g></g>`;
-  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(labs+ppPt('opl-pt',RD)),'좌표평면에서 점을 끌어 보세요'));
+  const R=PP.R*PP.st,pos={1:[PP.cx+R/2,PP.cy-R/2-6],2:[PP.cx-R/2,PP.cy-R/2-6],3:[PP.cx-R/2,PP.cy+R/2-6],4:[PP.cx+R/2,PP.cy+R/2-6]};
+  const nm=(q,i)=>`<text class="ob-pop" style="animation-delay:${(0.35+i*0.45).toFixed(2)}s" x="${pos[q][0]}" y="${pos[q][1]}" text-anchor="middle" font-size="14" font-family="${SF}" font-weight="700" fill="${BL}">제${q}사분면</text>`;
+  const sg=(q,i)=>`<text class="ob-pop" style="animation-delay:${(0.2+i*0.3).toFixed(2)}s" x="${pos[q][0]}" y="${pos[q][1]+18}" text-anchor="middle" font-size="14" font-weight="700" fill="${HL}">${QSG[q]}</text>`;
+  const labs=`<g data-b="0"><g class="opl-qlab">${[1,2,3,4].map(nm).join('')}</g></g><g data-b="3">${[1,2,3,4].map(sg).join('')}</g>`;
+  const F=plFrame(slot,gB(PP.W,PP.H,ppBase(labs+ppPt('opl-pt',RD)),'좌표평면에 점을 찍어 보세요'));
   const pt=F.svg.querySelector('.opl-pt'),ql=F.svg.querySelector('.opl-qlab');
-  let b=0,cur={x:2,y:1};const seen=new Set();
-  const live=()=>b>=1&&b<=3;
-  const list=()=>`<div class="opl-list">가 본 칸: ${[1,2,3,4].map(q=>`<span class="${seen.has(q)?'on':''}">제${q}</span>`).join('')}</div>`;
+  let b=0,cur=null,pred='';const got={};
+  const PRED=['(+, +)','(−, +)','(−, −)','(+, −)'];
+  const live=()=>b===1||(b===2&&!!pred)||b===4;
+  const sgn=v=>v>0?'+':'−';
+  const list=()=>`<div class="opl-list">${[2,1,3].map(q=>`<span class="${got[q]?'on':''}">제${q} ${got[q]||'( ? , ? )'}</span>`).join('')}</div>`;
   const show=()=>{
-    if(b<1){pt.style.display='none';ppShade(F.svg,0);F.read.innerHTML='';return}
+    if(!cur){pt.style.display='none';ppShade(F.svg,0);F.read.innerHTML='';return}
     const q=QD(cur.x,cur.y);ppMove(pt,cur.x,cur.y,'');ppShade(F.svg,q);
-    F.read.innerHTML=q?`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → <b>제${q}사분면</b> ${QSG[q]}`:`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → <b class="opl-warn">축 위! 어느 사분면도 아니에요</b>`;
-    if(b===1&&!ctl.isDone('visit')){if(q)seen.add(q);
-      if(seen.size===4){ctl.log('visit',true);ctl.done('visit');F.msg.innerHTML=PL_MSG('ok','네 칸을 다 가 봤어요! 칸마다 부호 짝이 달라요.')+list()}else F.msg.innerHTML=list()}
-    if(b===2&&!ctl.isDone('axis')&&!q){ctl.log('axis',true);ctl.done('axis');F.msg.innerHTML=PL_MSG('ok','맞아요! 축 위의 점은 두 칸의 경계에 있어서 <b>어느 사분면에도 속하지 않아요</b>.')}
+    F.read.innerHTML=q?`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → 제${q}사분면${b>=3||got[q]?` <b>(${sgn(cur.x)}, ${sgn(cur.y)})</b>`:''}`:`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → <b class="opl-warn">축 위! 어느 칸에도 들어 있지 않아요</b>`;
   };
-  plPointer(F.svg,live,ppVal,v=>{cur=v;show()},()=>{});
+  const end=()=>{
+    if(!cur)return;const q=QD(cur.x,cur.y);
+    if(b===1&&!ctl.isDone('three')){
+      if(!q)F.msg.innerHTML=PL_MSG('bad','💡 점이 선 위에 있어요. 칸 안쪽에 찍어 봐요.')+list();
+      else if(q===4)F.msg.innerHTML=PL_MSG('bad','💡 제4사분면은 잠시 뒤에 먼저 맞혀 볼 거예요. 제2·1·3사분면에 찍어 봐요.')+list();
+      else{got[q]=`(${sgn(cur.x)}, ${sgn(cur.y)})`;
+        if(got[1]&&got[2]&&got[3]){ctl.log('three',true);ctl.done('three');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','칸마다 x와 y의 부호가 정해져 있지요?')+list()}
+        else F.msg.innerHTML=list()}
+      show();return}
+    if(b===2&&pred&&!ctl.isDone('pred4')){
+      if(q!==4){F.msg.innerHTML=PL_MSG('bad','💡 오른쪽 아래 칸이 제4사분면이에요. 거기에 찍어 봐요.');return}
+      const ok=pred==='(+, −)';ctl.log('pred4',ok,ok?'':'p'+PRED.indexOf(pred));ctl.done('pred4');plSetGoal(F,'');
+      F.msg.innerHTML=PL_MSG('ok',ok?`예상이 맞았어요! 제4사분면은 <b>(+, −)</b>예요.`:`실제로는 <b>(+, −)</b>예요. 오른쪽이라 x는 +, 아래라 y는 −예요.`);return}
+    if(b===4&&!ctl.isDone('axis')&&!q){ctl.log('axis',true);ctl.done('axis');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','맞아요! 축 위의 점은 두 칸의 경계에 있어서 <b>어느 사분면에도 속하지 않아요</b>.')}
+  };
+  const drawBar=()=>{F.bar.innerHTML=b===2&&!ctl.isDone('pred4')?PRED.map(t=>`<button type="button" class="opl-ab${pred===t?' on':''}" data-p="${t}"${pred?' disabled':''}>${t}</button>`).join(''):'';
+    F.bar.querySelectorAll('[data-p]').forEach(el=>{/** @type {any} */(el).onclick=()=>{if(pred)return;pred=/** @type {any} */(el).dataset.p;drawBar();plTouch(F.svg,live());
+      plSetGoal(F,'🎯 이제 <b>제4사분면</b>에 점을 찍어 확인해 봐요');F.msg.innerHTML=''}})};
+  plPointer(F.svg,live,ppVal,v=>{cur=v;show()},end);
   return{beat(nb){
-    b=nb;plTouch(F.svg,live());if(ql)ql.style.opacity=b>=1?'.4':'';
-    if(b===1&&!ctl.isDone('visit')){F.msg.innerHTML=list();plSetGoal(F,'🎯 점을 끌고 다니며 <b>네 칸을 모두</b> 가 보세요')}
-    else if(b===2&&!ctl.isDone('axis')){if(!QD(cur.x,cur.y))cur={x:2,y:1};F.msg.innerHTML='';plSetGoal(F,'🎯 이번엔 점을 <b>x축이나 y축 위</b>에 올려 보세요')}
-    else{plSetGoal(F,'');if(b!==1&&b!==2)F.msg.innerHTML=''}
-    show();
+    b=nb;if(ql)ql.style.opacity=b>=1&&b!==3?'.55':'';
+    if(b<1){cur=null;F.msg.innerHTML=''}
+    if(b===1&&!ctl.isDone('three')){cur=null;F.msg.innerHTML=list();plSetGoal(F,'🎯 <b>제2 · 제1 · 제3사분면</b>에 점을 하나씩 찍어 보세요')}
+    else if(b===2&&!ctl.isDone('pred4')){cur=null;F.msg.innerHTML='';plSetGoal(F,pred?'🎯 이제 <b>제4사분면</b>에 점을 찍어 확인해 봐요':'🤔 제4사분면의 점은 부호가 어떨까요? <b>찍기 전에 먼저 골라 보세요</b>')}
+    else if(b===4&&!ctl.isDone('axis')){cur={x:2,y:1};F.msg.innerHTML='';plSetGoal(F,'🎯 이번엔 점을 <b>x축이나 y축 위</b>에 올려 보세요')}
+    else{plSetGoal(F,'');if(b===3||b>=5)F.msg.innerHTML='';if(b===3)cur=null}
+    plTouch(F.svg,live());drawBar();show();
   }};
 }
 
