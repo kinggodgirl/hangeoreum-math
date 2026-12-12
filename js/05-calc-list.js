@@ -18,6 +18,7 @@ function calcReportMount(host,q,label){if(!host||!q)return;const T=CALC.find(t=>
   try{if(typeof HG_LOC!=='undefined'){HG_LOC.set({calcTopic:`${q.tid}${T?'('+T.nm+')':''} ${q.lv||1}단계 · ${label} · CALC.gen(${q.lv||1}, mulberry(${q.seed??'-'}))`});
     HG_LOC.setProb({title:plainQ(q.q),seed:q.seed,ptype:'calc',mode:label,step:0,totalSteps:1})}}catch(e){}
   if(typeof HG_REPORT!=='undefined'&&HG_REPORT.mount)HG_REPORT.mount(host,{lesson:'calc',gen:null,seed:null})}
+/** @param {any} Q @param {any} [o] */
 function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.forEach(q=>{q.state=null;q.type=q.type||'num'});
   const counted=Q.filter(q=>!q.extra),queue=Q.slice(),log=[];let first=0,fixed=0,busy=false,missRun=0,streak=0;
   const bar=()=>{const cur=queue[0];$('.dbar',host).innerHTML=counted.map(q=>`<i class="${q.state||(q===cur?'cur':'')}"></i>`).join('')};
