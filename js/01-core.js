@@ -160,7 +160,7 @@ const PART={F:'면',E:'모서리',V:'꼭짓점'};
 
 /* ───────── 뷰어(캔버스 3D) ───────── */
 const VIEWERS=new Set();
-const HI='#ffe266';
+const HI='#ffe680';
 class Viewer{
   constructor(canvas,o={}){
     this.cv=canvas;this.ctx=canvas.getContext('2d');this.o=o;
@@ -270,9 +270,9 @@ function applyHl(v,m,hl){v.fcol=null;v.ecol=null;v.vcol=null;v.mode=null;v.dirty
   else if(hl==='base1')v.fcol=i=>top.includes(i)?HL_BASE:null;
   else if(hl==='side')v.fcol=i=>side.includes(i)?HL_SIDE:null;
   else if(hl==='all')v.fcol=i=>base.includes(i)?HL_BASE:HL_SIDE;
-  else if(hl==='E')v.ecol=()=>'#e08a1e';
+  else if(hl==='E')v.ecol=()=>'#bf5500';
   else if(hl==='A')v.fcol=()=>HL_SIDE;
-  else if(hl.startsWith('V:')){const t=+hl.slice(2);v.mode='v';v.vcol=i=>i===t?'#e08a1e':null;v.fcol=i=>m.F[i].includes(t)?HL_SIDE:null}
+  else if(hl.startsWith('V:')){const t=+hl.slice(2);v.mode='v';v.vcol=i=>i===t?'#bf5500':null;v.fcol=i=>m.F[i].includes(t)?HL_SIDE:null}
   else if(hl==='baseEdge'){const K=keysOf(top);v.ecol=k=>K.has(k)?'rgba(42,77,158,.8)':null;v.fcol=i=>top.includes(i)?'#e6eefc':null}
   else if(hl[0]==='F'){const kind=hl[1],I=floorInfo(m),gi=(k,id)=>I.G[k].findIndex(g=>g.ids.includes(id));
     if(kind==='v'){v.mode='v';v.vcol=i=>GC[gi('v',i)%5]}if(kind==='e')v.ecol=k=>GC[gi('e',k)%5]+'cc';if(kind==='f')v.fcol=i=>FC[gi('f',i)%5]}}
@@ -306,9 +306,9 @@ function drawUnfold(ctx,vw,U,o){
       ctx.strokeStyle=o.textbook?'#151a28':'#2a4d9e';ctx.lineWidth=o.textbook?2.2:4;line(ctx,P[0],P[1])}});
   if(!o.textbook){const bb=items.find(i=>i.f===B.faces[B.faces.length-2]);ctx.strokeStyle='#2a4d9e';ctx.lineWidth=4;ctx.beginPath();bb.P.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke()}
   if(t>0.97&&o.areas&&sh.areas){const fmtA=x=>{const r=Math.round(x*100)/100;return String(r)};
-    B.faces.forEach((f,fi)=>{const P=f.pts;if(f.kind==='side'){if(sh.smooth)return;const L=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]);const c=vw.proj([(P[0][0]+P[1][0])/2,(P[0][1]+P[2][1])/2,sh.h/2]);chip(ctx,fmtA(L*sh.h),c[0],c[1],{size:14,bg:'#fff',border:'#e08a1e'})}
+    B.faces.forEach((f,fi)=>{const P=f.pts;if(f.kind==='side'){if(sh.smooth)return;const L=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]);const c=vw.proj([(P[0][0]+P[1][0])/2,(P[0][1]+P[2][1])/2,sh.h/2]);chip(ctx,fmtA(L*sh.h),c[0],c[1],{size:14,bg:'#fff',border:'#bf5500'})}
       else{let cx=0,cy=0,cz=0;P.forEach(p=>{cx+=p[0];cy+=p[1];cz+=p[2]});const c=vw.proj([cx/P.length,cy/P.length,cz/P.length]);chip(ctx,sh.areas.base,c[0],c[1],{size:14,bg:'#fff',border:'#2a4d9e'})}});
-    if(sh.smooth){const c=vw.proj([B.perim/2,0,sh.h*0.72]);chip(ctx,sh.areas.lateral,c[0],c[1],{size:14,bg:'#fff',border:'#e08a1e'})}}
+    if(sh.smooth){const c=vw.proj([B.perim/2,0,sh.h*0.72]);chip(ctx,sh.areas.lateral,c[0],c[1],{size:14,bg:'#fff',border:'#bf5500'})}}
   if(t>0.97&&o.labels!==false){
     const A=vw.proj([0,0,0]),Bp=vw.proj([B.perim,0,0]),Tp=vw.proj([B.perim,0,sh.h]);
     ctx.strokeStyle='#2a4d9e';ctx.lineWidth=1.6;
@@ -368,8 +368,8 @@ function termFig(cv,kind){
     poly(regPoly(3,R*1.15,-Math.PI/2).map(q=>[slot(0)+q[0],cy0+8+q[1]]));
     poly(regPoly(4,R*1.1,Math.PI/4).map(q=>[slot(1)+q[0],cy0+q[1]]));
     poly(regPoly(5,R*1.05,-Math.PI/2).map(q=>[slot(2)+q[0],cy0+q[1]]));
-    c.beginPath();c.arc(slot(3),cy0,R,0,TAU);c.strokeStyle='#b83a3a';c.setLineDash([4,4]);c.stroke();c.setLineDash([]);c.strokeStyle='#151a28';
-    ['삼각형','사각형','오각형'].forEach((t,k)=>ktext(c,t,slot(k),cy0+R+26,{size:14}));ktext(c,'원 ✕',slot(3),cy0+R+26,{size:14,color:'#b83a3a',bold:true})}
+    c.beginPath();c.arc(slot(3),cy0,R,0,TAU);c.strokeStyle='#b42335';c.setLineDash([4,4]);c.stroke();c.setLineDash([]);c.strokeStyle='#151a28';
+    ['삼각형','사각형','오각형'].forEach((t,k)=>ktext(c,t,slot(k),cy0+R+26,{size:14}));ktext(c,'원 ✕',slot(3),cy0+R+26,{size:14,color:'#b42335',bold:true})}
   if(kind==='flat'){const s3=k=>w*(k+0.5)/3;
     c.fillStyle='#fff6c7';
     [[regPoly(3,R*1.15,-Math.PI/2).map(q=>[s3(0)+q[0],cy0+8+q[1]]),'삼각형'],[regPoly(4,R*1.1,Math.PI/4).map(q=>[s3(1)+q[0],cy0+q[1]]),'사각형']].forEach(([pts,t],k)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();ktext(c,t,s3(k),cy0+R+26,{size:14})});

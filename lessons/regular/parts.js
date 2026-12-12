@@ -36,7 +36,7 @@ function octC2Data(seed){
    정다면체(○)와 정다면체가 아닌 것(✕)을 나란히 돌려 보며 '무엇이 다른지' 스스로 찾게 해요.
    종류 0·1 면 비교(같은 색 면 = 똑같은 모양) → 2·3 꼭짓점 비교(같은 색 점 = 모인 면의 수가 같음) → 4 두 조건 정리 → 5~9 처음 보는 입체에 적용.
    '왜 5가지뿐인가(각의 합 < 360°)'는 🌿 한걸음 몫이라 여기서 묻지 않아요(부엉 쌤 장면 ② lv 2 · 대표 예제 4). */
-const REGC_F=['#fde3c3','#cfe0fb','#cdeccf'],REGC_V=['#e08a1e','#2a4d9e','#2b7a4b'];
+const REGC_F=['#fde3c3','#cfe0fb','#cdeccf'],REGC_V=['#bf5500','#2a4d9e','#2b7a4b'];
 /* 면을 모양(변 길이 묶음)별로 칠해요: 가장 많은 모양 = 주황, 다른 모양 = 파랑·초록 */
 const regFaceHL=(v,m)=>{
   const sig=m.F.map(f=>f.map((a,j)=>{const b=f[(j+1)%f.length];return Math.hypot(m.V[a][0]-m.V[b][0],m.V[a][1]-m.V[b][1],m.V[a][2]-m.V[b][2]).toFixed(2)}).sort().join(','));
@@ -51,7 +51,7 @@ const regVertHL=(v,m)=>{
 };
 /* [T42] 모인 면이 deg개인 꼭짓점 중 지금 앞쪽에 보이는 하나를 골라 그 꼭짓점과 모인 면을 칠해요(돌려 놓아도 보이는 곳) */
 const regFanHL=deg=>(v,m)=>{const d=regDeg(m);let best=-1,bz=-1e9;m.V.forEach((p,i)=>{if(d[i]!==deg)return;const z=v.proj(p)[2];if(z>bz){bz=z;best=i}});
-  v.mode='v';v.vcol=i=>i===best?'#e08a1e':null;v.fcol=i=>m.F[i].includes(best)?'#f7c97f':null};
+  v.mode='v';v.vcol=i=>i===best?'#bf5500':null;v.fcol=i=>m.F[i].includes(best)?'#f7c97f':null};
 /* 정다면체가 아닌 입체(모든 면이 정다각형인 것도 있어요). 답이 하나로 정해지게 REG_NON_F는 꼭짓점마다 면 3개씩(조건 ②는 맞음), REG_NON_V는 면이 모두 합동인 정삼각형(조건 ①은 맞음)만 써요. */
 const hexPrismEq=()=>prism(regPoly(6,0.9),0.9);                      /* 정육각형 2 + 정사각형 6 (꼭짓점마다 3개씩이라 조건 ②는 맞아요) */
 const triPrismEq=()=>{const R=1.0;return prism(regPoly(3,R),R*Math.sqrt(3))}; /* 정삼각형 2 + 정사각형 3 */

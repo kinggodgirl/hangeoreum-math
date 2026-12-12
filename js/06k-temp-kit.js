@@ -7,7 +7,7 @@
    글 · 숫자는 AI가 썼고 선생님 검토 전이에요. 다듬을 때는 차시를 lessons/<차시>/ 폴더로 옮겨 prime처럼 만들어요. */
 (()=>{
 'use strict';
-const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#e08a1e',HLs='#fde3c3',GY='#94a3b8',LN='#d5dce8';
+const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',GY='#94a3b8',LN='#d5dce8';
 const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
 const box=(w,h,inner,lab,mw)=>`<svg viewBox="0 0 ${w} ${h}" class="cfig" role="img" aria-label="${lab||'그림'}" style="max-width:${mw||w}px;width:100%;font-family:${SF}">${inner}</svg>`;
 const T_=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||16}" font-weight="${o.w||400}" fill="${o.c||INK}"${o.f?` font-family="${o.f}"`:''}${o.i?' font-style="italic"':''}>${t}</text>`;

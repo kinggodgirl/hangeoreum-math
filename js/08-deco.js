@@ -29,7 +29,7 @@ function decorate(){const h=(location.hash||'').replace('#','')||'home';if(DECO.
   /* 사용법 페이지 · 도움말 */
   $$('.hw-top h1',A).forEach(t=>{if(!t.querySelector('.dx')){t.textContent=t.textContent.replace('📖','').trim();dxAdd(t,'books','dx-h')}})}
 function confettiAt(elm,big){if(DECO.reduce||typeof confetti!=='function')return;try{const r=elm.getBoundingClientRect(),x=(r.left+r.width/2)/innerWidth,y=Math.min(.95,Math.max(.05,(r.top+r.height/2)/innerHeight));
-  confetti({particleCount:big?120:45,spread:big?90:60,startVelocity:big?42:28,ticks:big?220:140,scalar:big?1:.8,origin:{x,y},colors:['#ffe266','#2a4d9e','#3f9e6e','#e08a1e','#c0504d'],disableForReducedMotion:true})}catch(e){}}
+  confetti({particleCount:big?120:45,spread:big?90:60,startVelocity:big?42:28,ticks:big?220:140,scalar:big?1:.8,origin:{x,y},colors:['#ffe680','#2a4d9e','#3f9e6e','#bf5500','#b42335'],disableForReducedMotion:true})}catch(e){}}
 /* 유형을 완성하거나 배지를 받으면(문제 하나마다가 아니라 묶음을 끝냈을 때만) */
 function decoToasts(){const box=$('#toasts');if(!box||box.dataset.dxo)return;box.dataset.dxo=1;
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/완성|배지/.test(n.textContent))confettiAt(n,/완성/.test(n.textContent))}))).observe(box,{childList:true})}

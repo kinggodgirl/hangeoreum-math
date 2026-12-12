@@ -348,12 +348,12 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 /* [T47] 부엉 쌤 끝 → B 따라 풀기 안내 카드 */
 .ct-owl-cta{margin:14px 0;padding:12px 14px;border-radius:var(--r-lg);font-size:var(--fs-15);line-height:1.55}
 .ct-owl-cta.wait{background:#f3f4f8;color:#5a6380;border:1px dashed #c7cbe0}
-.ct-owl-cta.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fff6e8;border:2px solid var(--ask);box-shadow:0 4px 14px rgba(224,138,30,.18)}
+.ct-owl-cta.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fff6e8;border:2px solid var(--ask);box-shadow:0 4px 14px rgba(191,85,0,.18)}
 .ct-owl-cta-ic{font-size:34px;line-height:1}
 .ct-owl-cta-t{flex:1 1 220px}
 .ct-owl-cta-btn{flex:1 1 100%;font-size:var(--fs-17);padding:14px 16px;text-align:center;animation:ctaPulse 1.6s ease-in-out 3}
 .ct-owl-cta-skip{flex:1 1 100%;text-align:center;font-size:var(--fs-13);color:#7a819a}
-@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,.45)}50%{box-shadow:0 0 0 9px rgba(224,138,30,0)}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(191,85,0,.45)}50%{box-shadow:0 0 0 9px rgba(191,85,0,0)}}
 @media (prefers-reduced-motion:reduce){.ct-owl-cta-btn{animation:none}}
 
 /* [T49] 부엉 쌤 '직접 해 보기' 조작 그림 */
@@ -393,7 +393,7 @@ a.ct-my-track:hover{transform:translateY(-1px)}
 .owl-go-t{font-size:14.5px;line-height:1.5}
 .owl-go-btn{animation:owlGoGlow 1.4s ease-in-out 3}
 .owl-go-pulse{animation:owlGoGlow 0.8s ease-in-out 3;position:relative;z-index:1}
-@keyframes owlGoGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,138,30,0)}50%{box-shadow:0 0 0 7px rgba(224,138,30,.38)}}
+@keyframes owlGoGlow{0%,100%{box-shadow:0 0 0 0 rgba(191,85,0,0)}50%{box-shadow:0 0 0 7px rgba(191,85,0,.38)}}
 @media (prefers-reduced-motion: reduce){.owl-go-btn,.owl-go-pulse{animation:none}}
 
 /* ── [T94] 🦉 부엉극장 무대 다시 짜기: 말이 그림 바로 위(한 상자) · 지금 말 한 줄만 크게 · 아래에 늘 보이는 '다음' 버튼 ── */

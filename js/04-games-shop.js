@@ -48,7 +48,7 @@ const SHOP=[
    {id:'wizard',nm:'마법사 모자',p:1200,ic:'🧙'},
    {id:'crown',nm:'왕관',p:1600,ic:'👑'}]},
  {cat:'hi',nm:'형광펜 색',items:[
-   {id:'yellow',nm:'노랑',p:0,c:'#ffe266',s:'#fff6c7'},
+   {id:'yellow',nm:'노랑',p:0,c:'#ffe680',s:'#fff6c7'},
    {id:'pink',nm:'분홍',p:40,c:'#ffb8d6',s:'#ffeaf3'},
    {id:'mint',nm:'민트',p:40,c:'#9ff0d0',s:'#e3fbf2'},
    {id:'sky',nm:'하늘',p:40,c:'#aee0ff',s:'#e6f5ff'},

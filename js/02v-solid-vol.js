@@ -13,7 +13,7 @@ if(typeof LESSONS!=='undefined'&&Array.isArray(LESSONS)){
   let k=0;LESSONS.forEach(l=>{if((l.unit||'solid')==='solid'&&l.ready)l.no=++k});
 }
 
-const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#e08a1e',HLs='#fde3c3',OK='#2b7a4b',RD='#b83a3a';
+const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',OK='#2b7a4b',RD='#b42335';
 const MF="'Times New Roman',Times,serif";
 const f1=n=>Math.round(n*10)/10;
 

@@ -2,7 +2,7 @@
 /* ═════════════ 단원: 정수와 유리수 (unit:'int') ═════════════
    양수 = 빨강, 음수 = 파랑 (온도계의 영상·영하와 같은 약속). 색만으로 구별하지 않도록 늘 +, − 기호를 함께 씀.
    맞음/틀림은 ○ · ✕ 표시로만 나타냄. */
-const PC='#c0504d',NC='#2a4d9e',PCs='#fbe3e1',NCs='#e1e8f7',ZC='#6b7280';
+const PC='#b42335',NC='#2a4d9e',PCs='#fbe3e1',NCs='#e1e8f7',ZC='#6b7280';
 const MATHF="'Times New Roman',Times,serif";
 /* 유리수: {p,q,dec} (q>0) — 소수는 dec로 표시만 바꿈 */
 const igcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
@@ -39,11 +39,11 @@ function nlSVG(o){
   AR.forEach((A,i)=>{const yy=y-26-i*lvH,x1=X(A.a),x2=X(A.b),c=tb?'#111':(A.b>=A.a?PC:NC),d=x2>x1?1:-1;if(Math.abs(x2-x1)<1)return;
     s+=`<line x1="${x1}" y1="${yy}" x2="${x2-d*9}" y2="${yy}" stroke="${c}" stroke-width="3.2"/><path d="M${x2} ${yy} l${-d*13} -7 v14 z" fill="${c}"/><line x1="${x1}" y1="${yy-6}" x2="${x1}" y2="${yy+6}" stroke="${c}" stroke-width="2"/>`;
     if(A.lab)s+=`<text x="${(x1+x2)/2}" y="${yy-8}" text-anchor="middle" font-size="${fs-4}" fill="${c}" font-weight="700">${A.lab}</text>`});
-  (o.mark||[]).forEach(v=>{s+=`<circle cx="${X(v)}" cy="${y}" r="13" fill="none" stroke="#e08a1e" stroke-width="3"/>`});
+  (o.mark||[]).forEach(v=>{s+=`<circle cx="${X(v)}" cy="${y}" r="13" fill="none" stroke="#bf5500" stroke-width="3"/>`});
   (o.pts||[]).forEach(P=>{const x=X(P.v),c=tb?'#111':(P.c||(P.v>0?PC:P.v<0?NC:ink));s+=`<circle cx="${x}" cy="${y}" r="${tb?6:7.5}" fill="${P.hollow?'#fff':c}" stroke="${c}" stroke-width="2.5"/>`;
     if(P.l)s+=`<text x="${x}" y="${y-18}" text-anchor="middle" font-size="${fs}" fill="${c}" ${P.it?'font-style="italic"':''}>${P.l}</text>`;
-    if(P.x)s+=`<text x="${x}" y="${y-18}" text-anchor="middle" font-size="${fs}" fill="${P.x==='✕'?'#b83a3a':'#2b7a4b'}" font-family="sans-serif" font-weight="700">${P.x}</text>`});
-  if(o.robot!=null){const x=X(o.robot);s+=`<g transform="translate(${x} ${y-4})"><rect x="-13" y="-34" width="26" height="22" rx="6" fill="#ffe266" stroke="#1d2640" stroke-width="2"/><circle cx="-5" cy="-23" r="2.6" fill="#1d2640"/><circle cx="5" cy="-23" r="2.6" fill="#1d2640"/><line x1="0" y1="-34" x2="0" y2="-41" stroke="#1d2640" stroke-width="2"/><circle cx="0" cy="-43" r="3" fill="${PC}"/><line x1="-7" y1="-12" x2="-7" y2="-3" stroke="#1d2640" stroke-width="2.5"/><line x1="7" y1="-12" x2="7" y2="-3" stroke="#1d2640" stroke-width="2.5"/></g>`}
+    if(P.x)s+=`<text x="${x}" y="${y-18}" text-anchor="middle" font-size="${fs}" fill="${P.x==='✕'?'#b42335':'#2b7a4b'}" font-family="sans-serif" font-weight="700">${P.x}</text>`});
+  if(o.robot!=null){const x=X(o.robot);s+=`<g transform="translate(${x} ${y-4})"><rect x="-13" y="-34" width="26" height="22" rx="6" fill="#ffe680" stroke="#1d2640" stroke-width="2"/><circle cx="-5" cy="-23" r="2.6" fill="#1d2640"/><circle cx="5" cy="-23" r="2.6" fill="#1d2640"/><line x1="0" y1="-34" x2="0" y2="-41" stroke="#1d2640" stroke-width="2"/><circle cx="0" cy="-43" r="3" fill="${PC}"/><line x1="-7" y1="-12" x2="-7" y2="-3" stroke="#1d2640" stroke-width="2.5"/><line x1="7" y1="-12" x2="7" y2="-3" stroke="#1d2640" stroke-width="2.5"/></g>`}
   if(o.hit)for(let k=o.min*sub;k<=o.max*sub;k++){const v=k/sub,x=X(v);s+=`<rect class="nlhit" data-v="${v}" x="${x-ux/sub/2}" y="${y-30}" width="${ux/sub}" height="70" fill="transparent" style="cursor:pointer"/>`}
   return s+'</svg>'}
 function nlRange(vals,minW=5){let a=Math.floor(Math.min(0,...vals))-1,b=Math.ceil(Math.max(0,...vals))+1;while(b-a<2*minW){if(-a<b)a--;else b++}return[a,b]}
@@ -70,7 +70,7 @@ function thermoSVG(t,o={}){const lo=o.lo??-10,hi=o.hi??10,H=360,W=o.wide||o.mark
     if(big)s+=`<text x="${x+33}" y="${yy+7}" font-size="20" fill="${v===0||tb?'#1d2640':v>0?PC:NC}">${v<0?MI+(-v):v}</text>`}
   s+=`<text x="${x+33}" y="${top-14}" font-size="16" fill="#1d2640">(°C)</text>`;
   if(!tb&&!o.noWords){s+=`<text x="8" y="${(Y(hi)+Y(0))/2}" font-size="16" fill="${PC}" font-family="sans-serif" font-weight="700">영상</text><text x="8" y="${(Y(lo)+Y(0))/2}" font-size="16" fill="${NC}" font-family="sans-serif" font-weight="700">영하</text><line x1="${x-30}" y1="${Y(0)}" x2="${x-12}" y2="${Y(0)}" stroke="#1d2640" stroke-width="1.5" stroke-dasharray="3 3"/>`}
-  (o.marks||[]).forEach(m=>{s+=`<path d="M${x+52} ${Y(m.v)} l14 -8 v16 z" fill="${m.c||'#e08a1e'}"/><text x="${x+70}" y="${Y(m.v)+6}" font-size="15" font-family="sans-serif" fill="#1d2640">${m.l||''}</text>`});
+  (o.marks||[]).forEach(m=>{s+=`<path d="M${x+52} ${Y(m.v)} l14 -8 v16 z" fill="${m.c||'#bf5500'}"/><text x="${x+70}" y="${Y(m.v)+6}" font-size="15" font-family="sans-serif" fill="#1d2640">${m.l||''}</text>`});
   return s+'</svg>'}
 
 /* ── 상황 (반대가 되는 두 양) ── */
