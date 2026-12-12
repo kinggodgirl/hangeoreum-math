@@ -29,7 +29,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     let panel='';
     if(mode==='key'){
       panel=`<div class="card panel kpanel">${keyCardHTML(id)}
-       <div class="kacts"><button type="button" class="btn primary kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제 →</button>${canSpeak?'<button type="button" class="say kSay" aria-label="핵심 낱말 듣기">🔊 듣기</button>':''}<button type="button" class="toPrac">건너뛰고 연습</button></div><div class="kHost"></div></div>`;
+       <div class="kacts"><button type="button" class="btn primary kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제 →</button><button type="button" class="toPrac">건너뛰고 연습</button></div><div class="kHost"></div></div>`;
     }else if(mode==='way'){
       if(activeK>=0){
         const w=T.ways[activeK];
@@ -55,7 +55,6 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{mode='prac';wayIdx=-1;stopSpeak();draw()};
     if(mode==='key'){
       const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'다음: 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{mode=nx;wayIdx=-1;stopSpeak();draw()}}})};
-      const ks=$('.kSay',app);if(ks)ks.onclick=()=>{const K=KEYS[id];speak(sayText(`${K.cue}, ${josa(K.w,'을','를')} 떠올려요. ${K.say}. 예를 들어 ${K.eq}`),ks)}
     }else if(mode==='way'){
       if(activeK>=0){
         wayFlow($('.wayBody',app),T,T.ways[activeK],()=>{const S=calcState(id),firstTime=!S.ways[activeK];S.ways[activeK]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+activeK);const h=$('.wfocus-h',app);if(h&&!$('.wfocus-done',h))h.insertAdjacentHTML('beforeend',`<span class="wfocus-done">${CHECK} 익힘</span>`)},
@@ -76,7 +75,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     else{Q=[];const seen=new Set(),mk=()=>calcQ(T,L,r);for(let i=0;i<80&&Q.length<CNT;i++){const q=mk(),k=q.q+'|'+q.ans;if(seen.has(k))continue;seen.add(k);Q.push(q)}
       for(let i=0;i<40&&Q.length<CNT;i++){const q=mk();if(Q.slice(-3).some(x=>x.q===q.q))continue;Q.push(q)}Q=Q.slice(0,CNT)}  /* 문제가 적은 단계는 간격을 두고 다시 묻기 */
     app.innerHTML=`<div class="unit-head"><div><h1>${T.nm} <small class="muted" style="font-size:18px">별 ${L}</small></h1><p>${LV[L-1]}</p></div></div>
-     <div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr">${canSpeak?'<button type="button" class="say dSay" aria-label="문제 읽어 주기">🔊</button>':''}<button type="button" class="t-mini calcStop">그만하기</button></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
+     <div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr"><button type="button" class="t-mini calcStop">그만하기</button></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
     $('.calcStop',app).onclick=()=>{if(id==='facts')save();draw()};
     drillRun(Q,{label:`${T.nm} 별 ${L} 연습`,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms)},
       onFinish:(first,info)=>{const st=calcState(id),n=info.total,rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
@@ -177,7 +176,7 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
       {short:true,after:box=>{if(!box||$('.dwGo',box))return;const b=el(`<div class="next-row" style="justify-content:center;margin-top:8px"><button type="button" class="btn primary dwGo">이제 ${nQ}문제 시작 →</button></div>`);box.appendChild(b);$('.dwGo',b).onclick=start}})}
   else start();
   function start(){stopSpeak();{const h=$('.drill-hint',app);if(h)h.hidden=true}   /*[T187] 문제를 풀 땐 문제와 키패드가 휴대폰 첫 화면에(규칙 2)*/
-    hostBox.innerHTML=`<div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr"><span class="dTime"${$('.tmT',app).checked?'':' hidden'}>0:00</span>${canSpeak?'<button type="button" class="say dSay" aria-label="문제 읽어 주기">🔊</button>':''}</span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
+    hostBox.innerHTML=`<div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr"><span class="dTime"${$('.tmT',app).checked?'':' hidden'}>0:00</span></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
     t0=performance.now();if(timer)clearInterval(timer);
     timer=setInterval(()=>{const tt=$('.dTime',app);if(!tt){clearInterval(timer);return}tt.textContent=fmt(performance.now()-t0)},500);
     const res={};

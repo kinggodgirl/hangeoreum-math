@@ -90,17 +90,19 @@ function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g
   const multi=ex[0].steps.length>=2&&!opt.short,PH=multi?['보기','같이','혼자']:['보기','혼자'];  /* [T36] opt.short: 오늘의 계산에서 처음 보는 칸은 보기 → 혼자로 짧게 */
   const head=p=>`<div class="wph" aria-label="${p+1}단계 / ${PH.length}단계">${PH.map((t,i)=>`<span class="${i<p?'done':i===p?'on':''}">${i+1} ${t}</span>`).join('<i aria-hidden="true">›</i>')}</div>`;
   const ansTxt=e=>(e.type==='choice'?'답: ':'정답은 ')+M_(fmtAns({type:e.type||'num',ans:e.ans,suffix:e.suffix}));
+  const ideaHTML=raw=>{const m=String(raw).match(/^((?:(?:<span class="rm">(?:[^<]|<i>[^<]+<\/i>)+<\/span>|<span class="frs"><span>[^<]+<\/span><span>[^<]+<\/span><\/span>|\d+)(?:\s*(?:[+−×÷=]|의)\s*)?)+)(은|는)\s+([\s\S]+)$/);
+    if(!m)return`<p class="wayIdea">${raw}</p>`;const expr=m[1].trim(),j=m[2]==='은'?'을':'를',rest=m[3];
+    if(!/[+−×÷=²³:]|frs/.test(expr)||/(?:,|\.)\s*<span class="rm">[^<]+<\/span>(?:은|는)/.test(rest))return`<p class="wayIdea">${raw}</p>`;
+    return`<div class="waySit"><span class="waySit-q">${expr}</span><span class="waySit-t">${j} 풀 때</span></div><p class="wayIdea">${rest}</p>`};
   function seeIdea(){const e=ex[0];
-    body.innerHTML=head(0)+`<div class="wayIdeaBox"><div class="wbeat-h"><span class="wbeat-tag">핵심 생각</span>${sayBtn()}</div><p class="wayIdea">${w.idea}</p></div>
-      <div class="wayEx"><span class="wayEx-lab">예시</span><div class="wayQ">${e.q}</div>${e.fig||''}</div>
+    body.innerHTML=head(0)+`<div class="wayIdeaBox"><div class="wbeat-h"><span class="wbeat-tag">핵심 생각</span></div>${ideaHTML(w.idea)}</div>
+      <div class="wayEx"><span class="wayEx-lab">예시 문제</span><div class="wayQ">${e.q}</div>${e.fig||''}</div>
       <div class="next-row wbeat-acts"><button type="button" class="btn primary wNext">풀이 보기 →</button></div>`;
-    const sb=$('.say',body);if(sb)sb.onclick=()=>speak(sayText(`${w.idea}. 예를 들어, ${e.q}`),sb);
     $('.wNext',body).onclick=()=>{stopSpeak();seeSteps()}}
   function seeSteps(){const e=ex[0];
-    body.innerHTML=head(0)+`<div class="wayEx compact"><div class="wbeat-h"><span class="wbeat-tag">예시 풀이</span>${sayBtn()}</div><div class="wayQ">${e.q}</div>${e.fig||''}</div>
+    body.innerHTML=head(0)+`<div class="wayEx compact"><span class="wayEx-lab">예시 풀이</span><div class="wayQ">${e.q}</div>${e.fig||''}</div>
       <ol class="swlist seen">${e.steps.map(s=>`<li class="done"><span class="swt">${s.t}</span><span class="swq">${stepQ(s,true)}</span></li>`).join('')}</ol><p class="wayAns">${ansTxt(e)}</p>
       <div class="next-row wbeat-acts"><button type="button" class="btn ghost wPrev">‹ 생각 다시 보기</button><button type="button" class="btn primary wNext">${w.why?'생각 질문 →':`이제 ${PH[1]} 풀어요 →`}</button></div>`;
-    const sb=$('.say',body);if(sb)sb.onclick=()=>speak(sayText(`예를 들어, ${e.q}. `+e.steps.map(s=>`${s.t}. ${s.q?(s.q.includes('{?}')?s.q.replace('{?}',stepFill(s)):`${s.q} = ${stepFill(s)}`):stepFill(s)}`).join('. ')),sb);
     $('.wPrev',body).onclick=()=>{stopSpeak();seeIdea()};
     $('.wNext',body).onclick=()=>{stopSpeak();w.why?seeWhy():(multi?together():alone())}}
   function seeWhy(){const W=w.why,ok=W.choices[W.ans];

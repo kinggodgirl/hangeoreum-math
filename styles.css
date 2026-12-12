@@ -1276,3 +1276,9 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .wbeat-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
 .wbeat-acts .wNext,.wbeat-acts .wGo{margin-left:auto}
 .wbeat-acts .wPrev{min-height:42px;padding:6px 12px;font-size:var(--fs-14)}
+
+
+/* [T215] 핵심 생각 문제 상황 강조(.waySit) */
+.waySit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0 6px}
+.waySit-q{display:inline-flex;align-items:center;padding:4px 11px;border-radius:var(--r-sm);background:var(--card);border:1.5px solid var(--ink);font-size:var(--fs-20);font-weight:700;color:var(--ink);line-height:1.25}
+.waySit-t{font-size:var(--fs-15);font-weight:700;color:var(--ink)}

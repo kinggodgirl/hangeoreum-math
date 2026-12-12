@@ -15,5 +15,11 @@ export default function ({ read }) {
   if (!/풀이 보기/.test(wf) || !/생각 질문/.test(wf)) {
     E.push('보기 단계에서 풀이 보기 → 생각 질문으로 넘기는 다음 버튼이 있어야 해요');
   }
+  if (!/waySit/.test(wf) || /sayBtn\(/.test(wf)) {
+    E.push('핵심 생각은 문제 상황 칩(.waySit)으로 강조하고 생각하는 법에는 듣기 버튼을 두지 않아요');
+  }
+  if (/kSay|dSay/.test(drill)) {
+    E.push('기초 연산 화면(핵심 낱말 · 연습 · 오늘의 계산)에는 듣기 버튼을 두지 않아요');
+  }
   return E;
 }
