@@ -98,7 +98,7 @@ function recordMetric(elapsedMs,errTag){
 /* ── 2. [복습 추천] — 다음 날 한 번 · 유형 도장판 (T37: 설계 총정리 2-2) ──
    - 유형을 익히면 다음 날 [복습 추천]에 한 번 나와요(예전 3·7·14일 간격은 뺐어요).
    - 하루 최대 5문제, 유형마다 1문제. 어제 익힌 유형 먼저.
-   - 다음 날 한 번에 맞히면 숙달 ✓(rec.ok=날짜). 틀리면 다음 날 다시.
+   - 다음 날 한 번에 맞히면 오래 기억 ✓(rec.ok=날짜). 틀리면 다음 날 다시.
    - 숙달한 유형을 [복습 추천]·보스전에서 놓치면 '다시 확인'(rec.re=1)을 붙이고, 다시 맞히면 떼요.
    기록 모양: DB[lid].rev['ty'+n] = {due:'YYYY-MM-DD'|'', ok:'YYYY-MM-DD'|'', err:0|1, d:'익힌 날', re?:1} (옛 box 칸은 읽지 않아요) */
 const REV_MAX=5;
@@ -110,8 +110,8 @@ function revRec(lid,tyNo){
 /* 학생 DB 한 차시(p)의 유형 도장 판정 — 교사 화면도 이 함수를 같이 써요(HG_TRACKS.stampOf) */
 function stampOf(p,tyNo){
   const rv=p&&p.rev&&typeof p.rev==='object'?p.rev['ty'+tyNo]:null;
-  if(rv&&rv.ok&&rv.re)return{cls:'re',tag:'다시 확인',title:'숙달했던 유형인데 최근에 놓쳤어요. 다시 맞히면 떼어져요'};
-  if(rv&&rv.ok)return{cls:'ok',tag:'숙달 ✓',title:'익힌 다음 날 한 번에 맞혀 숙달했어요'};
+  if(rv&&rv.ok&&rv.re)return{cls:'re',tag:'다시 확인',title:'오래 기억 ✓이었던 유형인데 최근에 놓쳤어요. 다시 맞히면 떼어져요'};
+  if(rv&&rv.ok)return{cls:'ok',tag:'오래 기억 ✓',title:'익힌 다음 날 한 번에 맞혀서 오래 기억 ✓이에요'};
   if(rv&&rv.due)return{cls:'due',tag:'복습 대기',title:'다음 날 [복습 추천]에서 한 번 더 확인해요'};
   if(p&&((p.t1Solo&&p.t1Solo[tyNo])||(p.tyS&&p.tyS[tyNo])))return{cls:'t1',tag:'익힘',title:'유형 연습을 해 보았어요'};
   return{cls:'',tag:'',title:'아직 풀지 않았어요'};
@@ -124,7 +124,7 @@ function stampCount(p,lid){
   return{ok,re,total:TL.length};
 }
 
-/* fromFinal: 차시 마무리에서 부를 때 true — 숙달 ✓ 유형을 마무리에서 틀리면 '다시 확인'(2-2 다) */
+/* fromFinal: 차시 마무리에서 부를 때 true — 오래 기억 ✓ 유형을 마무리에서 틀리면 '다시 확인'(2-2 다) */
 function scheduleTypeRev(lid,tyNo,hadWrongs,fromFinal){
   const p=lesProg(lid);
   p.rev=p.rev||{};
@@ -158,7 +158,7 @@ function dueTypeList(targetDate){
     TL.forEach(T=>{
       const rec=rv['ty'+T.no];
       if(!rec||typeof rec!=='object'||!rec.due||(t&&rec.due>t))return;
-      if(rec.ok&&!rec.re)return;                /* 숙달 ✓ 유형은 '다시 확인'이 붙었을 때만 */
+      if(rec.ok&&!rec.re)return;                /* 오래 기억 ✓ 유형은 '다시 확인'이 붙었을 때만 */
       list.push({lid:L.id,tyNo:T.no,L,T,rec,li});
     });
   });
@@ -200,7 +200,7 @@ function submitDailyRevType(lid,tyNo,passedFirstTry,reviewDate){
   return r;
 }
 
-/* 보스전 등에서 숙달 유형을 놓쳤을 때 '다시 확인' 붙이기(다음 날 [복습 추천]에 나와요) */
+/* 보스전 등에서 오래 기억 유형을 놓쳤을 때 '다시 확인' 붙이기(다음 날 [복습 추천]에 나와요) */
 function markRecheck(lid,tyNo){
   if(typeof DB!=='object'||!DB||!DB[lid]||typeof DB[lid]!=='object')return false;
   const r=DB[lid].rev&&DB[lid].rev['ty'+tyNo];
@@ -1167,7 +1167,7 @@ function renderT2Practice(body,lid,spec){
       if(window.HG_JUDGE)HG_JUDGE.t2Pass(lid,results);   /* [T88] 당일 기준을 채웠는지 기록 */
       if(typeof award==='function')award(15,lid+':t2','한걸음 차시 마무리를 통과했어요');
       const rows=results.map(x=>`<li>${x.status==='first'?'⭐ <b>한 번에 통과</b>':'✓ <b>실수 확인 후 통과</b>'} · ${x.label}</li>`).join('');
-      host.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>🌿 한걸음 차시 마무리 통과!</b><br>『${L.title}』을 마쳤어요! 내일 <b>[복습 추천]</b>에서 한 번 더 맞히면 숙달 ✓ 도장을 받아요.</div>
+      host.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>🌿 한걸음 차시 마무리 통과!</b><br>『${L.title}』을 마쳤어요! 내일 <b>[복습 추천]</b>에서 한 번 더 맞히면 오래 기억 ✓ 도장을 받아요.</div>
         <ul style="margin:12px 0;padding-left:20px;line-height:1.8">${rows}</ul>
         ${lessonCompleteCrossroadsHTML(lid,2)}</div>${bonusExploreHTML(lid)}`;
       bindLessonCrossroads(host,lid,2);
@@ -1368,7 +1368,7 @@ function viewTrackLesson(id,tab){
 
   const doneMap=window.lessonProgressInfo(id).tabs;
 
-  const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
+  const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 오래 기억 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
     return`<span class="ct-stamp ${st.cls}" title="${st.title}">유형 ${t.no}${st.tag?' · '+st.tag:''}</span>`;
   }).join('')}</div>`:'';
@@ -1423,7 +1423,7 @@ window.viewDailyRev=function(){
   if(typeof crumbs!=='undefined'&&crumbs)crumbs.innerHTML=`<span class="sep">›</span><span>복습 추천</span>`;
   const queue=buildDailyRevQueue();
   if(!queue.length){
-    app.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>오늘의 [복습 추천]을 모두 마쳤어요!</b><br>유형을 익힌 다음 날 한 번 더 맞히면 숙달 ✓ 도장을 받아요. 하루에 많아야 5문제예요.</div><div class="next-row" style="justify-content:flex-start"><a class="btn primary" href="#home">처음 화면으로</a></div></div>`;
+    app.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>오늘의 [복습 추천]을 모두 마쳤어요!</b><br>유형을 익힌 다음 날 한 번 더 맞히면 오래 기억 ✓ 도장을 받아요. 하루에 많아야 5문제예요.</div><div class="next-row" style="justify-content:flex-start"><a class="btn primary" href="#home">처음 화면으로</a></div></div>`;
     return;
   }
   let idx=0;
@@ -1441,9 +1441,9 @@ window.viewDailyRev=function(){
     if(typeof DB==='object'&&DB){DB._drevDone=d;if(typeof save==='function')save()}
     if(typeof award==='function')award(2,'drev:'+d,'오늘의 복습 추천을 완료했어요');
     app.innerHTML=`<div class="ct-card">
-      <div class="feedback ok"><b>📅 오늘의 [복습 추천] 완료!</b> ${promoted.length?`${promoted.length}개 유형에 <b>숙달 ✓</b> 도장이 찍혔어요!`:''}</div>
+      <div class="feedback ok"><b>📅 오늘의 [복습 추천] 완료!</b> ${promoted.length?`${promoted.length}개 유형에 <b>오래 기억 ✓</b> 도장이 찍혔어요!`:''}</div>
       <ul style="margin:12px 0;padding-left:20px;line-height:1.8">
-        ${promoted.map(o=>`<li>✅ <b>${o.wasRe?'다시 확인 뗐어요':'숙달 ✓'}</b> · ${o.L.no}차시 ${o.L.title} · 유형 ${o.tyNo} (${o.T.nm})</li>`).join('')}
+        ${promoted.map(o=>`<li>✅ <b>${o.wasRe?'다시 확인 뗐어요':'오래 기억 ✓'}</b> · ${o.L.no}차시 ${o.L.title} · 유형 ${o.tyNo} (${o.T.nm})</li>`).join('')}
         ${missed.map(o=>`<li>🔁 <b>${o.wasOk?'다시 확인 · 내일 한 번 더':'내일 한 번 더'}</b> · ${o.L.no}차시 ${o.L.title} · 유형 ${o.tyNo} (${o.T.nm})</li>`).join('')}
       </ul>
       ${missed.length?`<div class="ct-wx open" style="margin-top:10px"><div class="ct-wx-body" style="padding-top:12px"><b>👩‍🏫 헷갈린 유형 핵심 요약:</b> ${missed[0].T.key}</div></div>`:''}
@@ -1587,7 +1587,7 @@ function homeStepRowHTML(info){
     const on=info.tabs[k];
     const part=!on&&k==='steps'&&info.t1StepsPartial;
     return`<span class="ct-ps${on?' on':part?' part':''}" title="${PROG_STEP_FULL[i]} ${on?'체크 완료':part?'진행 중':'아직'}"><b>${on?'✓':part?'·':'○'}</b>${lb}${part?' 진행':''}</span>`;
-  }).join('')}${info.mastered>0?`<span class="ct-ps-stamp" title="익힌 다음 날 [복습 추천]에서 맞힌 숙달 도장">숙달 ${info.mastered}/${info.totalTypes}</span>`:''}</span>`;
+  }).join('')}${info.mastered>0?`<span class="ct-ps-stamp" title="익힌 다음 날 [복습 추천]에서 맞힌 오래 기억 도장">오래 기억 ${info.mastered}/${info.totalTypes}</span>`:''}</span>`;
 }
 function homeLessonStateBadgeHTML(info){
   if(info.isDone){
@@ -1623,7 +1623,7 @@ function lessonProgBadgesHTML(id){
   const stHtml=`<span class="ct-pl-steps">${PROG_STEP_DEFS.map(([k,lb],i)=>{
     const on=info.tabs[k];
     return`<span class="ct-ps${on?' on':''}" title="${PROG_STEP_FULL[i]} ${on?'완료':'아직'}"><i></i>${lb}</span>`;
-  }).join('')}${info.totalTypes?`<span class="ct-ps-stamp" title="숙달 ✓ 유형 수 / 이 차시 유형 수">숙달 ${info.mastered}/${info.totalTypes}</span>`:''}${info.recheck?`<span class="ct-ps-stamp re" title="숙달했다가 최근에 놓친 유형">다시 확인 ${info.recheck}</span>`:''}</span>`;
+  }).join('')}${info.totalTypes?`<span class="ct-ps-stamp" title="오래 기억 ✓ 유형 수 / 이 차시 유형 수">오래 기억 ${info.mastered}/${info.totalTypes}</span>`:''}${info.recheck?`<span class="ct-ps-stamp re" title="오래 기억 ✓을 받았다가 최근에 놓친 유형">다시 확인 ${info.recheck}</span>`:''}</span>`;
   return{info,trHtml,stHtml};
 }
 
@@ -1654,7 +1654,7 @@ if(typeof unitCardHTML==='function'){
       <ul class="uc-ls ct-prog-ls">${infos.map(({l,info})=>{
         const cls=info.isDone?'is-done':info.started?'is-prog':'';
         const showSteps=!info.isDone&&info.started;
-        const doneStamp=info.isDone&&info.mastered>0?`<span class="ct-pl-steps"><span class="ct-ps-stamp">숙달 ${info.mastered}/${info.totalTypes}</span></span>`:'';
+        const doneStamp=info.isDone&&info.mastered>0?`<span class="ct-pl-steps"><span class="ct-ps-stamp">오래 기억 ${info.mastered}/${info.totalTypes}</span></span>`:'';
         return`<li class="${cls}"><a href="#${l.id}" class="ct-pl-row">
           <div class="ct-pl-top"><span class="n">${info.isDone?'✓':l.no}</span><span class="t">${l.title}</span>${homeLessonStateBadgeHTML(info)}</div>
           ${showSteps?homeStepRowHTML(info):doneStamp}
@@ -1682,7 +1682,7 @@ if(typeof viewUnit==='function'){
       return`<a class="card lesson ready${info.isDone?' is-done':info.started?' is-prog':''}" href="#${l.id}">
         <span class="n">${info.isDone?'✓':l.no}</span>
         <span><b>${l.title}</b><small>${l.sub}</small>${tbTxt(l.tb)?`<small class="tbref">교과서 ${tbTxt(l.tb)}</small>`:''}</span>
-        <span class="ct-unit-prog">${homeLessonStateBadgeHTML(info)}${info.isDone?(info.mastered>0?`<span class="ct-pl-steps"><span class="ct-ps-stamp">숙달 ${info.mastered}/${info.totalTypes}</span></span>`:''):info.started?homeStepRowHTML(info):''}</span>
+        <span class="ct-unit-prog">${homeLessonStateBadgeHTML(info)}${info.isDone?(info.mastered>0?`<span class="ct-pl-steps"><span class="ct-ps-stamp">오래 기억 ${info.mastered}/${info.totalTypes}</span></span>`:''):info.started?homeStepRowHTML(info):''}</span>
       </a>`;
     }).join('')}</div>`;
     $$('.uc-cr-up',app).forEach(b=>b.onclick=()=>promoteUnitTrack(b.dataset.u,+b.dataset.next));
@@ -1738,7 +1738,7 @@ HG_HOOKS.on('home',()=>{
         const q=buildDailyRevQueue(t);
         const card=el(`<div class="ct-drev-card" id="dailyRevBanner">
           <div class="ct-drev-txt"><b>📅 [복습 추천] 어제 익힌 유형 ${q.length}문제 · 2분</b>
-            <small>${due.slice(0,2).map(d=>`${d.L.title}(유형 ${d.tyNo})`).join(', ')}${due.length>2?` 외 ${due.length-2}개`:''} · 한 번에 맞히면 숙달 ✓ 도장!</small></div>
+            <small>${due.slice(0,2).map(d=>`${d.L.title}(유형 ${d.tyNo})`).join(', ')}${due.length>2?` 외 ${due.length-2}개`:''} · 한 번에 맞히면 오래 기억 ✓ 도장!</small></div>
           <div class="ct-drev-act"><a class="btn primary" href="#dailyrev">복습 시작하기 →</a><button type="button" class="btn ghost mini" id="skipDrev">오늘은 닫기</button></div>
         </div>`);
         guide.prepend(card);

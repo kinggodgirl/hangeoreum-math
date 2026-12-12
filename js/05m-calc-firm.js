@@ -13,14 +13,14 @@
   const isFirm = (s, n) => N(O(s).stars) >= n && N(O(s).box) >= BOX;
   const firm = (id, D = DB) => isFirm(rec(id, D), lvN(id));
   const pending = (id, D = DB) => N(rec(id, D).stars) >= lvN(id) && !firm(id, D);
-  const mark = (id, D = DB) => firm(id, D) ? '<b class="calc-firm" style="font-size:var(--fs-13);color:var(--accent);margin-left:6px;white-space:nowrap">단단히</b>' : '';
-  const note = (id, D = DB) => pending(id, D) ? '<p class="muted calc-firm-note" style="margin:4px 0 0">별을 다 받았어요. 며칠 뒤 복습에서 두 번 더 맞히면 <b>단단히</b>가 붙어요.</p>' : '';
+  const mark = (id, D = DB) => firm(id, D) ? '<b class="calc-firm" style="font-size:var(--fs-13);color:var(--accent);margin-left:6px;white-space:nowrap">오래 기억 ✓</b>' : '';
+  const note = (id, D = DB) => pending(id, D) ? '<p class="muted calc-firm-note" style="margin:4px 0 0">별을 다 받았어요. 며칠 뒤 복습에서 두 번 더 맞히면 <b>오래 기억 ✓</b>이 붙어요.</p>' : '';
   function teacherHTML(D) {
     if (typeof CALC === 'undefined') return '';
     const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const fm = CALC.filter(t => firm(t.id, D)), pd = CALC.filter(t => pending(t.id, D));
     if (!fm.length && !pd.length) return '';
-    return `<div style="margin-top:8px">${fm.length ? `<b>단단히 익힌 주제</b> ${fm.length}개` : ''}${fm.length && pd.length ? ' · ' : ''}${pd.length ? `<b>별은 받았지만 아직 단단하지 않은 주제</b> ${pd.map(t => `<span class="t-schip">${e(t.nm)}</span>`).join('')}` : ''}</div>`;
+    return `<div style="margin-top:8px">${fm.length ? `<b>오래 기억 ✓ 칸</b> ${fm.length}개` : ''}${fm.length && pd.length ? ' · ' : ''}${pd.length ? `<b>별은 받았지만 아직 오래 기억 전인 칸</b> ${pd.map(t => `<span class="t-schip">${e(t.nm)}</span>`).join('')}` : ''}</div>`;
   }
   window.HG_FIRM = { BOX, isFirm, firm, pending, mark, note, teacherHTML };
 })();
