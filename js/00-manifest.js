@@ -31,6 +31,10 @@ window.HG_MANIFEST = {
     'js/05-calc-keys.js',       // 기초 연산: 핵심 낱말·생각하는 법
     'js/05-calc-list.js',       // 기초 연산: 문제 풀기·목록 화면·사다리·연결 지도
     'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
+    'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)
+    'js/05m-calc-firm.js',      // 기초 연산 '단단히 익힘' 표시 HG_FIRM (T136)
+    'js/05a-calc-assign.js',    // 교사가 오늘의 계산 주제 정하기 HG_ASSIGN (T137, 서버 SQL은 supabase/assign.sql · 아직 미적용)
+    'js/05t-calc-signal.js',    // 기초 연산 '도움 필요' 신호(막힘 · 빨라지지 않음) HG_CSIG (T138)
     'js/06-unit-int.js',        // 정수와 유리수
     'js/06c-unit-circle.js',    // 원과 부채꼴 생성기
     'js/02c-concept-plus.js',   // 개념 보기 보완 카드
@@ -38,6 +42,10 @@ window.HG_MANIFEST = {
     'js/02v-solid-vol.js',      // 겉넓이·부피 생성기
     'js/06d-unit-graph.js',     // 좌표평면과 그래프 생성기
     'js/06p-unit-prime.js',     // Ⅰ 소인수분해: 단원 등록 · 수 도우미 · 그림 · 생성기 (T132)
+    'js/06k-temp-kit.js',       // 임시판 단원 공용 틀 HG_TEMP (T133)
+    'js/06x-unit-expr.js',      // Ⅲ 문자와 식 임시판: 단원 등록 · 생성기 (T133)
+    'js/06y-unit-geo.js',       // Ⅴ 기본 도형 · Ⅵ 다각형 임시판: 단원 등록 · 그림 · 생성기 (T133)
+    'js/06z-unit-stat.js',      // Ⅷ 자료의 정리와 해석 임시판: 단원 등록 · 그림 · 생성기 (T133)
     'js/06g-goal.js',           // 나의 길
     'js/05d-calc-diag.js',      // 시작점 찾기 2판: 정답 + 응답시간 · 적응형 (T149)
     'js/boss-bank.js',          // 보스 도전 문제 은행
@@ -94,6 +102,9 @@ window.HG_MANIFEST = {
     'lessons/prime/content.js',
     'lessons/pfac/content.js',
     'lessons/gcflcm/content.js',
+    'lessons/_expr/content.js',  // Ⅲ 문자와 식 임시판 7차시 글 + 등록 (T133)
+    'lessons/_geo/content.js',   // Ⅴ 기본 도형 · Ⅵ 다각형 임시판 8차시 글 + 등록 (T133)
+    'lessons/_stat/content.js',  // Ⅷ 자료의 정리와 해석 임시판 4차시 글 + 등록 (T133)
     'js/02l-ladder.js',         // 🌿 유형 익히기: 목표 문제 → 직행 또는 계단 (T101, 차시 글 뒤에 불러요)
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09j-jump.js',           // 🧭 바로 가기(테스트 계정): #go=차시.걸음.탭.유형.칸 (T105)
@@ -104,6 +115,8 @@ window.HG_MANIFEST = {
     'js/09s-pwa.js',            // 앱으로 설치 · 오프라인 저장(sw.js) (T124, 홈 정리 뒤)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
+    'js/09m-me-growth.js',      // 내 기록 '처음과 지금' HG_GROW (T142)
+    'js/09k-week-goal.js',      // 학생이 고르는 주간 목표 HG_WEEK (T139)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
     'js/03m-teacher-map.js',     // 교사 화면 우리 반 개념 지도: 반 기록을 개념 지도 위에 (T100)
     'js/09h-howtour.js',        // 둘러보기
@@ -121,11 +134,30 @@ window.HG_MANIFEST = {
   ],
   /* 화면에만 붙어서 자동 검사에서는 문법만 보는 파일 */
   domOnly: ['js/08-deco.js'],
-  /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅰ → Ⅳ → Ⅵ → Ⅶ) */
+  /* 차시 → 걸음 내용(track: HG_TRACKS.register) · 문제 생성기(gen) 파일. 교과서 순서(Ⅰ → Ⅲ 임시판 → Ⅴ · Ⅵ 다각형 임시판 → Ⅷ 임시판 → Ⅳ → Ⅵ → Ⅶ) */
   lessons: {
     prime:     { track: 'lessons/prime/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
     pfac:      { track: 'lessons/pfac/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
     gcflcm:    { track: 'lessons/gcflcm/content.js', parts: 'lessons/_prime/parts.js', shared: 'lessons/_prime/parts.js', gen: 'js/06p-unit-prime.js' },
+    xvar:      { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    xlin:      { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    xadd:      { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    eqsol:     { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    eqpr:      { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    lsolve:    { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    lword:     { track: 'lessons/_expr/content.js', gen: 'js/06x-unit-expr.js' },
+    pline:     { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    bangle:    { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    posr:      { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    paral:     { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    tricon:    { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    congr:     { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    pgon1:     { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    pgon2:     { track: 'lessons/_geo/content.js', gen: 'js/06y-unit-geo.js' },
+    repval:    { track: 'lessons/_stat/content.js', gen: 'js/06z-unit-stat.js' },
+    stemlf:    { track: 'lessons/_stat/content.js', gen: 'js/06z-unit-stat.js' },
+    fdist:     { track: 'lessons/_stat/content.js', gen: 'js/06z-unit-stat.js' },
+    relf:      { track: 'lessons/_stat/content.js', gen: 'js/06z-unit-stat.js' },
     coord:     { track: 'lessons/coord/content.js', parts: 'lessons/coord/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
     graph:     { track: 'lessons/graph/content.js', parts: 'lessons/graph/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },
     prop:      { track: 'lessons/prop/content.js', parts: 'lessons/prop/parts.js', shared: 'lessons/_graph/parts.js', gen: 'js/06d-unit-graph.js' },

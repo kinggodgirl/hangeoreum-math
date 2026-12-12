@@ -33,8 +33,7 @@ function bbScore(sec,g){let s=0,b=0;for(let i=0;i<g.length;i++){if(sec[i]===g[i]
 const bbHint=(sec,g)=>g.split('').map((c,i)=>sec[i]===c?'O':sec.includes(c)?'A':'X').join('');
 function bbBotGuess(lv,clues,useLast){const all=bbAll(lv),done=new Set(clues.map(q=>q.guess)),use=useLast?clues.filter(q=>q.guess).slice(-useLast):[];
   let C=all.filter(c=>!done.has(c)&&use.every(q=>q.h?bbHint(c,q.guess)===q.h:(r=>r.s===q.s&&r.b===q.b)(bbScore(c,q.guess))));if(!C.length)C=all.filter(c=>!done.has(c));return C[Math.floor(Math.random()*C.length)]}
-const BB_SYM={O:'○',A:'△',X:'✕'};
-const oxaHTML=(g,h)=>`<span class="bb-oxa">${String(g).split('').map((c,i)=>`<span class="t ${h[i]}"><b>${esc(c)}</b><i>${BB_SYM[h[i]]||''}</i></span>`).join('')}</span>`;
+const oxaHTML=(g,h)=>`<span class="bb-oxa">${String(g).split('').map((c,i)=>`<span class="t ${h[i]}"><b>${esc(c)}</b><i>${({O:'○',A:'△',X:'✕'})[h[i]]||''}</i></span>`).join('')}</span>`;
 const bbSpaced=v=>String(v||'').split('').join(' ');
 const bbWho=(p,me)=>!p?'상대':(me&&p.grade===me.grade&&p.klass===me.klass?`${p.num}번`:`${p.grade}학년 ${p.klass}반 ${p.num}번`);
 function sbHTML(s,b){if(!s&&!b)return'<span class="sb out">아웃</span>';return`<span class="sb">${'<i class="s"></i>'.repeat(s)}${'<i class="b"></i>'.repeat(b)}<b>${s?s+'S':''}${s&&b?' ':''}${b?b+'B':''}</b></span>`}

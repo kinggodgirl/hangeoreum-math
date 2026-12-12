@@ -1,7 +1,8 @@
 /* ───────── 기초 연산: 문제 묶음 풀기·곱셈구구 표·목록 화면(viewCalc)·시험 모드·사다리·연결 지도 (T79에서 나눔) ───────── */
 /* ── 문제 묶음 풀기 (연습·오늘의 계산 공통) ──
    틀리면: 오류에 맞는 피드백 → 쪼개서 같이 풀기 → 끝에 비슷한 문제로 다시 / 언제든 '쪼개서 풀기' / 두 번 연속 틀리면 도움 제안 */
-const PRAISE=['맞았어요! 차근차근 했어요.','좋아요! 끝까지 생각했어요.','맞았어요! 침착하게 풀었어요.','바로 그거예요! 방법이 몸에 붙고 있어요.'];
+/* [T128] 맞혔을 때: 무작위 칭찬 대신 그 계산의 핵심 낱말을 한 번 더 떠올리게 해요(과정 칭찬, 안내서 4-4) */
+const okMsg=q=>{const K=typeof keyFor==='function'&&keyFor(q);return K?`맞았어요. 💡 ${K.w}`:'맞았어요.'};
 /* 포인트는 맞힌 개수가 아니라 행동에 줘요: 끝까지 하기 · 다시 해서 맞히기(+2, 한 세트 3번까지) · 처음 도전하는 단계(+3) · 별(+5).
    이미 별을 받은 단계를 다시 하면 끝까지 포인트가 절반이에요 */
 const calcFinishPts=(n,rep)=>Math.ceil((n>=10?6:4)/(rep?2:1));
@@ -10,7 +11,7 @@ const PTS_RULE='포인트는 맞힌 개수가 아니라 <b>끝까지 하기 · �
 function effortLine(fixed,fresh){return fixed?`틀린 문제 ${fixed}개를 다시 해서 맞혔어요. 실수를 고치는 게 실력이 느는 길이에요.`:fresh?'새 단계에 도전했어요. 조금 어려운 데 도전할 때 가장 많이 배워요.':'끝까지 해냈어요. 꾸준히 하면 계산이 점점 빨라져요.'}
 function ptsLine(L){L=L.filter(x=>x[1]>0);return L.length?`<p class="sum-space pts-why"><b>받은 포인트</b> ${L.map(([t,n])=>`${t} +${n}`).join(' · ')}<br><small class="muted">${PTS_RULE}</small></p>`:''}
 /* [T36] 문제 하나 = 주제·단계·seed. 같은 seed면 같은 문제라 ⚑ 신고·📍 위치 보고로 다시 만들 수 있어요(CALC 주제.gen(L, mulberry(seed))) */
-function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});
+function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>{const q=Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});return typeof HG_ADDF==='object'?HG_ADDF.tag(q):q};   /* [T134] 사실 꼬리표 */
   const q=mk(seed);if(T.id!=='facts')q.regen=()=>mk(1+Math.floor(r()*999983));return q}
 /* [T36] 계산 문제 아래 ⚑ 이 문제 이상해요 + 📍 위치 보고에 주제·단계·seed (총정리 2-11) */
 function calcReportMount(host,q,label){if(!host||!q)return;const T=CALC.find(t=>t.id===q.tid);
@@ -24,33 +25,24 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.for
   const again=q=>q.regen?Object.assign(q.regen(),{retry:true,state:null}):Object.assign({},q,{retry:true,state:null,tried:false});
   function ask(){busy=false;if(queue[0]&&queue[0].pre&&queue.length>1)queue.push(queue.shift());   /* ⭐ 미리 도전은 다시 풀 문제까지 다 끝난 맨 뒤에 */
     bar();const q=queue[0];window.__cq=q;window.__cs=null;if(!q){finish();return}
-    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.kw?'낱말 떠올리기':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
+    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
     $('.dq',host).innerHTML=q.q;flash('');keyCue(q);const io=$('.dIn',host);io.innerHTML='';stopSpeak();calcReportMount($('.drill',host),q,`${label} ${$('.dNo',host).textContent}`);const sb=$('.dSay',host);if(sb)sb.onclick=()=>speak(sayText(q.q+(q.suffix?` (단위 ${q.suffix})`:'')),sb);
-    if(q.ea&&!q.eaDone&&!q.retry){errStage(q,io);return}
     if(missRun>=2&&q.steps&&q.steps.length&&!q.extra&&!q.retry){missRun=0;
-      io.innerHTML=`<div class="offer"><p>두 문제 연속으로 어려웠어요. 괜찮아요! 이번 문제는 <b>쪼개서</b> 같이 풀까요?</p><div class="next-row" style="justify-content:center;margin:8px 0 0"><button type="button" class="btn primary oYes">쪼개서 풀기</button><button type="button" class="btn oNo">혼자 해 볼게요</button></div></div>`;
+      io.innerHTML=`<div class="offer"><p>두 문제 연속 막혔어요. 이번 문제는 <b>쪼개서</b> 같이 풀까요?</p><div class="next-row" style="justify-content:center;margin:8px 0 0"><button type="button" class="btn primary oYes">쪼개서 풀기</button><button type="button" class="btn oNo">혼자 해 볼게요</button></div></div>`;
       $('.oYes',io).onclick=()=>{busy=true;q.state='hint';onAnswer&&onAnswer(q,{ok:false,ms:null,counted:true,help:true});help(q,io,true)};$('.oNo',io).onclick=()=>stage(q,io);return}
     stage(q,io)}
-  function keyCue(q){let c=$('.dcue',host);if(!c){c=el('<div class="dcue"></div>');$('.dq',host).after(c)}const K=keyFor(q);c.innerHTML='';if(!K||(q.ea&&!q.eaDone))return;
+  function keyCue(q){let c=$('.dcue',host);if(!c){c=el('<div class="dcue"></div>');$('.dq',host).after(c)}const K=keyFor(q);c.innerHTML='';if(!K)return;
     const chip=()=>{c.innerHTML=`<button type="button" class="kchip" aria-expanded="false">💡 떠올릴 낱말: <b>${K.w}</b></button><div class="kpop" hidden>${K.fig?`<div class="kfigw">${K.fig()}</div>`:''}${K.say}<br>${M_(K.eq)}</div>`;const b=$('.kchip',c);b.onclick=()=>{const p=$('.kpop',c);p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))}};
     if(q.lv===1&&!q.retry&&!q.extra)chip();else{c.innerHTML='<button type="button" class="kchip ask">💡 무엇을 떠올릴까? (눌러서 보기)</button>';$('.kchip',c).onclick=chip}}
-  function errStage(q,io){const E=q.ea,t0=performance.now();
-    $('.dq',host).innerHTML=`${q.q}<div class="ea-friend">친구는 이렇게 답했어요: <b>${M_(E.w)}</b> <span class="ea-x" aria-label="틀림">✗</span></div><div class="kq">친구는 어디서 잘못했을까요?</div>`;
-    const box=el('<div class="answer"><div class="choices ea-ch"></div></div>'),ch=box.firstChild;io.appendChild(box);
-    E.choices.forEach(c=>{const b=el('<button type="button"></button>');b.textContent=c;b.onclick=()=>{if(busy)return;if(performance.now()-t0<1200){flash('먼저 친구의 답을 천천히 살펴봐요.');return}
-      busy=true;const ok=c===E.ans;q.eaMiss=!ok;$$('button',ch).forEach(x=>{x.disabled=true;if(x===b)x.classList.add('picked')});
-      flash(ok?`맞아요! <span class="kline">${E.m}</span>`:`친구의 실수는 이거예요. <span class="kline">${E.m}</span><br><small>끝에 비슷한 문제가 한 번 더 나와요.</small>`,ok?'ok':'bad');
-      const go=()=>{q.eaDone=true;busy=false;$('.dNo',host).textContent=`${counted.indexOf(q)+1} / ${counted.length}`;$('.dq',host).innerHTML=`${q.q}<div class="kq">이제 바른 답을 구해 보세요.</div>`;keyCue(q);stage(q,io)};
-      const nb=el('<div class="next-row" style="justify-content:center"><button type="button" class="btn primary">바른 답 구하기 →</button></div>');nb.firstChild.onclick=go;io.appendChild(nb)};ch.appendChild(b)})}
   function stage(q,io){io.innerHTML='';const t0=performance.now();
     if(q.pre){preStage(q,io);return}
     io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v=>{if(busy)return true;const ms=performance.now()-t0,res=check({type:q.type,ans:q.ans},v);
       if(res==='nopi'){flash('π를 붙여서 답해요. 예) 12π','bad');return false}
       if(res==='nosign'){flash('+ 또는 − 부호를 붙여 답해요.','bad');return false}
       busy=true;const counts=!q.retry&&!q.extra;onAnswer&&onAnswer(q,{ok:res===true,ms,counted:counts});
-      if(res===true){if(counts){q.state='ok';first++}missRun=0;streak++;queue.shift();if(q.eaMiss&&counts)queue.push(again(q));const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(fix?'다시 해서 맞혔어요! 틀린 걸 스스로 고쳤어요.':streak>=3&&streak%3===0?`${streak}문제 연속! 집중력이 좋아요.`:pick(Math.random,PRAISE),'ok');setTimeout(ask,reduced?0:450);return true}
+      if(res===true){if(counts){q.state='ok';first++}missRun=0;streak++;queue.shift();const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(fix?'틀린 것을 스스로 고쳐서 맞혔어요.':streak>=3&&streak%3===0?`${streak}문제 연속 맞혔어요.`:okMsg(q),'ok');setTimeout(ask,reduced?0:450);return true}
       streak=0;if(counts){q.state='hint';missRun++}const why0=diagnose(q,v);if(why0){log.push(why0);if(counts)recordCalcErr(q.tid,why0)}const K=keyFor(q),why=(why0?`<span class="diag">${why0}</span><br>`:'')+(K?`<span class="kline">💡 ${K.w} · ${K.say}</span><br>`:'');
-      if(q.steps&&q.steps.length){flash(`${why||'아쉬워요. '}<b>쪼개서</b> 같이 풀어 봐요.`,'bad');help(q,io,false)}
+      if(q.steps&&q.steps.length){flash(`${why||'답이 달라요. '}<b>쪼개서</b> 같이 풀어 봐요.`,'bad');help(q,io,false)}
       else{flash(`${why}정답은 ${M_(fmtAns(q))}.${counts?' 끝에 한 번 더 나와요.':''}`,'bad');queue.shift();if(counts)queue.push(again(q));setTimeout(ask,reduced?0:2600)}
       return true}));
     if(q.steps&&q.steps.length){const hb=el('<p class="dhelp"><button type="button" class="t-mini">도움: 쪼개서 풀기</button></p>');hb.firstChild.onclick=()=>{if(busy)return;busy=true;const counts=!q.retry&&!q.extra;if(counts)q.state='hint';onAnswer&&onAnswer(q,{ok:false,ms:null,counted:counts,help:true});missRun=0;streak=0;flash('');help(q,io,true)};io.appendChild(hb)}}
@@ -64,7 +56,7 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.for
       io.innerHTML=`<div class="next-row" style="justify-content:center">${T?`<a class="btn${ok?'':' primary'}" href="#calc-${T.id}">${T.nm} 배우러 가기</a>`:''}<button type="button" class="btn${ok?' primary':''} dNext">끝내기 →</button></div>`;$('.dNext',io).onclick=ask;return true}))}
   function help(q,io,pre){stepWalk(io,q.steps,{lead:pre?'한 단계씩 계산해요.':'',onDone:()=>{const last=q.steps[q.steps.length-1],same=last.ans===q.ans&&(last.type||'num')===q.type,counts=!q.retry&&!q.extra;
       const next=()=>{queue.shift();if(counts)queue.push(again(q));ask()};
-      if(same){flash(`잘했어요! 정답은 ${M_(fmtAns(q))}.${counts?' <span class="muted">비슷한 문제가 끝에 한 번 더 나와요.</span>':''}`,'ok');io.insertAdjacentHTML('beforeend','<div class="next-row" style="justify-content:center"><button type="button" class="btn primary dNext">다음 문제 →</button></div>');$('.dNext',io).onclick=next}
+      if(same){flash(`한 단계씩 나눠서 풀었어요. 정답은 ${M_(fmtAns(q))}.${counts?' <span class="muted">비슷한 문제가 끝에 한 번 더 나와요.</span>':''}`,'ok');io.insertAdjacentHTML('beforeend','<div class="next-row" style="justify-content:center"><button type="button" class="btn primary dNext">다음 문제 →</button></div>');$('.dNext',io).onclick=next}
       else{flash('이제 처음 문제의 답을 골라 보세요.');io.innerHTML='';io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v2=>{const c=check({type:q.type,ans:q.ans},v2);if(c===true){flash('맞았어요!','ok');setTimeout(next,reduced?0:600);return true}flash(c==='nopi'?'π를 붙여서 답해요.':'다시 생각해 봐요.');return false}))}}})}
   function finish(){bar();$('.dq',host).innerHTML='';{const rr=$('.drill > .rep-row.hgrep-free',host),dc=$('.dcue',host);if(rr)rr.remove();if(dc)dc.innerHTML=''}$('.dNo',host).textContent='끝!';flash('');const cnt={};log.forEach(m=>{cnt[m]=(cnt[m]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
     onFinish&&onFinish(first,{tip:top&&top[1]>=2?top[0]:'',total:counted.length,fixed})}
@@ -90,7 +82,6 @@ function examBase(){const S=new Set();if(!calcExamMode())return S;const isEx=id=
   return S}
 const inExam=t=>!calcExamMode()||EXAM_FOCUS.includes(t.id)||examBase().has(t.id);
 const examRank=id=>{const i=EXAM_FOCUS.indexOf(id);return i<0?(calcExamMode()&&examBase().has(id)?-1:99):i};
-const CALC_GRP=[['solid','원·부채꼴 · 입체도형 핵심 계산','이번 시험 범위(원과 부채꼴·입체도형)에 바로 나오는 계산이에요.'],['mid','중1 핵심 연산','부호·분수·소수·약수와 배수. 정비례·반비례와 부채꼴 계산의 바탕이에요.'],['base','기초 다지기','모든 계산의 바탕이에요. 흔들리는 부분부터 챙겨요.']];
 const calcVisible=t=>!SITE.calcGroups||SITE.calcGroups.includes(t.grp);
 /* ── [T36] 차시 ↔ 바탕 계산 표 (총정리 2-3 다, 19차시 id) ──
    홈 맨 앞 계산 · 오늘의 계산 '집중할 칸'과 '모자랄 때 채우기' · 미리 도전이 이 표를 봐요.
@@ -99,7 +90,7 @@ const LESSON_BASE_CALC={coord:['signed'],graph:['div'],prop:['sub','mul'],propg:
  arc:[],cent:['ratio','mul'],sector:['pi','frac'],
  poly:['facts','eq'],regular:['facts','div'],rotation:[],rotprop:['area','pow'],area:['area','surf'],area2:['pi','surf'],volume:['mul','pi'],conearea:['area','surf'],conearea2:['pi','frac'],cone:['fracbase','div']};
 /* 지금 배우는 차시: 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시, 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시 (길잡이 차시 칸과 같은 기준) */
-function calcLessonOrder(){const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999;/* [T132] */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
+function calcLessonOrder(){const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999+(+I.guideLast||0);/* [T132] */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
   return(typeof LESSONS!=='undefined'?LESSONS:[]).filter(l=>l.ready&&!l.hidden).slice().sort((a,b)=>chi(a)-chi(b)||(a.no-b.no))}
 function calcLessonDone(l){try{if(typeof window!=='undefined'&&typeof window.lessonProgressInfo==='function'&&typeof unitActiveTrack==='function')return!!window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone}catch(e){}
   return typeof lessonDone==='function'&&lessonDone(l.id)>=(typeof LESSON_REQ==='number'?LESSON_REQ:3)}
@@ -122,8 +113,6 @@ const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=n
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
-function calcCard(t,dueIds,plan){const s=calcPeek(t.id),wd=t.ways.filter((w,k)=>OBJ(s.ways)[k]).length,isDue=dueIds.includes(t.id),rec=plan.includes(t.id)&&NUM(s.stars)<1,ex=EXAM_TAG[t.id];
-  return`<a class="card calc-card" href="#calc-${t.id}"><span class="calc-tags">${ex?`<i class="ctag exam">시험 · ${ex}</i>`:''}${isDue?'<i class="ctag due">복습</i>':''}${rec?'<i class="ctag rec">추천</i>':''}</span><b>${t.nm}</b>${KEYS[t.id]?`<span class="kw">💡 ${KEYS[t.id].w}</span>`:''}<small>${t.use}</small><span class="calc-prog">${starRow(Math.min(calcLvN(t.id),NUM(s.stars)),calcLvN(t.id))}<small>생각하는 법 ${wd}/${t.ways.length}</small></span></a>`}
 /* ── 기초 연산 사다리: 4갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
 const CALC_PATHS=[
  {k:'num',nm:'수 감각',ic:'🔢',d:'더하고 빼고, 곱하고 나누는 힘이에요. 모든 계산의 바탕이에요.',ids:['place','add','add2','facts','div','divr','mul','est']},
@@ -137,11 +126,13 @@ const calcNm=id=>(CALC.find(t=>t.id===id)||{}).nm||'';
 /* [T36] 미리 도전을 이틀 연속 맞힌 칸(DB._calcSkip[id]=날짜)도 시작점 찾기에서 맞힌 칸처럼 건너뛰어요 */
 const diagOk=id=>OBJ(OBJ(DB._calcDiag).res)[id]===true||!!OBJ(DB._calcSkip)[id];
 const pathNow=ids=>ids.find(id=>NUM(calcPeek(id).stars)<1&&!diagOk(id))||ids.find(id=>!calcDone(id)&&!diagOk(id))||ids.find(id=>!calcDone(id))||null;
-function ladderHTML(P,dueIds,plan,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';
-  const now=pathNow(ids),done=ids.filter(calcDone).length,start=plan.find(id=>ids.includes(id)&&NUM(calcPeek(id).stars)<1);
-  return`<section class="card panel ladder" aria-label="${P.nm} 사다리"><div class="lad-h"><span class="lad-ic" aria-hidden="true">${P.ic}</span><div><h2>${P.nm} <small class="muted">${done} / ${ids.length}칸</small></h2><p class="muted">${P.d}</p></div></div>
+/* [T147] 화면 규칙: '지금 여기'는 목록 전체에서 한 칸만(viewCalc의 now). 갈래는 접어 두고 지금 칸·복습 칸이 있는 갈래만 펴요.
+   갈래 설명·시험 범위 꼬리표는 title로만(인지 부하), 끝낸 칸은 옅게, 지금 칸만 진한 테두리(시각적 위계) */
+function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';
+  const done=ids.filter(calcDone).length,open=ids.includes(now)||ids.some(id=>dueIds.includes(id));
+  return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 사다리"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
-     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${id===start&&!isNow?'<i class="ctag rec">추천</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${ex?`<i class="ctag exam">${exam?'':'시험 · '}${ex}</i>`:''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}</a></li>`}).join('')}</ol></section>`}
+     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</a></li>`}).join('')}</ol></details>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
 const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts'],divr:['div'],mul:['facts','place'],est:['place','mul'],
  order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],
@@ -201,17 +192,22 @@ function viewCalcMap(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</span
 function calcFromLesson(){const n=OBJ(DB._needCalc);if(!n.from||!(Date.now()-NUM(n.at)<864e5))return null;return(typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from))||null}
 function calcBackBar(){const L=calcFromLesson();return L?`<a class="calc-back" href="#${L.id}-steps">← ${L.no}차시 ${L.title}로 돌아가기</a>`:''}
 function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 연산</span>`;stopSpeak();
-  const dueIds=dueList().map(t=>t.id),dg=OBJ(DB._calcDiag),plan=calcPlan();
-  app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p>짧게, 자주, 정확하게. <b>생각하는 법</b>을 익히고 쉬운 수부터 연습해요.</p></div></div>
-   ${!dg.d?`<a class="card start-card" href="#calc-start"><span><b>처음이라면 여기부터 · 시작점 찾기</b><small>${DIAG.length}문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="go" aria-hidden="true">→</span></a>`:''}
-   <div class="card panel calc-sum"><div class="stat"><small>모은 별</small><b class="rm">${CALC.filter(t=>calcVisible(t)&&inExam(t)).reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0)} / ${CALC.filter(t=>calcVisible(t)&&inExam(t)).reduce((n,t)=>n+calcLvN(t.id),0)}</b></div><div class="stat"><small>구구단 익힘</small><b class="rm">${factsKnown()} / 36</b></div><div class="stat"><small>오늘 복습</small><b class="rm">${dueIds.length>2?`2 / ${dueIds.length}`:dueIds.length}</b></div>
-    <div class="calc-acts"><a class="btn${dg.d?' primary':''}" href="#drill">오늘의 계산${dueIds.length?` · 복습 ${Math.min(2,dueIds.length)}개`:''}</a>${dg.d?'<a class="btn ghost" href="#calc-start">시작점 다시 찾기</a>':''}</div></div>
-   ${dueIds.length>2?`<p class="calc-due">밀린 복습이 ${dueIds.length}개 있지만 괜찮아요! 오늘은 부담 없이 <b>2개만</b> 먼저 챙겨도 충분해요.</p>`:''}
-   ${EXAM_FOCUS.length?`<div class="seg exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}">🎯 시험 모드 · ${EXAM_NM}</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체 사다리</button></div>`:''}
-   <a class="card map-link" href="#calc-map"><span><b>🗺 연결맵 보기</b><small>어떤 계산이 어떤 계산의 바탕인지 한눈에 봐요.</small></span><span class="go" aria-hidden="true">→</span></a>
-   <p class="lad-intro">${calcExamMode()?`이번 시험에 나오는 계산만 모았어요. 갈래마다 <b>지금 여기</b> 칸부터 해요. 어떤 계산에서 막히면 그 계산의 바탕 칸이 <i class="ctag base">바탕 다지기</i>로 함께 열려요.`:`사다리는 <b>위 칸이 아래 칸의 바탕</b>이에요. 갈래마다 <b>지금 여기</b> 칸부터 하면 돼요. <i class="ctag exam">시험</i> 꼬리표는 이번 시험 범위에 바로 쓰이는 계산이에요.`}</p>
-   ${dg.d&&plan.filter(id=>inExam(CALC.find(t=>t.id===id))).length?`<div class="card panel calc-plan"><b>내 추천 순서</b> ${plan.filter(id=>inExam(CALC.find(t=>t.id===id))).map((id,i)=>`<a class="chip" href="#calc-${id}">${i+1}. ${CALC.find(x=>x.id===id).nm}</a>`).join(' ')}</div>`:''}
-   <div class="ladders">${(()=>{const B=examBase();return CALC_PATHS.map(P=>ladderHTML(P,dueIds,plan,B)).join('')})()}</div>`;
+  /* [T147] 화면 규칙: 주 버튼은 하나(처음이면 시작점 찾기, 그다음부터는 오늘의 계산) · 고를 수 있는 길(연결맵 · 시작점 다시 찾기)은 작은 한 줄 ·
+     별·구구단은 제목 밑 한 줄 · '지금 여기'는 한 칸 · 갈래는 접어 두기 */
+  const dueIds=dueList().map(t=>t.id),dg=OBJ(DB._calcDiag),B=examBase(),exam=calcExamMode();
+  /* '지금 여기' 한 칸 = 오늘의 계산 집중할 칸(calcNowT)과 같게. 사다리에 없으면 시작점 찾기 추천 순서 → 첫 갈래의 지금 칸 */
+  const inL=id=>CALC_PATHS.some(P=>P.ids.includes(id))&&calcVisible(CALC.find(c=>c.id===id)||{})&&(!exam||EXAM_FOCUS.includes(id)||B.has(id));
+  const now=(()=>{const f=calcNowT();if(f&&inL(f.id))return f.id;const p=calcPlan().find(id=>inL(id)&&NUM(calcPeek(id).stars)<1&&!diagOk(id));if(p)return p;
+    for(const P of CALC_PATHS){const n=pathNow(P.ids.filter(inL));if(n)return n}return null})(),focus=calcNowT(),fresh=!dg.d&&!CALC.some(t=>calcStarted(t.id));
+  const vis=CALC.filter(t=>calcVisible(t)&&inExam(t)),stars=vis.reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0),starAll=vis.reduce((n,t)=>n+calcLvN(t.id),0),fk=factsKnown();
+  const dueN=Math.min(2,dueIds.length);
+  app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p class="calc-sum">⭐ 모은 별 <b>${stars}</b>/${starAll}${fk?` · 구구단 <b>${fk}</b>/36`:''}</p></div></div>
+   ${fresh?`<a class="card calc-hero start-card" href="#calc-start"><span class="ch-b"><b>처음이라면 시작점 찾기</b><small>${DIAG.length}문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="ch-go">시작하기 →</span></a>`
+     :`<div class="card calc-hero"><span class="ch-b"><b>오늘의 계산</b><small>${calcLenPref()}문제${focus?` · 집중할 칸 <b>${focus.nm}</b>`:''}${dueN?` · 복습 ${dueN}개`:''}</small></span><a class="btn primary" href="#drill">시작하기 →</a></div>`}
+   ${dueIds.length>2?`<p class="calc-due">밀린 복습 ${dueIds.length}개 가운데 오늘은 <b>2개만</b> 해요.</p>`:''}
+   <p class="calc-more">${fresh?'<a href="#drill">바로 오늘의 계산</a>':!dg.d?'<a class="start-card" href="#calc-start">시작점 찾기</a>':'<a href="#calc-start">시작점 다시 찾기</a>'}<a class="map-link" href="#calc-map">🗺 연결맵</a></p>
+   <div class="lad-top"><h2>계산 사다리</h2>${EXAM_FOCUS.length?`<div class="seg seg-thin exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}" title="${EXAM_NM}">🎯 시험 범위</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체</button></div>`:''}</div>
+   <div class="ladders">${CALC_PATHS.map(P=>ladderHTML(P,dueIds,now,B)).join('')}</div>`;
   app.querySelectorAll('.exam-mode button').forEach(b=>b.onclick=()=>{lsSet('hangeoreum-calc-exam',b.dataset.m==='1');viewCalc()})}
 /* ── 곱셈구구 표 ── */
 const FLV_NM=['아직','연습 중','빠르게 맞힘','익힘','오래 기억'];
