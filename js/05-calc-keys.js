@@ -121,7 +121,7 @@ function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g
   function together(){const e=ex[1],red=sameAns2(e),stps=red?[Object.assign({},e.steps[0],{t:`${e.q} → ${e.steps[0].t}`})]:e.steps,pf=(!red&&e.steps.length>=3&&String(e.steps[0].ans)!==String(e.ans))?1:0;
     body.innerHTML=head(1)+`<div class="wayEx walk-ex"><div class="wayQ">${e.q}</div><div class="wayFig">${e.fig||''}</div></div><div class="wayWalk"></div>`;
     stepWalk($('.wayWalk',body),stps,{prefill:pf,focus:true,lead:'',onDone:()=>{
-      if(e.figSol){const fg=$('.wayFig',body);if(fg)fg.innerHTML=e.figSol}
+      if(e.figSol){const fg=$('.wayFig',body);if(fg){fg.innerHTML=e.figSol;fg.classList.add('done-fig')}}
       if(red){const tr=$('.swtrail',body);if(tr)tr.hidden=true}
       $('.wayWalk',body).insertAdjacentHTML('beforeend',`<div class="feedback ok" style="margin-top:8px">${red?`<div class="wayLink">${stepQ(e.steps[0],true)} <span aria-hidden="true">→</span> ${stepQ(e.steps[1],true)}</div>이제 그림 없이 혼자 해 봐요.`:`${ansTxt(e)}. 이제 처음부터 혼자 해 봐요.`}</div><div class="next-row" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary wGo">혼자 풀기 →</button></div>`);$('.wGo',body).onclick=()=>alone()}})}
   function alone(e){e=e||ex[2];const red=sameAns2(e),stps=red?[Object.assign({},e.steps[1],{t:e.steps[0].t.replace(/찾아요$/,'떠올려요')})]:e.steps;

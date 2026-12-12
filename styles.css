@@ -1331,3 +1331,15 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .wayLink .swa .rm{color:var(--accent)}
 .wayFig:empty{display:none}
 .wfocus .wayEx.walk-ex{margin:0 0 4px}
+
+
+/* [T228] 생각하는 법 단계별 부드러운 등장 전환 */
+@keyframes wfade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.wfocus .wayIdeaBox,.wfocus .wq,.wfocus .wayEx{animation:wfade .2s ease-out both}
+.wfocus .wayLines li,.wfocus .swlist.seen li{animation:wfade .22s ease-out both}
+.wfocus .wayLines li:nth-child(2),.wfocus .swlist.seen li:nth-child(2){animation-delay:.07s}
+.wfocus .wayLines li:nth-child(3),.wfocus .swlist.seen li:nth-child(3){animation-delay:.14s}
+.wfocus .wayLines li:nth-child(4),.wfocus .swlist.seen li:nth-child(4){animation-delay:.2s}
+.wfocus .wayAns,.wfocus .wbeat-acts{animation:wfade .22s ease-out .12s both}
+.wfocus .wayWalk .swtr,.wfocus .wayWalk .sw-focus .swlist li:not([hidden]),.wfocus .wayWalk .feedback,.wfocus .wayWalk .next-row,.wfocus .wqMsg:not(:empty),.wfocus .wbeat-acts .wGo:not([hidden]){animation:wfade .2s ease-out both}
+.wfocus .wayFig.done-fig{animation:wfade .24s ease-out both}
