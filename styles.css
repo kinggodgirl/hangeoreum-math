@@ -1132,6 +1132,17 @@ body.t-dopen{overflow:hidden}
 .calc-hint{margin:8px 0 0;font-size:var(--fs-14);color:var(--ink-soft)}
 .kpanel .kcard{border:0;background:none;padding:0;border-radius:0}.kpanel .klab{font-size:var(--fs-13);color:var(--ink-soft);background:transparent;border:1px solid var(--line-strong)}
 .calcGo:not(.primary){background:var(--card);color:var(--ink);border:1.5px solid var(--line-strong)}
+/* [T187] 기초 연산 디자인 점검(총정리 1-7 나): 다 한 카드는 접고 옅게(13) · 펼친 생각하는 법은 테두리 한 겹(11) · 고를 수 있는 길은 작은 한 줄(6) */
+.cfold>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.cfold>summary::-webkit-details-marker{display:none}
+.cfold>summary h2{margin:0;flex:1}.cfold>summary .cf-open{font-size:var(--fs-15);color:var(--accent);font-weight:600;white-space:nowrap}
+.cfold:not([open]){background:var(--paper);box-shadow:none}.cfold[open]>summary{margin-bottom:10px}.cfold[open]>summary .cf-open{display:none}
+.drill-focus a{font-weight:700;color:var(--accent)}.drill-head{margin-bottom:8px}.drill-head h1{margin-bottom:0}p.drill-due{margin:0 0 6px;gap:2px 6px;line-height:1.5;align-items:baseline}p.drill-due+.drillHost,p.drill-hint+.drillHost{margin-top:10px}
+.dw-skip{margin:12px 0 0}.dw-skip button{min-height:40px;padding:0;border:0;background:none;color:var(--accent);font-weight:600;font-size:var(--fs-15);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.way:has(>.wayBody:not([hidden])){border-color:transparent}.way:has(>.wayBody:not([hidden]))>.wayBody{padding:0 0 4px}
+.wayBody .wq{background:none;border:0;border-top:1.5px solid var(--line);border-radius:0;padding:12px 0 0}
+.kpanel .say,.wayBody .say,.dmeta .say{min-height:40px;min-width:40px}
+.lad-tip a,.drill-focus a{display:inline-block;padding:11px 0;margin:-11px 0}
+.drill-opt label{display:inline-flex;align-items:center;gap:6px;min-height:40px}.drill-opt input{width:20px;height:20px}
 
 /* [T38] 오늘의 길잡이 포인트 한 줄(미션 카드 대신) */
 .guide .g-pts{margin:10px 0 0;font-size:13.5px;color:var(--muted,#5b6475)}
