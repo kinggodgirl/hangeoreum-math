@@ -150,13 +150,15 @@
     const app = q('#app'); if (!app || q('#hwWelcome')) return;
     if (lsGet(LS_OFF) === '1' || startedCount() > 0) return;
     const S = welcomeSteps(), ci = S.findIndex(x => !x.done); if (ci < 0) return;
-    const c = document.createElement('section'); c.className = 'card hw-welcome'; c.id = 'hwWelcome';
-    c.innerHTML = `<div class="hw-wh"><span class="hw-wi">👋</span><div><b>처음 왔나요? 이 순서로 시작해요</b><small>${S.length}단계면 돼요. 하나씩 따라오면 다음에 할 일을 알려 줄게요.</small></div></div>
-      <ol class="hw-ws">${S.map((x, i) => `<li class="${x.done ? 'done' : i === ci ? 'cur' : ''}" data-k="${x.k}"><span class="hw-wn">${x.done ? '✓' : i + 1}</span><div class="hw-wt"><b>${x.t}</b>${i === ci ? `<p>${x.s}</p><div class="hw-wb"><button type="button" class="btn primary hw-wgo">${x.go} →</button>${x.k === 'login' ? '<button type="button" class="btn ghost mini hw-wskip">비밀번호가 없어요 · 나중에</button>' : ''}</div>` : ''}</div></li>`).join('')}</ol>
+    const c = document.createElement('section'); c.className = 'card hw-welcome'; c.id = 'hwWelcome'; c.dataset.k = S[ci].k;
+    /* [T185] 화면 규칙 1 · 11 · 14: 상자 한 겹, 소개 문장 빼기. 마지막 단계(길잡이 시작)는 바로 아래 길잡이의 '시작'이 같은 일을 하니 버튼을 두지 않아요 */
+    const goBtn = x => x.k === 'lesson' ? '' : `<div class="hw-wb"><button type="button" class="btn primary hw-wgo">${x.go} →</button>${x.k === 'login' ? '<button type="button" class="btn ghost mini hw-wskip">비밀번호가 없어요 · 나중에</button>' : ''}</div>`;
+    c.innerHTML = `<div class="hw-wh"><span class="hw-wi">👋</span><div><b>처음 왔나요? 이 순서로 시작해요</b></div></div>
+      <ol class="hw-ws">${S.map((x, i) => `<li class="${x.done ? 'done' : i === ci ? 'cur' : ''}" data-k="${x.k}"><span class="hw-wn">${x.done ? '✓' : i + 1}</span><div class="hw-wt"><b>${x.t}</b>${i === ci ? `<p>${x.k === 'lesson' ? '아래 길잡이의 ① 줄부터 <b>시작</b>을 눌러요. 막히면 <b>✋ 도움</b>을 눌러요.' : x.s}</p>${goBtn(x)}` : ''}</div></li>`).join('')}</ol>
       <div class="hw-wf"><button type="button" class="hw-wtour">👆 처음 화면 버튼 둘러보기</button><button type="button" class="hw-woff">다 알아요, 숨기기</button></div>`;
     app.insertBefore(c, app.firstChild);
     const cur = S[ci];
-    q('.hw-wgo', c).onclick = () => {
+    const wgo = q('.hw-wgo', c); if (wgo) wgo.onclick = () => {
       if (cur.k === 'login') { location.hash = '#login'; return }
       if (cur.k === 'goal') {   /* [T150] 새 홈(09n)에서는 홈의 나의 길 카드가 가려져 있어요 → 내 기록의 나의 길로 가요 */
         const g = pick('#goalCard .goal-pick', '#goalCard'); if (g) { show({ el: g }); return }

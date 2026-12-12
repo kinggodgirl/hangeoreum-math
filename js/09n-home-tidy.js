@@ -88,6 +88,11 @@ const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);
 .h2-ul .lesson.h2-nx{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
 .h2-ul .h2-go{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);background:var(--ink);color:var(--card);font-weight:700;font-size:var(--fs-15);white-space:nowrap}
 .h2-ul .soon-tag::before{content:'🔒 '}
+/* [T185] 놀이 칸: 제목 줄 숨김(위 '‹ 홈 · 놀이'), 보스 줄은 꾸밈 보라 대신 잉크, 잠겼으면 🔒 테두리 줄 */
+.h2-hub~.sec-title.h2-playhead,.h2-bar.h2-same b{display:none}
+.h2-hub~* .raid-strip{background:var(--ink);min-height:48px}
+.h2-hub~* .raid-strip.h2-lock{background:var(--card);color:var(--ink);border:1.5px solid var(--line-strong)}
+.h2-hub~* .raid-strip.h2-lock small{color:var(--ink-soft)}
 @media (max-width:600px){.h2-ul .card.lesson{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start}.h2-ul .ct-unit-prog{grid-column:2;align-items:flex-start}}`;
 function css() { if (document.getElementById('hg-home2-css')) return; const t = document.createElement('style'); t.id = 'hg-home2-css'; t.textContent = CSS; document.head.appendChild(t); }
 
@@ -162,10 +167,10 @@ const inside = () => (typeof STANDALONE !== 'undefined' && STANDALONE) || (typeo
 const guest = () => { try { return sessionStorage.getItem('hg-h2-guest') === '1'; } catch (e) { return false; } };
 let view = 'hub';
 function show(root, v) {
-  view = v;
+  view = v; if (v === 'play') play(root);   /* [T185] 보스 줄은 홈을 다 그린 뒤에 붙을 수 있어요 */
   const bar = root.querySelector('.h2-bar');
   [...root.children].forEach(e => { const g = groupOf(e); e.classList.toggle('h2-hide', g === 'bar' ? !NAMES[v] : g !== v); });
-  if (bar && NAMES[v]) bar.querySelector('b').textContent = NAMES[v];
+  if (bar && NAMES[v]) { bar.querySelector('b').textContent = NAMES[v]; bar.classList.toggle('h2-same', v === 'guide'); }   /* [T185] 길잡이는 바로 밑 제목이 같은 이름이라 위 이름은 숨겨요 */
   if (v === 'land') { const h = root.querySelector('.hero'); if (h) { h.classList.remove('compact'); h.classList.add('h2-landhero'); try { dispatchEvent(new Event('resize')); } catch (e) {} } }
   try { scrollTo(0, 0); } catch (e) {}
 }
@@ -204,9 +209,14 @@ function build(root) {
   hub.querySelectorAll('button.h2-card').forEach((/** @type {any} */ b) => { b.onclick = () => { try { history.pushState({ h2: b.dataset.v }, ''); } catch (e) {} show(root, b.dataset.v); }; });
   /** @type {any} */ (bar.querySelector('.h2-back')).onclick = () => { try { if (history.state && history.state.h2) { history.back(); return; } } catch (e) {} show(root, 'hub'); };
 }
+/* [T185] 놀이 칸: 제목 줄(포인트 · 연속 · 배지)은 내 기록 칸 · 맨 위 ⭐와 같은 정보라 숨기고, 잠긴 보스 도전은 🔒 테두리 줄로 */
+function play(root) {
+  root.querySelectorAll('.sec-title').forEach(e => { if (/포인트와 게임/.test(e.textContent || '')) e.classList.add('h2-playhead'); });
+  root.querySelectorAll('.raid-strip').forEach(a => { const sm = a.querySelector('small'); if (sm && /열려요/.test(sm.textContent || '') && !a.classList.contains('h2-lock')) { a.classList.add('h2-lock'); sm.textContent = '🔒 ' + sm.textContent; } });
+}
 function tidy(root) {
   if (!root || !root.querySelector) return;
-  css(); guide(root); units(root); build(root);
+  css(); guide(root); units(root); build(root); play(root);
   const ok = inside() || guest();
   show(root, !ok ? 'land' : NAMES[view] ? view : 'hub');
 }
