@@ -57,7 +57,7 @@ function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===
 const DIAG=[['add',1],['add2',2],['facts',1],['facts',2],['facts',3],['div',1],['div',2],['order',1],['order',2],['fracbase',1],['fracbase',2]];
 const DIAG_ORDER=['add','add2','facts','div','order','fracbase'];
 const DIAG_WHY={add:'10 만들기는 모든 계산의 바탕이에요.',add2:'두 자리 계산은 넓이와 겉넓이를 더할 때 꼭 필요해요.',facts:'곱셈구구가 빨라지면 다른 계산이 훨씬 쉬워져요.',div:'나눗셈은 곱셈을 거꾸로 하는 거예요.',order:'계산 순서를 알면 긴 식도 풀 수 있어요.',fracbase:'뿔과 구의 부피에 분수가 나와요.'};
-function viewCalcStart(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>시작점 찾기</span>`;
+function viewCalcStart(){if(/** @type {any} */(window).HG_DIAG){/** @type {any} */(window).HG_DIAG.view();return}/*[T149] 응답시간 반영 2판*/stopSpeak();crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>시작점 찾기</span>`;
   app.innerHTML=`<div class="unit-head"><div><h1>시작점 찾기</h1><p>시험이 아니에요. ${DIAG.length}문제로 <b>어디서부터</b> 하면 좋을지 찾아요.</p></div></div>
    <div class="card panel"><ul class="calm"><li>모르면 <b>모르겠어요</b>를 눌러도 괜찮아요. 찍지 않는 게 더 도움이 돼요.</li><li>맞았는지는 끝나고 한꺼번에 알려 줘요.</li><li>시간은 재지 않아요. 천천히 해요.</li></ul><p style="margin:16px 0 0"><button type="button" class="btn primary dgGo">시작하기</button></p></div>`;
   $('.dgGo',app).onclick=()=>{const r=mulberry(newSeed()),Q=DIAG.map(([id,L])=>{const T=CALC.find(t=>t.id===id);return Object.assign({type:'num'},id==='facts'?T.gen(L,r,true):T.gen(L,r),{tid:id,lv:L})}),res={},lvRes={};let i=0;
