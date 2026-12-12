@@ -117,11 +117,14 @@ function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g
       m.innerHTML=`<b>바른 답: ${ok}</b> ${W.ok||''}`;return false}));
     $('.wPrev',body).onclick=()=>{stopSpeak();seeSteps()};
     $('.wGo',body).onclick=()=>{stopSpeak();multi?together():alone()}}
-  function together(){const e=ex[1];body.innerHTML=head(1)+`<div class="wayEx"><div class="wayQ">${e.q}</div>${e.fig||''}</div><div class="wayWalk"></div>`;
-    stepWalk($('.wayWalk',body),e.steps,{prefill:Math.max(1,Math.floor(e.steps.length/2)),lead:'앞부분은 같이 했어요. 나머지를 계산해요.',onDone:()=>{
-      $('.wayWalk',body).insertAdjacentHTML('beforeend',`<div class="feedback ok" style="margin-top:10px">${ansTxt(e)}. 이제 처음부터 혼자 해 봐요.</div><div class="next-row" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary wGo">혼자 풀기 →</button></div>`);$('.wGo',body).onclick=()=>alone()}})}
-  function alone(e){e=e||ex[2];body.innerHTML=head(PH.length-1)+`<div class="wayEx"><div class="wayQ">${e.q}</div></div><div class="wayWalk"></div>`;
-    stepWalk($('.wayWalk',body),e.steps,{lead:'처음부터 한 단계씩 계산해요.',onDone:shown=>{onDone(shown);
-      $('.wayWalk',body).insertAdjacentHTML('beforeend',`<div class="feedback ok" style="margin-top:10px">${ansTxt(e)}. ${shown?'도움받은 단계가 있었어요. 다른 수로 한 번 더 하면 내 것이 돼요.':'혼자서 해냈어요!'}</div><div class="next-row" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn${shown?' primary':''} wMore">다른 수로 한 번 더</button></div>`);
+  const sameAns2=e=>e.steps.length===2&&String(e.steps[0].ans)===String(e.steps[1].ans)&&(e.steps[0].type||'num')===(e.steps[1].type||'num');
+  function together(){const e=ex[1],red=sameAns2(e),stps=red?[e.steps[0]]:e.steps,pf=(!red&&e.steps.length>=3&&String(e.steps[0].ans)!==String(e.ans))?1:0;
+    body.innerHTML=head(1)+`<div class="wayEx walk-ex"><div class="wayQ">${e.q}</div>${e.fig||''}</div><div class="wayWalk"></div>`;
+    stepWalk($('.wayWalk',body),stps,{prefill:pf,focus:true,lead:'',onDone:()=>{
+      $('.wayWalk',body).insertAdjacentHTML('beforeend',`<div class="feedback ok" style="margin-top:8px">${red?`${stepQ(e.steps[0],true)}, 그래서 ${ansTxt(e)}. 이제 그림 없이 혼자 해 봐요.`:`${ansTxt(e)}. 이제 처음부터 혼자 해 봐요.`}</div><div class="next-row" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary wGo">혼자 풀기 →</button></div>`);$('.wGo',body).onclick=()=>alone()}})}
+  function alone(e){e=e||ex[2];const red=sameAns2(e),stps=red?[e.steps[1]]:e.steps;
+    body.innerHTML=head(PH.length-1)+`<div class="wayEx walk-ex"><div class="wayQ">${e.q}</div></div><div class="wayWalk"></div>`;
+    stepWalk($('.wayWalk',body),stps,{focus:true,lead:'',onDone:shown=>{onDone(shown);
+      $('.wayWalk',body).insertAdjacentHTML('beforeend',`<div class="feedback ok" style="margin-top:8px">${ansTxt(e)}. ${shown?'도움받은 단계가 있었어요. 다른 수로 한 번 더 하면 내 것이 돼요.':'혼자서 해냈어요!'}</div><div class="next-row" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn${shown?' primary':''} wMore">다른 수로 한 번 더</button></div>`);
       $('.wMore',body).onclick=()=>alone(w.ex(r));if(opt.after)opt.after($('.wayWalk',body))}})}
   seeIdea()}

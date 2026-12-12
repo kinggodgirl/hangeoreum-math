@@ -177,11 +177,12 @@ function factSet(L,r,count=10){const own=shuffle(r,FACTS.filter(f=>FACT_LV(f)===
 /* ── 한 단계씩 풀기 ── */
 const stepFill=s=>M_(s.type==='pi'?(s.ans===1?'':s.ans)+'π':s.type==='sn'?(s.ansText||sgnTxt(s.ans)):s.ans);
 function stepQ(s,filled){const box=`<b class="swa">${filled?stepFill(s):BOX}</b>`;return s.q&&s.q.includes('{?}')?s.q.replace('{?}',box):s.q?`${s.q} = ${box}`:box}
-function stepWalk(host,steps,{onDone,lead,prefill=0}={}){let i=prefill,shown=0;
-  host.innerHTML=`<div class="swalk">${lead?`<p class="swlead">${lead}</p>`:''}<ol class="swlist">${steps.map((s,k)=>`<li data-k="${k}" class="${k<prefill?'given':''}"><span class="swt">${s.t}${k<prefill?' <em class="swgiven">같이 했어요</em>':''}</span><span class="swq">${stepQ(s,k<prefill)}</span></li>`).join('')}</ol><div class="swin"></div><div class="swmsg flmsg" aria-live="polite"></div></div>`;
-  const show=()=>{$$('.swlist li',host).forEach((li,k)=>{li.classList.toggle('done',k<i&&k>=prefill);li.classList.toggle('on',k===i);li.classList.toggle('later',k>i)});
+function stepWalk(host,steps,{onDone,lead,prefill=0,focus=false}={}){let i=prefill,shown=0;
+  host.innerHTML=`<div class="swalk${focus?' sw-focus':''}">${lead?`<p class="swlead">${lead}</p>`:''}${focus?'<div class="swtrail" hidden></div>':''}<ol class="swlist">${steps.map((s,k)=>`<li data-k="${k}" class="${k<prefill?'given':''}"><span class="swt">${focus&&steps.length>1?`<b class="swidx">${k+1}/${steps.length}</b>`:''}${s.t}${k<prefill&&!focus?' <em class="swgiven">같이 했어요</em>':''}</span><span class="swq">${stepQ(s,k<prefill)}</span></li>`).join('')}</ol><div class="swin"></div><div class="swmsg flmsg" aria-live="polite"></div></div>`;
+  const show=()=>{if(focus){const tr=$('.swtrail',host);if(tr){tr.innerHTML=steps.slice(0,i).map((st,k)=>k<prefill?`<span class="swtr given"><small>앞부분</small> ${stepQ(st,true)}</span>`:`<span class="swtr done">✓ ${stepQ(st,true)}</span>`).join('');tr.hidden=i===0}}
+    $$('.swlist li',host).forEach((li,k)=>{if(focus)li.hidden=k!==i;li.classList.toggle('done',k<i&&k>=prefill);li.classList.toggle('on',k===i);li.classList.toggle('later',k>i)});
     const s=steps[i],box=$('.swin',host);box.innerHTML='';let miss=0;window.__cs=s;
-    if(!s){onDone&&onDone(shown);return}
+    if(!s){if(focus){const ol=$('.swlist',host);if(ol)ol.hidden=true}onDone&&onDone(shown);return}
     box.appendChild(answerUI({type:s.type,choices:s.choices},v=>{const c=check({type:s.type,ans:s.ans},v),m=$('.swmsg',host),li=$(`.swlist li[data-k="${i}"]`,host);
       if(c===true){$('.swa',li).innerHTML=stepFill(s);m.textContent='';i++;show();return true}
       if(c==='nopi'){m.textContent='π 단추를 눌러 π를 붙여요.';return false}

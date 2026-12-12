@@ -1303,3 +1303,23 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .wayIdeaBox .wayLines{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .wayIdeaBox .wayLines li{position:relative;padding-left:14px;font-size:var(--fs-16);line-height:1.55;word-break:keep-all;color:var(--ink)}
 .wayIdeaBox .wayLines li::before{content:'·';position:absolute;left:2px;top:0;font-weight:700;color:var(--ink-soft)}
+
+
+/* [T222] 생각하는 법 같이·혼자 한 단계 집중(.sw-focus) */
+.wayEx.walk-ex{padding:6px 10px;margin:0 0 6px}
+.wayEx.walk-ex .wayQ{font-size:var(--fs-20)}
+.wayEx.walk-ex .cfig{max-height:78px;margin:2px auto 0}
+.sw-focus{margin-top:6px}
+.swtrail{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 6px}
+.swtr{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pill);font-size:var(--fs-13);background:var(--accent-soft);color:var(--ink)}
+.swtr.given{background:var(--paper);border:1px dashed var(--line-strong);color:var(--ink-soft)}
+.swtr small{font-size:var(--fs-12);font-weight:700;color:var(--ink-soft)}
+.sw-focus .swlist{margin:0 0 6px}
+.sw-focus .swlist[hidden],.sw-focus .swlist li[hidden]{display:none}
+.sw-focus .swlist li{padding:7px 11px}
+.sw-focus .swlist li .swq{font-size:var(--fs-20)}
+.swidx{display:inline-block;margin-right:4px;font-size:var(--fs-12);color:var(--ink-soft)}
+@media (max-width:600px){
+  .wfocus .swin .keys,.drill-way .swin .keys{grid-auto-rows:46px;gap:5px;margin-top:8px}
+  .wfocus .swin .ans-box,.drill-way .swin .ans-box{min-height:44px}
+}
