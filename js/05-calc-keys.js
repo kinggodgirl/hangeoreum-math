@@ -97,8 +97,10 @@ function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g
       <div class="next-row wnext" style="justify-content:flex-start"${w.why?' hidden':''}><button type="button" class="btn primary wGo">이제 ${PH[1]} 풀어요 →</button></div>`;
     const sb=$('.say',body);if(sb)sb.onclick=()=>speak(sayText(`${w.idea}. 예를 들어, ${e.q}. `+e.steps.map(s=>`${s.t}. ${s.q?(s.q.includes('{?}')?s.q.replace('{?}',stepFill(s)):`${s.q} = ${stepFill(s)}`):stepFill(s)}`).join('. ')),sb);
     if(w.why){const W=w.why,ok=W.choices[W.ans];$('.wqC',body).appendChild(answerUI({type:'choice',choices:shuffle(r,W.choices)},v=>{const m=$('.wqMsg',body);
-      if(v===ok){m.innerHTML=`<span class="ok">맞아요! ${W.ok||''}</span>`;$('.wnext',body).hidden=false;$$('.wqC button',body).forEach(b=>b.disabled=true);return true}
-      m.textContent='다시 생각해 봐요. 위의 풀이를 한 번 더 보세요.';return false}))}
+      $$('.wqC button',body).forEach(b=>{b.disabled=true;if(b.textContent===ok)b.classList.add('pf-right');else if(b.textContent===v)b.classList.add('pf-wrong')});
+      $('.wnext',body).hidden=false;
+      if(v===ok){m.innerHTML=`<span class="ok">맞아요! ${W.ok||''}</span>`;return true}
+      m.innerHTML=`<b>바른 답: ${ok}</b> ${W.ok||''}`;return false}))}
     $('.wGo',body).onclick=()=>{stopSpeak();multi?together():alone()}}
   function together(){const e=ex[1];body.innerHTML=head(1)+`<div class="wayEx"><div class="wayQ">${e.q}</div>${e.fig||''}</div><div class="wayWalk"></div>`;
     stepWalk($('.wayWalk',body),e.steps,{prefill:Math.max(1,Math.floor(e.steps.length/2)),lead:'앞부분은 같이 했어요. 나머지를 계산해요.',onDone:()=>{

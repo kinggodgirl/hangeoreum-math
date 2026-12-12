@@ -104,13 +104,15 @@ function lessonBaseIds(cur){cur=cur===undefined?calcCurLesson():cur;const ok=id=
 const needCalcT=()=>{const n=OBJ(DB._needCalc),t=n.id&&CALC.find(c=>c.id===n.id);return t&&calcVisible(t)&&!calcDone(t.id)?t:null};
 /* 선생님이 지금 먼저 하게 할 기초 연산 주제(config의 SITE.calcNow). 비워 두면('' 또는 없음) 지금 배우는 차시에 맞춰 자동이에요 */
 const CALC_NOW=typeof SITE.calcNow==='string'?SITE.calcNow:'';
-/* [T36] 홈·길잡이 맨 앞 계산 = 오늘의 계산 '집중할 칸': ① 막힌 계산 ② 선생님이 정한 칸 ③ 지금 차시 바탕 계산 중 아직 별이 없는 첫 칸 ④ 미리 도전에서 틀린 칸 */
+/* [T36 · T207] 추천 칸 우선순위: ① 막힌 계산 ② 선생님이 정한 칸 ③ 시작점 찾기 흔들린 칸(plan) ④ 지금 차시 바탕 계산 ⑤ 미리 도전 틀린 칸 */
 function calcNowT(){const nd=needCalcT();if(nd)return nd;
   const sel=CALC_NOW&&CALC.find(c=>c.id===CALC_NOW);if(sel&&calcVisible(sel)&&!calcDone(sel.id))return sel;
+  const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id));if(dg)return dg;
   const b=lessonBaseIds().map(id=>CALC.find(c=>c.id===id)).find(t=>NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id));if(b)return b;
   const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);return pt&&calcVisible(pt)&&NUM(calcPeek(pt.id).stars)<1?pt:null}
 const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=nd===t&&typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from);
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
+  if(calcPlan().includes(t.id)&&NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
 /* ── 기초 연산 사다리: 4갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
@@ -132,7 +134,7 @@ function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=
   const done=ids.filter(calcDone).length,open=ids.includes(now)||ids.some(id=>dueIds.includes(id));
   return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 갈래"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
-     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span>${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</a></li>`}).join('')}</ol></details>`}
+     return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span><span class="lad-r">${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</span></a></li>`}).join('')}</ol></details>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
 const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts'],divr:['div'],mul:['facts','place'],est:['place','mul'],
  order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],
@@ -195,10 +197,11 @@ function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 �
   /* [T147] 화면 규칙: 주 버튼은 하나(처음이면 시작점 찾기, 그다음부터는 오늘의 계산) · 고를 수 있는 길(연결맵 · 시작점 다시 찾기)은 작은 한 줄 ·
      별·구구단은 제목 밑 한 줄 · '지금 여기'는 한 칸 · 갈래는 접어 두기 */
   const dueIds=dueList().map(t=>t.id),dg=OBJ(DB._calcDiag),B=examBase(),exam=calcExamMode();
-  /* '지금 여기' 한 칸 = 오늘의 계산 집중할 칸(calcNowT)과 같게. 사다리에 없으면 시작점 찾기 추천 순서 → 첫 갈래의 지금 칸 */
+  /* '지금 여기' 한 칸 = 오늘의 계산 집중할 칸(calcNowT·HG_ASSIGN)과 같게. 사다리에 없으면 시작점 찾기 추천 순서 → 첫 갈래의 지금 칸 */
   const inL=id=>CALC_PATHS.some(P=>P.ids.includes(id))&&calcVisible(CALC.find(c=>c.id===id)||{})&&(!exam||EXAM_FOCUS.includes(id)||B.has(id));
-  const now=(()=>{const f=calcNowT();if(f&&inL(f.id))return f.id;const p=calcPlan().find(id=>inL(id)&&NUM(calcPeek(id).stars)<1&&!diagOk(id));if(p)return p;
-    for(const P of CALC_PATHS){const n=pathNow(P.ids.filter(inL));if(n)return n}return null})(),focus=calcNowT(),fresh=!dg.d&&!CALC.some(t=>calcStarted(t.id));
+  const focus=(typeof HG_ASSIGN==='object'&&HG_ASSIGN.focus())||calcNowT();
+  const now=(()=>{if(focus&&inL(focus.id))return focus.id;const p=calcPlan().find(id=>inL(id)&&NUM(calcPeek(id).stars)<1&&!diagOk(id));if(p)return p;
+    for(const P of CALC_PATHS){const n=pathNow(P.ids.filter(inL));if(n)return n}return null})(),fresh=!dg.d&&!CALC.some(t=>calcStarted(t.id));
   const vis=CALC.filter(t=>calcVisible(t)&&inExam(t)),stars=vis.reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0),starAll=vis.reduce((n,t)=>n+calcLvN(t.id),0),fk=factsKnown();
   const dueN=Math.min(2,dueIds.length);
   app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p class="calc-sum">⭐ 모은 별 <b>${stars}</b>/${starAll}${fk?` · 구구단 <b>${fk}</b>/36`:''}</p></div></div>

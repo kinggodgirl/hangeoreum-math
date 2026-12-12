@@ -1147,3 +1147,53 @@ body.t-dopen{overflow:hidden}
 /* [T38] 오늘의 길잡이 포인트 한 줄(미션 카드 대신) */
 .guide .g-pts{margin:10px 0 0;font-size:13.5px;color:var(--muted,#5b6475)}
 .pts-how th{font-size:var(--fs-13);color:var(--muted,#5b6475);padding-top:12px;text-align:left}
+
+/* [T207] 기초 연산 디자인 · 흐름 다듬기: 톤/위계 통일 · 칸 화면 3탭 · 태블릿 820 머리줄 1줄 · ✋ 별 가림 방지 */
+.top .wrap{flex-wrap:nowrap;gap:12px}
+.brand,.who,.mepill{flex:none;white-space:nowrap}
+.crumbs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden}
+.crumbs a,.crumbs .sep{flex:none;white-space:nowrap}
+.crumbs>:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.has-help main,body.has-help #app{padding-bottom:108px}
+@media (max-width:900px){
+  .helpbtn{right:12px;bottom:12px;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+  .helpbtn .ht{display:none}.helpbtn .hi{margin:0;font-size:22px}
+}
+.choices button.pf-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}
+.choices button.pf-wrong::after{content:" ✕";font-weight:700}
+.choices button.pf-right,.choices button.pf-right:disabled{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);opacity:1}
+.choices button.pf-right::after{content:" ○";font-weight:700}
+
+.calc-hero,.calc-hero.start-card{border:1.5px solid var(--line-strong);box-shadow:0 2px 10px rgba(29,38,64,.06);padding:18px 20px;border-radius:var(--r-lg)}
+.calc-hero .ch-b>b{font-family:var(--display);font-size:var(--fs-20)}
+.calc-more{gap:6px 16px;margin:2px 0 14px}
+.calc-more a,.calc-more a.map-link{text-decoration:none;border-bottom:1.5px solid var(--accent-soft)}
+.calc-more a:hover,.calc-more a.map-link:hover{border-color:var(--accent)}
+.lad-r{flex:none;display:flex;align-items:center;gap:6px}
+.lad li+li::before{border-left:2px solid var(--line)}
+.lad a{padding:12px 14px;gap:12px;border-color:var(--line)}
+.lad a:hover{border-color:var(--ink);background:var(--hi-soft)}
+.lad li.fin a{background:var(--paper);border-color:var(--line)}
+.lad li.now a{border:2px solid var(--ink);background:var(--hi-soft);box-shadow:none}
+.lad li.now .lad-no{background:var(--hi);color:var(--ink);border:1.5px solid var(--ink)}
+.ctag.now{background:var(--hi);color:var(--ink)}
+
+.ctop{align-items:flex-start;margin-bottom:10px}
+.ctop-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctabs{display:flex;width:100%;margin:0 0 14px;overflow:hidden}
+.ctabs button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.ctabs button small{font-size:var(--fs-12);color:var(--ink-soft);font-weight:600}
+.ctabs .ct-ok{color:var(--ok);font-weight:700}
+.kpanel-h,.wpanel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.kpanel .krow{padding:8px 0;border-bottom:1px solid var(--line)}.kpanel .krow:last-child{border-bottom:0;padding-bottom:0}
+.wpanel .way{border:1px solid var(--line);border-radius:var(--r-md);background:var(--card)}
+.wpanel .way+.way{margin-top:8px}
+.wpanel .way.done{background:var(--paper)}
+.ctab-skip{margin:14px 0 0}
+.ctab-skip button{min-height:40px;padding:0;border:0;background:none;color:var(--accent);font-weight:600;font-size:var(--fs-15);border-bottom:1.5px solid var(--accent-soft);cursor:pointer}
+.ppanel .calcLv{display:inline-flex;max-width:100%}
+@media (max-width:520px){.ppanel .calcLv{width:100%}.ppanel .calcLv button{flex:1 1 0;padding:6px 4px;font-size:var(--fs-13)}}
+.ppanel-lv{margin:10px 0 0}
+.drill-meta{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md)}
+.drill-meta p.drill-due{margin:0}
+.drill .dbar{gap:4px;margin-bottom:10px}.drill .dbar i{height:8px;border-radius:var(--r-pill)}
