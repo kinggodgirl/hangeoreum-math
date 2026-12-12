@@ -4,7 +4,7 @@
      짧은 계산은 지금처럼 보스 문제 은행(js/boss-bank.js)에서 나와요.
    - 보스 고르기(선생님 결정): 약화 = 🌱 첫걸음(단계가 짧은 문제·보기 고르기), 일반 = 🌿 한걸음(기본 유형 전체),
      광폭 = 🌳 두걸음(복합 문제도 섞어요). 학생이 고른 길(걸음)은 바꾸지 않아요.
-   - 약화·일반 보스에서는 가끔(UP_RATE 15%) 한 단계 위 문제가 '⭐ 한 단계 위 도전!' 표시와 함께 나와요.
+   - 약화·일반 보스에서는 가끔(UP_RATE 15%) 한 단계 위 문제가 '⭐ 더 강한 문제!' 표시와 함께 나와요.
    - [T37] 차시 문제의 1/3쯤은 7일 넘게 안 본 차시에서 내요(STALE_SHARE).
    - [T37] 출제 무게: '다시 확인' 유형 + 놓친 유형(보스전에서 놓친 것 · [복습 추천]에서 틀린 것). 예전 3·7·14일 일정은 쓰지 않아요.
    - [T37] 보스전에서 숙달 ✓ 유형을 놓치면 '다시 확인'을 붙여요(HG_TRACKS.markRecheck → 다음 날 [복습 추천]).
@@ -102,7 +102,7 @@ function bankSrc(q,tier,idx,seed){if(q)q.mix={kind:'bank',tier,idx,seed,lid:q.le
 function show(stage,q,G){if(!stage||!q)return;const box=$('.rb-q',stage),m=q.mix||{};
   if(box&&m.kind==='gen'&&m.prob&&m.prob.fig){const F=m.prob.fig,fb=el('<div class="bx-fig"></div>');box.prepend(fb);
     try{if(F.svg)fb.innerHTML=F.svg(false,0);else{const cv=el('<canvas aria-label="문제 그림"></canvas>');fb.appendChild(cv);figure(cv,Object.assign({},F))}}catch(e){fb.remove()}}
-  if(m.up){const meta=$('.rb-meta',stage);if(meta&&meta.firstElementChild)meta.firstElementChild.insertAdjacentHTML('afterend','<span class="bx-up">⭐ 한 단계 위 도전!</span>')}
+  if(m.up){const meta=$('.rb-meta',stage);if(meta&&meta.firstElementChild)meta.firstElementChild.insertAdjacentHTML('afterend','<span class="bx-up">⭐ 더 강한 문제!</span>')}
   const L=lesOf(m.lid||q.les),n=G?G.shots:0;
   try{if(typeof HG_LOC==='object'&&HG_LOC){
     HG_LOC.set({file:m.kind==='bank'?'js/boss-bank.js':'js/04-games-raid.js',fn:m.kind==='bank'?`BOSS_BANK.${m.tier}[${m.idx}]`:'raidOpen',lesson:L?L.id:null,track:null,tab:null,subtab:null,

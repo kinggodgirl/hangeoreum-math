@@ -1,4 +1,4 @@
-/* [T15] 교과서 한 걸음 — 전 차시 공통 3탭 × 3트랙 엔진 · 🦉 부엉 쌤 개념 영상 · [복습 추천] */
+/* [T15] 교과서 차시 — 전 차시 공통 3탭 × 3트랙 엔진 · 🦉 부엉 쌤 개념 영상 · [복습 추천] */
 (()=>{
 'use strict';
 
@@ -438,7 +438,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     const pv=$('#owlPrev',host);if(pv)pv.disabled=idx===0&&beat===0&&sub===0;
     $$('.owl-dot',host).forEach((d,i)=>{d.className='owl-dot lv'+lvOf(scenes[i])+(i<idx||(finished&&i===idx)?' done':i===idx?' on':'');d.disabled=!canJump(i)});
     paintHint();
-    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,file:'js/02t-track-engine.js',fn:'mountOwlShow',section:'부엉 쌤 개념 극장',owlScene:idx+1,owlTotal:scenes.length,owlBeat:beat+1,owlBeatTotal:bs.length,owlCap:sc.cap||''});
+    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,file:'js/02t-track-engine.js',fn:'mountOwlShow',section:'부엉 쌤 그림극',owlScene:idx+1,owlTotal:scenes.length,owlBeat:beat+1,owlBeatTotal:bs.length,owlCap:sc.cap||''});
     void needAsk;void isLast;
   };
   const paintHint=()=>{
@@ -859,7 +859,7 @@ const t1GuideAllDone=(lid,spec)=>{const p=lesProg(lid);return(spec.firstGuide||[
    끝까지 보기 전에는 잠긴 안내만, 다 보면 반짝이는 큰 버튼 + 화면을 그 카드로 옮겨요. A를 아직 안 했으면 A → B 순서로 안내해요. */
 function owlNextCtaHTML(lid,spec){
   const p=lesProg(lid);
-  if(!p.concept)return`<div class="ct-owl-cta wait"><span aria-hidden="true">🔒</span> 부엉 쌤 이야기를 끝까지 보면 다음 할 일 <b>따라 풀기</b>가 열려요.</div>`;
+  if(!p.concept)return`<div class="ct-owl-cta wait"><span aria-hidden="true">🔒</span> 부엉 쌤 그림극을 끝까지 보면 다음 할 일 <b>따라 풀기</b>가 열려요.</div>`;
   const aDone=!!p.t1SchemaDone;
   return`<div class="ct-owl-cta go" role="status"><div class="ct-owl-cta-ic" aria-hidden="true">🦉</div>
     <div class="ct-owl-cta-t"><b>개념 보기를 끝냈어요! 이제 다음 차례예요.</b><br>${aDone?'방금 배운 개념으로 <b>선생님과 같이 따라 풀기</b>를 해 봐요. 한 걸음씩 같이 풀어요.':'<b>구별하기</b>를 먼저 하고 → <b>따라 풀기</b>로 넘어가요.'}</div>
@@ -1336,7 +1336,7 @@ function viewTrackLesson(id,tab){
   }
 
   if(tab==='explore'&&typeof EXPLORE==='object'&&EXPLORE[id]){
-    app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">📘 교과서 한 걸음 · ${L.no}차시</span><a class="btn ghost" href="#${id}">← ${L.no}차시로 돌아가기</a></div><div class="ct-title-row"><h1>${L.title} · 더 알아보기</h1></div></div><div id="tabBody"></div>`;
+    app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">📘 교과서 · ${L.no}차시</span><a class="btn ghost" href="#${id}">← ${L.no}차시로 돌아가기</a></div><div class="ct-title-row"><h1>${L.title} · 더 알아보기</h1></div></div><div id="tabBody"></div>`;
     EXPLORE[id]($('#tabBody',app));
     p.explore=true;if(typeof save==='function')save();
     return;
@@ -1689,7 +1689,7 @@ if(typeof viewUnit==='function'){
   };
 }
 
-/* [T76] 내 기록 끼울 자리 30: 교과서 한 걸음 진도표 */
+/* [T76] 내 기록 끼울 자리 30: 교과서 차시 진도표 */
 HG_HOOKS.on('me',()=>{
     if(typeof app==='undefined'||!app)return;
     const h2=Array.from(app.querySelectorAll('.card.panel h2')).find(el=>el.textContent.trim()==='차시별 진행');
@@ -1698,7 +1698,7 @@ HG_HOOKS.on('me',()=>{
     if(!panel||!listBox)return;
     const ordered=guideLessonOrder();
     const doneCnt=ordered.filter(l=>window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone).length;
-    h2.innerHTML=`교과서 한 걸음 진도표 <small class="muted" style="font-size:15px;font-weight:500">(완료 ${doneCnt}/${ordered.length}차시)</small>`;
+    h2.innerHTML=`교과서 차시 진도표 <small class="muted" style="font-size:15px;font-weight:500">(완료 ${doneCnt}/${ordered.length}차시)</small>`;
     if(!$('#ctProgLegend',panel))listBox.insertAdjacentHTML('beforebegin',PROG_LEGEND_HTML);
     listBox.innerHTML=ordered.map(l=>{
       const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):{ch:''};
@@ -1711,7 +1711,7 @@ HG_HOOKS.on('me',()=>{
     }).join('');
 },30);
 
-/* [T76] 홈 끼울 자리 30: 교과서 한 걸음 머리말·복습 추천 */
+/* [T76] 홈 끼울 자리 30: 교과서 차시 머리말·복습 추천 */
 HG_HOOKS.on('home',()=>{
     if(typeof app!=='undefined'&&app){
       const RL=typeof LESSONS!=='undefined'?LESSONS.filter(l=>l.ready&&!l.hidden):[];
@@ -1721,10 +1721,10 @@ HG_HOOKS.on('home',()=>{
       if(typeof app.querySelectorAll==='function'){
         app.querySelectorAll('.sec-title').forEach(st=>{
           const h=st.querySelector('h2');
-          if(h&&h.textContent==='교과서 한 걸음'){
+          if(h&&h.textContent==='교과서 차시'){
             st.classList.add('ct-sec-head');
             const uCnt=typeof HOME_UNITS==='function'?HOME_UNITS().length:0;
-            st.innerHTML=`<h2>교과서 한 걸음</h2><span class="ct-sec-sub">${uCnt}개 단원 · 완료 <b>${doneCnt}</b>/${RL.length}차시</span><a class="ct-my-track t${defTr}" href="${hasGoal?'#me':'#goalCard'}" title="${hasGoal?'내 기록에서 걸음을 바꿀 수 있어요':'나의 길을 골라 보세요'}">${hasGoal?'내 걸음':'기본 걸음'} · <b>${TRACK_NM[defTr]}</b></a>`;
+            st.innerHTML=`<h2>교과서 차시</h2><span class="ct-sec-sub">${uCnt}개 단원 · 완료 <b>${doneCnt}</b>/${RL.length}차시</span><a class="ct-my-track t${defTr}" href="${hasGoal?'#me':'#goalCard'}" title="${hasGoal?'내 기록에서 걸음을 바꿀 수 있어요':'나의 길을 골라 보세요'}">${hasGoal?'내 걸음':'기본 걸음'} · <b>${TRACK_NM[defTr]}</b></a>`;
           }
         });
         $$('.uc-cr-up',app).forEach(b=>b.onclick=()=>promoteUnitTrack(b.dataset.u,+b.dataset.next));
@@ -1748,7 +1748,7 @@ HG_HOOKS.on('home',()=>{
     }
 },30);
 
-/* [T21] 오늘의 길잡이의 『교과서 한 걸음』 칸: 순서를 정해 두었어요.
+/* [T21] 오늘의 길잡이의 『교과서 차시』 칸: 순서를 정해 두었어요.
    ① 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시를 이어서 ② 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시.
    끝남 = 해당 단원의 활성 걸음(🌱·🌿·🌳) 차시 마무리 통과. 다음에 할 탭도 걸음에 맞춰 알려 줘요. */
 function guideLessonOrder(){

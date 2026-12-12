@@ -7,8 +7,8 @@ const okMsg=q=>{const K=typeof keyFor==='function'&&keyFor(q);return K?`맞았�
    이미 별을 받은 단계를 다시 하면 끝까지 포인트가 절반이에요 */
 const calcFinishPts=(n,rep)=>Math.ceil((n>=10?6:4)/(rep?2:1));
 const FIX_PTS=2,FIX_MAX=3;
-const PTS_RULE='포인트는 맞힌 개수가 아니라 <b>끝까지 하기 · 틀린 문제 다시 맞히기 · 새 단계 도전</b>으로 받아요.';
-function effortLine(fixed,fresh){return fixed?`틀린 문제 ${fixed}개를 다시 해서 맞혔어요. 실수를 고치는 게 실력이 느는 길이에요.`:fresh?'새 단계에 도전했어요. 조금 어려운 데 도전할 때 가장 많이 배워요.':'끝까지 해냈어요. 꾸준히 하면 계산이 점점 빨라져요.'}
+const PTS_RULE='포인트는 맞힌 개수가 아니라 <b>끝까지 하기 · 틀린 문제 다시 맞히기 · 다음 별 도전</b>으로 받아요.';
+function effortLine(fixed,fresh){return fixed?`틀린 문제 ${fixed}개를 다시 해서 맞혔어요. 실수를 고치는 게 실력이 느는 길이에요.`:fresh?'다음 별에 도전했어요. 조금 어려운 데 도전할 때 가장 많이 배워요.':'끝까지 해냈어요. 꾸준히 하면 계산이 점점 빨라져요.'}
 function ptsLine(L){L=L.filter(x=>x[1]>0);return L.length?`<p class="sum-space pts-why"><b>받은 포인트</b> ${L.map(([t,n])=>`${t} +${n}`).join(' · ')}<br><small class="muted">${PTS_RULE}</small></p>`:''}
 /* [T36] 문제 하나 = 주제·단계·seed. 같은 seed면 같은 문제라 ⚑ 신고·📍 위치 보고로 다시 만들 수 있어요(CALC 주제.gen(L, mulberry(seed))) */
 function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>{const q=Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});return typeof HG_ADDF==='object'?HG_ADDF.tag(q):q};   /* [T134] 사실 꼬리표 */

@@ -70,5 +70,5 @@ HG_HOOKS.on('me',()=>{
 {const _calc=viewCalc;viewCalc=function(){const G=myGoal();if(G)goalApplyPrefs(G.k,false);_calc.apply(this,arguments);
   if(!G||!$('.unit-head',app))return;const g=goalBy(G.k);$('.unit-head',app).insertAdjacentHTML('afterend',`<p class="goal-line">${g.ic} <b>${g.nm}</b> · ${g.aim} <a href="#me">길 바꾸기</a></p>`)}}
 /* [T38] 오늘의 길잡이를 길에 맞춰 바꾸던 부분은 뺐어요. T36부터 길잡이는 '오늘의 계산' 한 줄(05-calc.js, 🌱·🌿 길은 계산이 위)과
-   '교과서 한 걸음' 한 줄(엔진 guideLessonStep, 걸음은 unitActiveTrack)이라 여기서 고칠 '기초 연산 · …' 줄이 없어요.
+   '교과서 차시' 한 줄(엔진 guideLessonStep, 걸음은 unitActiveTrack)이라 여기서 고칠 '기초 연산 · …' 줄이 없어요.
    🌿 길의 '시작점 찾기에서 흔들린 계산'은 홈 계산 칩(goalCalcFirst)에 그대로 남아 있어요. */

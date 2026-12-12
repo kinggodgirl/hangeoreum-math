@@ -138,7 +138,7 @@ const calcDue=id=>{if(id==='facts'||!calcStarted(id))return false;const d=calcPe
 const dueList=()=>CALC.filter(t=>calcDue(t.id)).sort((a,b)=>String(calcPeek(a.id).due||'').localeCompare(String(calcPeek(b.id).due||'')));
 function calcSchedule(id,score){const s=calcState(id);if(score>=8){s.box=Math.min(5,s.box+1);s.due=addDays(today(),BOX_DAYS[s.box])}else{s.box=score>=5?Math.max(1,s.box):1;s.due=addDays(today(),1)}}
 const starRow=(n,N=3)=>`<span class="stars" aria-label="별 ${n}개">${range(N).map(i=>i+1).map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')}</span>`;
-const CALC_LV=['1단계 · 쉬운 수','2단계 · 조금 큰 수','3단계 · 입체도형 문제처럼'];
+const CALC_LV=['별 1 · 쉬운 수','별 2 · 조금 큰 수','별 3 · 입체도형 문제처럼'];
 /* ── 곱셈구구: 36칸(순서를 바꿔도 같으니까), 칸마다 익힘 정도 ──
    0 아직 · 1 연습 중 · 2 빠르게 맞힘 · 3 익힘(다른 날 두 번 빠르게) · 4 오래 기억(일주일 뒤에도) */
 const FACTS=[];for(let a=2;a<=9;a++)for(let b=a;b<=9;b++)FACTS.push([a,b]);

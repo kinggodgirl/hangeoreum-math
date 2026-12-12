@@ -67,7 +67,7 @@
   function lessonHere(h) {
     const [id, tab] = String(h).split('-'), L = safe(() => LESSONS.find(l => l.id === id), null);
     if (!L) return '';
-    const nm = { steps: '유형 익히기', practice: '🎯 차시 마무리', explore: '더 알아보기' }[tab] || '개념 보기';
+    const nm = { steps: '유형 익히기', practice: '🏁 차시 마무리', explore: '더 알아보기' }[tab] || '개념 보기';
     return `지금: ${L.no}차시 ${L.title} · ${nm}`;
   }
   function sections() {
@@ -78,8 +78,8 @@
         k: 'self', ic: '🧭', t: '스스로 공부해요', lead: '매일 접속해서 <b>차시 1개, 연산 1개</b>를 푸는 게 목표예요! 무엇을 할지는 길잡이가 알려 줘요.',
         items: [
           { id: 'guide', ic: '🧭', t: '오늘의 길잡이', s: '오늘 할 차시 1개와 계산 1개가 순서대로 있어요. 색칠된 <b>시작</b>만 누르면 돼요.', href: '#home' },
-          { id: 'lesson', ic: '📘', t: '차시 공부 (하루 1개)', s: '개념 보기 · 유형 익히기로 준비하고, 🎯 <b>차시 마무리</b>를 통과하면 그 차시를 해낸 거예요.', href: lesHref, go: T.lesName || '' },
-          { id: 'owl', ic: '🦉', t: '부엉극장', s: '그림을 직접 움직여 보며 개념을 <b>스스로 알아내요</b>. 차시의 개념 보기 안에 있어요.' },
+          { id: 'lesson', ic: '📘', t: '차시 공부 (하루 1개)', s: '개념 보기 · 유형 익히기로 준비하고, 🏁 <b>차시 마무리</b>를 통과하면 그 차시를 해낸 거예요.', href: lesHref, go: T.lesName || '' },
+          { id: 'owl', ic: '🦉', t: '부엉 쌤 그림극', s: '그림을 직접 움직여 보며 개념을 <b>스스로 알아내요</b>. 차시의 개념 보기 안에 있어요.' },
           { id: 'drill', ic: '➗', t: '오늘의 계산', s: '하루 3~4분이면 돼요. 차시에 필요한 계산을 <b>매일 조금씩</b> 해요.', href: '#drill' },
           { id: 'me', ic: '📊', t: '내 기록', s: '어디까지 했는지 진도표로 보고, 다음에 할 것을 스스로 정해요.', href: '#me' }
         ]

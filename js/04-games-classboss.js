@@ -48,7 +48,7 @@ function weekBarsHTML(st){const dayN=['월','화','수','목','금','토','일']
   return days.map((v,i)=>`<div class="wb ${i===ti?'today':''}"><span class="bar"><i style="height:${Math.round(v/mx*100)}%"></i></span><small>${dayN[i]}</small><small class="rm">${v||''}</small></div>`).join('')}
 function renderBossPage(host,st,opt={}){host._st=st;const pl=bossPlan(st),c=pl.cur,big=!!opt.big;const left=c?c.end-pl.dmg:0,pct=c?Math.max(0,Math.min(100,left/c.hp*100)):0;
   host.innerHTML=`<div class="card panel arena-card ${big?'big':''}">
-   <div class="arena-top"><span class="stage-tag">${c?`이번 주 ${c.k+1}단계 보스`:'이번 주 완전 승리'}</span><span class="muted">${st.grade}학년 ${st.klass}반 · 보스는 매주 월요일에 새로 나타나요</span></div>
+   <div class="arena-top"><span class="stage-tag">${c?`이번 주 보스 · 강함 ${c.k+1}`:'이번 주 완전 승리'}</span><span class="muted">${st.grade}학년 ${st.klass}반 · 보스는 매주 월요일에 새로 나타나요</span></div>
    <div class="arena"><div class="boss-pic"></div><div class="dmg-layer"></div>${opt.teacher?'':`<div class="arena-me" title="내 캐릭터">${avatarThumb(myEq(),big?110:86)}<small>나</small></div>`}</div>
    <h2 class="boss-name">${c?c.boss.nm:'이번 주 보스를 모두 물리쳤어요!'}</h2>
    ${c?`<div class="hpbar big" role="img" aria-label="보스 체력 ${left} / ${c.hp}"><i style="width:${pct.toFixed(1)}%"></i><span class="hpt">체력 <b class="rm hpl">${left}</b> / ${c.hp}</span></div>`:''}

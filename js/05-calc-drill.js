@@ -12,7 +12,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
       <p style="margin:12px 0 0">${canSpeak?'<button type="button" class="say kSay">🔊 듣기</button> ':''}<button type="button" class="btn kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제</button></p><div class="kHost"></div>`):''}
      ${fold(wFold,'wpanel',`생각하는 법 <small class="muted" style="font-size:15px">${wd}/${wN}</small>`,`<p class="muted" style="margin-top:-4px">보기 → 같이 → 혼자 순서로 익혀요.</p>
       <div class="ways">${T.ways.map((w,k)=>w?`<div class="way ${st.ways[k]?'done':''}" data-k="${k}"><button type="button" class="wayHead" aria-expanded="false"><span class="wn">${++wn}</span><b>${w.t}</b><span class="wst">${st.ways[k]?CHECK:'익히기'}</span></button><div class="wayBody" hidden></div></div>`:'').join('')}</div>`)}
-     <div class="card panel"><h2 style="margin-top:0">연습</h2><div class="seg seg-thin calcLv" role="tablist" aria-label="단계">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}${k}단계${k<=st.stars?' ★':''}</button>`).join('')}</div>
+     <div class="card panel"><h2 style="margin-top:0">연습</h2><div class="seg seg-thin calcLv" role="tablist" aria-label="별 번호">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}별 ${k}${k<=st.stars?' ★':''}</button>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">${LV[L-1]}${st.best[L]!=null?` · 내 최고 ${NUM(st.best[L])}%`:''}</p>
       ${wd===0&&L===1?'<p class="calc-hint">처음이라면 위의 <b>생각하는 법</b>을 하나 먼저 익혀요.</p>':''}
       <div class="calc-len"><div class="seg seg-thin calcCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
@@ -33,26 +33,26 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     if(id==='facts')Q=factSet(L,r,CNT);
     else{Q=[];const seen=new Set(),mk=()=>calcQ(T,L,r);for(let i=0;i<80&&Q.length<CNT;i++){const q=mk(),k=q.q+'|'+q.ans;if(seen.has(k))continue;seen.add(k);Q.push(q)}
       for(let i=0;i<40&&Q.length<CNT;i++){const q=mk();if(Q.slice(-3).some(x=>x.q===q.q))continue;Q.push(q)}Q=Q.slice(0,CNT)}  /* 문제가 적은 단계는 간격을 두고 다시 묻기 */
-    app.innerHTML=`<div class="unit-head"><div><h1>${T.nm} <small class="muted" style="font-size:18px">${L}단계</small></h1><p>${LV[L-1]}</p></div></div>
+    app.innerHTML=`<div class="unit-head"><div><h1>${T.nm} <small class="muted" style="font-size:18px">별 ${L}</small></h1><p>${LV[L-1]}</p></div></div>
      <div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr">${canSpeak?'<button type="button" class="say dSay" aria-label="문제 읽어 주기">🔊</button>':''}<button type="button" class="t-mini calcStop">그만하기</button></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
     $('.calcStop',app).onclick=()=>{if(id==='facts')save();draw()};
-    drillRun(Q,{label:`${T.nm} ${L}단계 연습`,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms)},
+    drillRun(Q,{label:`${T.nm} 별 ${L} 연습`,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms)},
       onFinish:(first,info)=>{const st=calcState(id),n=info.total,rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
-        const need=Math.ceil(n*0.8),star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'새 단계 도전');award(fin,null,rep?'익힌 단계 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
+        const need=Math.ceil(n*0.8),star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
         const fx=Math.min(NUM(info.fixed),FIX_MAX),vsMe=prev==null?'':pct>prev?`<br>내 최고 기록 ${prev}% → 오늘 ${pct}%. 지난번의 나를 넘었어요!`:`<br>내 최고 기록 ${prev}% · 오늘 ${pct}%`;
-        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`${L}단계 별을 받았어요!${L<LV.length?' 다음 단계가 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
+        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`별 ${L}을 받았어요!${L<LV.length?' 다음 별이 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
           ${(()=>{const bs=calcPre(id).filter(x=>!calcDone(x));if(!(first<need&&bs.length))return'';const L=calcNm(bs[bs.length-1]);return`<p class="sum-tip lad-back"><b>바탕 다지기</b> ${bs.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}${josa(L,'을','를').slice(L.length)} 먼저 다지면 이 계산이 훨씬 쉬워져요.</p>`})()}
-          ${ptsLine([[rep?'익힌 단계 다시 하기':'끝까지',fin],['다시 맞힘',fx*FIX_PTS],['새 단계 도전',fresh?3:0],['별',star?5:0]])}
+          ${ptsLine([[rep?'받은 별 다시 하기':'끝까지',fin],['다시 맞힘',fx*FIX_PTS],['다음 별 도전',fresh?3:0],['별',star?5:0]])}
           ${info.tip?`<p class="sum-tip"><b>자주 나온 실수</b> ${info.tip}</p>`:''}
           <p class="sum-space">${id==='facts'?`구구단 표: 빠르게 맞힘 <b>${FACTS.filter(([a,b])=>fs0(fk(a,b)).lv>=2).length}</b>칸 · 익힘 <b>${factsKnown()}</b>칸. 다른 날 한 번 더 빠르게 맞히면 익힘이 돼요.<br>`:''}내일 오늘의 계산에서 다시 만나요. 하루 지나 다시 떠올리면 더 오래 기억해요.</p>
           ${(()=>{const FL=OBJ(DB._needCalc).id===id&&calcFromLesson();if(!FL)return'';if(first>=need){delete DB._needCalc;save()}
             return`<div class="calc-ret"><b>${first>=need?'막혔던 계산을 해냈어요!':'잘 연습했어요.'}</b> 이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`})()}
-          <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 단계':'한 번 더'}</button></div>`;
+          <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 별':'한 번 더'}</button></div>`;
         if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>draw();$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
   draw()}
 /* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));
-  box.insertAdjacentHTML('afterbegin',`<div class="calc-nudge"><b>🎉 ${first?'오늘의 할 일 하나를 끝냈어요!':'한 단계 더 해냈어요!'}</b><span>${nx?`다른 것을 하러 가 볼까요? 다음 할 일은 <b>${nx.t}</b>예요.`:'오늘의 길잡이에 있는 할 일을 모두 했어요.'}</span>
+  box.insertAdjacentHTML('afterbegin',`<div class="calc-nudge"><b>🎉 ${first?'오늘의 할 일 하나를 끝냈어요!':'하나 더 해냈어요!'}</b><span>${nx?`다른 것을 하러 가 볼까요? 다음 할 일은 <b>${nx.t}</b>예요.`:'오늘의 길잡이에 있는 할 일을 모두 했어요.'}</span>
     <span class="cn-go">${nx?`<a class="btn primary" href="${nx.href}">${nx.t} →</a>`:''}<a class="btn ghost" href="#home">오늘의 길잡이 보기</a></span></div>`);}
 /* ── 시작점 찾기: 맞았는지 하나씩 알려 주지 않고, 끝나고 추천 순서만 ── */
 const DIAG=[['add',1],['add2',2],['facts',1],['facts',2],['facts',3],['div',1],['div',2],['order',1],['order',2],['fracbase',1],['fracbase',2]];
@@ -71,9 +71,9 @@ function viewCalcStart(){if(/** @type {any} */(window).HG_DIAG){/** @type {any} 
     function done(){const plan=DIAG_ORDER.filter(id=>res[id]===false),good=DIAG_ORDER.filter(id=>res[id]),nm=id=>CALC.find(t=>t.id===id).nm;DB._calcDiag={d:today(),res,lvRes,plan};
       DIAG_ORDER.forEach(id=>{const s=calcState(id),lr=lvRes[id]||{};if(res[id]){s.unlock=calcLvN(id);if(!s.due){s.box=Math.max(s.box,1);s.due=addDays(today(),2)}}else if(lr[1]&&!lr[2]&&!lr[3]){s.unlock=Math.max(s.unlock,2)}else if(lr[1]&&lr[2]&&lr[3]===false){s.unlock=calcLvN(id)}});save();dayBump('diag');award(5,'calcdiag');
       app.innerHTML=`<div class="unit-head"><div><h1>시작점을 찾았어요</h1><p>잘하는 것은 지키고, 흔들리는 것부터 다져요.</p></div></div>
-       ${good.length?`<div class="card panel"><h2 style="margin-top:0">잘하고 있어요</h2><p>${good.map(id=>`<span class="chip">${nm(id)}</span>`).join(' ')}</p><p class="muted" style="margin-bottom:0">이 주제들은 오늘의 계산에서 가끔 복습해요.</p></div>`:''}
+       ${good.length?`<div class="card panel"><h2 style="margin-top:0">잘하고 있어요</h2><p>${good.map(id=>`<span class="chip">${nm(id)}</span>`).join(' ')}</p><p class="muted" style="margin-bottom:0">이 칸들은 오늘의 계산에서 가끔 복습해요.</p></div>`:''}
        <div class="card panel"><h2 style="margin-top:0">${plan.length?'여기부터 해요':'시작점 찾기 문제를 모두 맞혔어요'}</h2>
-        ${plan.length?`<ol class="dg-plan">${plan.map(id=>`<li><a href="#calc-${id}"><b>${nm(id)}</b><span>${DIAG_WHY[id]}</span></a></li>`).join('')}</ol><p class="muted">하루에 한 주제씩, 생각하는 법부터 익혀요.</p><p style="margin:0"><a class="btn primary" href="#calc-${plan[0]}">${nm(plan[0])} 시작하기</a></p>`
+        ${plan.length?`<ol class="dg-plan">${plan.map(id=>`<li><a href="#calc-${id}"><b>${nm(id)}</b><span>${DIAG_WHY[id]}</span></a></li>`).join('')}</ol><p class="muted">하루에 한 칸씩, 생각하는 법부터 익혀요.</p><p style="margin:0"><a class="btn primary" href="#calc-${plan[0]}">${nm(plan[0])} 시작하기</a></p>`
           :'<p>이번 시험 핵심 연산(원과 부채꼴, 입체도형)으로 바로 넘어가요.</p><p style="margin:0"><a class="btn primary" href="#calc-pi">π가 있는 계산 시작하기</a></p>'}</div>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`}
     ask()}}

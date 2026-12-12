@@ -36,7 +36,7 @@
       if (!f.d) return;
       const best = O(s.best), Ls = Object.keys(best).map(Number).filter(x => x > 0).sort((x, y) => y - x), L = Ls[0];
       if (!L) return;
-      out.push({ k: 'calc', id: t.id, nm: t.nm, a: `${f.L}단계 ${f.pct}%`, b: `${L}단계 ${N(best[L])}%`, up: L > f.L || N(best[L]) > f.pct, d: f.d }); });
+      out.push({ k: 'calc', id: t.id, nm: t.nm, a: `별 ${f.L} ${f.pct}%`, b: `별 ${L} ${N(best[L])}%`, up: L > f.L || N(best[L]) > f.pct, d: f.d }); });
     out.sort((x, y) => String(x.d).localeCompare(String(y.d)));
     const F = O(D._factFirst), w = wk(d);
     if (F.w) {

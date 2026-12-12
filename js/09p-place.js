@@ -95,7 +95,7 @@ function offer(lid,app,body){
   const card=document.createElement('div');
   card.className='card panel pl-offer';card.id='plOffer';
   card.innerHTML=`<div style="display:flex;gap:10px;align-items:flex-start"><span style="font-size:var(--fs-24)" aria-hidden="true">🧭</span><div><b>어디서 시작할까요?</b><p style="margin:4px 0 0">${n}문제로 이 차시에 맞는 걸음을 골라 줄게요. 시험이 아니에요.</p><p class="muted" style="margin:4px 0 0">${cs.map(c=>c.nm).join(' · ')} + 이 차시 기본 문제</p></div></div>
-    <div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary" id="plGo">출발점 찾기 →</button><button type="button" class="btn ghost" id="plSkip">그냥 시작할게요</button></div>`;
+    <div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary" id="plGo">내 걸음 찾기 →</button><button type="button" class="btn ghost" id="plSkip">그냥 시작할게요</button></div>`;
   const tabs=app.querySelector('.ct-tabs');   /* 차시 화면에서 가장 먼저 보이게: 제목 바로 밑 */
   app.insertBefore(card,tabs||body);
   {const lh=app.querySelector('.lh-now');if(lh)lh.remove()}   /* [T144] 출발점 찾기가 먼저: '지금 할 일'은 겹치니 빼요 */
@@ -106,7 +106,7 @@ function run(lid,app){
   const L=(typeof LESSONS!=='undefined'&&LESSONS.find(x=>x.id===lid))||{title:lid,no:''};
   const seed0=typeof newSeed==='function'?newSeed():11,Q=items(lid,seed0),res=[];let k=0;
   if(!Q.length)return;
-  app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">🧭 출발점 찾기 · ${L.no}차시</span></div><div class="ct-title-row"><h1>${L.title}</h1></div></div><div id="plBody"></div>`;
+  app.innerHTML=`<div class="ct-head"><div class="ct-head-top"><span class="ct-brand-tag">🧭 내 걸음 찾기 · ${L.no}차시</span></div><div class="ct-title-row"><h1>${L.title}</h1></div></div><div id="plBody"></div>`;
   const body=/** @type {any} */(app.querySelector('#plBody'));
   const draw=()=>{
     if(k>=Q.length){finish();return}
@@ -124,7 +124,7 @@ function run(lid,app){
     const dec=decide(res),d=typeof today==='function'?today():'';
     record(DB,lid,dec,d);
     if(typeof save==='function')save();
-    if(typeof award==='function')award(5,'place:'+lid,'출발점을 찾았어요');
+    if(typeof award==='function')award(5,'place:'+lid,'내 걸음을 찾았어요');
     const wl=dec.tr===1?weakLink(dec.weak):null;
     const why=dec.tr===1?'바탕부터 차근차근 가면 더 빨라요.':dec.tr===3?'바탕도 기본 문제도 혼자 풀었어요. 어려운 문제로 바로 가요.':'바탕은 괜찮아요. 기본 유형부터 익혀요.';
     body.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>여기서 시작해요: ${NM[dec.tr]}</b><br>${why}</div>

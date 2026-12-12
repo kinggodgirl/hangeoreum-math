@@ -77,7 +77,7 @@ function teacher(box,students,nm){
   const units=group(on),rest=all.length-on.length;
   const hot=all.filter(c=>tone(C[c.key],n)==='hot').sort((a,b)=>C[b.key].weak.length-C[a.key].weak.length);
   box.innerHTML=`<div class="t-head"><h2>🗺️ 우리 반 개념 지도 <span class="muted" style="font-size:15px">${n?`학생 ${n}명`:''}</span></h2></div>
-    <p class="muted t-lead">칸 하나가 개념 하나예요. <b>⚠ 흔들림</b>(통과 못 함·🌱로 내려감·출발점 찾기에서 흔들림)과 <b>✓ 다짐</b> 학생 수를 겹쳐 봤어요. 칸을 누르면 누구인지, 그 칸의 바탕과 이어지는 칸이 보여요.</p>
+    <p class="muted t-lead">칸 하나가 개념 하나예요. <b>⚠ 흔들림</b>(통과 못 함·🌱로 내려감·내 걸음 찾기에서 흔들림)과 <b>✓ 다짐</b> 학생 수를 겹쳐 봤어요. 칸을 누르면 누구인지, 그 칸의 바탕과 이어지는 칸이 보여요.</p>
     ${hot.length?`<p style="margin:0 0 6px"><b>먼저 볼 칸</b> ${hot.slice(0,4).map(c=>`<span class="chip">${esc(c.nm)} ⚠ ${C[c.key].weak.length}</span>`).join(' ')}</p>`:''}
     ${units.map(g=>`<div style="margin-top:10px"><div class="muted" style="font-size:14px;font-weight:700">${esc(g.u)}</div><div>${g.cs.map(chip).join('')}</div></div>`).join('')}
     ${rest?`<details style="margin-top:10px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700">전체 지도 보기 (기록 없는 칸 ${rest}개 포함) ▾</summary>${group(all).map(g=>`<div style="margin-top:10px"><div class="muted" style="font-size:14px;font-weight:700">${esc(g.u)}</div><div>${g.cs.map(chip).join('')}</div></div>`).join('')}</details>`:''}
