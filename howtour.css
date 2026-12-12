@@ -113,3 +113,7 @@ body:has(.hghelp-back) .hw-bub{display:none}
 .hx-row small{display:block;margin-top:2px;font-size:var(--fs-14);color:var(--ink-soft)}
 .hx-row i{font-style:normal;font-size:var(--fs-22);color:var(--ink-soft)}
 .hx:not(.hx-t) .hx-foot{border-top:0;padding-top:0}
+
+/* [T225] 말풍선 안 🔊 · 전체 사용법 */
+.ht-tb .ht-snd{min-width:40px;min-height:40px}
+.ht-tip .ht-more{display:inline-block;margin-top:8px;font-size:var(--fs-13)}
