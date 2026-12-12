@@ -467,7 +467,7 @@ function mountOwlShow(host,lid,spec,opt={}){
       <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
       <div class="owl-hint" hidden></div>
       <div class="owl-bar">
-        <button type="button" class="btn ghost mini" id="owlPrev" aria-label="이전 말로">◀</button>${typeof canSpeak!=='undefined'&&canSpeak&&typeof speak==='function'?'<button type="button" class="btn ghost mini say" id="owlSay" aria-label="자막 읽어 주기">🔊</button>':''}
+        <button type="button" class="btn ghost mini" id="owlPrev" aria-label="이전 말로">◀</button>
         <button type="button" class="btn ghost mini" id="owlReplay" hidden>↺ 다시 보기</button>
         <span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
         <button type="button" class="btn primary owl-next" id="owlNext">다음 ▶</button>
@@ -483,7 +483,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     $('#owlNext',host).onclick=next;   /* [T94] 학생은 버튼을 눌러요. 빈 곳 누르기도 그대로 돼요 */
     $('#owlReplay',host).onclick=()=>{idx=0;beat=0;sub=0;finished=false;extra=false;enter()};
     {const gb=$('#owlGoHost',host);if(gb)gb._n=0}
-    const sy=$('#owlSay',host);if(sy)sy.onclick=()=>{const bt=B[idx][beat];speak(plain(partsOf(bt)[sub]),sy)};
+    /* [T227] 선생님 2026-12-13: 읽어 주기(🔊) 단추는 뺐어요(쓰는 학생이 없어요). 막대는 ◀ · 진행 · 다음 */
     if(hadFocus&&wrap.focus)try{wrap.focus({preventScroll:true})}catch(e){}
     paint(true);
   };
