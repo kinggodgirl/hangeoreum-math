@@ -23,6 +23,8 @@
   --ok-soft:#e5f4ea;
   --bad:#b83a3a;
   --bad-soft:#fbe9e9;
+  /* [T197] 주 버튼(다음에 할 것) = 잉크로 채운 단추, 한 화면에 하나. 뜻 색과 겹치지 않게 새 색을 쓰지 않아요(선생님 결정 2026-12-12) */
+  --go:var(--ink);
   /* 글꼴 */
   --display:"Gowun Batang","Nanum Myeongjo",serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;

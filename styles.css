@@ -91,7 +91,7 @@ main{padding:28px 0 64px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:var(--card);border-radius:var(--r-md);padding:10px 18px;cursor:pointer;font-weight:500;min-height:46px;text-decoration:none;color:var(--ink)}
 .btn:hover{background:var(--hi-soft)}
-.btn.primary{background:var(--ink);color:#fff}
+.btn.primary{background:var(--go);color:#fff}
 .btn.primary:hover{background:#2c3860}
 .btn.ghost{border-color:var(--line)}
 .btn:disabled{opacity:.4;cursor:default}
@@ -1095,7 +1095,7 @@ body.t-dopen{overflow:hidden}
 .calc-sum{margin:2px 0 0;font-size:var(--fs-15);color:var(--ink-soft)}.calc-sum b{display:inline;color:var(--ink)}
 .calc-hero{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:16px 18px;margin:4px 0 6px;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card);color:var(--ink);text-decoration:none}
 .calc-hero .ch-b{flex:1 1 200px;min-width:0}.calc-hero .ch-b>b{display:block;font-size:var(--fs-20)}.calc-hero .ch-b small{display:block;margin-top:2px;font-size:var(--fs-15);color:var(--ink-soft)}.calc-hero .ch-b small b{color:var(--ink)}
-.calc-hero .btn.primary,.calc-hero .ch-go{min-height:48px;margin:0 0 0 auto;display:inline-flex;align-items:center;padding:0 20px;border-radius:var(--r-pill);background:var(--ink);color:#fff;font-weight:700;font-size:var(--fs-16)}
+.calc-hero .btn.primary,.calc-hero .ch-go{min-height:48px;margin:0 0 0 auto;display:inline-flex;align-items:center;padding:0 20px;border-radius:var(--r-pill);background:var(--go);color:#fff;font-weight:700;font-size:var(--fs-16)}
 .calc-hero.start-card{border:2.5px solid var(--ink)}
 .calc-more{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:var(--fs-15)}
 .calc-more a,.calc-more a.map-link{display:inline-flex;align-items:center;min-height:40px;padding:0;margin:0;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
