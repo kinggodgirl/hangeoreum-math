@@ -51,6 +51,7 @@
 | `js/08-deco.js` | 화면에 Fluent Emoji 3D 아이콘과 색종이 축하 효과 덧붙이기 | 화면 로직은 건드리지 않고 DOM 후처리만 담당 |
 | `COLLAB.md` · `tasks/` | **작업 보드 안내**(짧음) · **작업 쪽지** `tasks/Txx.md`(할 일·허용 파일·인계, T75부터) | 보드 보기 `node tests/board.mjs`. 옛 보드·인계 로그는 `docs/log/T00-T74.md`(보관본) |
 | `docs/AGENT-ONBOARDING.md` | **새 AI 에이전트 첫날 안내서**: 작업 흐름 10단계, 차시별 파일 지도, 공용 파일(한 번에 한 에이전트), 선생님 판단 기준, 위치·코드 보고 읽는 법, 선생님께 답하는 법 | 새 에이전트에게 맡길 때 0절 프롬프트를 붙여 넣어요 |
+| `docs/NAMES.md` | **학생 화면 이름 사전**(T154): 걸음 · 탭 · 구별하기/따라 풀기 · 계단 · 단계 · 마디가 각각 하는 일과 겹치지 않게 하는 약속 | 학생에게 보이는 새 이름을 만들거나 버튼 글을 고칠 때 먼저 봐요. '단계'는 문제 안 풀이 순서에만 |
 | `docs/specs/` | 작업별 교과서 스펙·설계 문서(`Txx-*.md`) | 저작권 원문 대신 요약 스펙·유형·완료 조건을 공유하는 폴더 |
 | `tests/verify.mjs` · `tests/checks/` | 문법 + 생성기·채점 검사. `tests/checks/*.mjs`는 저절로 함께 돌아요(목록·차시 등록 칸·파일 크기·공용 이름 수) | `main` 반영/PR 전 반드시 실행. **새 검사는 `tests/checks/`에 새 파일로**(verify.mjs에 덧붙이지 않기) |
 | `tests/scope.mjs` · `tests/types.mjs` · `tests/smoke.mjs` | CI가 함께 돌려요: 쪽지 허용 파일 밖 고침 막기 · TypeScript 형식 검사(검사만, 새 지적이 늘면 실패) · 실제 브라우저로 모든 화면 열어 보기 | 로컬에선 typescript·playwright가 있으면 돌고 없으면 건너뛰어요 |
