@@ -56,21 +56,22 @@ HG_TRACKS.register('coord',{
     {id:'cdq2n',q:'점 P<b>(0, −2)</b>는 어디에 있는 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:4,qTint:'gray',pts:[{x:0,y:-2,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:4,qTint:'gray',axHL:'y',pts:[{x:0,y:-2,lab:'P'}]}),choices:['제4사분면','x축 위','y축 위'],ans:'y축 위',hint:'점이 칠한 칸 안에 있나요, 선 위에 있나요?',why:'맞아요! 축 위의 점은 어느 사분면에도 속하지 않아요.',again:[{id:'cdq2nb',q:'점 P<b>(0, 3)</b>은 어디에 있는 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:1,qTint:'gray',pts:[{x:0,y:3,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:1,qTint:'gray',axHL:'y',pts:[{x:0,y:3,lab:'P'}]}),choices:['제1사분면','x축 위','y축 위'],ans:'y축 위',hint:'점이 칠한 칸 안에 있나요, 선 위에 있나요?',why:'맞아요! 축 위의 점은 어느 사분면에도 속하지 않아요.'},{id:'cdq2nc',q:'점 P<b>(−2, 0)</b>은 어디에 있는 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:3,qTint:'gray',pts:[{x:-2,y:0,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:3,qTint:'gray',axHL:'x',pts:[{x:-2,y:0,lab:'P'}]}),choices:['제3사분면','x축 위','y축 위'],ans:'x축 위',hint:'점이 칠한 칸 안에 있나요, 선 위에 있나요?',why:'맞아요! 축 위의 점은 어느 사분면에도 속하지 않아요.'}]}
   ],
   firstGuide:[
-    {id:'cdfg1',tyNo:2,title:'유형 2 · 좌표평면 점 읽기',problem:'원점 O에서 <b>왼쪽으로 3칸, 위로 2칸</b> 이동한 점 P의 x좌표를 구하시오.',fig:()=>owlPlane({pts:[{x:-3,y:2,lab:'P'}]}),
-      wantChips:['점 P의 x좌표','점 P의 y좌표','사분면'],wantAns:'점 P의 x좌표',wantHl:[],
-      givenChips:[{k:'a',t:'왼쪽 3칸 → x = −3',ok:true},{k:'b',t:'위로 2칸 → y = +2',ok:true},{k:'t',t:'오른쪽 3칸',ok:false}],
-      teacherEq:'왼쪽(−) 3칸, 위(+) 2칸 → P(−3, 2)',pairQ:'왼쪽으로 3칸은 양수와 음수 중 무엇인가요?',pairChoices:['음수 (−3)','양수 (+3)'],pairAns:'음수 (−3)',
-      calcPrompt:'점 P(−3, 2)의 x좌표는?',calcAns:-3,calcTopic:'signed',calcExplain:'왼쪽이므로 x좌표는 <b>−3</b>이에요.'},
-    {id:'cdfg2',tyNo:3,title:'유형 3 · 사분면과 부호',problem:'x좌표가 <b>음수(−)</b>이고 y좌표가 <b>음수(−)</b>인 점은 제 몇 사분면인가요?',fig:()=>owlPlane({qHL:3,pts:[{x:-2,y:-2,lab:'(−,−)'}]}),
-      wantChips:['몇 사분면 (숫자)','원점 거리','기울기'],wantAns:'몇 사분면 (숫자)',wantHl:[],
-      givenChips:[{k:'a',t:'x < 0 (왼쪽)',ok:true},{k:'b',t:'y < 0 (아래)',ok:true},{k:'t',t:'제1사분면 (+,+)',ok:false}],
-      teacherEq:'(−, −) = 왼쪽 아래 = 제3사분면',pairQ:'1사분면(+,+)에서 반시계 방향으로 2→3사분면은 어디인가요?',pairChoices:['왼쪽 아래 (−, −)','오른쪽 아래 (+, −)'],pairAns:'왼쪽 아래 (−, −)',
-      calcPrompt:'제 몇 사분면인가요? (숫자만)',calcAns:3,calcTopic:'signed',calcExplain:'왼쪽 아래는 <b>제3사분면</b>이에요.'},
-    {id:'cdfg3',tyNo:4,title:'유형 4 · x축 위의 점 조건',problem:'점 (5, a − 4)가 <b>x축 위</b>의 점일 때 a의 값을 구하시오.',fig:()=>owlPlane({pts:[{x:3,y:0,lab:'x축 위 (y=0)'}]}),
-      wantChips:['a의 값','b의 값','x좌표'],wantAns:'a의 값',wantHl:[],
-      givenChips:[{k:'a',t:'x축 위 → y좌표 = 0',ok:true},{k:'b',t:'y좌표 = a − 4',ok:true},{k:'t',t:'x좌표 = 0',ok:false}],
-      teacherEq:'a − 4 = 0 → a = 4',pairQ:'점 (5, a−4)가 x축 위에 있으려면 어느 좌표가 0이어야 하나요?',pairChoices:['y좌표 (a−4)','x좌표 (5)'],pairAns:'y좌표 (a−4)',
-      calcPrompt:'a − 4 = 0 → a = ?',calcAns:4,calcTopic:'eq',calcExplain:'a − 4 = 0 → <b>a = 4</b>예요.'}
+    /* [T227] 기준 차시: 그림은 구별하기와 같은 눈금 그림(점은 잉크 · 이름만), 풀이 줄이 답을 먼저 말하지 않아요(답은 넷째 줄에서 학생이), 보기는 배운 말만 */
+    {id:'cdfg1',tyNo:2,title:'좌표평면 위의 점 읽기',problem:'원점 O에서 <b>왼쪽으로 3칸, 위로 2칸</b> 간 점 P의 x좌표를 구하시오.',fig:()=>owlPlane({nums:1,pts:[{x:-3,y:2,lab:'P'}]}),
+      wantChips:['점 P의 x좌표','점 P의 y좌표','점 P가 있는 사분면'],wantAns:'점 P의 x좌표',wantHl:[],
+      givenChips:[{k:'a',t:'왼쪽으로 3칸',ok:true},{k:'b',t:'위로 2칸',ok:true},{k:'t',t:'오른쪽으로 3칸',ok:false}],
+      teacherEq:'x좌표는 가로로 간 칸 수 · 왼쪽이면 −',pairQ:'x좌표는 어느 쪽으로 간 칸 수인가요?',pairChoices:['가로 (왼쪽으로 3칸)','세로 (위로 2칸)'],pairAns:'가로 (왼쪽으로 3칸)',
+      calcHead:'답을 넣어 보세요',calcPrompt:'점 P의 x좌표는?',calcAns:-3,calcTopic:'signed',calcExplain:'왼쪽으로 3칸이므로 x좌표는 <b>−3</b>이에요.'},
+    {id:'cdfg2',tyNo:3,title:'사분면 찾기',problem:'x좌표가 <b>음수</b>, y좌표가 <b>음수</b>인 점 P는 제몇 사분면 위의 점인지 구하시오.',fig:()=>owlPlane({nums:1,qHL:3,pts:[{x:-2,y:-2,lab:'P'}]}),
+      wantChips:['점 P의 x좌표','제몇 사분면인지','점 P의 y좌표'],wantAns:'제몇 사분면인지',wantHl:[],
+      givenChips:[{k:'a',t:'x좌표가 음수',ok:true},{k:'t',t:'x좌표가 양수',ok:false},{k:'b',t:'y좌표가 음수',ok:true}],
+      teacherEq:'x좌표가 음수 → 왼쪽 · y좌표가 음수 → 아래',pairQ:'x좌표가 음수인 점은 y축의 어느 쪽에 있나요?',pairChoices:['오른쪽','왼쪽'],pairAns:'왼쪽',
+      calcHead:'답을 넣어 보세요',calcPrompt:'왼쪽 아래 칸은 제몇 사분면인가요? (숫자만)',calcAns:3,calcTopic:'signed',calcExplain:'왼쪽 아래 칸은 <b>제3사분면</b>이에요.'},
+    {id:'cdfg3',tyNo:4,title:'x축 위의 점',problem:'점 P(3, a − 4)가 <b>x축 위</b>의 점일 때 a의 값을 구하시오.',fig:()=>owlPlane({nums:1,pts:[{x:3,y:0,lab:'P'}]}),
+      wantChips:['점 P의 x좌표','점 P의 y좌표','a의 값'],wantAns:'a의 값',wantHl:[],
+      givenChips:[{k:'a',t:'x축 위의 점',ok:true},{k:'b',t:'y좌표가 a − 4',ok:true},{k:'t',t:'x좌표가 0',ok:false}],
+      teacherEq:'x축 위의 점 → 위아래로 0칸',pairQ:'x축 위의 점은 어느 좌표가 0인가요?',pairChoices:['x좌표','y좌표'],pairAns:'y좌표',
+      calcPrompt:'a − 4 = 0이에요. a = ?',calcAns:4,calcTopic:'eq',calcExplain:'a − 4 = 0이므로 <b>a = 4</b>예요.'}
   ],
   stratRows:[
     ['수직선 좌표','0 기준 거리','오른쪽 +, 왼쪽 − (분수는 간격 확인)'],

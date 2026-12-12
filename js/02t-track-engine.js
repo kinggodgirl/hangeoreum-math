@@ -782,7 +782,7 @@ function renderT1Guide(host,lid,spec){
             ${s0Done?`<small style="color:var(--ok)">✓ ${g.wantAns}</small>`:`<div class="ct-hit-row">${g.wantChips.map(c=>`<button type="button" class="ct-hit" data-w="${c}">${c}</button>`).join('')}</div><div id="fgM0"></div>`}
           </div>
           <div class="ct-gstep ${s1Done?'done':step===1?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 정보를 모두 클릭해 보세요</div>
+            <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 것을 모두 눌러 보세요</div>
             ${step<1?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ 필요한 정보를 모두 찾았어요</small>`
               :`<div class="ct-hit-row">${g.givenChips.map(c=>`<button type="button" class="ct-hit${foundGiven.has(c.k)?' ok':''}" data-gk="${c.k}" ${foundGiven.has(c.k)?'disabled':''}>${c.t}</button>`).join('')}</div><div id="fgM1"></div>`}
           </div>
@@ -792,13 +792,13 @@ function renderT1Guide(host,lid,spec){
               :`<p style="margin:6px 0">${g.pairQ}</p><div class="ct-hit-row">${g.pairChoices.map(c=>`<button type="button" class="ct-hit" data-p="${c}">${c}</button>`).join('')}</div><div id="fgM2"></div>`)}
           </div>
           <div class="ct-gstep ${s3Done?'done':step===3?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>계산해서 답을 넣어 보세요</div>
+            <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>${g.calcHead||'계산해서 답을 넣어 보세요'}</div>
             ${step<3?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s3Done?(helped?fgHelpBoxHTML(g,calcNm,stayPicked):`<div class="feedback ok">${g.calcExplain}</div>`)
               :`<p style="margin:4px 0">${g.calcPrompt}</p>
                 <div class="ct-input-row"><input type="text" class="ct-inp" id="fgInp" placeholder="?" inputmode="text"><button type="button" class="btn primary" id="fgChk">확인</button></div>
                 <div id="fgM3"></div>
                 <div class="ct-calchelp">
-                  <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요? (선생님이 대신 계산 + 기초 연산 연결)</button>
+                  <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요?</button>
                 </div>`}
           </div>
         </div>

@@ -543,3 +543,6 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 .ct-subtabs .ct-subtab.on{background:var(--hi);border-color:transparent;color:var(--ink);font-weight:700}
 #t1SubHost .ct-card-h .chip{border-color:transparent;background:none;color:var(--ink-soft)}
 #t1SubHost .ct-card-h .chip.on{background:var(--hi);border-color:transparent;color:var(--ink)}
+
+/* [T227] 🌱 따라 풀기 그림: 휴대폰에서 구별하기처럼 크게(눈금 숫자가 읽히게), 화면 높이의 1/3까지 */
+@media(max-width:600px){#fgFig svg{width:auto;max-width:100%;height:auto;max-height:min(260px,32vh);min-height:200px;display:block;margin:0 auto}}
