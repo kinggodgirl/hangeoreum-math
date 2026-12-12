@@ -1,5 +1,5 @@
 /* ───────── [T29] 학생용 '⚑ 이 문제 이상해요' 팝업 ─────────
-   - 모든 학생: 문제 아래 작은 링크를 누르면 팝업이 떠요. 이유를 고르거나(선택) 무엇이 이상한지 적어서 보내요.
+   - [T157] 모든 학생: 떠 있는 ✋ 도움 단추 → '⚑ 이 문제가 이상해요'를 누르면 팝업이 떠요(문제 아래 링크는 없앴어요). 이유를 고르거나(선택) 무엇이 이상한지 적어서 보내요.
    - 보내는 곳: 기존 신고 함수 hg_report (supabase/report.sql, 서버 변경 없음).
      ctx 칸(400자)에 📍 위치·코드 보고(HG_LOC.format({compact:true}))를 담아요 → 교사 화면 '⚑ 학생 문제 신고'에서 보고 양식 그대로 보이고 복사돼요.
    - 01-core.js의 repMount를 이 파일이 바꿔 끼워요(renderProblem이 부르는 이름 그대로).
@@ -49,10 +49,10 @@ function ensureStyle(){
 }
 
 /* 팝업 열기. send(reason, note) → Promise. */
-function openPopup(send){
+function openPopup(send,screen){
   ensureStyle();
   const back=el(`<div class="hgrep-back" role="dialog" aria-modal="true" aria-label="문제 신고"><div class="hgrep-pop">
-    <h3>⚑ 이 문제, 어디가 이상한가요?</h3>
+    <h3>⚑ ${screen?'이 화면':'이 문제'}, 어디가 이상한가요?</h3>
     <div class="muted">적어 준 내용은 지금 보고 있는 화면 위치와 함께 선생님께 전달돼요.</div>
     <div class="chips">${WHY.map(w=>`<button type="button" class="chip hgrep-w">${escH(w)}</button>`).join('')}</div>
     <textarea class="hgrep-note" maxlength="${NOTE_MAX}" placeholder="무엇이 이상한지 적어 주세요. 예) 정답을 골랐는데 틀렸다고 나와요."></textarea>
@@ -92,12 +92,15 @@ function sendReport(prob,rep,cur,reason,note,root,ctx){
     p_reason:reason,p_note:note,p_ctx:ctx||fallback()});
 }
 
-const btnRow=()=>el(`<div class="rep-row"><button type="button" class="rep-btn">⚑ 이 문제 이상해요</button></div>`);
+/* [T157] 문제 아래 '⚑ 이 문제 이상해요' 글자는 없애고, 보이지 않는 표시(.rep-row[hidden])만 남겨요.
+   떠 있는 ✋ 도움 단추(js/09u-help.js)가 이 표시를 찾아 '⚑ 이 문제가 이상해요'로 열어요(row._hgRep()). */
+const btnRow=()=>{const r=/** @type {any} */(el(`<div class="rep-row" hidden></div>`));r.hidden=true;return r};
 
-/* renderProblem 안의 신고 버튼(01-core.js repMount를 바꿔 끼워요) */
+/* renderProblem 안의 신고 자리(01-core.js repMount를 바꿔 끼워요) */
 function repMountPopup(root,prob,rep,getCur){
   const row=btnRow();root.appendChild(row);
-  $('.rep-btn',row).onclick=()=>{const cur=typeof getCur==='function'?getCur():0,ctx=buildCtx(prob,rep,cur);openPopup((r,n)=>sendReport(prob,rep,cur,r,n,root,ctx))};
+  row._hgRep=()=>{const cur=typeof getCur==='function'?getCur():0,ctx=buildCtx(prob,rep,cur);return openPopup((r,n)=>sendReport(prob,rep,cur,r,n,root,ctx))};
+  row._hgProb=true;
 }
 
 /* renderProblem을 쓰지 않는 화면: 빠른 구별 · 구별 체크 · 첫걸음 마무리 */
@@ -105,9 +108,13 @@ function mount(host,rep){
   if(!host||!host.appendChild)return;
   const old=host.querySelector&&host.querySelector(':scope > .rep-row.hgrep-free');if(old)old.remove();
   const row=btnRow();row.classList.add('hgrep-free');host.appendChild(row);
-  $('.rep-btn',row).onclick=()=>{const ctx=buildCtx(null,rep||{},0);openPopup((r,n)=>sendReport(null,rep||{},0,r,n,null,ctx))};
+  row._hgRep=()=>{const ctx=buildCtx(null,rep||{},0);return openPopup((r,n)=>sendReport(null,rep||{},0,r,n,null,ctx))};
+  row._hgProb=true;
 }
 
+/* 문제가 없는 화면(개념 보기 등): '⚑ 이 화면이 이상해요' */
+function openHere(rep){const ctx=buildCtx(null,rep||{},0);return openPopup((r,n)=>sendReport(null,rep||{},0,r,n,null,ctx),true)}
+
 if(typeof repMount==='function'){window.repMount=repMountPopup;repMount=repMountPopup}
-window.HG_REPORT={mount,open:openPopup,buildCtx};
+window.HG_REPORT={mount,open:openPopup,openHere,buildCtx};
 })();

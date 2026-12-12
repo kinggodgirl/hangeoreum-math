@@ -81,8 +81,8 @@
         if (I && I.tabs && I.tabs.concept) return N(tr === 3 ? '개념 보기는 끝났어요. 위쪽 <b>② 유형 익히기</b>에서 복합 문제를 쪼개 풀어요.' : '개념 보기는 끝났어요. 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
-          if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>B 선생님과 같이 따라 풀기</b>가 열려요.', sum);
-          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
+          if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>따라 풀기</b>가 열려요.', sum);
+          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>따라 풀기</b>로 가요.', ow || tab(2));
         }
         if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 연습</b>으로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
         if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>② 유형 익히기</b>로 가요.', sum);
@@ -93,8 +93,8 @@
         if (I && I.tabs && I.tabs.steps) return N('유형 익히기를 마쳤어요. 위쪽 <b>③ 차시 마무리</b>로 가서 확인해요.', tab(3));
         if (tr === 1) {
           const sub = qa('.ct-subtab'), bOn = sub[1] && sub[1].classList.contains('on');
-          if (sub.length && !bOn) return N('🌱 <b>A 구별하기</b>부터 해요. 그림을 잘 보고 맞는지 아닌지 골라요. 다 하면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
-          return N('🌱 선생님 말을 따라 <b>한 줄씩</b> 풀어요. 계산이 어려우면 도움 버튼을 눌러도 돼요. 다 하면 <b>③ 차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
+          if (sub.length && !bOn) return N('🌱 <b>구별하기</b>부터 해요. 그림을 잘 보고 맞는지 아닌지 골라요. 다 하면 <b>따라 풀기</b>로 가요.', pick('#ctBody .ct-hit', '.ct-subtab.on'));
+          return N('🌱 선생님 말을 따라 <b>한 줄씩</b> 풀어요. 계산이 어려우면 <b>계산이 어렵나요?</b>를 눌러도 돼요. 다 하면 <b>③ 차시 마무리</b>로 가요.', pick('#ctBody .choices', '#ctBody .answer', '#ctBody .ct-hit', '#ctBody'));
         }
         if (tr === 3) return N('🌳 복합 문제는 <b>두 유형이 합쳐진</b> 문제예요. 막히면 <b>📌 핵심 유형</b> 카드를 펼쳐 보고, 단계마다 하나씩 풀어요.', pick('details.ct-keyty summary', 'details.ct-keyty', '#ctBody .chip', '#ctBody'));
         const c = pick('.tpick .tpc');
@@ -142,7 +142,7 @@
     const GK = GOAL_TXT[goalK()];
     S.push({ k: 'goal', t: GK ? `나의 길 고르기 · ${GK.ic} ${GK.nm}` : '나의 길 고르기', s: '🌱 첫걸음 · 🌿 한걸음 · 🌳 두걸음 중 하나를 골라요. 잘 모르겠으면 🌿 한걸음이면 돼요. 나중에 바꿀 수 있어요.', done: hasGoal(), go: '길 고르러 가기' });
     const gt = q('#guide li.cur .gt b'), gn = gt ? gt.textContent.trim() : '';
-    S.push({ k: 'lesson', t: '오늘의 길잡이 시작', s: `${GK ? GK.plan + ' ' : ''}길잡이에 오늘 할 일이 순서대로 있어요.${gn ? ` 지금은 <b>${gn}</b> 차례예요.` : ''} 하나 끝나면 길잡이가 다음 할 일을 알려 줘요.`, done: startedCount() > 0, go: gn ? `${gn} 하러 가기` : '길잡이 시작하기' });
+    S.push({ k: 'lesson', t: '오늘의 길잡이 시작', s: `${GK ? GK.plan + ' ' : ''}길잡이에 오늘 할 일이 순서대로 있어요.${gn ? ` 지금은 <b>${gn}</b> 차례예요.` : ''} 하나 끝나면 길잡이가 다음 할 일을 알려 줘요. 막히면 오른쪽 아래 <b>✋ 도움</b>을 눌러요.`, done: startedCount() > 0, go: gn ? `${gn} 하러 가기` : '길잡이 시작하기' });
     return S;
   }
   function mountWelcome() {

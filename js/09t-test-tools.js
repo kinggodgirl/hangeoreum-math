@@ -86,7 +86,7 @@ function open() {
       <label>걸음<select id="ttT">${opt(1, '🌱 첫걸음')}${opt(2, '🌿 한걸음', true)}${opt(3, '🌳 두걸음')}</select></label>
       <label>탭<select id="ttB">${opt('concept', '개념 보기')}${opt('steps', '유형 익히기', true)}${opt('practice', '차시 마무리')}</select></label>
       <label>유형<select id="ttN">${opt('', '고르지 않음')}${[1, 2, 3, 4, 5].map(n => opt(n, '유형 ' + n, n === 1)).join('')}</select></label>
-      <label>계단 칸<select id="ttS">${opt('', '고르지 않음')}${opt('goal', '목표 문제')}${opt('ex', '① 예제 채우기', true)}${opt('s2', '② 혼자 풀기')}${opt('s2b', '② 혼자 풀기 나')}${opt('rev', '③ 거꾸로 구하기')}${opt('done', '끝낸 화면')}</select></label>
+      <label>계단 칸<select id="ttS">${opt('', '고르지 않음')}${opt('goal', '목표 문제')}${opt('ex', '예제 채우기', true)}${opt('s2', '혼자 풀기')}${opt('s2b', '혼자 풀기 나')}${opt('rev', '거꾸로 구하기')}${opt('done', '끝낸 화면')}</select></label>
     </div>
     <button type="button" class="btn primary" id="ttGo">이 화면으로 가기 →</button>`;
   document.body.appendChild(p);

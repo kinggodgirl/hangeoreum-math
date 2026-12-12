@@ -1,5 +1,5 @@
 /* ───────── [T87] 학생 '🙋 모르겠어요' 기록 · 교사 모아 보기 ─────────
-   - 학생: 문제 아래 '⚑ 이 문제 이상해요' 줄 앞에 '🙋 모르겠어요' 버튼. 문제 줄이 없는 차시 화면(개념 보기·부엉극장 등)은 화면 아래에 같은 버튼.
+   - 학생: [T157] 떠 있는 ✋ 도움 단추를 누르고 '🙋 모르겠어요'를 골라요(js/09u-help.js). 문제 화면이면 그 문제, 아니면 지금 화면 위치를 남겨요.
      누르면 작은 창(어디가 모르겠는지 칩·한 줄 메모, 둘 다 안 골라도 돼요) → 이 화면 위치·문제 글과 함께 학생 기록에 남겨요.
    - 저장: DB._ask[id] = {t 만든 시각(ms), l 차시, g 생성기, s seed, k 칩, m 메모, c 위치(📍 짧은 판), ok 알게 됐어요(ms), x 지움(ms)}
      id로 묶은 객체라 기기 병합(mergeDB)에서 서로 지워지지 않아요. Supabase SQL 없이 기록 동기화로 교사 화면에 와요.
@@ -50,12 +50,7 @@ const curLesson=()=>{try{return W.HG_LOC?W.HG_LOC.get().lesson||null:null}catch(
 function ensureStyle(){
   if(!hasDoc()||document.getElementById('hgAskStyle'))return;
   const st=document.createElement('style');st.id='hgAskStyle';
-  st.textContent=`.hgask-btn{display:inline-flex;align-items:center;gap:4px;background:var(--card,#fff);border:1.5px solid var(--accent);color:var(--accent);font:inherit;font-weight:700;font-size:var(--fs-14);border-radius:var(--r-pill);padding:5px 12px;cursor:pointer;margin-right:10px;vertical-align:middle}
-.hgask-btn:hover{background:var(--accent-soft)}
-.hgask-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-size:var(--fs-14);color:var(--ink-soft)}
-@media (max-width:760px){body.has-help .hgask-bar{justify-content:flex-start;padding-right:64px}}
-.hgask-bar .hgask-btn{margin-right:0}
-.hgask-back{position:fixed;inset:0;z-index:80;background:rgba(29,38,64,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  st.textContent=`.hgask-back{position:fixed;inset:0;z-index:80;background:rgba(29,38,64,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .hgask-pop{background:var(--card,#fff);color:var(--ink);border-radius:var(--r-lg);max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 12px 36px rgba(29,38,64,.3);max-height:calc(100vh - 32px);overflow:auto}
 .hgask-pop h3{margin:0 0 4px;font-size:var(--fs-18)}.hgask-pop .muted{font-size:var(--fs-13)}
 .hgask-pop .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
@@ -108,11 +103,9 @@ function open(o){
   return back;
 }
 
-const askBtn=()=>(ensureStyle(),/** @type {any} */(el('<button type="button" class="hgask-btn" title="모르는 곳을 기록해 두고 나중에 선생님께 물어봐요">🙋 모르겠어요</button>')));
-
-/* 문제 줄(⚑ 이 문제 이상해요) 앞에 끼우기 */
-function addToRow(row,getOpt){if(!row||!row.insertBefore||row.querySelector('.hgask-btn'))return;const b=askBtn();b.onclick=()=>open(getOpt());row.insertBefore(b,row.firstChild);
-  const bar=typeof document==='object'&&document.getElementById?document.getElementById('hgAskBar'):null;if(bar)bar.remove()}
+/* [T157] '🙋 모르겠어요' 버튼은 떠 있는 ✋ 도움 단추(js/09u-help.js) 안으로 옮겼어요.
+   문제 자리 표시(.rep-row[hidden], js/09r-report.js)에는 '이 문제' 위치를 꺼내는 함수만 붙여 둬요(row._hgAsk()). */
+function addToRow(row,getOpt){if(!row||row._hgAsk)return;row._hgAsk=getOpt}
 
 if(typeof repMount==='function'){
   const base=repMount;
@@ -128,26 +121,10 @@ if(W.HG_REPORT&&typeof W.HG_REPORT.mount==='function'){
     try{const row=host&&host.querySelector&&host.querySelector(':scope > .rep-row.hgrep-free');addToRow(row,()=>{let c=null;try{c=W.HG_REPORT.buildCtx(null,rep||{},0)}catch(e){}return{l:rep&&rep.lesson,c:c||curCtx()}})}catch(e){}};
 }
 
-/* 문제 줄이 없는 차시 화면(개념 보기·부엉극장·탭 첫 화면): 화면 아래에 버튼 */
+/* 🙋을 고를 수 있는 화면(문제 자리가 없어도): 차시 화면 · 기초 연산 · 복습 */
 const ROUTE_OK=()=>{const h=String(location.hash||'').replace(/^#/,''),id=h.split('-')[0];
   if(/^(calc-|review$|dailyrev$)/.test(h))return true;
   return typeof LESSONS!=='undefined'&&(id==='types'||LESSONS.some(l=>l.id===id))};
-function syncBar(){
-  const A=hasDoc()&&document.getElementById?document.getElementById('app'):null;if(!A)return;
-  const bar=document.getElementById('hgAskBar');
-  const want=ROUTE_OK()&&!A.querySelector('.rep-row');
-  if(!want){if(bar)bar.remove();return}
-  if(bar&&bar.parentNode===A&&A.lastElementChild===bar)return;
-  if(bar)bar.remove();
-  ensureStyle();
-  const b=el('<div class="hgask-bar" id="hgAskBar"><span>이 화면에서 모르는 게 있나요?</span></div>');const k=askBtn();k.onclick=()=>open({});b.appendChild(k);A.appendChild(b);
-}
-if(hasDoc()&&typeof MutationObserver==='function'){
-  let tm=0;const kick=()=>{clearTimeout(tm);tm=setTimeout(syncBar,250)};
-  const start=()=>{const A=document.getElementById('app');if(!A)return;new MutationObserver(kick).observe(A,{childList:true,subtree:true});kick()};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
-  addEventListener('hashchange',kick);
-}
 
 /* ── 내 기록(#me): 내가 모르겠다고 한 것 ── */
 function mineHTML(){
@@ -157,7 +134,7 @@ function mineHTML(){
     ${x.k||x.m?`<div class="hgask-q muted">${escH([x.k,x.m?`“${x.m}”`:''].filter(Boolean).join(' · '))}</div>`:''}
     <div class="hgask-li-act">${x.ok?'<span class="muted">✓ 알게 됐어요</span>':'<button type="button" class="btn ghost t-mini hgask-got">✓ 이제 알겠어요</button>'}<button type="button" class="btn ghost t-mini hgask-del">지우기</button></div></li>`;
   return`<h2>🙋 내가 모르겠다고 한 것 <small class="muted" style="font-size:15px;font-weight:500">${open_.length?`아직 ${open_.length}개`:''}</small></h2>
-    <p class="muted" style="margin:4px 0 0">문제나 설명 아래 <b>🙋 모르겠어요</b>를 누르면 여기에 모여요. 선생님을 만날 때 이 목록을 보여 주며 물어봐요.</p>
+    <p class="muted" style="margin:4px 0 0">막힐 때 <b>✋ 도움</b> → <b>🙋 모르겠어요</b>를 누르면 여기에 모여요. 선생님을 만날 때 이 목록을 보여 주며 물어봐요.</p>
     ${L.length?`<ul class="hgask-list">${open_.concat(done).map(li).join('')}</ul>`:'<p class="muted" style="margin:8px 0 0">아직 없어요. 모르는 게 생기면 부담 없이 눌러요 🙂</p>'}`}
 function mountMine(card){card.innerHTML=mineHTML();
   card.querySelectorAll('li[data-id]').forEach(li=>{const id=li.dataset.id;
@@ -197,7 +174,7 @@ function teacher(box,students,nm){
       ${Object.keys(by).sort((a,b)=>lesOrder(a)-lesOrder(b)).map(l=>`<div class="t-ask-les">${escH(lesNm(l)||'차시 밖 화면')}</div>${by[l].map(x=>itemH(g,x)).join('')}`).join('')}</div>`};
   const body=G.map(stuH).join('');
   box.innerHTML=`<div class="t-head"><h2>🙋 모르겠어요 모음 <span class="muted" style="font-size:15px">${total?`남은 것 ${total}개`:''}</span></h2><span class="t-tools"><label class="t-sel"><input type="checkbox" class="tAskAll" ${showDone?'checked':''}> 푼 것도 보기</label>${total?'<button type="button" class="btn ghost t-mini tAskCopy">수업 메모로 복사</button>':''}</span></div>
-    <p class="muted t-lead">학생이 문제·설명 아래 <b>🙋 모르겠어요</b>를 눌러 남긴 것이에요. 학생별 → 차시별로 모였어요. 대면 시간에 같이 풀고 [✓ 같이 풀었어요]를 누르면 정리돼요(이 기기에 기록돼요). 학생 기록이 저장되면 들어와서, 새로 고침하면 보여요.</p>
+    <p class="muted t-lead">학생이 <b>✋ 도움</b> → <b>🙋 모르겠어요</b>를 눌러 남긴 것이에요. 학생별 → 차시별로 모였어요. 대면 시간에 같이 풀고 [✓ 같이 풀었어요]를 누르면 정리돼요(이 기기에 기록돼요). 학생 기록이 저장되면 들어와서, 새로 고침하면 보여요.</p>
     ${body||'<p class="muted t-empty" style="margin:0">아직 모르겠다고 남긴 것이 없어요 🙂</p>'}`;
   const all=Q(box,'.tAskAll');if(all)all.onchange=e=>{showDone=e.target.checked;teacher(box,students,nm)};
   const cp=Q(box,'.tAskCopy');if(cp)cp.onclick=async()=>{const t=memoText(G,nm);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
@@ -208,5 +185,5 @@ function teacher(box,students,nm){
     Q(d,'.tAskDone').onclick=()=>{const TD=tGet(),m=OB(TD[sid]);if(m[id])delete m[id];else m[id]=Date.now();if(Object.keys(m).length)TD[sid]=m;else delete TD[sid];tSet(TD);teacher(box,students,nm)}});
 }
 
-window.HG_ASK={open,add,list,mark,collect,teacher,CHIPS};
+window.HG_ASK={open,add,list,mark,collect,teacher,CHIPS,routeOk:ROUTE_OK};
 })();

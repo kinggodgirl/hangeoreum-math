@@ -115,6 +115,7 @@ window.HG_MANIFEST = {
     'js/09s-pwa.js',            // 앱으로 설치 · 오프라인 저장(sw.js) (T124, 홈 정리 뒤)
     'js/09r-report.js',         // ⚑ 학생 문제 신고 팝업
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
+    'js/09u-help.js',           // ✋ 도움 단추 하나: 손 들기 · 🙋 모르겠어요 · ⚑ 이상해요 (T157)
     'js/09m-me-growth.js',      // 내 기록 '처음과 지금' HG_GROW (T142)
     'js/09k-week-goal.js',      // 학생이 고르는 주간 목표 HG_WEEK (T139)
     'js/09e-me-tidy.js',        // 내 기록 정리: 숫자 한 줄 · 접기 · 로그아웃 한 번 더 묻기 (T146)

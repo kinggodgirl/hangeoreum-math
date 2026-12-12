@@ -46,11 +46,8 @@ function livePing(prog,force){if(!isStudent()||LIVEX.missing)return;const now=Da
   LIVEX.last=now;LIVEX.sent=loc;
   API.call('hg_ping',{p_token:AUTH.token,p_loc:loc,p_prog:!!prog}).then(r=>{if(r&&LIVEX.help!==!!r.help){LIVEX.help=!!r.help;helpBtn()}}).catch(e=>{if(isMissingFn(e)){LIVEX.missing=true;helpBtn()}})}
 function liveSub(t){LIVEX.sub=t||'';livePing(false)}
-function helpBtn(){let b=$('#helpBtn');const show=isStudent()&&!LIVEX.missing&&!/^(login|teacher|bossview)/.test((location.hash||'').slice(1));
-  if(!show){if(b)b.remove();document.body.classList.remove('has-help');return}
-  if(!b){b=el('<button type="button" id="helpBtn" class="helpbtn"></button>');document.body.appendChild(b);
-    b.onclick=async()=>{const on=!LIVEX.help;b.disabled=true;try{await API.call('hg_help',{p_token:AUTH.token,p_on:on,p_loc:liveLoc()});LIVEX.help=on;toast(on?'선생님 화면에 손든 것을 알렸어요. 잠깐 기다려 주세요.':'손을 내렸어요.')}catch(e){if(isMissingFn(e)){LIVEX.missing=true}else toast(e.message)}b.disabled=false;helpBtn()}}
-  b.classList.toggle('on',LIVEX.help);b.innerHTML=LIVEX.help?'<span class="hi">✋</span><span class="ht">손 들었어요 <small>누르면 내려요</small></span>':'<span class="hi">✋</span><span class="ht">선생님 도와주세요</span>';b.setAttribute('aria-label',LIVEX.help?'손 들었어요, 누르면 내려요':'선생님 도와주세요');document.body.classList.add('has-help')}
+/* [T157] 떠 있는 ✋ 도움 단추(손 들기 · 🙋 모르겠어요 · ⚑ 이상해요)는 js/09u-help.js가 그려요 */
+function helpBtn(){if(window.HG_HELP)HG_HELP.sync()}
 setInterval(()=>{if(document.visibilityState==='visible')livePing(false,true)},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')livePing(false,true)});
 
