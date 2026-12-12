@@ -1,7 +1,7 @@
 /* [T132] Ⅰ 소인수분해 단원 🌿 계단 문제 — prime 유형 2 · pfac 유형 1~3 · gcflcm 유형 1~2
  * 틀은 js/02l-ladder.js(HG_LADDER): 목표 문제 → 직행 또는 ① 빈칸 예제 → ② 목표 꼴 새 숫자 → ③ 마지막 칸.
  * 마지막 칸(선생님 결정 2026-12-05): 풀이 순서만 외워서는 못 풀고 뜻을 알아야 푸는 문제 — 여기서는 모두 '거꾸로 구하기'
- *   거듭제곱: 값을 주고 곱한 횟수 · 소인수분해: 소인수분해한 꼴을 주고 처음 수 · 약수의 개수: 개수를 주고 지수
+ *   거듭제곱: 값을 주고 곱한 횟수 · 소인수분해: 소인수분해한 꼴을 주고 처음 수 · 약수 모두 구하기: 약수를 다 주고 지수(T180)
  *   제곱인 수: 곱해서 된 제곱인 수가 무엇의 제곱인지 · 최대공약수: 최대공약수를 주고 공약수의 개수 · 최소공배수: 최소공배수를 주고 공배수의 개수
  * 소수와 합성수(prime 유형 1)는 판단형이라 계단이 없어요(지침 9).
  * 문제 글 · 숫자 · 힌트 말투는 AI가 썼고 선생님 검토 전이에요.
@@ -10,7 +10,7 @@
 (()=>{
 'use strict';
 const P=window.HG_LES._prime;
-const {pw,fac,facTxt,isPrime,nDiv,gcd,lcm,align,fromExps,njP,rot,uniq,ladderSVG,alignSVG,divTableSVG,prodSVG,ladderRows,facChoices,powNums,powChoices,powList,cntNums,sqOf,glNums,FAC_N}=P;
+const {pw,fac,facTxt,isPrime,nDiv,gcd,lcm,align,fromExps,njP,rot,uniq,ladderSVG,alignSVG,divTableSVG,prodSVG,ladderRows,facChoices,powNums,powChoices,powList,DIV_F,DIV_SMALL,divNums,powsOf,divTxt,divChoices,divCell,sqOf,glNums,FAC_N}=P;
 const TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요.';
 const R_=seed=>mulberry((seed>>>0)+911);
 const EX=(seed,parts,fin)=>HG_LADDER.exParts(seed,parts,fin);
@@ -66,24 +66,29 @@ function facRev(seed){const r=R_(seed+9),F=pick(r,FAC_REV),n=F.reduce((s,[p,e])=
   return one('pfac:fac',`어떤 자연수를 소인수분해하였더니 <b>${facTxt(F)}</b>가 되었어요. 이 자연수를 구하시오.`,null,'이 자연수는?',
     {type:'num',ans:n,hint:'이번에는 소인수분해한 꼴이 주어졌고, 구하는 것은 처음 수예요.',ok:`${facTxt(F)} = ${n}`})}
 
-/* ───── 소인수분해 · 유형 2 약수의 개수 ───── */
-function cntGoal(seed,hint,calc){const{p,a,q,b,n,c}=cntNums(seed);
-  return one('pfac:cnt',`<b>${n}</b>의 약수의 개수를 구하시오.`,null,'약수는 모두 몇 개인가요?',{type:'num',ans:c,suffix:'개',hint,ok:`${n} = ${pw(p,a)} × ${pw(q,b)}, (${a} + 1) × (${b} + 1) = ${c}개`},calc)}
-function cntFac(seed){const{p,a,q,b,c}=cntNums(seed);
-  return one('pfac:cnt',`<b>${pw(p,a)} × ${pw(q,b)}</b>의 약수의 개수를 구하시오.`,null,'약수는 모두 몇 개인가요?',
-    {type:'num',ans:c,suffix:'개',hint:'약수 표를 떠올려 봐요. 세로 줄과 가로 칸은 각각 몇 개일까요?',ok:`(${a} + 1) × (${b} + 1) = ${c}개`},{topic:'mul',explain:`${a+1} × ${b+1} = <b>${c}</b>예요.`})}
-function cntEx(seed){const{p,a,q,b,c}=cntNums(seed);
-  return njP({ptype:'pfac:cnt',exForm:true,title:`<b>${pw(p,a)} × ${pw(q,b)}</b>의 약수의 개수를 구하시오.`,fig:svgF(()=>divTableSVG(p,a,q,b)),
-    calc:{topic:'mul',explain:`${a+1} × ${b+1} = <b>${c}</b>예요.`},steps:EX(seed,[
-    {rows:[['①',`${pw(p,a)}의 약수: 1${Array.from({length:a},(_,i)=>', '+pw(p,i+1)).join('')}`]],ask:['②',`${pw(p,a)}의 약수는 몇 개?`],right:`${a+1}개`,wrong:[`${a}개`,`${a+2}개`],
-      hint:'1도 약수예요. 하나씩 세어 봐요.',ok:`표의 세로 줄이 <b>${a+1}</b>줄`},
-    {rows:[['③',`${pw(q,b)}의 약수는 ${b+1}개 → 가로 ${b+1}칸`]],ask:['④','표의 칸 수(약수의 개수)를 구하는 식은?'],right:`${a+1} × ${b+1}`,wrong:[`${a} × ${b}`,`${a+1} + ${b+1}`],
-      hint:'칸 수는 세로 줄 수 × 가로 칸 수예요.'}],
-    {ask:['⑤',`약수의 개수 = ${a+1} × ${b+1} = □`],ans:c,suffix:'개',hint:`${a+1} × ${b+1}의 값을 구해요.`,ok:`약수는 ${c}개`})})}
-const CNT_REV=[[2,3,1],[2,2,2],[3,3,1],[2,4,1],[3,2,2],[2,5,1],[5,3,1]];
-function cntRev(seed){const r=R_(seed+13),[p,a,b]=pick(r,CNT_REV),q=p===3||p===5?2:3,c=(a+1)*(b+1);
-  return one('pfac:cnt',`${q<p?`${pw(q,b)} × ${p}<sup>a</sup>`:`${p}<sup>a</sup> × ${pw(q,b)}`}의 약수의 개수가 <b>${c}</b>개일 때, 자연수 a의 값을 구하시오.`,null,'a의 값은?',
-    {type:'num',ans:a,hint:'이번에는 약수의 개수가 주어졌고, 구하는 것은 지수예요.',ok:`(a + 1) × ${b+1} = ${c}, 그래서 a + 1 = ${a+1}, a = ${a}`})}
+/* ───── 소인수분해 · 유형 2 약수 모두 구하기(표) — [T180] 선생님 결정 2026-12-12, 개수는 🌳 복합 ① ───── */
+const DIV_GOAL=DIV_F.filter(([,a,,b])=>(a+1)*(b+1)>=6);
+const divOkTxt=({p,a,q,b,n})=>`${n} = ${pw(p,a)} × ${pw(q,b)}, 표의 칸마다 곱하면 ${divTxt(n)}`;
+const mixCalc=({p,a,q,b})=>{const o=[];for(let i=1;i<=a;i++)for(let j=1;j<=b;j++)o.push(`${pw(p,i)} × ${pw(q,j)} = <b>${Math.pow(p,i)*Math.pow(q,j)}</b>`);return o.join(', ')};
+function divGoal(seed,hint,calc){const N=divNums(seed,DIV_GOAL);
+  return one('pfac:div',`소인수분해를 이용하여 <b>${N.n}</b>의 약수를 모두 구하시오.`,null,'약수를 모두 바르게 구한 것은?',{type:'choice',choices:divChoices(N,seed),ans:divTxt(N.n),hint,ok:divOkTxt(N)},calc&&calc(N))}
+function divFac(seed){const N=divNums(seed,DIV_GOAL),{p,a,q,b,n}=N;
+  return one('pfac:div',`<b>${pw(p,a)} × ${pw(q,b)}</b>의 약수를 모두 구하시오.`,null,'약수를 모두 바르게 구한 것은?',
+    {type:'choice',choices:divChoices(N,seed),ans:divTxt(n),hint:`약수 표를 떠올려 봐요. 세로에 ${pw(p,a)}의 약수, 가로에 ${pw(q,b)}의 약수를 1부터 써요.`,ok:`표의 칸마다 곱하면 ${divTxt(n)}`},{topic:'mul',explain:`${mixCalc(N)}예요.`})}
+function divEx(seed){const N=divNums(seed,DIV_SMALL),{p,a,q,b,n}=N,[i,j]=divCell(N),v=Math.pow(p,i)*Math.pow(q,j),col=powsOf(p,a);
+  return njP({ptype:'pfac:div',exForm:true,title:`소인수분해를 이용하여 <b>${n}</b>의 약수를 모두 구하시오.`,fig:svgF(()=>divTableSVG(p,a,q,b,{blank:true,rowQ:true,mark:[i,j]})),
+    calc:{topic:'mul',explain:`${pw(p,i)} × ${pw(q,j)} = <b>${v}</b>예요.`},steps:EX(seed,[
+    {rows:[['①',`${n} = ${pw(p,a)} × ${pw(q,b)}`],['',`세로에 ${pw(p,a)}의 약수, 가로에 ${pw(q,b)}의 약수를 써요`]],ask:['②',`세로에 쓸 ${pw(p,a)}의 약수는?`],right:col.join(', '),wrong:[col.slice(1).join(', '),a>=2?col.slice(0,-1).join(', '):col.concat([pw(p,a+1)]).join(', ')],
+      hint:'1도 약수예요. 1부터 차례로 써 봐요.',ok:`세로: <b>${col.join(', ')}</b>`},
+    {rows:[['③',`가로: ${powsOf(q,b).join(', ')}`]],ask:['④',`㉠은 ${pw(p,i)} 줄과 ${pw(q,j)} 칸이 만나는 자리예요. ㉠에 들어갈 식은?`],right:`${pw(p,i)} × ${pw(q,j)}`,wrong:[`${pw(p,i)} + ${pw(q,j)}`,pw(p,i)],
+      hint:'표의 칸에는 세로의 수와 가로의 수를 곱해서 써요.'}],
+    {ask:['⑤',`㉠ = ${pw(p,i)} × ${pw(q,j)} = □`],ans:v,hint:`${pw(p,i)} × ${pw(q,j)}의 값을 구해요.`,ok:`칸을 모두 채우면 ${n}의 약수: ${divTxt(n)}`})})}
+/* 거꾸로: 약수를 다 주고 지수를 물어요. 가장 큰 약수가 그 수 자신인 것을 알아야 풀려요 */
+const DIV_REV=[[2,2,3,1],[2,3,3,1],[2,2,5,1],[2,3,5,1],[2,1,3,2],[2,2,7,1],[3,2,5,1],[2,1,5,2],[2,4,3,1]];
+function divRev(seed){const r=R_(seed+13),[p,a,q,b]=pick(r,DIV_REV),n=Math.pow(p,a)*Math.pow(q,b),ua=a>=b;
+  const base=ua?`${p}<sup>a</sup> × ${pw(q,b)}`:`${pw(p,a)} × ${q}<sup>a</sup>`,ans=ua?a:b;
+  return one('pfac:div',`${base}의 약수를 모두 나열하면 <b>${divTxt(n)}</b>일 때, 자연수 a의 값을 구하시오.`,null,'a의 값은?',
+    {type:'num',ans,hint:'이번에는 약수가 주어졌고, 구하는 것은 지수예요.',ok:`가장 큰 약수 ${n}이 그 수 자신이에요. ${n} = ${pw(p,a)} × ${pw(q,b)}, 그래서 a = ${ans}`})}
 
 /* ───── 소인수분해 · 유형 3 제곱인 수 만들기 ───── */
 const SQ_GOAL=[24,27,40,45,48,54,63,72,75,80,90,98,108,147,150,162],SQ_EX=[12,18,20,28,45,50,63,72,75,98,44,52,147];
@@ -107,9 +112,9 @@ const pfac={
   1:{goal:seed=>facGoal(seed,TRY_HINT),ex:facEx,
      s2:[seed=>facGoal(seed+101,'작은 소수부터 나누어 몫이 소수가 될 때까지 가요.',n=>({topic:'div',explain:`${divChain(n)}예요.`}))],
      rev:facRev,mix:seed=>facGoal(seed+57,'작은 소수부터 차례로 나눠 보세요.')},
-  2:{goal:seed=>cntGoal(seed,TRY_HINT),ex:cntEx,
-     s2:[seed=>cntFac(seed+101),seed=>{const{p,a,q,b,n}=cntNums(seed+203);return cntGoal(seed+203,'먼저 소인수분해해서 지수를 봐요.',{topic:'div',explain:`${n} = <b>${pw(p,a)} × ${pw(q,b)}</b>예요.`})}],
-     rev:cntRev,mix:seed=>cntGoal(seed+57,'먼저 소인수분해해 보세요.')},
+  2:{goal:seed=>divGoal(seed,TRY_HINT),ex:divEx,
+     s2:[seed=>divFac(seed+101),seed=>divGoal(seed+203,'먼저 소인수분해해서 표를 그려 봐요.',N=>({topic:'div',explain:`${N.n} = <b>${pw(N.p,N.a)} × ${pw(N.q,N.b)}</b>예요.`}))],
+     rev:divRev,mix:seed=>divGoal(seed+57,'먼저 소인수분해해서 표를 그려 봐요.')},
   3:{goal:seed=>sqGoal(seed,TRY_HINT),ex:sqEx,
      s2:[seed=>sqGoal(seed+101,'먼저 소인수분해해서 지수가 홀수인 소인수를 찾아요.',(n,S)=>({topic:'div',explain:`${n} = <b>${facTxt(S.F)}</b>예요.`}))],
      rev:sqRev,mix:seed=>sqGoal(seed+57,'먼저 소인수분해해 보세요.')}};

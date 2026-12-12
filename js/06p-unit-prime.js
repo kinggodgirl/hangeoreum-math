@@ -20,7 +20,7 @@ if(typeof UNITS!=='undefined'&&Array.isArray(UNITS)){
 }
 const P_LESSONS=[
   {id:'prime',no:1,title:'소수와 합성수',sub:'약수가 2개인 수 · 같은 수를 거듭 곱하면 거듭제곱',tb:'01 소인수분해',ready:true,unit:'pfact'},
-  {id:'pfac',no:2,title:'소인수분해',sub:'소수들만의 곱으로 · 약수의 개수 · 제곱인 수 만들기',tb:'01 소인수분해',ready:true,unit:'pfact'},
+  {id:'pfac',no:2,title:'소인수분해',sub:'소수들만의 곱으로 · 약수 모두 구하기 · 제곱인 수 만들기',tb:'01 소인수분해',ready:true,unit:'pfact'},
   {id:'gcflcm',no:3,title:'최대공약수와 최소공배수',sub:'소인수분해로 공통인 것과 모든 것 찾기',tb:'02 최대공약수와 최소공배수',ready:true,unit:'pfact'}
 ];
 if(typeof LESSONS!=='undefined'&&Array.isArray(LESSONS)){
@@ -80,12 +80,14 @@ function alignSVG(nums,opt={}){const A=align(nums),cw=58,lw=t=>[...String(t)].re
   nums.forEach((m,i)=>{g+=row(m,A.rows[i],28+i*lh,INK)});
   if(res){const y=28+n*lh+10;g+=`<line x1="10" y1="${y-26}" x2="${W-6}" y2="${y-26}" stroke="${INK}" stroke-width="1.4"/>`+row(res.lab,res.es,y,HL,true)}
   return box(W,H,g,'소인수분해를 나란히',Math.max(W,240))}
-/** 약수 표: 가로 q의 거듭제곱 · 세로 p의 거듭제곱. opt.blank=true면 칸을 비워요 */
-function divTableSVG(p,a,q,b,opt={}){const cw=56,ch=34,W=(b+2)*cw+8,H=(a+2)*ch+8;let g='';
-  const cell=(i,j,t,c,bg)=>`<rect x="${4+j*cw}" y="${4+i*ch}" width="${cw}" height="${ch}" fill="${bg||'#fff'}" stroke="${LN}" stroke-width="1.2"/>`+T_(4+j*cw+cw/2,4+i*ch+23,t,{s:16,f:MF,w:bg?700:400,c:c||INK});
+/** 약수 표: 가로 q의 거듭제곱 · 세로 p의 거듭제곱. opt.blank=true면 칸을 비워요
+ *  [T180] opt.rowQ=true면 세로 머리 칸을 '?'로(학생이 고를 것) · opt.mark=[i,j]면 그 칸에 '㉠'(주황 = 구할 것) */
+function divTableSVG(p,a,q,b,opt={}){const cw=56,ch=34,W=(b+2)*cw+8,H=(a+2)*ch+8,mk=opt.mark;let g='';
+  const cell=(i,j,t,c,bg)=>`<rect x="${4+j*cw}" y="${4+i*ch}" width="${cw}" height="${ch}" fill="${bg||'#fff'}" stroke="${LN}" stroke-width="1.2"/>`+T_(4+j*cw+cw/2,4+i*ch+23,t,{s:16,f:t==='㉠'?SF:MF,w:bg?700:400,c:c||INK});
   g+=cell(0,0,'×',GY,'#f4f6fa');
   for(let j=0;j<=b;j++)g+=cell(0,j+1,j?pw(q,j):'1',BL,BLs);
-  for(let i=0;i<=a;i++){g+=cell(i+1,0,i?pw(p,i):'1',BL,BLs);for(let j=0;j<=b;j++)g+=cell(i+1,j+1,opt.blank?'':Math.pow(p,i)*Math.pow(q,j),INK)}
+  for(let i=0;i<=a;i++){g+=cell(i+1,0,opt.rowQ?'?':i?pw(p,i):'1',opt.rowQ?HL:BL,opt.rowQ?HLs:BLs);
+    for(let j=0;j<=b;j++)g+=mk&&mk[0]===i&&mk[1]===j?cell(i+1,j+1,'㉠',HL,HLs):cell(i+1,j+1,opt.blank?'':Math.pow(p,i)*Math.pow(q,j),INK)}
   return box(W,H,g,`${pw(p,a)} × ${pw(q,b)}의 약수 표`,W)}
 /** p × p × … (e개) = pᵉ */
 function powChainSVG(p,e,opt={}){const w=30,x0=14,W=x0*2+e*w+70,H=78;let g='';
@@ -145,13 +147,27 @@ GEN.pfacFac=seed=>{const r=mulberry(seed+3),n=pick(r,FAC_N),F=fac(n),ok=facTxt(F
     {tag:'가장 작은 소수로 나누기',q:`${n}를 나누어떨어지게 하는 가장 작은 소수는?`,type:'num',ans:F[0][0],hint:'2부터 차례로 나누어떨어지는지 봐요.'},
     {tag:'소인수분해',q:`몫이 소수가 될 때까지 나눴어요. ${n}를 소인수분해한 것은?`,type:'choice',choices:facChoices(n,seed),ans:ok,hint:'곱한 수가 모두 소수인지, 같은 소수를 몇 번 곱했는지 봐요.',ok:`${n} = ${ok}`}]})};
 
-const CNT_F=[[2,3,3,1],[2,2,3,2],[2,3,3,2],[2,4,3,1],[2,2,5,1],[2,3,5,1],[2,2,5,2],[3,2,5,1],[2,4,5,1],[2,1,3,3],[3,3,5,1],[2,2,7,1],[3,2,7,1],[2,5,3,1]];
-function cntNums(seed){const r=mulberry(seed+5),[p,a,q,b]=pick(r,CNT_F);return{p,a,q,b,n:Math.pow(p,a)*Math.pow(q,b),c:(a+1)*(b+1)}}
-GEN.pfacCnt=seed=>{const{p,a,q,b,c}=cntNums(seed);
-  return njP({ptype:'pfac:cnt',title:`<b>${pw(p,a)} × ${pw(q,b)}</b>의 약수의 개수를 구하시오.`,fig:{svg:()=>`<div class="figbox">${divTableSVG(p,a,q,b,{blank:true})}</div>`},finalQ:'약수는 모두 몇 개인가요?',steps:[
-    {tag:`${pw(p,a)}의 약수`,q:`${pw(p,a)}의 약수 1, ${p}, …, ${pw(p,a)}는 몇 개인가요?`,type:'num',ans:a+1,suffix:'개',hint:'1을 빠뜨리지 않고 세어 봐요.'},
-    {tag:`${pw(q,b)}의 약수`,q:`${pw(q,b)}의 약수는 몇 개인가요?`,type:'num',ans:b+1,suffix:'개',hint:'1을 빠뜨리지 않고 세어 봐요.'},
-    {tag:'표의 칸 수',q:`표의 칸은 ${a+1}줄 × ${b+1}칸이에요. 약수는 모두 몇 개인가요?`,type:'num',ans:c,suffix:'개',hint:`${a+1} × ${b+1}`,ok:`(${a} + 1) × (${b} + 1) = ${c}개`}]})};
+/* [T180] 유형 2 = 소인수분해를 이용해 약수를 모두 구하기(표, 능력 E4 · 선생님 결정 2026-12-12). 개수는 🌳 복합 ①(E6)
+ * 소인수 두 개 · 약수 6~9개(보기 글이 휴대폰 한 줄 안팎) */
+const DIV_F=[[2,2,3,1],[2,1,3,2],[2,2,5,1],[2,2,7,1],[3,2,5,1],[2,1,5,2],[2,3,3,1],[2,3,5,1],[2,1,3,3],[2,3,7,1],[2,2,3,2],[2,2,5,2],[2,2,11,1],[3,2,7,1],[3,1,5,2],[2,1,7,2],[3,3,5,1]];
+const DIV_SMALL=DIV_F.filter(([,a,,b])=>(a+1)*(b+1)===6);
+function divNums(seed,pool){const r=mulberry(seed+5),[p,a,q,b]=pick(r,pool||DIV_F);return{p,a,q,b,n:Math.pow(p,a)*Math.pow(q,b),c:(a+1)*(b+1)}}
+const powsOf=(p,a)=>Array.from({length:a+1},(_,i)=>pw(p,i).replace(/^\d+⁰$/,'1'));
+const divTxt=n=>divisors(n).join(', ');
+/** 약수 목록 보기: 바른 것 · 1을 빠뜨림 · 곱하지 않고 거듭제곱만(+ 자기 자신) · 가장 큰 거듭제곱을 빠뜨림(지수 2 이상일 때) */
+function divChoices({p,a,q,b,n},k){const ok=divTxt(n),w=[];
+  w.push(divisors(n).slice(1).join(', '));
+  w.push(uniq([1,...Array.from({length:a},(_,i)=>Math.pow(p,i+1)),...Array.from({length:b},(_,i)=>Math.pow(q,i+1)),n]).sort((x,y)=>x-y).join(', '));
+  if(a>=2||b>=2)w.push(divTxt(a>=2?n/p:n/q));
+  return rot([ok].concat(uniq(w.filter(x=>x!==ok))),k)}
+/** ㉠ 칸: 1도 자기 자신도 아닌 곱한 칸 */
+const divCell=({a,b})=>b===1?[a-1||1,1]:[a,1];
+GEN.pfacDiv=seed=>{const N=divNums(seed),{p,a,q,b,n}=N,[i,j]=divCell(N),v=Math.pow(p,i)*Math.pow(q,j),col=powsOf(p,a).join(', ');
+  return njP({ptype:'pfac:div',title:`표를 이용하여 <b>${pw(p,a)} × ${pw(q,b)}</b>의 약수를 모두 구하시오.`,fig:{svg:()=>`<div class="figbox">${divTableSVG(p,a,q,b,{blank:true,rowQ:true,mark:[i,j]})}</div>`},finalQ:'약수를 모두 바르게 구한 것은?',steps:[
+    {tag:'세로에 쓸 수',q:`세로 칸에 쓸 ${pw(p,a)}의 약수는?`,type:'choice',choices:rot(uniq([col,powsOf(p,a).slice(1).join(', ')].concat(a>=2?[powsOf(p,a-1).join(', ')]:[])),seed),ans:col,hint:'1도 약수예요. 1부터 차례로 써 봐요.'},
+    {tag:'㉠ 칸',q:`㉠은 ${pw(p,i)} 줄과 ${pw(q,j)} 칸이 만나는 자리예요. ㉠에 들어갈 수는?`,type:'num',ans:v,hint:'세로의 수와 가로의 수를 곱해요.',ok:`㉠ = ${pw(p,i)} × ${pw(q,j)} = ${v}`},
+    {tag:'약수 모두',q:'칸을 모두 채웠어요. 약수를 모두 바르게 구한 것은?',type:'choice',choices:divChoices(N,seed+1),ans:divTxt(n),hint:'1과 자기 자신, 곱한 칸까지 빠짐없이 있는지 봐요.',ok:`${pw(p,a)} × ${pw(q,b)}의 약수: ${divTxt(n)}`}]})};
+GEN.pfacCnt=GEN.pfacDiv;   /* 옛 기록(유형 2가 약수의 개수였을 때) 복습용 이름 */
 
 const SQ_N=[12,18,20,24,27,28,40,44,45,48,50,52,54,63,72,75,80,90,98,108,112,147,150,162];
 const sqOf=n=>{const F=fac(n),odd=F.filter(x=>x[1]%2===1).map(x=>x[0]),k=odd.reduce((s,p)=>s*p,1);return{F,odd,k,sq:n*k,root:Math.round(Math.sqrt(n*k))}};
@@ -178,7 +194,7 @@ GEN.gclLcm=seed=>{const{a,b,l}=glNums(seed+1),A=align([a,b]),gs=A.rows[0].map((e
 
 GEN.prime=seed=>[GEN.primeJudge,GEN.primePow][seed%2](seed);
 GEN.primeStep=seed=>GEN.primePow(seed);
-GEN.pfac=seed=>[GEN.pfacFac,GEN.pfacCnt,GEN.pfacSq][seed%3](seed);
+GEN.pfac=seed=>[GEN.pfacFac,GEN.pfacDiv,GEN.pfacSq][seed%3](seed);
 GEN.pfacStep=seed=>GEN.pfacFac(seed);
 GEN.gclStep=seed=>GEN.gclGcf(seed);
 GEN.gcflcm=seed=>[GEN.gclGcf,GEN.gclLcm][seed%2](seed);
@@ -192,7 +208,7 @@ Object.assign(PTYPES,{
   ],
   pfac:[
     {no:1,nm:'소인수분해하기',tb:'01 소인수분해',key:'작은 소수부터 나누어 <b>몫이 소수가 될 때까지</b> · 같은 소수는 거듭제곱으로',pt:['pfac:fac'],src:['pfacFac']},
-    {no:2,nm:'약수의 개수 구하기',tb:'01 소인수분해',key:'aᵐ × bⁿ의 약수의 개수 = <b>(m + 1) × (n + 1)</b> (1도 세요)',pt:['pfac:cnt'],src:['pfacCnt']},
+    {no:2,nm:'약수 모두 구하기',tb:'01 소인수분해',key:'세로·가로에 <b>1부터</b> 각 거듭제곱의 약수를 쓰고 <b>칸마다 곱해요</b>',pt:['pfac:div'],src:['pfacDiv']},
     {no:3,nm:'제곱인 수 만들기',tb:'01 소인수분해',key:'소인수분해해서 <b>지수가 홀수인 소인수</b>를 곱하면 모든 지수가 짝수',pt:['pfac:sq'],src:['pfacSq']}
   ],
   gcflcm:[
@@ -206,14 +222,14 @@ Object.assign(PTYPES,{
   LESSON_OF['mix_'+lid]=lid;LESSON_OF[lid]=lid;
 });
 ['primeJudge','primePow','primeStep'].forEach(g=>LESSON_OF[g]='prime');
-['pfacFac','pfacCnt','pfacSq','pfacStep'].forEach(g=>LESSON_OF[g]='pfac');
+['pfacFac','pfacDiv','pfacCnt','pfacSq','pfacStep'].forEach(g=>LESSON_OF[g]='pfac');
 ['gclGcf','gclLcm','gclStep','gcflcmStep'].forEach(g=>LESSON_OF[g]='gcflcm');
 Object.assign(STEPGEN,{prime:GEN.primeStep,pfac:GEN.pfacStep,gcflcm:GEN.gcflcmStep});
 if(typeof CALC_FOR==='object'&&CALC_FOR)Object.assign(CALC_FOR,{prime:['facts','pow'],pfac:['div','gcd','mul'],gcflcm:['gcd','mul']});
 /* 차시 ↔ 바탕 계산 표(js/05-calc-list.js)에 이 단원 칸을 덧붙여요 */
 if(typeof LESSON_BASE_CALC==='object'&&LESSON_BASE_CALC)Object.assign(LESSON_BASE_CALC,{prime:['facts','pow'],pfac:['div','gcd','mul'],gcflcm:['gcd','mul']});
 if(typeof PTYPE_NM==='object'&&PTYPE_NM)Object.assign(PTYPE_NM,{
-  'prime:judge':'1차시 · 소수와 합성수','prime:pow':'1차시 · 거듭제곱','pfac:fac':'2차시 · 소인수분해','pfac:cnt':'2차시 · 약수의 개수','pfac:sq':'2차시 · 제곱인 수',
+  'prime:judge':'1차시 · 소수와 합성수','prime:pow':'1차시 · 거듭제곱','pfac:fac':'2차시 · 소인수분해','pfac:div':'2차시 · 약수 모두 구하기','pfac:cnt':'2차시 · 약수의 개수','pfac:sq':'2차시 · 제곱인 수',
   'gcflcm:gcf':'3차시 · 최대공약수','gcflcm:lcm':'3차시 · 최소공배수'});
 const addT=(k,o)=>{if(typeof TERMS==='object'&&TERMS&&!TERMS[k])TERMS[k]=o};
 addT('소수',{k:'1학년 · 소인수분해',b:'<p>1보다 큰 자연수 중에서 1과 자기 자신만을 약수로 가지는 수예요. 예) 2, 3, 5, 7, 11</p>'});
@@ -228,5 +244,5 @@ addT('서로소',{k:'1학년 · 소인수분해',b:'<p>최대공약수가 1인 �
 window.HG_LES=window.HG_LES||{};
 window.HG_LES._prime={INK,BL,BLs,HL,HLs,GY,LN,MF,SF,sup,pw,fac,facTxt,valOf,isPrime,nDiv,divisors,gcd,lcm,align,fromExps,nj,njP,rot,uniq,
   box,T_,eqSVG,rowsSVG,numCardSVG,tilesSVG,ladderRows,ladderSVG,alignSVG,divTableSVG,powChainSVG,prodSVG,
-  PRIMES,TRICKY,EVENS,FAC_N,facChoices,powNums,powChoices,powList,cntNums,SQ_N,sqOf,GL_PAIRS,glNums};
+  PRIMES,TRICKY,EVENS,FAC_N,facChoices,powNums,powChoices,powList,DIV_F,DIV_SMALL,divNums,powsOf,divTxt,divChoices,divCell,SQ_N,sqOf,GL_PAIRS,glNums};
 })();
