@@ -2,7 +2,7 @@
 /* ── 화면: 주제 하나 ── */
 function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'){viewCalcMap();return}const T=CALC.find(t=>t.id===id);if(!T){location.hash='#calc';return}stopSpeak();
   crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>${T.nm}</span>`;
-  let L=calcMaxLv(id),CNT=calcLenPref(),mode='home';const LV=T.lv||CALC_LV;
+  let L=calcMaxLv(id),CNT=calcLenPref(),mode='home',wayIdx=-1;const LV=T.lv||CALC_LV;
   const draw=()=>{const st=calcState(id),wList=T.ways.filter(Boolean),wN=wList.length,wd=T.ways.filter((w,k)=>w&&st.ways[k]).length;let wn=0;
     const nowStep=st.stars>=1?'prac':(KEYS[id]&&!st.key)?'key':(wN>0&&wd<wN)?'way':'prac';
     const steps=[];
@@ -21,18 +21,25 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
        ${wk.length&&NUM(calcPeek(id).stars)<1?`<p class="croad-pre">막히면 먼저: ${wk.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}</p>`:''}
        <details class="cmeta-fold"><summary>어디에 쓰여요? · 다른 칸 보기</summary><div class="cmeta-body"><p class="cmeta-use">어디에 쓰여요? <b>${T.use}</b></p>${ladMeta}</div></details>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
-      $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;stopSpeak();draw()});
+      $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;wayIdx=-1;stopSpeak();draw()});
       return;
     }
     const curIdx=steps.findIndex(s=>s.k===mode),curStep=steps[curIdx]||steps[0];
+    const validKs=T.ways.map((w,k)=>w?k:-1).filter(k=>k>=0),activeK=mode==='way'?(wN===1?validKs[0]:(wayIdx>=0&&T.ways[wayIdx]?wayIdx:-1)):-1;
     let panel='';
     if(mode==='key'){
       panel=`<div class="card panel kpanel">${keyCardHTML(id)}
        <div class="kacts"><button type="button" class="btn primary kGo">그림과 식 잇기 ${keyRounds(id,mulberry(1)).length}문제 →</button>${canSpeak?'<button type="button" class="say kSay" aria-label="핵심 낱말 듣기">🔊 듣기</button>':''}<button type="button" class="toPrac">건너뛰고 연습</button></div><div class="kHost"></div></div>`;
     }else if(mode==='way'){
-      panel=`<div class="card panel wpanel"><p class="wpanel-sub">보기 → 같이 → 혼자 순서로 익혀요.</p>
-       <div class="ways">${T.ways.map((w,k)=>w?`<div class="way ${st.ways[k]?'done':''}" data-k="${k}"><button type="button" class="wayHead" aria-expanded="false"><span class="wn">${++wn}</span><b>${w.t}</b><span class="wst">${st.ways[k]?CHECK:'익히기'}</span></button><div class="wayBody" hidden></div></div>`:'').join('')}</div>
-       <p class="calc-more ctab-skip"><button type="button" class="toPrac">바로 연습하기</button></p></div>`;
+      if(activeK>=0){
+        const w=T.ways[activeK];
+        panel=`<div class="card panel wfocus"><div class="wfocus-h"><h2>${w.t}</h2>${st.ways[activeK]?`<span class="wfocus-done">${CHECK} 익힘</span>`:''}</div><div class="wayBody"></div></div>`;
+      }else{
+        const nextUndoneK=validKs.find(k=>!st.ways[k]);
+        panel=`<div class="card panel wpanel"><p class="wpanel-sub">하나씩 눌러서 익혀요.${wd>0?` (${wd}/${wN})`:''}</p>
+         <div class="ways">${T.ways.map((w,k)=>w?`<div class="way ${st.ways[k]?'done':k===nextUndoneK?'now':''}" data-k="${k}"><button type="button" class="wayHead" data-k="${k}"><span class="wn">${st.ways[k]?CHECK:++wn}</span><b>${w.t}</b><span class="wst">${st.ways[k]?'완료':k===nextUndoneK?'익히기 →':'보기'}</span></button></div>`:'').join('')}</div>
+         <p class="calc-more ctab-skip"><button type="button" class="toPrac">바로 연습하기</button></p></div>`;
+      }
     }else{
       panel=`<div class="card panel ppanel"><div class="seg seg-thin calcLv" role="tablist" aria-label="별 번호">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}별 ${k}${k<=st.stars?' ★':''}</button>`).join('')}</div>
        <p class="muted ppanel-lv">${LV[L-1]}${st.best[L]!=null?` · 내 최고 ${NUM(st.best[L])}%`:''}</p>
@@ -41,21 +48,23 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
        <p style="margin:14px 0 0"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>
       ${id==='facts'?`<div class="card panel"><h2 style="margin-top:0">내 구구단 표 <small class="muted" style="font-size:15px">익힘 ${factsKnown()}/36</small></h2>${factGridHTML()}<div class="fLearn"></div></div>`:''}${id==='add'&&typeof HG_ADDF==='object'?HG_ADDF.card():''}`;
     }
-    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back">‹ ${T.nm} 할 일</button><span class="cfoc-step">${curIdx+1} / ${steps.length} · ${curStep.nm}</span></div>${panel}`;
-    $('.cfoc-back',app).onclick=()=>{mode='home';stopSpeak();draw()};
-    const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{mode='prac';stopSpeak();draw()};
+    const backLbl=(mode==='way'&&activeK>=0&&wN>1)?'‹ 생각하는 법':`‹ ${T.nm} 할 일`;
+    const stepLbl=(mode==='way'&&activeK>=0&&wN>1)?`방법 ${validKs.indexOf(activeK)+1} / ${wN}`:`${curIdx+1} / ${steps.length} · ${curStep.nm}`;
+    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back">${backLbl}</button><span class="cfoc-step">${stepLbl}</span></div>${panel}`;
+    $('.cfoc-back',app).onclick=()=>{if(mode==='way'&&activeK>=0&&wN>1){wayIdx=-1}else{mode='home';wayIdx=-1}stopSpeak();draw()};
+    const sk=$('.toPrac',app);if(sk)sk.onclick=()=>{mode='prac';wayIdx=-1;stopSpeak();draw()};
     if(mode==='key'){
-      const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'다음: 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{mode=nx;stopSpeak();draw()}}})};
+      const kb=$('.kGo',app);kb.onclick=()=>{kb.hidden=true;keyActivity($('.kHost',app),id,()=>{const S=calcState(id),firstTime=!S.key;S.key=1;save();if(firstTime)award(2,'calckey:'+id);const kh=$('.kHost',app);if(kh&&!$('.cNextTab',kh)){const nx=wN>0?'way':'prac';kh.insertAdjacentHTML('beforeend',`<div class="next-row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn primary cNextTab">${wN>0?'다음: 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);$('.cNextTab',kh).onclick=()=>{mode=nx;wayIdx=-1;stopSpeak();draw()}}})};
       const ks=$('.kSay',app);if(ks)ks.onclick=()=>{const K=KEYS[id];speak(sayText(`${K.cue}, ${josa(K.w,'을','를')} 떠올려요. ${K.say}. 예를 들어 ${K.eq}`),ks)}
     }else if(mode==='way'){
-      const openWay=(wb,k,w)=>{const head=$('.wayHead',wb),body=$('.wayBody',wb);stopSpeak();$$('.wayBody',app).forEach(b=>{b.hidden=true;b.innerHTML=''});$$('.wayHead',app).forEach(h=>h.setAttribute('aria-expanded','false'));
-        body.hidden=false;head.setAttribute('aria-expanded','true');
-        wayFlow(body,T,w,()=>{const S=calcState(id),firstTime=!S.ways[k];S.ways[k]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+k);wb.classList.add('done');$('.wst',wb).innerHTML=CHECK},
-          {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nx=[...$$('.way',app)].find(el=>+el.dataset.k!==k&&!S.ways[+el.dataset.k]);
-            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary">${nx?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);box.appendChild(row);
-            $('button',row).onclick=()=>{if(nx){const nk=+nx.dataset.k;openWay(nx,nk,T.ways[nk])}else{mode='prac';stopSpeak();draw()}}}})};
-      $$('.way',app).forEach(wb=>{const k=+wb.dataset.k,w=T.ways[k];$('.wayHead',wb).onclick=()=>{const closed=$('.wayBody',wb).hidden;if(!closed){stopSpeak();$('.wayBody',wb).hidden=true;$('.wayBody',wb).innerHTML='';$('.wayHead',wb).setAttribute('aria-expanded','false');return}openWay(wb,k,w)}});
-      if(wN===1){const only=$('.way',app);if(only){const k=+only.dataset.k;openWay(only,k,T.ways[k])}}
+      if(activeK>=0){
+        wayFlow($('.wayBody',app),T,T.ways[activeK],()=>{const S=calcState(id),firstTime=!S.ways[activeK];S.ways[activeK]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+activeK);const h=$('.wfocus-h',app);if(h&&!$('.wfocus-done',h))h.insertAdjacentHTML('beforeend',`<span class="wfocus-done">${CHECK} 익힘</span>`)},
+          {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nxK=validKs.find(k=>k!==activeK&&!S.ways[k]);
+            const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn primary">${nxK!=null?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button></div>`);box.appendChild(row);
+            $('button',row).onclick=()=>{if(nxK!=null){wayIdx=nxK}else{mode='prac';wayIdx=-1}stopSpeak();draw()}}});
+      }else{
+        $$('.wayHead',app).forEach(b=>b.onclick=()=>{wayIdx=+b.dataset.k;stopSpeak();draw()});
+      }
     }else{
       if(id==='facts')$$('.fgrid .fc',app).forEach(c=>c.onclick=()=>factLearn($('.fLearn',app),+c.dataset.a,+c.dataset.b));
       $$('.calcLv button',app).forEach(b=>b.onclick=()=>{L=+b.dataset.l;draw()});

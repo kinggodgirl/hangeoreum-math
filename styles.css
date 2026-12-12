@@ -1243,3 +1243,36 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .cfoc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .cfoc-back{display:inline-flex;align-items:center;min-height:42px;padding:6px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-weight:600;font-size:var(--fs-15);cursor:pointer}
 .cfoc-step{font-size:var(--fs-14);font-weight:700;color:var(--ink-soft)}
+
+
+/* [T213] 생각하는 법 집중 화면 · 한 박자씩 펼치기 */
+.wpanel .wayHead{gap:8px;padding:11px 12px}
+.wpanel .wayHead b{font-size:var(--fs-16);line-height:1.35;word-break:keep-all}
+.wpanel .way.now{border:2px solid var(--ink);background:var(--hi-soft)}
+.wpanel .way.now .wn{background:var(--hi);color:var(--ink);border:1.5px solid var(--ink)}
+.wpanel .way.now .wst{color:var(--ink);font-weight:700}
+.wpanel .way.done .wn{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:600px){.wfocus,.wpanel{padding:14px}}
+.wfocus .wayBody{padding:0}
+.wfocus-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.wfocus-h h2{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.35}
+.wfocus-done{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-13);font-weight:700;color:var(--ok);white-space:nowrap}
+.wfocus .wph,.drill-way .wph{margin:0 0 8px}
+.wayIdeaBox{padding:11px 13px;border-radius:var(--r-md);background:var(--hi-soft);border:1.5px solid var(--hi);margin:0 0 10px}
+.wayIdeaBox .wayIdea{margin:4px 0 0;font-size:var(--fs-16);line-height:1.55}
+.wbeat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}
+.wbeat-tag{font-size:var(--fs-13);font-weight:700;color:var(--ink-soft)}
+.wayEx-lab{display:block;font-size:var(--fs-13);font-weight:700;color:var(--ink-soft);margin-bottom:2px}
+.wayEx .cfig{max-height:108px;width:auto;max-width:100%;height:auto;margin:6px auto 2px}
+.wayEx.compact{padding:7px 10px;margin:0 0 6px}
+.wayEx.compact .wayQ{font-size:var(--fs-20)}
+.wayEx.compact .cfig{max-height:86px}
+.wfocus .swlist.seen,.drill-way .swlist.seen{gap:4px;margin:0 0 6px}
+.wfocus .swlist.seen li,.drill-way .swlist.seen li{padding:5px 10px}
+.wfocus .swlist.seen .swt,.drill-way .swlist.seen .swt{font-size:var(--fs-12)}
+.wfocus .swlist.seen .swq,.drill-way .swlist.seen .swq{font-size:var(--fs-18)}
+.wfocus .wayAns,.drill-way .wayAns{margin:2px 0 0;font-size:var(--fs-16);font-weight:700}
+.wfocus .wq,.drill-way .wq{margin-top:4px;padding-top:4px;border-top:0}
+.wbeat-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wbeat-acts .wNext,.wbeat-acts .wGo{margin-left:auto}
+.wbeat-acts .wPrev{min-height:42px;padding:6px 12px;font-size:var(--fs-14)}

@@ -1,0 +1,19 @@
+/* [T213] 생각하는 법 단일 방법 집중 화면(.wfocus) · 보기 3박자 분리(핵심 생각+예시 → 예시 풀이 → 생각 질문) */
+export default function ({ read }) {
+  const E = [];
+  const drill = read('js/05-calc-drill.js');
+  const vt = drill.slice(drill.indexOf('function viewCalcTopic('), drill.indexOf('function calcNextNudge('));
+  if (!/wfocus/.test(vt) || !/wayIdx/.test(vt)) {
+    E.push('생각하는 법 항목을 누르면 해당 방법 하나만 집중해서 보여 주는 화면(.wfocus)으로 전환해야 해요');
+  }
+
+  const keys = read('js/05-calc-keys.js');
+  const wf = keys.slice(keys.indexOf('function wayFlow('));
+  if (!/function seeIdea\b/.test(wf) || !/function seeSteps\b/.test(wf) || !/function seeWhy\b/.test(wf)) {
+    E.push('wayFlow의 보기는 핵심 생각(seeIdea) · 예시 풀이(seeSteps) · 생각 질문(seeWhy)으로 한 박자씩 나누어야 해요');
+  }
+  if (!/풀이 보기/.test(wf) || !/생각 질문/.test(wf)) {
+    E.push('보기 단계에서 풀이 보기 → 생각 질문으로 넘기는 다음 버튼이 있어야 해요');
+  }
+  return E;
+}
