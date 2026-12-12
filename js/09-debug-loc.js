@@ -264,7 +264,9 @@ function ensureStyle(){
 .dbg-bar{position:fixed;left:0;right:0;top:0;z-index:401;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;background:var(--ink);color:var(--card);font-size:var(--fs-14);font-weight:700}
 .dbg-bar .dbg-x{min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--card);background:transparent;color:var(--card);font:inherit;font-weight:700;cursor:pointer}
 body.dbg-picking *{cursor:crosshair!important}
-.dbg-hl{outline:3px solid var(--ask)!important;outline-offset:2px!important}`;
+.dbg-hl{outline:3px solid var(--ask)!important;outline-offset:2px!important}
+/* [T152] 왼쪽 아래 📍·🧪가 화면 맨 끝 글·단추를 가리지 않게 아래를 비워요(테스트 계정만) */
+body:has(#dbgLocBtn:not([hidden])) footer{padding-bottom:110px}`;
   const parent=document.head||document.body||document.documentElement;
   if(parent&&parent.appendChild)parent.appendChild(st);
 }
