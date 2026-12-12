@@ -14,9 +14,7 @@ const dxHref=h=>{h=(h||'').replace(/^.*#/,'');if(/-concept$/.test(h))return'eyes
 function decorate(){const h=(location.hash||'').replace('#','')||'home';if(DECO.skip.test(h))return;const A=$('#app');if(!A)return;
   /* 처음 화면 */
   $$('.card.guide .g-head .t',A).forEach(t=>dxAdd(t,'map','dx-h'));
-  $$('.gsteps > li',A).forEach(li=>{if(li.querySelector('.dx'))return;const a=li.querySelector('a[href]'),gn=li.querySelector('.gn');if(gn)gn.insertAdjacentElement('afterend',dxImg(dxHref(a&&a.getAttribute('href')),'dx-g'))});
   $$('.sec-title > h2',A).forEach(t=>{const s=t.textContent;dxAdd(t,/포인트|게임/.test(s)?'trophy':/기초 연산/.test(s)?'abacus':/단원/.test(s)?'books':/차시/.test(s)?'books':'sparkles','dx-h')});
-  $$('.mis-card .g-head .t',A).forEach(t=>dxAdd(t,'target','dx-h'));
   $$('.boss-card .g-head .t',A).forEach(t=>dxAdd(t,'dragon','dx-h'));
   $$('.bb-strip > svg:first-child',A).forEach(sv=>sv.replaceWith(dxImg('baseball','dx-s')));
   $$('.calc-chip.start',A).forEach(t=>dxAdd(t,'compass','dx-c','beforeend'));
@@ -27,15 +25,14 @@ function decorate(){const h=(location.hash||'').replace('#','')||'home';if(DECO.
   /* 혼자 풀기 진행도 */
   $$('.typrog .tyrun',A).forEach(s=>{if(s.querySelector('.dx'))return;s.firstChild&&s.firstChild.nodeType===3&&(s.firstChild.nodeValue=s.firstChild.nodeValue.replace('🔥',''));dxAdd(s,'fire','dx-i')});
   $$('.tyswitch',A).forEach(s=>{if(s.querySelector('.dx'))return;if(s.firstChild&&s.firstChild.nodeType===3)s.firstChild.nodeValue=s.firstChild.nodeValue.replace('🎉','');dxAdd(s,'party','dx-p')});
-  /* 맞혔을 때 축하 (한 문제에 한 번) */
-  $$('.result.ok',A).forEach(r=>{if(r.dataset.dxc)return;r.dataset.dxc=1;confettiAt(r,false)});
+  /* [T128] 한 문제를 맞힐 때마다 터지던 폭죽은 뺐어요(축하 연출은 다 푼 뒤에만: 안내서 4-3) */
   /* 사용법 페이지 · 도움말 */
   $$('.hw-top h1',A).forEach(t=>{if(!t.querySelector('.dx')){t.textContent=t.textContent.replace('📖','').trim();dxAdd(t,'books','dx-h')}})}
 function confettiAt(elm,big){if(DECO.reduce||typeof confetti!=='function')return;try{const r=elm.getBoundingClientRect(),x=(r.left+r.width/2)/innerWidth,y=Math.min(.95,Math.max(.05,(r.top+r.height/2)/innerHeight));
   confetti({particleCount:big?120:45,spread:big?90:60,startVelocity:big?42:28,ticks:big?220:140,scalar:big?1:.8,origin:{x,y},colors:['#ffe266','#2a4d9e','#3f9e6e','#e08a1e','#c0504d'],disableForReducedMotion:true})}catch(e){}}
-/* 별을 받거나 유형을 완성하면 크게 */
+/* 유형을 완성하거나 배지를 받으면(문제 하나마다가 아니라 묶음을 끝냈을 때만) */
 function decoToasts(){const box=$('#toasts');if(!box||box.dataset.dxo)return;box.dataset.dxo=1;
-  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/별 \d개|완성|배지/.test(n.textContent))confettiAt(n,/완성|별 3개/.test(n.textContent))}))).observe(box,{childList:true})}
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/완성|배지/.test(n.textContent))confettiAt(n,/완성/.test(n.textContent))}))).observe(box,{childList:true})}
 (function decoInit(){const A=$('#app');if(!A)return;let t=null;
   const run=()=>{t=null;try{decorate();decoToasts()}catch(e){}};
   new MutationObserver(()=>{if(!t)t=requestAnimationFrame(run)}).observe(A,{childList:true,subtree:true});

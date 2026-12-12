@@ -10,9 +10,6 @@ function studentDefaultTrack(dbObj){
   if(!g)return 2;
   return g.k==='calc'?1:g.k==='up'?3:2;
 }
-function trackGoalDefault(){
-  return studentDefaultTrack();
-}
 function unitActiveTrack(unitId,dbObj){
   const d=dbObj||(typeof DB==='object'&&DB?DB:{});
   const ut=d._unitTrack&&typeof d._unitTrack==='object'?d._unitTrack[unitId||'solid']:0;
@@ -700,7 +697,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
           recordMetric(ms,'schema_wrong');
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('bad');
-          $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 1.5초 동안 천천히 다시 보고 골라 보세요…</small></div>`;
+          $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
           coolTimer=setTimeout(()=>{$$('#sqOpts .ct-hit',host).forEach(b=>{if(b!==btn)b.disabled=false})},1500);
         }
       };
@@ -891,7 +888,7 @@ function renderT1Practice(body,lid,spec){
   const draw=()=>{
     bothPick=new Set();
     if(rescued){
-      body.innerHTML=`<div class="ct-rescue"><h3>잠깐! 방금 유형을 한 번 더 정리하고 올까요?</h3><p>같은 종류의 판단을 두 번 연속 헷갈렸어요. <b>유형 익히기</b>에서 그림과 안내를 따라 다시 확인하고 돌아오면 훨씬 쉬워요.</p>
+      body.innerHTML=`<div class="ct-rescue"><h3>잠깐! 방금 유형을 한 번 더 정리하고 올까요?</h3><p>같은 종류의 판단을 두 번 연속 헷갈렸어요. <b>유형 익히기</b>에서 그림과 안내를 따라 다시 확인하고 와요.</p>
         <div class="next-row" style="justify-content:flex-start"><a class="btn primary" href="#${lid}-steps">유형 익히기로 돌아가기 →</a><button type="button" class="btn ghost" id="t1RetryAll">차시 마무리 다시 풀기</button></div></div>`;
       const rb=$('#t1RetryAll',body);if(rb)rb.onclick=()=>{qQueue=pool.slice();idx=0;recheckKind=null;consecKind=null;rescued=false;doneSet=new Set();draw()};
       return;
@@ -929,7 +926,7 @@ function renderT1Practice(body,lid,spec){
         recordMetric(ms,null);
         doneSet.add(item.kind);consecKind=null;recheckKind=null;
         b.classList.add('ok');$$('#t1Ch .ct-hit',body).forEach(x=>x.disabled=true);
-        $('#t1Msg',body).innerHTML=`<div class="feedback ok" style="margin-top:8px">${item.why||'정답이에요!'}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="t1Nxt">${idx+1<qQueue.length?'다음 문제 →':'결과 보기 →'}</button></div>`;
+        $('#t1Msg',body).innerHTML=`<div class="feedback ok" style="margin-top:8px">${item.why||'맞았어요.'}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="t1Nxt">${idx+1<qQueue.length?'다음 문제 →':'결과 보기 →'}</button></div>`;
         const nb=$('#t1Nxt',body);if(nb)nb.onclick=()=>{idx++;draw()};
       }else{
         recordMetric(ms,ms<FAST_MS?'t1_check_fast_wrong':'t1_check_wrong');
@@ -1120,7 +1117,7 @@ function renderAdaptivePractice(body,lid,cfg){
         if(consecWrongKey===cur.key){rescuedItem=cur;draw();return}
         consecWrongKey=cur.key;
         queue.splice(idx+1,0,Object.assign({},cur,{seed:(cur.seed*17+31)%99999+1,recheck:true}));
-        box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">아쉽네요! 바로 다음에 같은 유형을 한 번 더 확인해 볼게요.</span>');
+        box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">숫자만 바꾼 같은 유형을 한 번 더 풀어요.</span>');
         const nb=document.createElement('button');nb.type='button';nb.className='btn primary';
         nb.textContent='확인 문제 풀기 →';
         nb.onclick=()=>{idx++;draw()};
@@ -1144,7 +1141,7 @@ function renderT2Practice(body,lid,spec){
       key:'ty'+no,tyNo:no,label:`유형 ${no} · ${t.nm}`,genKey:gk,
       seed:Math.floor((typeof newSeed==='function'?newSeed():100)+k*19)%99999+1,
       makeProb:sd=>GEN[gk](sd),
-      rescueDesc:`<b>유형 ${no} (${t.nm})</b>이 아직 헷갈리는 것 같아요. 선생님 대표 예제를 단계별로 다시 보고 오면 다음엔 맞힐 수 있어요.`,
+      rescueDesc:`<b>유형 ${no} (${t.nm})</b>이 아직 헷갈리는 것 같아요. 선생님 대표 예제를 첫 줄부터 다시 보고 와요.`,
       rescueBtn:`유형 ${no} 선생님 대표 예제 보러 가기 →`
     };
   });
@@ -1241,7 +1238,7 @@ function renderT3Steps(body,lid,spec,initialCid){
         const ok=[...picked].every(x=>wantSet.has(x));
         recordMetric(Date.now()-shownAt,ok?null:'combo_pick');
         if(ok){unlocked=true;draw();return}
-        const m=$('#cStep1Msg',body);if(m)m.innerHTML='<div class="ct-cool" style="margin-top:6px">문제에서 <b>주어진 조건</b>과 <b>마무리 계산 방식</b>을 하나씩 짚어 다시 2개를 골라 보세요.</div>';
+        const m=$('#cStep1Msg',body);if(m)m.innerHTML='<div class="ct-cool" style="margin-top:6px">문제에서 <b>주어진 것</b>과 <b>구할 것</b>을 하나씩 보고 다시 2개를 골라 봐요.</div>';
         $$('[data-ty]',body).forEach(x=>x.classList.toggle('sel',picked.has(+x.dataset.ty)));
       }else{
         $$('[data-ty]',body).forEach(x=>x.classList.toggle('sel',picked.has(+x.dataset.ty)));
@@ -1250,7 +1247,7 @@ function renderT3Steps(body,lid,spec,initialCid){
 
     if(!unlocked){
       const figRes=prob.fig&&prob.fig.svg?prob.fig.svg(true,0):prob.fig;
-      $('#cProbHost',body).innerHTML=`<div class="${figRes?'ct-stage':''}">${figRes?'<div class="ct-fig" id="cPreFig"></div>':''}<div><p style="margin-top:0">${prob.title}</p><p class="muted">먼저 위에서 결합된 2개 유형을 고르면 풀이 입력이 열려요.</p></div></div>`;
+      $('#cProbHost',body).innerHTML=`<div class="${figRes?'ct-stage':''}">${figRes?'<div class="ct-fig" id="cPreFig"></div>':''}<div><p style="margin-top:0">${prob.title}</p><p class="muted">먼저 위에서 이 문제에 합쳐진 유형 2개를 고르면 풀이 칸이 열려요.</p></div></div>`;
       if(figRes)mountTrackFig($('#cPreFig',body),figRes,{interactive:true});
     }else if(typeof renderProblem==='function'){
       renderProblem($('#cProbHost',body),prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:prob.ptype,seed},onDone:({good,box})=>{
@@ -1324,7 +1321,7 @@ function renderT3Practice(body,lid,spec){
 /* ── 7. 통합 차시 본체 렌더러 ── */
 function bonusExploreHTML(lid){
   if(typeof EXPLORE!=='object'||!EXPLORE[lid])return'';
-  return`<div class="ct-bonus-explore"><div><b>🔬 더 알아보기 (선택 탐구)</b><small>실험·만들기 활동으로 직관을 키우고 배지도 모아요.</small></div><a class="btn ghost" href="#${lid}-explore">탐구 활동 해 보기 →</a></div>`;
+  return`<div class="ct-bonus-explore"><div><b>🔬 더 알아보기 (선택 탐구)</b><small>도형을 돌리고 펼쳐 보는 활동이에요.</small></div><a class="btn ghost" href="#${lid}-explore">탐구 활동 해 보기 →</a></div>`;
 }
 
 function viewTrackLesson(id,tab){
@@ -1357,14 +1354,14 @@ function viewTrackLesson(id,tab){
         {id:'practice',t:'차시 마무리',s:'③ 계산 없이 핵심 확인',rec:'③'}
       ]
       :[
-        {id:'concept',t:'개념 보기',s:'① 먼저 추천 · 부엉 쌤 원리 영상',rec:'추천 ①'},
+        {id:'concept',t:'개념 보기',s:'① 먼저 추천 · 부엉 쌤 그림극',rec:'추천 ①'},
         {id:'steps',t:'유형 익히기',s:'② 구별 연습 + 선생님과 따라 풀기',rec:'②'},
         {id:'practice',t:'차시 마무리',s:'③ 핵심 확인 문제',rec:'③'}
       ])
     :[
-      {id:'concept',t:'개념 보기',s:tr===3?'선택 · 함정/전략 요약':'선택 · 부엉 쌤 영상 & 표'},
-      {id:'steps',t:'유형 익히기',s:tr===3?'복합 문제 쪼개서 풀기':'대표 예제 + 변형 연습'},
-      {id:'practice',t:'차시 마무리',s:tr===3?'실전 기본+복합 마무리':'유형 섞어 풀기'}
+      {id:'concept',t:'개념 보기',s:tr===3?'선택 · 헷갈리기 쉬운 점 정리':'선택 · 부엉 쌤 그림극 & 표'},
+      {id:'steps',t:'유형 익히기',s:tr===3?'복합 문제 쪼개서 풀기':'대표 예제 + 비슷한 문제'},
+      {id:'practice',t:'차시 마무리',s:tr===3?'기본 + 복합 문제 섞어 풀기':'유형 섞어 풀기'}
     ];
 
   const doneMap=window.lessonProgressInfo(id).tabs;
@@ -1533,7 +1530,7 @@ function lessonCompleteCrossroadsHTML(lid,finishedTrack){
     return`<div class="ct-crossroads unit-done">
       <div class="ct-cr-txt">
         <b>🏆 『${I.name}』 ${TRACK_NM[finishedTrack]} 완주! (${uList.length}/${uList.length}차시 완료)</b>
-        <span>${nextTr&&!upOk?'이 단원을 끝까지 마쳤어요! 잘했어요.':nextTr?'이번 단원 학습 내용이 쉬웠나요? 쉬웠다면 다음 단계에 도전해 봐요!':'가장 높은 단계인 🌳 두걸음까지 모두 마쳤어요! 정말 대단해요.'}</span>
+        <span>${nextTr&&!upOk?'이 단원의 차시를 모두 마쳤어요.':nextTr?'이번 단원 학습 내용이 쉬웠나요? 쉬웠다면 다음 단계에 도전해 봐요!':'가장 높은 단계인 🌳 두걸음까지 모두 마쳤어요.'}</span>
       </div>
       <div class="next-row" style="justify-content:flex-start;margin-top:10px">
         ${nextTr&&upOk?`<button type="button" class="btn primary" id="crUpUnit">쉬웠어요 · ${TRACK_NM[nextTr]}으로 올라가기 →</button>`:''}
@@ -1753,7 +1750,7 @@ HG_HOOKS.on('home',()=>{
    ① 마지막으로 공부한 차시가 아직 안 끝났으면 그 차시를 이어서 ② 아니면 교과서 순서(단원 → 차시 번호)로 안 끝난 첫 차시.
    끝남 = 해당 단원의 활성 걸음(🌱·🌿·🌳) 차시 마무리 통과. 다음에 할 탭도 걸음에 맞춰 알려 줘요. */
 function guideLessonOrder(){
-  const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999;/* [T132] 길잡이에서 맨 뒤 단원 */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
+  const chi=l=>{const I=typeof unitOf==='function'?unitOf(l.unit||'solid'):null;if(I&&I.guideLast)return 999+(+I.guideLast||0);/* [T132] 길잡이에서 맨 뒤 단원 */return typeof UNITS!=='undefined'&&I?UNITS.findIndex(z=>z[0]===I.ch):0};
   return LESSONS.filter(l=>l.ready&&!l.hidden).slice().sort((a,b)=>chi(a)-chi(b)||(a.no-b.no));
 }
 function guideLessonDone(l){return SPECS[l.id]?window.lessonProgressInfo(l.id,DB,unitActiveTrack(l.unit||'solid')).isDone:(typeof lessonDone==='function'&&lessonDone(l.id)>=(typeof LESSON_REQ==='number'?LESSON_REQ:3))}

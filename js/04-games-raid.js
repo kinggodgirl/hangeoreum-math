@@ -178,7 +178,7 @@ function raidOpen(paid,onClose){
   /* 오답·시간 초과 → 1.2초 긴급 막기 */
   function wrong(v){if(G.state!=='ans')return;G.state='hurt';G.combo=0;const q=G.q;G.missed.push({q,v});if(window.BOSS_MIX)BOSS_MIX.miss(q,false);activeBox=null;
     const bomb=$('.rb-bomb',stage);if(bomb){bomb.style.top='100%';bomb.classList.add('boom')}
-    $('.rb-ans',stage).innerHTML=`<p class="rg-t">${v==null?'⏰ 시간이 다 됐어요!':'앗, 아쉬워요!'} 정답은 <b>${esc(fmtAns(q))}</b> · 끝나고 다시 볼 수 있어요.</p>`;drawTop();
+    $('.rb-ans',stage).innerHTML=`<p class="rg-t">${v==null?'⏰ 시간이 다 됐어요!':'답이 달라요.'} 정답은 <b>${esc(fmtAns(q))}</b> · 끝나고 다시 볼 수 있어요.</p>`;drawTop();
     if(G.luck){G.luck=false;fx('🍀 행운의 방패가 막았어요!','guard');later(next,1500);return}
     if(G.guard){later(()=>hurt(),500);return}
     later(()=>{const ar=$('.rb-arena',stage);if(!ar)return;const b=el('<button type="button" class="rp-parry">🛡️ 막기!</button>');
@@ -209,7 +209,7 @@ function raidOpen(paid,onClose){
     top.innerHTML=`<b>${win?'🏆 승리!':quit?'도전 끝':'💥 이번엔 아쉬워요'}</b><button type="button" class="btn ghost raid-x">닫기</button>`;$('.raid-x',top).onclick=close;
     const t=raidTix(),more=t.free||t.paidLeft;
     stage.innerHTML=`<div class="rs-wrap"><div class="rs-head ${win?'win':''}"><div class="rs-pic"></div><div><h3>${win?`${josa(boss.nm,'을','를')} 물리쳤어요!`:quit?'여기까지 했어요.':`${boss.nm}에게 이번엔 졌어요.`}</h3>
-        <p>${win?(gold?'황금 상자를 열었어요!':'은 상자를 열었어요!'):'괜찮아요. 놓친 문제를 다시 풀면 다음 판이 훨씬 쉬워져요.'}</p></div></div>
+        <p>${win?(gold?'황금 상자를 열었어요!':'은 상자를 열었어요!'):'놓친 문제를 다시 풀어 보면 다음 판에 도움이 돼요.'}</p></div></div>
       <div class="rs-stats"><span>맞힌 폭탄 <b class="rm">${G.hits}</b>/${G.shots}</span><span>PERFECT <b class="rm">${G.perfect}</b></span><span>최고 연속 <b class="rm">${G.best}</b></span><span>남은 하트 <b class="rm">${Math.max(0,G.hearts)}</b></span></div>
       ${got.length?`<div class="rs-got">${got.map(x=>`<span>${x.ic} ${esc(x.nm)}</span>`).join('')}</div>`:''}
       ${pts.length?`<p class="rs-pts">받은 포인트: ${pts.join(' · ')}</p>`:''}

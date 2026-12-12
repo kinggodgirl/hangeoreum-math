@@ -13,7 +13,6 @@
 .card.lesson:hover .dx-corner,.card.unit:hover .dx-corner{transform:translateY(-3px) rotate(-6deg) scale(1.06)}
 .dx-l{width:28px;height:28px;margin:-4px 6px 0 0}
 .dx-top{top:10px;bottom:auto;width:44px;height:44px}
-.dx-dim{filter:grayscale(1);opacity:.35}
 .gsteps > li{align-items:center}
 @media (max-width:760px){
   .dx-h{width:26px;height:26px;margin-right:6px}.sec-title > h2 .dx-h{width:28px;height:28px}

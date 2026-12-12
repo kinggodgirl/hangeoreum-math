@@ -85,9 +85,6 @@ function keyActivity(host,id,onDone){const r=mulberry(newSeed()),R=keyRounds(id,
     host.innerHTML=`<div class="kact"><div class="kno">${i+1} / ${R.length}</div><div class="kp">${x.p}</div><div class="kc"></div><div class="kmsg flmsg" aria-live="polite"></div></div>`;
     $('.kc',host).appendChild(answerUI({type:'choice',choices:x.choices},v=>{const m=$('.kmsg',host);if(v===x.ans){m.innerHTML=`<span class="ok">맞아요! ${x.ok||''}</span>`;$$('.kc button',host).forEach(b=>b.disabled=true);i++;setTimeout(show,reduced?0:1500);return true}miss++;m.textContent=`다시 골라 봐요. 힌트: ${x.ok||''}`;return false}))};
   show()}
-/* 오늘의 계산에 끼워 넣는 '낱말 떠올리기' 문제 (점수에는 안 들어가요) */
-function keyQuiz(t,r){const K=KEYS[t.id],o=keyOthers(t.id,r,2),q=keySample(t.id,r);const choices=shuffle(r,[K.w,...o.map(x=>KEYS[x.id].w)]),errc={};o.forEach(x=>{errc[KEYS[x.id].w]=`'${KEYS[x.id].w}'${josa(KEYS[x.id].w,'은','는').slice(KEYS[x.id].w.length)} ${KEYS[x.id].cue} 떠올려요. 이 계산은 ${K.cue} → '${K.w}'.`});
-  return{q:`${q.q}<div class="kq">이 계산에 떠올릴 낱말은?</div>`,type:'choice',choices,ans:K.w,errc,extra:true,kw:true,tid:t.id}}
 /* ── 오류별 피드백 ── */
 function diagnose(q,v){if(q.type==='choice')return(q.errc&&q.errc[v])||'';if(!q.errs)return'';const s=String(v),hp=s.includes('π'),c=s.replace('π',''),n=hp?(c===''?1:parseFloat(c)):snVal(s);if(!isFinite(n))return'';
   const e=q.errs.find(x=>Math.abs(x.a-n)<1e-9&&(x.pi==null||x.pi===hp)&&!(Math.abs(x.a-q.ans)<1e-9));return e?e.m:''}
