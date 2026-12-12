@@ -958,8 +958,8 @@ function renderT2Concept(body,lid,spec){
   const rows=spec.stratRows||[];
   body.innerHTML=`
     <div class="ct-pass-bar">
-      <span>이미 정규 수업에서 배웠나요? 개념은 건너뛰어도 완료로 인정돼요.</span>
-      <a class="btn primary" href="#${lid}-practice">바로 차시 마무리 도전 →</a>
+      <span>이미 배웠으면 건너뛰어도 완료로 인정돼요.</span>
+      <a class="btn primary" href="#${lid}-practice">바로 마무리 도전 →</a>
     </div>
     <details class="ct-wx" style="margin-bottom:14px">
       <summary class="ct-wx-toggle"><span class="ct-wx-tag">🦉 부엉 쌤 개념 그림극</span><span class="ct-wx-sum">화면을 누르며 그림으로 핵심 원리 복습하기</span><span class="ct-wx-chev">펼치기 ▾</span></summary>
@@ -987,12 +987,17 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
   const draw=()=>{
     if(!curNo){
       if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:2,tab:'steps',subtab:'유형 고르기',section:'',file:'js/02t-track-engine.js',fn:'renderT2Steps',tyNo:0,workedOpen:false,prob:null});
-      body.innerHTML=`<div class="ct-card">
-        <div class="ct-card-h"><h2>유형 고르기</h2><span class="muted">각 유형마다 대표 예제를 접어 두고 변형 문제를 연습해요</span></div>
+      /* [T145] 화면 규칙: 상자 안 상자 없이 · 다음에 할 유형 하나만 강조 · 끝낸 유형은 옅게 */
+      const tyDone=no=>!!(p.tyS[no]>0||(p.ld&&p.ld[no]&&p.ld[no].done));
+      const nextTy=TL.find(t=>!tyDone(t.no));
+      body.innerHTML=`<div class="ct-pick">
+        <h2 class="ct-pick-h">유형 고르기</h2>
         <div class="tpick">${TL.map(t=>{
           const st=typeStampState(lid,t.no);
           const isBridge=spec.compoundBridgeNo===t.no;
-          return`<button type="button" class="tpc" data-no="${t.no}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s"><span>${t.tb}</span><span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:'아직 안 풀었어요'}</span></div></button>`;
+          const isNext=!!nextTy&&nextTy.no===t.no,going=isNext&&!!(p.ld&&p.ld[t.no]&&p.ld[t.no].st>0);
+          const state=isNext?`<span class="tpgo">${going?'이어서 하기':'시작하기'} →</span>`:`<span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:tyDone(t.no)?'✓ 끝냈어요':'아직 안 풀었어요'}</span>`;
+          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${t.tb||''}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b><div class="d">${t.key}</div><div class="s">${state}</div></button>`;
         }).join('')}</div>
       </div>`;
       $$('.tpc',body).forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;wxOpen=false;wxStep=0;probSeed=typeof newSeed==='function'?newSeed():1;draw()});
@@ -1176,8 +1181,8 @@ function renderT3Concept(body,lid,spec){
   const list=spec.compoundList||[];
   body.innerHTML=`
     <div class="ct-pass-bar">
-      <span>개념을 이미 안다면 바로 복합 유형이나 차시 마무리로 넘어가세요.</span>
-      <a class="btn primary" href="#${lid}-steps">복합 문제 쪼개서 연습하기 →</a>
+      <span>개념을 이미 알면 건너뛰어요.</span>
+      <a class="btn primary" href="#${lid}-steps">복합 문제 연습 →</a>
     </div>
     <div class="cp-strat" style="margin-top:0">
       <h2>🌳 두걸음 핵심 전략 · 복합 문제 쪼개기</h2>
@@ -1364,7 +1369,7 @@ function viewTrackLesson(id,tab){
 
   const doneMap=window.lessonProgressInfo(id).tabs;
 
-  const stampRow=TL.length?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
+  const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 숙달 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
     return`<span class="ct-stamp ${st.cls}" title="${st.title}">유형 ${t.no}${st.tag?' · '+st.tag:''}</span>`;
   }).join('')}</div>`:'';
@@ -1372,18 +1377,15 @@ function viewTrackLesson(id,tab){
   app.innerHTML=`
     <div class="ct-head">
       <div class="ct-head-top">
-        <span class="ct-brand-tag">📘 교과서 한 걸음 · ${L.no}차시</span>
-        <span class="ct-tb">${L.tb?'교과서 '+L.tb:''}</span>
-      </div>
-      <div class="ct-title-row">
-        <h1>${L.title}</h1>
+        <span class="ct-brand-tag">${L.no}차시</span>
         <div class="ct-tr-pills" role="group" aria-label="학습 단계 선택">
-          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true" style="opacity:.4"':''}>${t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
+          ${trackInfos.map(t=>`<button type="button" class="ct-tr-pill${t.k===tr?' on':''}" data-track="${t.k}" title="${t.nm}" aria-label="${t.nm}" aria-pressed="${t.k===tr}"${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?' aria-disabled="true"':''}>${window.HG_JUDGE&&HG_JUDGE.locked(id,t.k)?'🔒':t.ic}<span class="ct-tr-nm">${t.nm}</span></button>`).join('')}
         </div>
       </div>
+      <div class="ct-title-row"><h1>${L.title}</h1></div>
       ${stampRow}
     </div>
-    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab}):''}
+    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab,activeTab}):''}
     <div class="ct-tabs" role="tablist">
       ${tabDefs.map((t,i)=>`<button type="button" role="tab" class="ct-tab${t.id===activeTab?' on':''}${doneMap[t.id]?' done':''}" data-tab="${t.id}" aria-selected="${t.id===activeTab}"><span class="ct-tab-num">${doneMap[t.id]&&t.id!==activeTab?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`).join('')}
     </div>
@@ -1414,6 +1416,7 @@ function viewTrackLesson(id,tab){
     else if(activeTab==='steps')renderT3Steps(body,id,spec);
     else renderT3Practice(body,id,spec);
   }
+  if(activeTab==='concept'&&window.HG_DEEP)HG_DEEP.entry(body,id);   /* [T140] 개념 자세히 배우기 문 */
 }
 
 /* ── 8. [복습 추천] 실행 화면 (#dailyrev) ── */

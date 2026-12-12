@@ -13,14 +13,28 @@ const CSS = `.lh-now{display:flex;flex-direction:column;gap:10px;margin:0 0 12px
 .lh-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.lh-bar i{display:block;height:6px;border-radius:3px;background:var(--ink)}
 .lh-sub{font-size:var(--fs-13);color:var(--ink-soft)}
 .lh-now.fin{background:var(--ok-soft);border-color:var(--ok)}
-.ct-tr-pill{width:auto;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:4px}
-.ct-tr-pill .ct-tr-nm{font-size:var(--fs-14);font-weight:700;color:var(--ink)}
+.ct-tr-pill{width:auto;height:32px;min-height:32px;padding:0 9px;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-15);transform:none}
+.ct-tr-pill .ct-tr-nm{font-size:var(--fs-13);font-weight:700;color:var(--ink)}
+.ct-tr-pill:not(.on) .ct-tr-nm{color:var(--ink-soft);font-weight:400}
+.ct-tr-pills{padding:2px;gap:2px}
+.ct-head{gap:4px;margin-bottom:8px}
+.ct-head-top{gap:8px}
+.ct-brand-tag{padding:2px 10px}
+/* [T144] 세 단계 탭: 얇은 한 줄(번호 + 이름). 설명 글·추천 배지는 빼요 */
+.ct-tabs{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.ct-tab{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 6px;min-height:40px;text-align:center}
+.ct-tab .ct-tab-lbl small,.ct-tab .ct-rec-badge{display:none}
+.ct-tab .ct-tab-lbl b{font-size:var(--fs-14);white-space:nowrap}
+.ct-tab .ct-tab-num{width:20px;height:20px;font-size:var(--fs-12)}
+.ct-tab.hw-goal-tab .ct-tab-lbl b::after{content:' 🎯';font-size:.85em}
+/* [T144] '바로 마무리 도전'은 고를 수 있는 길이라 작은 한 줄로 */
+.ct-pass-bar{flex-wrap:nowrap;padding:6px 6px 6px 12px;font-size:var(--fs-13);color:var(--ink-soft);gap:8px}
+.ct-pass-bar .btn{min-height:36px;padding:6px 10px;font-size:var(--fs-13);white-space:nowrap;background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
 @media (max-width:600px){
-.ct-tabs{grid-template-columns:repeat(3,1fr);gap:6px}
-.ct-tab{flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:0;text-align:center}
-.ct-tab small,.ct-tab .ct-rec-badge{display:none}.ct-tab b{font-size:var(--fs-14)}
+.ct-wx-sum{display:none}
 .ct-title-row h1{font-size:var(--fs-24)}
-}`;
+.ct-tab{padding:6px 4px;gap:4px}.ct-tab .ct-tab-lbl b{font-size:var(--fs-13)}
+}}`;
 function css() { if (typeof document === 'undefined' || document.getElementById('hg-lhome-css')) return; const t = document.createElement('style'); t.id = 'hg-lhome-css'; t.textContent = CSS; document.head.appendChild(t); }
 
 /* 유형을 끝냈는지: 유형 익히기에서 한 번 이상 끝냈거나(tyS) 계단을 끝냄(ld.done) */
@@ -46,6 +60,8 @@ function card(a) {
   if (!a || a.explicitTab) return '';
   css();
   const n = next(a);
+  /* [T144] 할 일이 이미 아래에 열린 탭과 같으면(유형을 콕 집지 않으면) 상자는 겹치기만 해요 */
+  if (!n.done && a.activeTab && n.tab === a.activeTab && !n.type) return '';
   if (n.done) {
     const LS = typeof LESSONS !== 'undefined' && Array.isArray(LESSONS) ? LESSONS : [], L = a.L || {}, nx = LS.find(l => l.unit === L.unit && l.no === L.no + 1);
     return `<div class="lh-now fin"><small>이 차시</small><b>세 가지를 모두 했어요</b>${nx ? `<a class="btn primary" href="#${nx.id}">다음: ${nx.no}차시 ${esc(nx.title)} →</a>` : `<a class="btn primary" href="#unit-${esc(L.unit || 'solid')}">단원으로 돌아가기 →</a>`}</div>`;

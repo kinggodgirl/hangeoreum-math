@@ -7,10 +7,11 @@
 :root{
   /* 바탕·잉크 */
   --paper:#f6f7f3;
-  --grid:rgba(40,60,110,.075);
+  --grid:transparent;   /* [T145] 모눈 배경은 글자 대비를 낮춰서 뺐어요(되살리려면 rgba(40,60,110,.075)) */
   --ink:#1d2640;        /* 기본 글자·도형 */
   --ink-soft:#5a6377;   /* 덜 중요한 글자 */
-  --line:#d8dce4;
+  --line:#d8dce4;       /* 꾸밈 선(나눔 줄) */
+  --line-strong:#9aa2b4; /* [T145] 누르는 곳·입력 칸 테두리(배경과 3:1 가까이) */
   --card:#ffffff;
   /* 뜻이 있는 색: 파랑 = 주어진 것·눌러 볼 수 있는 것, 주황 = 구할 것, 노랑 = 지금 할 것 */
   --accent:#2a4d9e;
@@ -31,5 +32,5 @@
   --fs-17:17px; --fs-18:18px; --fs-20:20px; --fs-22:22px; --fs-24:24px;
   /* 모서리 둥글기 */
   --r-xs:6px; --r-sm:8px; --r-md:10px; --r:12px; --r-lg:14px; --r-xl:16px; --r-pill:999px;
-  color-scheme:light;
+  color-scheme:only light;   /* [T145] 휴대폰 '강제 어두운 화면'이 색을 뒤집지 않게 */
 }
