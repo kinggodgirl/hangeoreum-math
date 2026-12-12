@@ -14,7 +14,7 @@ function cdq1(T) {
   if (!/3칸/.test(w) || !/2칸/.test(w)) E.push('coord cdq1: 답한 뒤 그림에 3칸 · 2칸 길');
   if (/\(2, 3\)|\(3, 2\)/.test(q.why + q.hint) && q.why.length > 40) E.push('coord cdq1: 풀이는 짧게(첫걸음)');
   const ids = ((T.HG_TRACKS.specs.coord || {}).schemaQs || []).map(x => x.id).join(',');
-  if (ids !== 'cdq1,cdq1n,cdq3,cdq3n,cdq2,cdq2n') E.push('coord 구별 순서: 순서쌍 → 사분면 → 축 위의 점, 종류마다 서로 다른 경우로 두 번(선생님 2026-12-12, T227)');
+  if (ids !== 'cdq0,cdq1,cdq1n,cdq3,cdq3n,cdq2,cdq2n') E.push('coord 구별 순서: 수직선 → 순서쌍 → 사분면 → 축 위의 점, 종류마다 서로 다른 경우로 두 번(선생님 2026-12-12, T227)');
   ((T.HG_TRACKS.specs.coord || {}).schemaQs || []).forEach(x => { if ((x.choices || []).some(c => c.length > 12)) E.push(`coord ${x.id}: 보기는 짧게(까닭을 넣지 않아요)`); if (typeof x.figWhy !== 'function') E.push(`coord ${x.id}: 답한 뒤 그림(figWhy)`); });
   return E;
 }

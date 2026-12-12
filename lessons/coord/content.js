@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const {owlPlane}=window.HG_LES._graph;
-const {nlStatic,playNumLine,playPair,playQuad}=window.HG_LES.coord;
+const {nlQuiz,nlStatic,playNumLine,playPair,playQuad}=window.HG_LES.coord;
 
 /* ── 1차시 coord ── */
 HG_TRACKS.register('coord',{
@@ -21,7 +21,7 @@ HG_TRACKS.register('coord',{
       {say:'점 A가 −3에 있으면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 평면 위의 점은 어떻게 나타낼까?',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
       {say:'평면에서는 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 <b>원점 O</b>에서 만나요.'},
-      {say:'부엉 쌤이 보물을 숨기고 쪽지에 <b>"3, 2"</b>라고만 적었어요. 보물은 어디 있을까요? 찍어 보세요.',task:'guess'},
+      {say:'쪽지에 <b>"3, 2"</b>라고만 적혀 있으면 보물은 이 두 곳 가운데 어디일까요?'}, /* [T227] 찍기 과제는 구별하기 첫 문제가 먼저 했어요 */
       {say:'수 두 개만으로는 헷갈려요. 그래서 약속했어요. <span class="kw">앞의 수는 가로, 뒤의 수는 세로!</span>',big:true},
       {say:'가로로 간 수 3을 <b>x좌표</b>, 세로로 간 수 2를 <b>y좌표</b>라고 해요. 순서를 정해 짝지은 <span class="kw">(3, 2)</span>를 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(3, 2)</b>처럼 써요.'},
       {say:'점 P를 끌어 보세요. 옆으로, 위아래로 움직이면 두 수가 어떻게 바뀌나요?',task:'drag'},
@@ -45,6 +45,8 @@ HG_TRACKS.register('coord',{
   schemaQs:[
     /* [T227] 선생님 2026-12-12: 구별하기가 이 차시에서 처음 배우는 곳이라, 종류마다 서로 다른 경우로 두 번(순서쌍: 양수끼리 → 음수 섞임 · 사분면: 서로 다른 칸 · 축: x축 → y축). 보기 둘짜리를 찍어서 지나가지 못해요.
        [T153] 오답 점은 순서를 바꿔 읽은 자리, 답한 뒤 그림이 길(가로 → 세로) · 칸 이름 · 축을 보여 줘요. 정답 칸은 주황으로 칠해도 돼요(자리 ↔ 이름 스키마), 답이 아닌 비교 칸은 회색 */
+    /* [T227] 수직선(그림극 장면 ①과 짝): 오답 점은 0의 반대쪽(부호를 빼고 읽은 자리) */
+    {id:'cdq0',q:'좌표가 <b>−2</b>인 점을 고르시오.',fig:()=>nlQuiz({pts:[[2,'A'],[-2,'B']]}),figWhy:()=>nlQuiz({pts:[[2,'A'],[-2,'B']],walk:-2}),choices:['점 A','점 B'],ans:'점 B',hint:'0에서 왼쪽으로 <b>2칸</b>이에요.',why:'맞아요! 0에서 왼쪽으로 2칸 간 점이에요.',again:[{id:'cdq0b',q:'좌표가 <b>−3</b>인 점을 고르시오.',fig:()=>nlQuiz({pts:[[-3,'A'],[3,'B']]}),figWhy:()=>nlQuiz({pts:[[-3,'A'],[3,'B']],walk:-3}),choices:['점 A','점 B'],ans:'점 A',hint:'0에서 왼쪽으로 <b>3칸</b>이에요.',why:'맞아요! 0에서 왼쪽으로 3칸 간 점이에요.'},{id:'cdq0c',q:'좌표가 <b>−4</b>인 점을 고르시오.',fig:()=>nlQuiz({pts:[[4,'A'],[-4,'B']]}),figWhy:()=>nlQuiz({pts:[[4,'A'],[-4,'B']],walk:-4}),choices:['점 A','점 B'],ans:'점 B',hint:'0에서 왼쪽으로 <b>4칸</b>이에요.',why:'맞아요! 0에서 왼쪽으로 4칸 간 점이에요.'}]},
     {id:'cdq1',q:'좌표가 <b>(3, 2)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:2,y:3,lab:'A'},{x:3,y:2,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:3,y:2},pts:[{x:2,y:3,lab:'A'},{x:3,y:2,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 B',hint:'가로 먼저 오른쪽으로 <b>3칸</b>, 그다음 위로 <b>2칸</b>이에요.',why:'맞아요! 오른쪽으로 3칸, 위로 2칸 간 점이에요.',again:[{id:'cdq1b',q:'좌표가 <b>(1, 3)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:1,y:3,lab:'A'},{x:3,y:1,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:1,y:3},pts:[{x:1,y:3,lab:'A'},{x:3,y:1,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 A',hint:'가로 먼저 오른쪽으로 <b>1칸</b>, 그다음 위로 <b>3칸</b>이에요.',why:'맞아요! 오른쪽으로 1칸, 위로 3칸 간 점이에요.'},{id:'cdq1c',q:'좌표가 <b>(2, 1)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:1,y:2,lab:'A'},{x:2,y:1,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:2,y:1},pts:[{x:1,y:2,lab:'A'},{x:2,y:1,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 B',hint:'가로 먼저 오른쪽으로 <b>2칸</b>, 그다음 위로 <b>1칸</b>이에요.',why:'맞아요! 오른쪽으로 2칸, 위로 1칸 간 점이에요.'}]},
     {id:'cdq1n',q:'좌표가 <b>(−3, 2)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:-3,y:2,lab:'A'},{x:2,y:-3,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:-3,y:2},pts:[{x:-3,y:2,lab:'A'},{x:2,y:-3,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 A',hint:'가로 먼저 왼쪽으로 <b>3칸</b>, 그다음 위로 <b>2칸</b>이에요.',why:'맞아요! 왼쪽으로 3칸, 위로 2칸 간 점이에요.',again:[{id:'cdq1nb',q:'좌표가 <b>(−2, 3)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:3,y:-2,lab:'A'},{x:-2,y:3,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:-2,y:3},pts:[{x:3,y:-2,lab:'A'},{x:-2,y:3,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 B',hint:'가로 먼저 왼쪽으로 <b>2칸</b>, 그다음 위로 <b>3칸</b>이에요.',why:'맞아요! 왼쪽으로 2칸, 위로 3칸 간 점이에요.'},{id:'cdq1nc',q:'좌표가 <b>(3, −2)</b>인 점을 고르시오.',fig:()=>owlPlane({nums:1,pts:[{x:3,y:-2,lab:'A'},{x:-2,y:3,lab:'B'}]}),figWhy:()=>owlPlane({nums:1,walk:{x:3,y:-2},pts:[{x:3,y:-2,lab:'A'},{x:-2,y:3,lab:'B'}]}),choices:['점 A','점 B'],ans:'점 A',hint:'가로 먼저 오른쪽으로 <b>3칸</b>, 그다음 아래로 <b>2칸</b>이에요.',why:'맞아요! 오른쪽으로 3칸, 아래로 2칸 간 점이에요.'}]},
     {id:'cdq3',q:'점 P<b>(−2, 3)</b>은 제몇 사분면 위의 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:2,pts:[{x:-2,y:3,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:2,qLab:{q:2,t:'제2사분면|(−, +)'},pts:[{x:-2,y:3,lab:'P'}]}),choices:['제1사분면','제2사분면','제4사분면'],ans:'제2사분면',hint:'x는 −(왼쪽), y는 +(위)예요.',why:'맞아요! 왼쪽 위 칸이 제2사분면이에요.',again:[{id:'cdq3b',q:'점 P<b>(−3, −2)</b>는 제몇 사분면 위의 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:3,pts:[{x:-3,y:-2,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:3,qLab:{q:3,t:'제3사분면|(−, −)'},pts:[{x:-3,y:-2,lab:'P'}]}),choices:['제1사분면','제2사분면','제3사분면'],ans:'제3사분면',hint:'x는 −(왼쪽), y는 −(아래)예요.',why:'맞아요! 왼쪽 아래 칸이 제3사분면이에요.'},{id:'cdq3c',q:'점 P<b>(−1, 2)</b>는 제몇 사분면 위의 점인지 고르시오.',fig:()=>owlPlane({nums:1,qHL:2,pts:[{x:-1,y:2,lab:'P'}]}),figWhy:()=>owlPlane({nums:1,qHL:2,qLab:{q:2,t:'제2사분면|(−, +)'},pts:[{x:-1,y:2,lab:'P'}]}),choices:['제1사분면','제2사분면','제3사분면'],ans:'제2사분면',hint:'x는 −(왼쪽), y는 +(위)예요.',why:'맞아요! 왼쪽 위 칸이 제2사분면이에요.'}]},
