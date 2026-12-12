@@ -38,5 +38,9 @@ export default function ({ sandbox, vm, read }) {
   if (!/\?개/.test(divAskSvg) || !/모두 36개/.test(divAskSvg) || />9개</.test(divAskSvg)) {
     E.push(`나눗셈 문제용 그림(svgArray div+ask)은 전체 36개와 ?개를 보여 주고 정답 9를 미리 적지 않아야 해요`);
   }
+  const css = read('styles.css');
+  if (!/@keyframes wfade/.test(css) || !/done-fig/.test(wf)) {
+    E.push('생각하는 법 단계 전환 애니메이션(@keyframes wfade, done-fig)이 있어야 해요');
+  }
   return E;
 }
