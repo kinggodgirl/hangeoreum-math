@@ -31,6 +31,9 @@ export default function ({ sandbox, vm, read }) {
   if (!/sameAns2/.test(wf) || !/focus:true/.test(wf) || !/sw-focus/.test(calc) || !/swtrail/.test(calc)) {
     E.push('같이·혼자 단계는 한 단계 집중(.sw-focus/.swtrail)과 무지성 답 베끼기 방지(sameAns2)를 써야 해요');
   }
+  if (!/wayFig/.test(wf) || !/wayLink/.test(wf) || !/떠올려요/.test(wf)) {
+    E.push('같이·혼자 단계에서는 그림 실시간 완성(.wayFig), 연결 확인 식(.wayLink), 혼자 생각 방향 안내(떠올려요)가 있어야 해요');
+  }
   const divAskSvg = vm.runInContext(`svgArray(4, 9, { div: 36, ask: true })`, sandbox);
   if (!/\?개/.test(divAskSvg) || !/모두 36개/.test(divAskSvg) || />9개</.test(divAskSvg)) {
     E.push(`나눗셈 문제용 그림(svgArray div+ask)은 전체 36개와 ?개를 보여 주고 정답 9를 미리 적지 않아야 해요`);

@@ -1311,6 +1311,7 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .wayEx.walk-ex .cfig{max-height:78px;margin:2px auto 0}
 .sw-focus{margin-top:6px}
 .swtrail{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 6px}
+.swtrail[hidden]{display:none}
 .swtr{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pill);font-size:var(--fs-13);background:var(--accent-soft);color:var(--ink)}
 .swtr.given{background:var(--paper);border:1px dashed var(--line-strong);color:var(--ink-soft)}
 .swtr small{font-size:var(--fs-12);font-weight:700;color:var(--ink-soft)}
@@ -1323,3 +1324,10 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
   .wfocus .swin .keys,.drill-way .swin .keys{grid-auto-rows:46px;gap:5px;margin-top:8px}
   .wfocus .swin .ans-box,.drill-way .swin .ans-box{min-height:44px}
 }
+
+
+/* [T226] 같이·혼자 연결 식(.wayLink) 및 360px 여백 정돈 */
+.wayLink{font-size:var(--fs-18);font-weight:700;color:var(--ink);margin:0 0 4px}
+.wayLink .swa .rm{color:var(--accent)}
+.wayFig:empty{display:none}
+.wfocus .wayEx.walk-ex{margin:0 0 4px}
