@@ -1,5 +1,5 @@
 /* ───────── [T29] 학생용 '⚑ 이 문제 이상해요' 팝업 ─────────
-   - [T155] 모든 학생: 떠 있는 ✋ 도움 단추 → '⚑ 이 문제가 이상해요'를 누르면 팝업이 떠요(문제 아래 링크는 없앴어요). 이유를 고르거나(선택) 무엇이 이상한지 적어서 보내요.
+   - [T157] 모든 학생: 떠 있는 ✋ 도움 단추 → '⚑ 이 문제가 이상해요'를 누르면 팝업이 떠요(문제 아래 링크는 없앴어요). 이유를 고르거나(선택) 무엇이 이상한지 적어서 보내요.
    - 보내는 곳: 기존 신고 함수 hg_report (supabase/report.sql, 서버 변경 없음).
      ctx 칸(400자)에 📍 위치·코드 보고(HG_LOC.format({compact:true}))를 담아요 → 교사 화면 '⚑ 학생 문제 신고'에서 보고 양식 그대로 보이고 복사돼요.
    - 01-core.js의 repMount를 이 파일이 바꿔 끼워요(renderProblem이 부르는 이름 그대로).
@@ -92,7 +92,7 @@ function sendReport(prob,rep,cur,reason,note,root,ctx){
     p_reason:reason,p_note:note,p_ctx:ctx||fallback()});
 }
 
-/* [T155] 문제 아래 '⚑ 이 문제 이상해요' 글자는 없애고, 보이지 않는 표시(.rep-row[hidden])만 남겨요.
+/* [T157] 문제 아래 '⚑ 이 문제 이상해요' 글자는 없애고, 보이지 않는 표시(.rep-row[hidden])만 남겨요.
    떠 있는 ✋ 도움 단추(js/09u-help.js)가 이 표시를 찾아 '⚑ 이 문제가 이상해요'로 열어요(row._hgRep()). */
 const btnRow=()=>{const r=/** @type {any} */(el(`<div class="rep-row" hidden></div>`));r.hidden=true;return r};
 

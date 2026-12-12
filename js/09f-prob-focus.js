@@ -1,7 +1,7 @@
 /* ───────── [T120] 공용 문제 화면 '집중 화면' HG_PFOCUS ─────────
  * 계단(js/02l-ladder.js)에서 잡은 새 모양을 차시의 다른 문제 화면(🌱 따라 풀기 · 계단 없는 유형 · 차시 마무리 · 🌳)에도.
  *  - 차시의 유형 익히기 · 차시 마무리 탭에서 문제가 그려지면, 그 문제가 든 카드가 화면 전체가 돼요:
- *    한 줄 머리줄(‹ · 차시 이름 · ⭐ · ✋ 도움). [T155] 아래 고정 막대는 없앴어요(도움 길은 ✋ 하나).
+ *    한 줄 머리줄(‹ · 차시 이름 · ⭐ · ✋ 도움). [T157] 아래 고정 막대는 없앴어요(도움 길은 ✋ 하나).
  *  - ‹ 를 누르면 차시 화면으로 돌아가요(다음 문제가 그려지면 다시 집중 화면).
  *  - [T121] 차시 마무리는 '몇 문제 가운데 몇 번째' 진행 막대, 🌱 구별하기 · 🌱 차시 마무리 카드도 같은 집중 화면.
  *  - 틀린 보기는 그 자리에 빨갛게 남아요. 그림은 화면을 다 차지하지 않게, 넓은 화면은 그림 왼쪽 · 물음 오른쪽.
@@ -11,7 +11,7 @@
 const W = /** @type {any} */ (window);
 const CSS = `.pf-fs{position:fixed!important;inset:0;z-index:40;overflow-y:auto;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;background:var(--paper)!important;padding:0 16px 80px!important;box-shadow:none!important}
 body:has(.pf-fs){overflow:hidden}
-/* [T155] 아래 고정 막대(🙋 · ⚑)는 없앴어요. ✋ 도움 단추 하나가 머리줄 ⭐ 오른쪽에 붙어요(js/09u-help.js).
+/* [T157] 아래 고정 막대(🙋 · ⚑)는 없앴어요. ✋ 도움 단추 하나가 머리줄 ⭐ 오른쪽에 붙어요(js/09u-help.js).
    [T152] 📍(테스트 계정만)는 선생님 요청으로 다른 화면처럼 왼쪽 아래 */
 html body:has(.pf-fs) .dbgloc-btn,html body:has(.ld-fs) .dbgloc-btn{left:10px;bottom:14px;width:40px;height:40px;padding:0;justify-content:center;font-size:18px;box-shadow:none}
 html body:has(.pf-fs) .dbgloc-btn .dt,html body:has(.ld-fs) .dbgloc-btn .dt{display:none}

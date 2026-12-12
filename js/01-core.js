@@ -485,7 +485,7 @@ function repMount(root,prob,rep,getCur){
           p_step:cur,p_reason:why,p_note:$('.rep-note',row).value.trim()||null,p_ctx:repCtx(root,cur)});
         row.innerHTML='<div class="rep-ok">고마워요! 선생님께 전달했어요. 이 문제는 넘어가도 괜찮아요.</div>'}
       catch(e){if(isAuthErr&&isAuthErr(e))authExpired();row.innerHTML=`<div class="rep-ok">${isMissingFn(e)?'아직 신고를 받을 준비가 안 됐어요. 선생님께 말로 알려 주세요.':'보내지 못했어요. 잠시 뒤에 다시 해 주세요.'}</div>`}}}}
-/* [T155] 틀렸을 때 힌트(풀이)를 몇 번째 틀림부터 보일지 — 선생님 결정(2026-12-12) '문제마다 달라야 해'.
+/* [T157] 틀렸을 때 힌트(풀이)를 몇 번째 틀림부터 보일지 — 선생님 결정(2026-12-12) '문제마다 달라야 해'.
    단계 s.hintAfter → 문제 prob.hintAfter → 1(지금처럼 처음 틀리면 바로). 2면 처음 한 번은 '다시 생각해 봐요'만. */
 function renderProblem(host,prob,opt={}){
   const HINT_WAIT='✕ 아직 아니에요. 한 번 더 생각해 봐요.';

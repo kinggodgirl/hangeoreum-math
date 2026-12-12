@@ -255,5 +255,5 @@ declare var HG_ASSIGN: { focus(): any; isFocus(T: any): boolean; [k: string]: an
 declare var HG_WEEK: { done(): any; [k: string]: any };
 /** window.HG_GROW: 내 기록 '처음과 지금'(js/09m-me-growth.js, T142) */
 declare var HG_GROW: { first(id: string, L: number, pct: number): void; [k: string]: any };
-/** [T155] 떠 있는 ✋ 도움 단추 하나(js/09u-help.js): 손 들기 · 🙋 모르겠어요 · ⚑ 이상해요 */
+/** [T157] 떠 있는 ✋ 도움 단추 하나(js/09u-help.js): 손 들기 · 🙋 모르겠어요 · ⚑ 이상해요 */
 declare var HG_HELP: { items(o: any): { k: string; t: string; s: string }[]; sync(): void; open(): any; close(): void };

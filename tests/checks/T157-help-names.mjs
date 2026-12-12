@@ -1,4 +1,4 @@
-/* [T155] 선생님 2026-12-12: 도움 길(✋ · 🙋 · ⚑)은 떠 있는 단추 하나 · 틀렸을 때 힌트 때는 문제마다 · 이름은 한 이름 한 뜻(docs/NAMES.md) */
+/* [T157] 선생님 2026-12-12: 도움 길(✋ · 🙋 · ⚑)은 떠 있는 단추 하나 · 틀렸을 때 힌트 때는 문제마다 · 이름은 한 이름 한 뜻(docs/NAMES.md) */
 export default function ({ read, sandbox }) {
   const E = [];
   const H = sandbox.HG_HELP;

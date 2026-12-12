@@ -1,4 +1,4 @@
-/* ───────── [T155] 도움 단추 하나 HG_HELP ─────────
+/* ───────── [T157] 도움 단추 하나 HG_HELP ─────────
  * 선생님 결정(2026-12-12): 도움 길 셋(✋ 선생님 도와주세요 · 🙋 모르겠어요 · ⚑ 이 문제 이상해요)을 떠 있는 단추 하나로.
  *  - 학생에게 떠 있는 단추는 ✋ 하나(#helpBtn). 누르면 작은 창에서 고르기:
  *      ✋ 선생님 불러요(손 들기 · 이미 들었으면 손 내리기)   ← 로그인한 학생 + 서버에 hg_help가 있을 때
@@ -7,7 +7,7 @@
  *  - 문제 화면에서는 문제 자리 표시(.rep-row[hidden], js/09r-report.js)를 찾아 '이 문제'로 열어요(위치 · 문제 글이 같이 가요).
  *  - 집중 화면(.pf-fs 공용 문제 · .ld-fs 계단)에서는 ✋이 머리줄 ⭐ 오른쪽에 붙어요(키패드 · 확인 단추를 가리지 않게).
  *  - 손 들기 신호(hg_help) · 위치(liveLoc) · LIVEX는 js/03-teacher.js 그대로. 그 파일의 helpBtn()은 HG_HELP.sync()만 불러요.
- * 무엇을 보여 줄지는 items(화면 없음)와 tests/checks/T155-help-names.mjs */
+ * 무엇을 보여 줄지는 items(화면 없음)와 tests/checks/T157-help-names.mjs */
 (() => {
 const W = /** @type {any} */ (window);
 /** 보여 줄 고르기(화면 없음). o = {student, live, raised, route, prob, here} → [{k, t, s}] */

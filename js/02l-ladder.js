@@ -107,7 +107,7 @@ function teacherHTML(students,nm){
 }
 
 /* ── 화면 ── */
-const LAB={goal:'🎯 목표',ex:'예제 채우기'};   /* [T155] 계단 칸에는 ①②③을 붙이지 않아요(탭 · 예제 안 번호와 겹쳐서, docs/NAMES.md) */
+const LAB={goal:'🎯 목표',ex:'예제 채우기'};   /* [T157] 계단 칸에는 ①②③을 붙이지 않아요(탭 · 예제 안 번호와 겹쳐서, docs/NAMES.md) */
 const revNm=L=>(L&&typeof L.revName==='string'&&L.revName)||'거꾸로 구하기';
 const revSh=L=>(L&&typeof L.revShort==='string'&&L.revShort)||(L&&L.revName?L.revName:'거꾸로');
 const labOf=(L,st)=>st==='rev'?revNm(L):LAB[st]||(L.s2.length>1?`혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'혼자 풀기');
@@ -130,7 +130,7 @@ const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
 .ld-goal summary{cursor:pointer;font-weight:700}.ld-goal[open] summary{margin-bottom:6px}
 .ld-sm .prob-fig{padding:8px}.ld-sm .prob-fig svg{display:block;max-width:300px;margin:0 auto}
 @media (min-width:700px){.ld-sm .prob-body{grid-template-columns:minmax(220px,.7fr) 1.3fr}}
-/* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대([T155] 아래 막대 없음, ✋ 도움은 머리줄) */
+/* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대([T157] 아래 막대 없음, ✋ 도움은 머리줄) */
 .ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--paper);padding-bottom:80px}
 body:has(.ld-fs){overflow:hidden}
 .ld-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}

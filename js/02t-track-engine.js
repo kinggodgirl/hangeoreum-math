@@ -1804,7 +1804,7 @@ if(typeof document==='object'&&document&&typeof document.addEventListener==='fun
 window.HG_TRACKS={
   specs:SPECS,
   /** 칸 뜻은 types/hg.d.ts (T75) @param {string} lid @param {HGTrackSpec} spec */
-  register(lid,spec){if(spec&&Array.isArray(spec.compoundList))spec.compoundList.forEach((c,i)=>{if(c&&typeof c.nm==='string')c.nm=c.nm.replace(/^복합\s*[①-⑳0-9]+/,'복합 '+(i+1))});SPECS[lid]=spec},   /* [T155] '복합 ②'가 ①보다 먼저 나오지 않게 놓인 차례대로 번호 */
+  register(lid,spec){if(spec&&Array.isArray(spec.compoundList))spec.compoundList.forEach((c,i)=>{if(c&&typeof c.nm==='string')c.nm=c.nm.replace(/^복합\s*[①-⑳0-9]+/,'복합 '+(i+1))});SPECS[lid]=spec},   /* [T157] '복합 ②'가 ①보다 먼저 나오지 않게 놓인 차례대로 번호 */
   viewTrackLesson,
   mountOwlShow,
   mountTrackFig,

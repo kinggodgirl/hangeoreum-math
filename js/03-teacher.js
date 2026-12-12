@@ -46,7 +46,7 @@ function livePing(prog,force){if(!isStudent()||LIVEX.missing)return;const now=Da
   LIVEX.last=now;LIVEX.sent=loc;
   API.call('hg_ping',{p_token:AUTH.token,p_loc:loc,p_prog:!!prog}).then(r=>{if(r&&LIVEX.help!==!!r.help){LIVEX.help=!!r.help;helpBtn()}}).catch(e=>{if(isMissingFn(e)){LIVEX.missing=true;helpBtn()}})}
 function liveSub(t){LIVEX.sub=t||'';livePing(false)}
-/* [T155] 떠 있는 ✋ 도움 단추(손 들기 · 🙋 모르겠어요 · ⚑ 이상해요)는 js/09u-help.js가 그려요 */
+/* [T157] 떠 있는 ✋ 도움 단추(손 들기 · 🙋 모르겠어요 · ⚑ 이상해요)는 js/09u-help.js가 그려요 */
 function helpBtn(){if(window.HG_HELP)HG_HELP.sync()}
 setInterval(()=>{if(document.visibilityState==='visible')livePing(false,true)},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')livePing(false,true)});
