@@ -59,7 +59,7 @@
 
 | 파일 | 하는 일 |
 | :--- | :--- |
-| `js/02t-track-engine.js` | 『교과서 한 걸음』 3탭 × 3걸음 **화면 틀**(엔진): 진도 계산 `lessonProgressInfo`, 부엉 쌤 재생기 `mountOwlShow`, 빠른 구별 `renderT1Rapid`, 따라 풀기, 마무리, `[복습 추천]` |
+| `js/02t-track-engine.js` | 『교과서 차시』 3탭 × 3걸음 **화면 틀**(엔진): 진도 계산 `lessonProgressInfo`, 부엉 쌤 재생기 `mountOwlShow`, 빠른 구별 `renderT1Rapid`, 따라 풀기, 마무리, `[복습 추천]` |
 | `js/01-core.js` | `DB` 저장·정리, 키패드·채점(`answerUI`, `check`), 단계 문제 렌더러, 용어 사전 |
 | 단원 생성기 파일 (`06c`·`06d`·`02-solid-types`·`02r`·`02v`) | 문제 생성기 `GEN.*`·`PTYPES`. 여러 걸음과 보스전이 같은 생성기를 불러 써요 |
 | `js/00-manifest.js` · `index.html` · `tokens.css` · `styles.css` · `tracks-cent.css` · `js/01u-ui.js` | 파일 목록(스크립트 순서·차시 지도)·화면 뼈대·디자인 값 한 곳(색·글자 크기·둥글기)·공용 스타일·공용 화면 조각(`HG_UI`) |

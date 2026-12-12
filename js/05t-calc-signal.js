@@ -50,8 +50,8 @@
     const tn = id => { const t = typeof CALC !== 'undefined' && CALC.find(x => x.id === id); return t ? t.nm : id; };
     const R = collect(students), KN = { f: '구구단', a: '덧셈 표' };
     box.innerHTML = `<div class="t-head"><h2>기초 연산 도움 신호 <span class="muted" style="font-size:15px">${R.length ? R.length + '명' : ''}</span></h2></div>
-      <p class="muted t-lead"><b>막힘</b>: 같은 주제·단계를 3번 연습했는데 모두 처음 맞힘 70% 아래이고 별이 아직 없어요. 바탕 계산을 같이 봐 주세요. <b>빨라지지 않음</b>: 구구단·덧셈 표 응답 시간이 3주째 줄지 않았어요. 세어서 푸는지 살펴봐 주세요.</p>
-      ${R.length ? `<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${R.map(r => `<li><b>${e(nm(r.s))}</b>${r.stuck.map(x => ` · 막힘 <b>${e(tn(x.id))} ${x.L}단계</b> <span class="muted">(${x.p.join('·')}%)</span>`).join('')}${r.slow.length ? ` · 빨라지지 않음 <b>${r.slow.map(k => KN[k]).join('·')}</b>` : ''}</li>`).join('')}</ul>` : '<p class="muted t-empty" style="margin:0">지금은 신호가 없어요.</p>'}`;
+      <p class="muted t-lead"><b>막힘</b>: 같은 칸·같은 별 번호를 3번 연습했는데 모두 처음 맞힘 70% 아래이고 별이 아직 없어요. 바탕 계산을 같이 봐 주세요. <b>빨라지지 않음</b>: 구구단·덧셈 표 응답 시간이 3주째 줄지 않았어요. 세어서 푸는지 살펴봐 주세요.</p>
+      ${R.length ? `<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${R.map(r => `<li><b>${e(nm(r.s))}</b>${r.stuck.map(x => ` · 막힘 <b>${e(tn(x.id))} 별 ${x.L}</b> <span class="muted">(${x.p.join('·')}%)</span>`).join('')}${r.slow.length ? ` · 빨라지지 않음 <b>${r.slow.map(k => KN[k]).join('·')}</b>` : ''}</li>`).join('')}</ul>` : '<p class="muted t-empty" style="margin:0">지금은 신호가 없어요.</p>'}`;
   }
   window.HG_CSIG = { STUCK_PCT, STUCK_N, weekOf, onPractice, isStuck, stuck, ms, weekAvg, slow, collect, teacher };
 })();

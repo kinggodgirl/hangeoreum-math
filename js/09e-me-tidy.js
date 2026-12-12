@@ -83,7 +83,7 @@ function tidy(root) {
   if (statP) { badges(statP); put(statP); }
   if (prog) {
     const h = prog.querySelector('h2'), sm = h && h.querySelector('small'), rest = [...prog.children].filter(e => e !== h);
-    if (h && sm) { h.textContent = '교과서 한 걸음 진도'; put(prog); prog.append(mk('p', 'me2-sum', (sm.textContent || '').replace(/[()]/g, '').trim())); }
+    if (h && sm) { h.textContent = '교과서 차시 진도'; put(prog); prog.append(mk('p', 'me2-sum', (sm.textContent || '').replace(/[()]/g, '').trim())); }
     else put(prog);
     const f = fold('차시별 진도표 보기', rest); if (f) prog.append(f);
   }

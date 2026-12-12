@@ -39,7 +39,7 @@ function viewHome(){
     <div>${UNIT_ID==="solid"?'<div class="hero-fig"><canvas id="heroCv" aria-label="돌아가는 육각기둥"></canvas></div><div class="hero-note">끌어서 돌려 보세요</div>':`<div class="hero-fig svgfig">${typeof heroArt==="function"?heroArt():""}</div>`}</div>
   </section>
   <div class="card guide" id="guide">${guideHTML()}${typeof guidePtsNote==='function'?guidePtsNote():''}</div>
-  <div class="sec-title"><h2>교과서 한 걸음</h2><span>${HOME_UNITS().length}개 단원 · 진행 ${done}/${LESSONS.filter(l=>l.ready).length*LESSON_REQ}</span></div>
+  <div class="sec-title"><h2>교과서 차시</h2><span>${HOME_UNITS().length}개 단원 · 진행 ${done}/${LESSONS.filter(l=>l.ready).length*LESSON_REQ}</span></div>
   <div class="units units-big">${HOME_UNITS().map(unitCardHTML).join('')}</div>
   <div class="sec-title"><h2>포인트와 게임</h2><span>포인트 <b class="rm">${M.pts}</b> · ${liveStreak()}일 연속 · 배지 ${nb}/${BADGES.length} · <a href="#me">내 기록 보기</a></span></div>
   ${STANDALONE?'':`<div class="game-row solo"><div class="card boss-card" id="bossCard">${bossCardHTML()}</div></div>`}
@@ -70,7 +70,7 @@ function viewMe(){
    <h2>배지</h2><div class="badges">${BADGES.map((b,i)=>{const on=!!M.badges[b.k];return`<div class="badge ${on?'':'off'}">${badgeIcon(i,on)}<span><b>${b.nm}</b><small>${on?M.badges[b.k]+' 받음':b.d}</small></span></div>`}).join('')}</div></div>
   <div class="card panel"><h2>차시별 진행</h2><div class="lessons">${LESSONS.filter(l=>l.ready).map(l=>`<a class="card lesson ready" href="#${l.id}"><span class="n">${l.no}</span><span><b>${l.title}</b><small>${(DB[l.id]&&DB[l.id].prac?`연습 ${DB[l.id].prac.solved}문제 · `:'')}단계 문제 ${(DB[l.id]&&DB[l.id].steps)||0}번</small></span><span class="pips">${pipsOf(l.id)}</span></a>`).join('')}</div></div>
   <div class="card panel"><h2>포인트 받는 방법</h2><table class="t pts-how"><tbody>
-   <tr><th class="l" colspan="2">교과서 한 걸음</th></tr>
+   <tr><th class="l" colspan="2">교과서 차시</th></tr>
    <tr><td class="l">🦉 부엉 쌤 개념 그림극 끝까지 보기</td><td class="rm">+5</td></tr><tr><td class="l">🌱 구별하기 다 하기</td><td class="rm">+5</td></tr>
    <tr><td class="l">🌱 선생님 풀이 따라 풀기 (유형마다)</td><td class="rm">+3</td></tr><tr><td class="l">🌱 도움 없이 혼자 확인 1문제 (유형마다)</td><td class="rm">+5</td></tr>
    <tr><td class="l">🌿 유형 익히기 혼자 풀기 1문제</td><td class="rm">+10</td></tr><tr><td class="l">🌳 복합 문제 단계별로 풀기</td><td class="rm">+8</td></tr>

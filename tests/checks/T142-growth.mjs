@@ -9,7 +9,7 @@ export default function ({ sandbox }) {
   if (!f || f.pct !== 50 || f.L !== 1 || f.d !== '2026-12-01') E.push('처음 기록은 처음 한 번만 써요');
   D._calc.div.best = { 1: 80, 2: 70 };
   const r = G.rows(D, '2026-12-03').find(x => x.id === 'div');
-  if (!r || r.a !== '1단계 50%' || r.b !== '2단계 70%' || !r.up) E.push(`주제 줄: 처음 1단계 50% → 지금 가장 높은 단계 최고(${r && r.b})`);
+  if (!r || r.a !== '별 1 50%' || r.b !== '별 2 70%' || !r.up) E.push(`주제 줄: 처음 1단계 50% → 지금 가장 높은 단계 최고(${r && r.b})`);
   const D2 = { _calc: { add: { first: { d: '2026-12-01', L: 2, pct: 90 }, best: { 2: 80 } } } };
   const r2 = G.rows(D2, '2026-12-05').find(x => x.id === 'add');
   if (!r2 || r2.up) E.push('나빠진 항목은 강조하지 않아요(up=false)');

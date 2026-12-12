@@ -123,7 +123,7 @@
       case 'review': return N('틀렸던 문제가 차시별로 모여 있어요. <b>다시 풀어 보기</b>를 눌러 봐요.', pick('#app .card .btn', '#app .card'));
       case 'me': return N('내 포인트·배지·진도를 볼 수 있어요. <b>나의 길</b>도 여기서 바꿔요. 다 봤으면 맨 위 <b>한 걸음 수학</b>을 눌러 처음 화면으로 가요.', pick('#goalCard', 'header .brand'));
       case 'login': return N('<b>학년 · 반 · 번호</b>를 고르고, 선생님께 받은 <b>비밀번호 4자리</b>를 넣어요.', pick('#app select', '#app input', '#app .card'));
-      case 'boss': return N('보스 세기를 골라 도전해요. 배운 차시 문제를 풀면 폭탄이 터져요.', pick('#app .btn.primary', '#app .card'));
+      case 'boss': return N('보스 강함을 골라 도전해요. 배운 차시 문제를 풀면 폭탄이 터져요.', pick('#app .btn.primary', '#app .card'));
       case 'scan': return N('<b>📷 답안지 찍기</b>를 누르고, 네 모서리의 검은 네모가 다 보이게 찍어요.', pick('#app .btn.primary', '#app .card'));
     }
     return null;
@@ -177,7 +177,7 @@
     unit: '여기는 <b>단원</b> 화면이에요. 이 단원의 차시가 교과서 순서대로 있어요.',
     concept: '여기는 차시의 <b>① 개념 보기</b>예요. 차시의 목표는 <b>③ 차시 마무리 통과</b>이고, ①·②는 그 준비예요.',
     steps: '여기는 <b>② 유형 익히기</b>예요. 목표인 <b>③ 차시 마무리</b>를 위해 문제 모양(유형)을 하나씩 연습해요.',
-    practice: '여기는 <b>③ 차시 마무리</b>, 이 차시의 <b>🎯 목표</b>예요. 여기를 통과하면 이 차시를 해낸 거예요.',
+    practice: '여기는 <b>③ 차시 마무리</b>, 이 차시의 <b>🏁 목표</b>예요. 여기를 통과하면 이 차시를 해낸 거예요.',
     explore: '여기는 <b>더 알아보기</b>예요. 도형을 돌리고 펼쳐 보는 선택 활동이에요.',
     calc: '여기는 <b>기초 연산</b>이에요. 시험에 필요한 계산을 칸마다 연습해요.',
     calcTopic: '여기는 <b>기초 연산 칸</b> 하나예요.',
@@ -229,7 +229,7 @@
     const t3 = q('.ct-tab[data-tab="practice"]', tabs);
     if (t3 && !t3.classList.contains('hw-goal-tab')) {
       t3.classList.add('hw-goal-tab');
-      const sm = q('.ct-tab-lbl small', t3); if (sm) sm.textContent = '🎯 이 차시의 목표';
+      const sm = q('.ct-tab-lbl small', t3); if (sm) sm.textContent = '🏁 이 차시의 목표';
     }
     /* [T144] 목표 띠는 ③ 차시 마무리 탭에서만. ①·② 탭에서는 ③ 탭의 🎯 표시로 충분해요(첫 화면이 번잡해서) */
     if (C.tab !== 'practice') { const old = q('#app .hw-goalbar'); if (old) old.remove(); return; }
@@ -240,8 +240,8 @@
     const L = C.L, tg = TG[C.tr], goal = `<b>${L.no}차시 ${L.title}</b>${typeof jo === 'function' ? jo(L.title, '을', '를').slice(L.title.length) : '을(를)'}`;
     let html;
     if (done) html = `<span class="hw-gi">🏆</span><span class="hw-gt"><b>${tg} 목표 달성!</b> ③ 차시 마무리를 통과해서 이 차시를 해냈어요.</span>`;
-    else if (C.tab === 'practice') html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>여기가 이 차시의 목표예요.</b> 끝까지 통과하면 ${goal} 해낸 거예요 (+15).</span>`;
-    else html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${(n => n === 1 ? '①은' : n === 2 ? '②는' : '여기는')(tabNo(C.tab))} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
+    else if (C.tab === 'practice') html = `<span class="hw-gi">🏁</span><span class="hw-gt"><b>여기가 이 차시의 목표예요.</b> 끝까지 통과하면 ${goal} 해낸 거예요 (+15).</span>`;
+    else html = `<span class="hw-gi">🏁</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${(n => n === 1 ? '①은' : n === 2 ? '②는' : '여기는')(tabNo(C.tab))} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
     bar = document.createElement('div'); bar.className = 'hw-goalbar' + (C.tab === 'practice' && !done ? ' on' : '') + (done ? ' done' : ''); bar.dataset.k = key; bar.innerHTML = html;
     tabs.insertAdjacentElement('afterend', bar);
     const g = q('.hw-ggo', bar); if (g && q('#app .lh-now')) g.remove(); else if (g && t3) g.onclick = () => t3.click();   /* [T128] '지금 할 일' 상자가 있으면 버튼은 그것 하나만 */

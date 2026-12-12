@@ -86,7 +86,7 @@ function run(){const r=mulberry(newSeed()),warm=[],log=[];let k=K_DEF;
     $('.dbar',app).innerHTML=ORDER.map(id=>`<i class="${nx&&nx.tid===id?'cur':seen.has(id)?'seen':''}"></i>`).join('');
     if(!nx){done();return}
     const T=CALC.find(t=>t.id===nx.tid),q=Object.assign({type:'num'},nx.tid==='facts'?T.gen(nx.lv,r,true):T.gen(nx.lv,r),{tid:nx.tid,lv:nx.lv});W.__cq=q;
-    $('.dNo',app).textContent=`${ORDER.indexOf(nx.tid)+1}번째 주제 / ${ORDER.length}`;$('.dflash',app).textContent='';$('.dq',app).innerHTML=q.q;
+    $('.dNo',app).textContent=`${ORDER.indexOf(nx.tid)+1}번째 칸 / ${ORDER.length}`;$('.dflash',app).textContent='';$('.dq',app).innerHTML=q.q;
     const io=$('.dIn',app);io.innerHTML='';away=false;const t0=performance.now();let busy=false;
     const rec=(ok,ms,skip)=>{const e={tid:q.tid,lv:q.lv,ok,t:ok?think(ms,q,k,away):null};if(skip)e.skip=1;log.push(e);
       if(q.fact)factRecord(q.fact,ok,skip?null:ms);const f=$('.dflash',app);f.textContent=next(log)?'좋아요, 다음 문제예요.':'';f.className='dflash';setTimeout(ask,reduced?0:500)};

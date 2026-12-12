@@ -22,7 +22,7 @@ const DICE_FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 function raidBoss(d=today()){const w=Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7);return BOSSES[((w%BOSSES.length)+BOSSES.length)%BOSSES.length]}
 function raidDay(){const R=DB._raid=OBJ(DB._raid),t=today();R.days=OBJ(R.days);Object.keys(R.days).forEach(k=>{if(k<addDays(t,-3))delete R.days[k]});
   const D=R.days[t]=OBJ(R.days[t]);D.f=NUM(D.f);D.p=NUM(D.p);R.w=NUM(R.w);R.g=NUM(R.g);return{R,D}}
-/* 보스전 문은 '교과서 한 걸음'에서 해결한 차시가 RAID.NEED_LES개 이상일 때 열려요. 해결 = 걸음 마무리 또는 같이 풀기/혼자 풀기 3문제 */
+/* 보스전 문은 '교과서 차시'에서 해결한 차시가 RAID.NEED_LES개 이상일 때 열려요. 해결 = 걸음 마무리 또는 같이 풀기/혼자 풀기 3문제 */
 const lesSolved=id=>{if(typeof lessonTrackDone==='function'&&lessonTrackDone(id)>=1)return true;const p=DB[id];return!!p&&(NUM(p.steps)>0||(!!p.prac&&NUM(p.prac.solved)>=3))};
 const raidLessons=()=>LESSONS.filter(l=>l.ready&&!l.hidden&&(typeof OPEN_UNITS==='undefined'||!l.unit||OPEN_UNITS.includes(l.unit)));
 const raidSolved=()=>raidLessons().filter(l=>lesSolved(l.id));

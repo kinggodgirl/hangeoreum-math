@@ -26,7 +26,7 @@ const CSS = `.lh-now{display:flex;flex-direction:column;gap:10px;margin:0 0 12px
 .ct-tab .ct-tab-lbl small,.ct-tab .ct-rec-badge{display:none}
 .ct-tab .ct-tab-lbl b{font-size:var(--fs-14);white-space:nowrap}
 .ct-tab .ct-tab-num{width:20px;height:20px;font-size:var(--fs-12)}
-.ct-tab.hw-goal-tab .ct-tab-lbl b::after{content:' 🎯';font-size:.85em}
+.ct-tab.hw-goal-tab .ct-tab-lbl b::after{content:' 🏁';font-size:.85em}
 /* [T144] '바로 마무리 도전'은 고를 수 있는 길이라 작은 한 줄로 */
 .ct-pass-bar{flex-wrap:nowrap;padding:6px 6px 6px 12px;font-size:var(--fs-13);color:var(--ink-soft);gap:8px}
 .ct-pass-bar .btn{min-height:36px;padding:6px 10px;font-size:var(--fs-13);white-space:nowrap;background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}

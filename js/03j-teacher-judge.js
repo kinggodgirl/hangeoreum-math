@@ -56,10 +56,10 @@ function teacher(box,students,nm){
   const LD=/** @type {any} */(window).HG_LADDER,LH=LD&&typeof LD.teacherHTML==='function'?LD.teacherHTML(students,nm):'';
   const any=(LH?1:0)+C.down.length+C.tr.length+C.ok.length+C.q.length+Object.keys(C.base).reduce((a,id)=>a+C.base[id].pass.length+C.base[id].fail.length,0);
   box.innerHTML=`<div class="t-head"><h2>🌱🌳 걸음 판정 <span class="muted" style="font-size:15px">${n?`학생 ${n}명`:''}</span></h2></div>
-    <p class="muted t-lead">걸음은 '쉬웠나요?'가 아니라 푼 기록으로 오르내려요. <b>🌱로 내려간 학생</b>은 바탕을 같이 봐 주면 좋고, <b>🌳 도전 중</b>인 학생은 다음 날 뒤 [복습 추천]에서 3문제 중 2문제를 맞히면 확정돼요.</p>
+    <p class="muted t-lead">걸음은 '쉬웠나요?'가 아니라 푼 기록으로 오르내려요. <b>🌱로 내려간 학생</b>은 바탕을 같이 봐 주면 좋고, <b>🌳 맛보기 중</b>인 학생은 다음 날 뒤 [복습 추천]에서 3문제 중 2문제를 맞히면 확정돼요.</p>
     ${any?'':'<p class="muted t-empty" style="margin:0">아직 걸음이 바뀐 학생이 없어요. 한걸음 차시 마무리를 풀면 여기에 모여요.</p>'}
     ${sec('🌱 바탕 다지기가 열린 차시','한걸음에서 거듭 막혀 첫걸음으로 내려갔어요. 먼저 이야기해 볼 학생이에요.',C.down.map(r=>li(r,r.wb?` · 안내한 바탕: <b>${esc(baseNm(r.wb))}</b>`:'')))}
-    ${sec('🌳 도전 중','당일 기준을 채우고 두걸음 문을 열었어요. 아직 확정 전이에요.',few(C.tr.map(r=>li(r,r.cn?` · 확인 ${r.cok}/${r.cn}`:'')),30))}
+    ${sec('🌳 맛보기 중','당일 기준을 채우고 두걸음 문을 열었어요. 아직 확정 전이에요.',few(C.tr.map(r=>li(r,r.cn?` · 확인 ${r.cok}/${r.cn}`:'')),30))}
     ${sec('🌳 확정','며칠 뒤에도 한 번에 맞혀서 두걸음이 확정됐어요.',few(C.ok.map(r=>li(r)),30))}
     ${sec('🌿 도전할 수 있어요','기준을 채웠지만 아직 도전을 누르지 않았어요.',few(C.q.map(r=>li(r)),30))}
     ${any?baseH:''}${LH}`;   /* [T102] 🌿 유형 익히기 계단 기록 */
