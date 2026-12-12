@@ -120,7 +120,7 @@ function viewTeacher(){
      <nav class="t-tabs" role="tablist">${TABS_T.map(([k,t])=>`<button type="button" role="tab" data-t="${k}">${t}${k==='now'?' <span class="cntb tHelpN" hidden></span>':k==='steps'?' <span class="cntb tRepN" hidden></span>':''}</button>`).join('')}</nav>
      <div class="t-pane" data-p="now">
       <div class="card panel tLive"><div class="t-head"><h2>🙋 지금 도울 학생</h2></div>
-       <p class="muted t-lead">손든 학생, 단계 정답을 보고 넘어간 학생, 같은 유형을 3번 연속 틀린 학생, ${STALL_MIN}분 넘게 답을 내지 않은 학생이 모여요. 도와준 뒤 [✓ 도왔어요]를 누르면 정리돼요.</p><div class="together tTogether"></div><div class="tHelp"></div></div>
+       <details class="t-info"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:var(--fs-14);color:var(--ink-soft)">ⓘ 이 상자는?</summary><p class="muted t-lead">손든 학생, 단계 정답을 보고 넘어간 학생, 같은 유형을 3번 연속 틀린 학생, ${STALL_MIN}분 넘게 답을 내지 않은 학생이 모여요. 도와준 뒤 [✓ 도왔어요]를 누르면 정리돼요.</p></details><div class="together tTogether"></div><div class="tHelp"></div></div>
       <div class="card panel tAsk"></div>
       <div class="card panel tJudge"></div>
       <div class="card panel tMap"></div>
