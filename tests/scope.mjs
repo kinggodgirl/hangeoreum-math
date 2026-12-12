@@ -27,7 +27,7 @@ if (!ids.size) {
   process.exit(1);
 }
 const globRe = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
-const allow = [];
+const allow = [globRe('docs/CHECKS.md'), globRe('tests/tools/checks-doc.mjs')]; // T178: 검사 목록은 어느 작업이든 다시 만들어요
 const missing = [];
 for (const id of ids) {
   const p = path.join(root, 'tasks', `${id}.md`);
