@@ -21,5 +21,8 @@ export default function ({ read }) {
   if (/kSay|dSay/.test(drill)) {
     E.push('기초 연산 화면(핵심 낱말 · 연습 · 오늘의 계산)에는 듣기 버튼을 두지 않아요');
   }
+  if (/k:\s*'key'/.test(vt) || !/ppanel-goal/.test(vt) || !/calcStop/.test(vt)) {
+    E.push('칸 화면은 생각하는 법 → 연습 2단계 로드맵이고, 연습 설정에 별 목표(.ppanel-goal)와 풀이 집중 바(calcStop)가 있어야 해요');
+  }
   return E;
 }

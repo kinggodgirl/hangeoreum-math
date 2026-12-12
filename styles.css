@@ -1279,6 +1279,22 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 
 
 /* [T215] 핵심 생각 문제 상황 강조(.waySit) */
-.waySit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0 6px}
+.waySit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 6px}
 .waySit-q{display:inline-flex;align-items:center;padding:4px 11px;border-radius:var(--r-sm);background:var(--card);border:1.5px solid var(--ink);font-size:var(--fs-20);font-weight:700;color:var(--ink);line-height:1.25}
 .waySit-t{font-size:var(--fs-15);font-weight:700;color:var(--ink)}
+
+/* [T219] 기초 연산 2단계 개편(방향 A) · 연습 화면 다듬기 */
+.wpanel-key{margin:0 0 10px;padding:8px 11px;border-radius:var(--r-md);background:var(--paper);font-size:var(--fs-14);color:var(--ink-soft);line-height:1.45}
+.wkey-fold{margin:0 0 10px}
+.wkey-body .kcard{margin:8px 0 0;border:0;padding:0;background:transparent;box-shadow:none}
+.ppanel-lv{margin:10px 0 0;font-size:var(--fs-16);color:var(--ink)}
+.ppanel-goal{margin:4px 0 0;font-size:var(--fs-14);color:var(--ink-soft)}.ppanel-goal b{color:var(--ink)}
+.hint-way{padding:0;border:0;background:none;color:var(--accent);font-weight:700;font-size:inherit;cursor:pointer;border-bottom:1.5px solid var(--accent-soft)}
+.ppanel .calcCnt button.on{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
+.ppanel-go{margin:14px 0 0}
+@media (max-width:600px){.ppanel-go .calcGo{width:100%;justify-content:center;min-height:46px}}
+.ptable-fold{margin:12px 0 0}
+.ptable-fold .addf-card{border:0;box-shadow:none;padding:8px 0 0;margin:0;background:transparent}
+.ptable-fold .addf-card h2{display:none}
+@media (max-width:600px){.pdr-card{padding:14px}}
+.dcue .kchip.ask{min-height:40px;padding:4px 12px;font-size:var(--fs-13);border:1px solid var(--line);color:var(--ink-soft)}
