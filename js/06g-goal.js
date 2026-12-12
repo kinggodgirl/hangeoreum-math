@@ -51,7 +51,7 @@ function goalCardHTML(){const G=myGoal(),R=goalRec(DB),rk=R?R.k:null;
   const nudge=up?`<p class="goal-nudge">🎉 별을 많이 모았어요! <b>${goalBy(rk).ic} ${jo(goalBy(rk).nm,'으로','로')}</b> 한 걸음 올라가 볼래요? <button type="button" class="t-mini goalUp" data-k="${rk}">올라가기</button></p>`
     :again?`<p class="goal-nudge">이 길을 고른 지 ${days}일이 지났어요. 지금도 나에게 맞는지 다시 골라 볼까요? <button type="button" class="t-mini goalOpen">다시 고르기</button></p>`:'';
   return`<div class="g-head"><b class="t">나의 길 · ${g.ic} ${g.nm}</b><span class="k"><button type="button" class="t-mini goalOpen">길 바꾸기</button></span></div>
-    <p class="goal-why">${g.aim}</p><ul class="goal-how">${g.how.map(x=>`<li>${x}</li>`).join('')}</ul>${nudge}
+    <p class="goal-why">${g.aim}</p>${nudge}
     <div class="goal-more" hidden>${R?`<p class="goal-why">기록으로 보면 <b>${goalBy(rk).ic} ${jo(goalBy(rk).nm,'을','를')}</b> 추천해요. ${R.why}</p>`:''}${goalPickHTML(rk,G.k)}<p class="goal-go"><button type="button" class="btn primary goalOk">이 길로 하기</button></p></div>`}
 function goalMount(){const box=$('#goalCard');if(!box)return;box.innerHTML=goalCardHTML();let pick=(myGoal()||{}).k||(goalRec(DB)||{}).k||null;
   const sel=k=>{pick=k;$$('.goal-opt',box).forEach(b=>b.classList.toggle('on',b.dataset.k===k))};

@@ -117,6 +117,7 @@ window.HG_MANIFEST = {
     'js/09a-ask.js',            // 🙋 모르겠어요 기록 · 교사 모아 보기 (T87)
     'js/09m-me-growth.js',      // 내 기록 '처음과 지금' HG_GROW (T142)
     'js/09k-week-goal.js',      // 학생이 고르는 주간 목표 HG_WEEK (T139)
+    'js/09e-me-tidy.js',        // 내 기록 정리: 숫자 한 줄 · 접기 · 로그아웃 한 번 더 묻기 (T146)
     'js/03j-teacher-judge.js',  // 교사 화면 '걸음 판정' 모음 (T91)
     'js/03m-teacher-map.js',     // 교사 화면 우리 반 개념 지도: 반 기록을 개념 지도 위에 (T100)
     'js/09h-howtour.js',        // 둘러보기
