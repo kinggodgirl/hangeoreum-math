@@ -485,7 +485,11 @@ function repMount(root,prob,rep,getCur){
           p_step:cur,p_reason:why,p_note:$('.rep-note',row).value.trim()||null,p_ctx:repCtx(root,cur)});
         row.innerHTML='<div class="rep-ok">고마워요! 선생님께 전달했어요. 이 문제는 넘어가도 괜찮아요.</div>'}
       catch(e){if(isAuthErr&&isAuthErr(e))authExpired();row.innerHTML=`<div class="rep-ok">${isMissingFn(e)?'아직 신고를 받을 준비가 안 됐어요. 선생님께 말로 알려 주세요.':'보내지 못했어요. 잠시 뒤에 다시 해 주세요.'}</div>`}}}}
+/* [T155] 틀렸을 때 힌트(풀이)를 몇 번째 틀림부터 보일지 — 선생님 결정(2026-12-12) '문제마다 달라야 해'.
+   단계 s.hintAfter → 문제 prob.hintAfter → 1(지금처럼 처음 틀리면 바로). 2면 처음 한 번은 '다시 생각해 봐요'만. */
 function renderProblem(host,prob,opt={}){
+  const HINT_WAIT='✕ 아직 아니에요. 한 번 더 생각해 봐요.';
+  const hintAt=s=>{const n=Number(s&&s.hintAfter!=null?s.hintAfter:prob.hintAfter!=null?prob.hintAfter:1);return n>=1?Math.floor(n):1};
   let mode=(opt.mode==='final'&&prob.steps.length>1)?'final':'steps';
   let usedSteps=mode==='steps',revealed=false;
   host.innerHTML='';
@@ -522,7 +526,7 @@ function renderProblem(host,prob,opt={}){
         const hm=el('<div class="hintmsg" hidden></div>');
         const ui=answerUI(s,v=>{if(s.also&&s.also[v]){hm.hidden=false;hm.innerHTML=`<span class="ok">○ ${s.also[v]}</span>`;return'also'}  /* also: 틀리진 않았지만 더 정확한 답이 있는 보기(예: 지름 → 현) */
           const r=check(s,v);livePing(true);if(r===true){tries=0;cur++;draw();if(cur>=S.length)finish();return true}
-          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':(s.hint||'다시 생각해 봐요.');
+          tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;hm.innerHTML=r==='nopi'?'π를 붙여서 답해 보세요. 예) 12π':r==='nosign'?'양수는 양의 부호 + 를 붙여서 답해요. + 를 먼저 누르고 숫자를 눌러요.':tries<hintAt(s)?HINT_WAIT:(s.hint||'다시 생각해 봐요.');
           if(tries>=3&&!$('.reveal',li)){const rb=el('<button type="button" class="btn ghost reveal" style="margin-top:8px">정답 확인하고 넘어가기</button>');rb.onclick=()=>{s._shown=true;revealed=true;rv[i]=1;tries=0;cur++;draw();if(cur>=S.length)finish()};sb.appendChild(rb)}
           return false});
         sb.append(ui,hm);

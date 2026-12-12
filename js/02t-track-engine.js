@@ -494,7 +494,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     const vis=e=>!!(e&&(e.offsetParent!==null||e.getClientRects&&e.getClientRects().length));
     const cand=typeof document==='object'&&document.querySelectorAll?Array.from(document.querySelectorAll('.ct-owl-cta-btn, .next-row a.btn.primary')).filter(e=>!host.contains(e)&&vis(e)):[];
     const t=cand[0];
-    const href=t?t.getAttribute('href'):`#${lid}-steps`,label=t?plain(t.textContent):'2단계 유형 익히기로 가기 →';
+    const href=t?t.getAttribute('href'):`#${lid}-steps`,label=t?plain(t.textContent):'유형 익히기로 →';
     box._n=(box._n||0)+1;
     box.innerHTML=`<div class="owl-go${box._n>1?' again':''}" role="status"><div class="owl-go-t"><b>🎉 부엉 쌤 개념 보기를 다 했어요!</b><br>이제 다음 활동으로 가요.</div><a class="btn primary owl-go-btn" href="${href}">${label}</a></div>`;
     const g=$('.owl-go',box);if(g&&box._n>1){g.classList.remove('owl-shake');void g.offsetWidth;g.classList.add('owl-shake')}
@@ -554,15 +554,15 @@ function renderT1Steps(body,lid,spec){
     const soloDoneCnt=guideList.filter(g=>p.t1Solo&&p.t1Solo[g.tyNo]).length;
     const bStat=soloDoneCnt>=guideList.length?'완료 ✓':soloDoneCnt?`${soloDoneCnt}/${guideList.length}유형`:`${guideList.length}유형`;
     body.innerHTML=`<div class="ct-subtabs">
-      <button type="button" class="ct-subtab${sub==='schema'?' on':''}" data-s="schema">${(spec.schemaRapid&&spec.schemaRapid.tab)||'A. 맞는지 · 아닌지 구별하기'} (${p.t1SchemaDone?'완료 ✓':(spec.schemaRapid?spec.schemaRapid.n:schemaList.length)+'문항'})</button>
-      ${guideList.length?`<button type="button" class="ct-subtab${sub==='guide'?' on':''}" data-s="guide">B. 선생님과 같이 따라 풀기 (${t1GuideLocked(lid,spec)?'🔒 개념 보기 먼저':bStat})</button>`:''}
+      <button type="button" class="ct-subtab${sub==='schema'?' on':''}" data-s="schema">${String((spec.schemaRapid&&spec.schemaRapid.tab)||'구별하기').replace(/^[AB]\.\s*/,'')} (${p.t1SchemaDone?'완료 ✓':(spec.schemaRapid?spec.schemaRapid.n:schemaList.length)+'문항'})</button>
+      ${guideList.length?`<button type="button" class="ct-subtab${sub==='guide'?' on':''}" data-s="guide">따라 풀기 (${t1GuideLocked(lid,spec)?'🔒 개념 보기 먼저':bStat})</button>`:''}
     </div><div id="t1SubHost"></div>`;
     $$('.ct-subtab',body).forEach(b=>b.onclick=()=>{sub=b.dataset.s;drawSub()});
     const host=$('#t1SubHost',body);
     if(sub==='schema')renderT1Schema(host,lid,spec,()=>{if(guideList.length){sub='guide';drawSub()}else if(typeof location==='object')location.hash='#'+lid+'-'+(spec.kind==='concept'?'concept':'practice')});
     else if(t1GuideLocked(lid,spec))host.innerHTML=`<div class="ct-card ct-t1-lock"><div class="ct-lock-ic" aria-hidden="true">🦉</div>
-      <p><b>🦉 개념 보기를 먼저 봐요.</b><br>부엉 쌤 그림극에서 이름과 뜻을 확인하면 B. 따라 풀기가 열려요.</p>
-      <div class="next-row" style="justify-content:center"><a class="btn primary" href="#${lid}-concept">② 부엉 쌤 개념 보기 →</a></div></div>`;
+      <p><b>🦉 개념 보기를 먼저 봐요.</b><br>부엉 쌤 그림극에서 이름과 뜻을 확인하면 따라 풀기가 열려요.</p>
+      <div class="next-row" style="justify-content:center"><a class="btn primary" href="#${lid}-concept">부엉 쌤 개념 보기 →</a></div></div>`;
     else renderT1Guide(host,lid,spec);
   };
   drawSub();
@@ -579,13 +579,13 @@ function t1GuideLocked(lid,spec){
    (feedback 상자를 닫고 버튼 줄을 붙여요. 버튼 id toGuideBtn은 그대로) */
 function t1AfterSchemaHTML(lid,spec,p){
   const hasG=(spec.firstGuide||[]).length>0,isC=spec.kind==='concept',seen=!!(p&&p.concept);
-  const gBtn=cls=>`<button type="button" class="btn ${cls}" id="toGuideBtn">B. 선생님과 같이 따라 풀기 →</button>`;
-  const cBtn=cls=>`<a class="btn ${cls}" href="#${lid}-concept">② 부엉 쌤 개념 보기 →</a>`;
+  const gBtn=cls=>`<button type="button" class="btn ${cls}" id="toGuideBtn">따라 풀기로 →</button>`;
+  const cBtn=cls=>`<a class="btn ${cls}" href="#${lid}-concept">부엉 쌤 개념 보기 →</a>`;
   const pBtn=`<a class="btn primary" href="#${lid}-practice">첫걸음 차시 마무리 →</a>`;
   let msg,btns;
-  if(isC&&hasG&&!seen){msg='다음 순서: <b>② 개념 보기</b>에서 이름을 확인한 뒤 → <b>B. 선생님과 같이 따라 풀기</b>로 넘어가요. B는 개념 보기를 본 뒤에 열려요.';btns=cBtn('primary')}
-  else if(hasG){msg='이제 <b>B. 선생님과 같이 따라 풀기</b>로 넘어가요.';btns=gBtn('primary')+(isC?cBtn('ghost'):'')}
-  else if(isC&&!seen){msg='방금 본 모양의 이름을 <b>② 개념 보기</b>에서 확인해 봐요.';btns=cBtn('primary')}
+  if(isC&&hasG&&!seen){msg='다음 순서: <b>개념 보기</b>에서 이름을 확인한 뒤 → <b>따라 풀기</b>로 넘어가요. 따라 풀기는 개념 보기를 본 뒤에 열려요.';btns=cBtn('primary')}
+  else if(hasG){msg='이제 <b>따라 풀기</b>로 넘어가요. 선생님과 한 단계씩 같이 풀어요.';btns=gBtn('primary')+(isC?cBtn('ghost'):'')}
+  else if(isC&&!seen){msg='방금 본 모양의 이름을 <b>개념 보기</b>에서 확인해 봐요.';btns=cBtn('primary')}
   else{msg='이제 <b>차시 마무리</b>로 넘어가요.';btns=pBtn+(isC?cBtn('ghost'):'')}
   return `${msg}</div>
     <div class="next-row" style="justify-content:flex-start">${btns}`;
@@ -615,7 +615,7 @@ function renderT1Rapid(host,lid,spec,onNextPart){
     if(!host.isConnected)return;
     if(idx>=queue.length)return finish();
     const cur=queue[idx],it=R.make(cur.k,cur.seed),shownAt=Date.now();
-    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'A. 빠른 구별',section:'',file:'js/02t-track-engine.js',fn:'renderT1Rapid',rapidKind:cur.k,rapidSeed:cur.seed,rapidIdx:idx+1,rapidTotal:queue.length,schemaId:'',guideId:'',inSolo:false,prob:null});
+    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'빠른 구별',section:'',file:'js/02t-track-engine.js',fn:'renderT1Rapid',rapidKind:cur.k,rapidSeed:cur.seed,rapidIdx:idx+1,rapidTotal:queue.length,schemaId:'',guideId:'',inSolo:false,prob:null});
     let missed=false;const bothPick=new Set();
     host.innerHTML=`<div class="ct-card ct-schema ct-rapid">
       <div class="ct-card-h"><h2>${R.title||'주황색은 무엇일까요?'}</h2><div class="ct-schema-prog">${queue.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${queue.length}</span></div></div>
@@ -671,7 +671,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
       return;
     }
     const q=QS[idx];shownAt=Date.now();
-    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'A. 개념 구별',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
+    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'구별하기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     host.innerHTML=`<div class="ct-card ct-schema">
       <div class="ct-card-h"><h2>맞을까? 아닐까? 구별하기</h2><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
       <div class="ct-stage">
@@ -731,7 +731,7 @@ function renderT1Guide(host,lid,spec){
       return;
     }
     soloHost.innerHTML=`<div class="ct-solo"><div class="ct-solo-h"><span>🌟 혼자 확인 · 방금 푼 문제 비슷하게 1문제</span><button type="button" class="btn ghost mini" id="fgTwinNew">🔄 다른 숫자</button></div><div id="fgTwinBody"></div></div>`;
-    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'B. 선생님과 같이 따라 풀기',file:'js/02t-track-engine.js',fn:'renderT1Guide → mountSoloTwin',guideId:g.id,tyNo:g.tyNo,guideStep:4,inSolo:true});
+    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'따라 풀기',file:'js/02t-track-engine.js',fn:'renderT1Guide → mountSoloTwin',guideId:g.id,tyNo:g.tyNo,guideStep:4,inSolo:true});
     const nb=$('#fgTwinNew',soloHost);if(nb)nb.onclick=()=>{twinSeed=(twinSeed+19)%99999+1;mountSoloTwin()};
     renderProblem($('#fgTwinBody',soloHost),prob,{mode:'final',visual:true,rep:{lesson:lid,gen:key,seed:twinSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
       if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'steps',good,wrongs,mode,gen:key,seed:twinSeed,ptype:prob.ptype,stepWrongs,revealed});
@@ -760,7 +760,7 @@ function renderT1Guide(host,lid,spec){
   const draw=()=>{
     const g=GUIDE[gIdx];
     if(!g){host.innerHTML='';return}
-    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'B. 선생님과 같이 따라 풀기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Guide',guideId:g.id,tyNo:g.tyNo,guideStep:step,inSolo:false,rapidIdx:0,schemaId:'',prob:null});
+    if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'따라 풀기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Guide',guideId:g.id,tyNo:g.tyNo,guideStep:step,inSolo:false,rapidIdx:0,schemaId:'',prob:null});
     const hl=step===0?[]:step===1?(foundGiven.size?g.givenChips.filter(c=>foundGiven.has(c.k)&&c.hl).map(c=>c.hl):(g.wantHl||[])):(g.wantHl||[]);
     stepShown=Date.now();
     const s0Done=step>0,s1Done=step>1,s2Done=step>2,s3Done=step>3;
@@ -781,17 +781,17 @@ function renderT1Guide(host,lid,spec){
           </div>
           <div class="ct-gstep ${s1Done?'done':step===1?'cur':'lock'}">
             <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 정보를 모두 클릭해 보세요</div>
-            ${step<1?'<small class="muted">1단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ 필요한 정보를 모두 찾았어요</small>`
+            ${step<1?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ 필요한 정보를 모두 찾았어요</small>`
               :`<div class="ct-hit-row">${g.givenChips.map(c=>`<button type="button" class="ct-hit${foundGiven.has(c.k)?' ok':''}" data-gk="${c.k}" ${foundGiven.has(c.k)?'disabled':''}>${c.t}</button>`).join('')}</div><div id="fgM1"></div>`}
           </div>
           <div class="ct-gstep ${s2Done?'done':step===2?'cur':'lock'}">
             <div class="ct-gstep-h"><span class="ct-gnum">${s2Done?'✓':'3'}</span>선생님 풀이 식의 숫자가 어디서 왔는지 맞춰 봐요</div>
-            ${step<2?'<small class="muted">2단계를 마치면 열려요</small>':`<div class="ct-eq-box">${g.teacherEq}</div>`+(s2Done?`<small style="color:var(--ok)">✓ ${g.pairAns}</small>`
+            ${step<2?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':`<div class="ct-eq-box">${g.teacherEq}</div>`+(s2Done?`<small style="color:var(--ok)">✓ ${g.pairAns}</small>`
               :`<p style="margin:6px 0">${g.pairQ}</p><div class="ct-hit-row">${g.pairChoices.map(c=>`<button type="button" class="ct-hit" data-p="${c}">${c}</button>`).join('')}</div><div id="fgM2"></div>`)}
           </div>
           <div class="ct-gstep ${s3Done?'done':step===3?'cur':'lock'}">
             <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>계산해서 답을 넣어 보세요</div>
-            ${step<3?'<small class="muted">3단계를 마치면 열려요</small>':s3Done?(helped?fgHelpBoxHTML(g,calcNm,stayPicked):`<div class="feedback ok">${g.calcExplain}</div>`)
+            ${step<3?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s3Done?(helped?fgHelpBoxHTML(g,calcNm,stayPicked):`<div class="feedback ok">${g.calcExplain}</div>`)
               :`<p style="margin:4px 0">${g.calcPrompt}</p>
                 <div class="ct-input-row"><input type="text" class="ct-inp" id="fgInp" placeholder="?" inputmode="text"><button type="button" class="btn primary" id="fgChk">확인</button></div>
                 <div id="fgM3"></div>
@@ -853,22 +853,22 @@ function renderT1Guide(host,lid,spec){
 }
 
 const t1GuideAllDone=(lid,spec)=>{const p=lesProg(lid);return(spec.firstGuide||[]).every(g=>p.t1Solo&&p.t1Solo[g.tyNo])};
-/* [T47] 개념형 🌱: 부엉 쌤을 끝까지 보면 바로 아래에 크게 'B. 따라 풀기' 안내 카드(선생님 의견: B로 더 이끌기).
+/* [T47] 개념형 🌱: 부엉 쌤을 끝까지 보면 바로 아래에 크게 '따라 풀기' 안내 카드(선생님 의견: B로 더 이끌기).
    끝까지 보기 전에는 잠긴 안내만, 다 보면 반짝이는 큰 버튼 + 화면을 그 카드로 옮겨요. A를 아직 안 했으면 A → B 순서로 안내해요. */
 function owlNextCtaHTML(lid,spec){
   const p=lesProg(lid);
-  if(!p.concept)return`<div class="ct-owl-cta wait"><span aria-hidden="true">🔒</span> 부엉 쌤 이야기를 끝까지 보면 다음 할 일 <b>B. 선생님과 같이 따라 풀기</b>가 열려요.</div>`;
+  if(!p.concept)return`<div class="ct-owl-cta wait"><span aria-hidden="true">🔒</span> 부엉 쌤 이야기를 끝까지 보면 다음 할 일 <b>따라 풀기</b>가 열려요.</div>`;
   const aDone=!!p.t1SchemaDone;
   return`<div class="ct-owl-cta go" role="status"><div class="ct-owl-cta-ic" aria-hidden="true">🦉</div>
-    <div class="ct-owl-cta-t"><b>개념 보기를 끝냈어요! 이제 다음 차례예요.</b><br>${aDone?'방금 배운 개념으로 <b>선생님과 같이 따라 풀기</b>를 해 봐요. 한 걸음씩 같이 풀어요.':'<b>A. 구별하기</b>를 먼저 하고 → <b>B. 선생님과 같이 따라 풀기</b>로 넘어가요.'}</div>
-    <a class="btn primary ct-owl-cta-btn" href="#${lid}-steps">${aDone?'B. 선생님과 같이 따라 풀기 시작 →':'2단계 유형 익히기 (A → B) →'}</a>
-    <a class="ct-owl-cta-skip" href="#${lid}-practice">B 건너뛰고 차시 마무리로</a></div>`;
+    <div class="ct-owl-cta-t"><b>개념 보기를 끝냈어요! 이제 다음 차례예요.</b><br>${aDone?'방금 배운 개념으로 <b>선생님과 같이 따라 풀기</b>를 해 봐요. 한 걸음씩 같이 풀어요.':'<b>구별하기</b>를 먼저 하고 → <b>따라 풀기</b>로 넘어가요.'}</div>
+    <a class="btn primary ct-owl-cta-btn" href="#${lid}-steps">${aDone?'따라 풀기 시작 →':'유형 익히기로 →'}</a>
+    <a class="ct-owl-cta-skip" href="#${lid}-practice">따라 풀기 건너뛰고 차시 마무리로</a></div>`;
 }
 function renderT1Concept(body,lid,spec){
   const wantB=spec.kind==='concept'&&(spec.firstGuide||[]).length&&!t1GuideAllDone(lid,spec);
   body.innerHTML=`<div id="owlConceptHost"></div>
-    ${wantB?`<div id="owlNextHost">${owlNextCtaHTML(lid,spec)}</div>`:spec.kind==='concept'?`<div class="next-row"><a class="btn primary" href="#${lid}-practice">3단계 차시 마무리 하러 가기 →</a></div>`
-      :`<div class="next-row"><a class="btn primary" href="#${lid}-steps">2단계 유형 익히기(선생님과 따라 풀기) →</a></div>`}
+    ${wantB?`<div id="owlNextHost">${owlNextCtaHTML(lid,spec)}</div>`:spec.kind==='concept'?`<div class="next-row"><a class="btn primary" href="#${lid}-practice">차시 마무리로 →</a></div>`
+      :`<div class="next-row"><a class="btn primary" href="#${lid}-steps">유형 익히기로 →</a></div>`}
     ${bonusExploreHTML(lid)}`;
   const host=$('#owlConceptHost',body);
   if(host)mountOwlShow(host,lid,spec,wantB?{onFinish:()=>{const nh=$('#owlNextHost',body);if(!nh)return;nh.innerHTML=owlNextCtaHTML(lid,spec);
@@ -969,7 +969,7 @@ function renderT2Concept(body,lid,spec){
         <tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
       </table>
     </div>`:''}
-    <div class="next-row"><a class="btn primary" href="#${lid}-steps">2단계 유형 익히기 (대표 예제) →</a></div>
+    <div class="next-row"><a class="btn primary" href="#${lid}-steps">유형 익히기로 →</a></div>
     ${bonusExploreHTML(lid)}`;
   const oh=$('#t2OwlHost',body);
   if(oh)mountOwlShow(oh,lid,spec);
@@ -1184,10 +1184,10 @@ function renderT3Concept(body,lid,spec){
     <div class="cp-strat" style="margin-top:0">
       <h2>🌳 두걸음 핵심 전략 · 복합 문제 쪼개기</h2>
       <div class="cp-strat-cards">
-        ${list.map((c,i)=>`<div class="cp-scard"><span class="cp-sbadge">복합 ${i+1}</span><b>${c.nm}</b><small>${c.sub}</small></div>`).join('')}
+        ${list.map((c,i)=>`<div class="cp-scard"><span class="cp-sbadge">복합 ${i+1}</span><b>${String(c.nm).replace(/^복합\s*[0-9]+\s*·\s*/,'')}</b><small>${c.sub}</small></div>`).join('')}
       </div>
     </div>
-    <div class="next-row"><a class="btn primary" href="#${lid}-practice">3단계 실전 차시 마무리 →</a></div>
+    <div class="next-row"><a class="btn primary" href="#${lid}-practice">차시 마무리로 →</a></div>
     ${bonusExploreHTML(lid)}`;
 }
 
@@ -1804,7 +1804,7 @@ if(typeof document==='object'&&document&&typeof document.addEventListener==='fun
 window.HG_TRACKS={
   specs:SPECS,
   /** 칸 뜻은 types/hg.d.ts (T75) @param {string} lid @param {HGTrackSpec} spec */
-  register(lid,spec){SPECS[lid]=spec},
+  register(lid,spec){if(spec&&Array.isArray(spec.compoundList))spec.compoundList.forEach((c,i)=>{if(c&&typeof c.nm==='string')c.nm=c.nm.replace(/^복합\s*[①-⑳0-9]+/,'복합 '+(i+1))});SPECS[lid]=spec},   /* [T155] '복합 ②'가 ①보다 먼저 나오지 않게 놓인 차례대로 번호 */
   viewTrackLesson,
   mountOwlShow,
   mountTrackFig,

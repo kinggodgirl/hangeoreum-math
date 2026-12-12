@@ -107,10 +107,10 @@ function teacherHTML(students,nm){
 }
 
 /* ── 화면 ── */
-const LAB={goal:'🎯 목표',ex:'① 예제 채우기'};
+const LAB={goal:'🎯 목표',ex:'예제 채우기'};   /* [T155] 계단 칸에는 ①②③을 붙이지 않아요(탭 · 예제 안 번호와 겹쳐서, docs/NAMES.md) */
 const revNm=L=>(L&&typeof L.revName==='string'&&L.revName)||'거꾸로 구하기';
 const revSh=L=>(L&&typeof L.revShort==='string'&&L.revShort)||(L&&L.revName?L.revName:'거꾸로');
-const labOf=(L,st)=>st==='rev'?'③ '+revNm(L):LAB[st]||(L.s2.length>1?`② 혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'② 혼자 풀기');
+const labOf=(L,st)=>st==='rev'?revNm(L):LAB[st]||(L.s2.length>1?`혼자 풀기 ${['가','나','다'][+st.slice(2)]||''}`:'혼자 풀기');
 const figHTML=prob=>{try{return prob&&prob.fig&&fn(prob.fig.svg)?prob.fig.svg(true,0)||'':''}catch(e){return''}};
 const calcName=c=>{
   if(c.base&&window.HG_BASE&&HG_BASE.TOPICS&&HG_BASE.TOPICS[c.base])return'바탕 다지기 · '+(HG_BASE.TOPICS[c.base].short||HG_BASE.TOPICS[c.base].nm);
@@ -130,8 +130,8 @@ const EX_CSS=`.ldx .step .sn{display:none}.ldx .step{padding:12px 14px}
 .ld-goal summary{cursor:pointer;font-weight:700}.ld-goal[open] summary{margin-bottom:6px}
 .ld-sm .prob-fig{padding:8px}.ld-sm .prob-fig svg{display:block;max-width:300px;margin:0 auto}
 @media (min-width:700px){.ld-sm .prob-body{grid-template-columns:minmax(220px,.7fr) 1.3fr}}
-/* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대 · 아래 고정 막대 */
-.ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--paper);padding-bottom:150px}
+/* [T113] 집중 화면(시안 '지금 느낌 그대로'): 계단 칸을 푸는 동안 화면 전체를 덮어요. 머리줄 한 줄 · 진행 막대([T155] 아래 막대 없음, ✋ 도움은 머리줄) */
+.ld-fs{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--paper);padding-bottom:80px}
 body:has(.ld-fs){overflow:hidden}
 .ld-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .ld-back{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
@@ -142,7 +142,7 @@ body:has(.ld-fs){overflow:hidden}
 .ld-seg{flex:1 1 0;min-width:0}.ld-seg i{display:block;height:6px;border-radius:3px;background:var(--line)}
 .ld-seg span{display:block;margin-top:4px;font-size:var(--fs-13);line-height:1.3;color:var(--ink-soft);word-break:keep-all}
 .ld-seg.done i{background:var(--ok)}.ld-seg.done span{color:var(--ok)}.ld-seg.on i{background:var(--ink)}.ld-seg.on span{color:var(--ink);font-weight:700}
-.ld-fs .rep-row{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0;padding:10px 16px 14px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ld-fs .rep-row{display:none}
 .ld .choices button.ld-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.ld .choices button.ld-wrong::after{content:"✕";margin-left:12px;font-weight:700}
 .ld-fin{border:1.5px solid var(--ok);background:var(--ok-soft);border-radius:var(--r);padding:20px 18px;margin:6px 0 14px}
 .ld-fin small{display:block;font-size:var(--fs-13);font-weight:700;color:var(--ok)}.ld-fin h3{margin:6px 0 0;font-family:var(--display);font-size:var(--fs-24);line-height:1.35}
@@ -165,9 +165,9 @@ const exHTML=(rows,ask)=>(rows&&rows.length?`<div class="ldx-r">${rows.map(([n,h
 function exParts(seed,parts,fin){const k=seed>>>0;
   const st=parts.map((p,i)=>{const w=[];(p.wrong||[]).forEach(x=>{if(w.length<2&&x!==p.right&&!w.includes(x))w.push(x)});
     const c=[p.right].concat(w),r=(k>>>(2*i))%c.length;
-    return{gate:true,q:exHTML(p.rows||null,p.ask),type:'choice',choices:c.slice(r).concat(c.slice(0,r)),ans:p.right,hint:p.hint||'',ok:p.ok||''}});
+    return{gate:true,q:exHTML(p.rows||null,p.ask),type:'choice',choices:c.slice(r).concat(c.slice(0,r)),ans:p.right,hint:p.hint||'',ok:p.ok||'',...(p.hintAfter?{hintAfter:p.hintAfter}:{})}});
   const f={q:exHTML(fin.rows||null,fin.ask),type:fin.type||'num',ans:fin.ans,hint:fin.hint||'',ok:fin.ok||''};
-  if(fin.suffix)f.suffix=fin.suffix;if(fin.ansText)f.ansText=fin.ansText;
+  if(fin.suffix)f.suffix=fin.suffix;if(fin.ansText)f.ansText=fin.ansText;if(fin.hintAfter)/** @type {any} */(f).hintAfter=fin.hintAfter;
   st.push(f);return st}
 const hEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mount(host,lid,spec,no,ctx){
@@ -204,7 +204,7 @@ function mount(host,lid,spec,no,ctx){
     const atGoal=st==='goal'&&!trying;   /* [T148] 목표 문제도 같은 집중 화면에서 시작해요(계단 내내 틀이 같게). ‹ 를 누르면 차시 화면 안에 */
     const focus=(inStage||atGoal||(st==='done'&&justDone))&&!peek;
     const prog=S.map((s,i)=>{const on=!R.done&&!more&&i===R.st,dn=R.done==='l'||(!R.done&&i<R.st)||(R.done==='d'&&i===0);
-      return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'① 예제':s==='rev'?'③ '+hEsc(revSh(L)):String(labOf(L,s))}</span></div>`}).join('');
+      return`<div class="ld-seg${dn?' done':on?' on':''}${R.done==='d'&&i>0?' dim':''}"><i></i><span>${dn?'✓ ':''}${s==='goal'?'목표':s==='ex'?'예제':s==='rev'?hEsc(revSh(L)):String(labOf(L,s))}</span></div>`}).join('');
     const pinned=!inStage||st==='goal'?'':`<details class="ld-goal"${wide?' open':''}><summary>🎯 목표 문제<span class="ldc-g"> · 이 문제를 풀 수 있게 돼요</span></summary><div>${goalP.title}</div></details>`;
     const tyNm=(TL[pos]&&TL[pos].nm)||'',me=typeof DB==='object'&&DB?/** @type {any} */(DB)._me:null,pts=(me&&+me.pts)||0;
     exCSS();
