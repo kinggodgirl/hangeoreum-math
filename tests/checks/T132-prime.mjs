@@ -12,7 +12,7 @@ export default function ({ sandbox, T, vm }) {
   if (facTxt(fac(72)) !== '2³ × 3²' || facTxt(fac(90)) !== '2 × 3² × 5' || !isPrime(97) || isPrime(91) || isPrime(1)) E.push('fac · isPrime이 틀려요');
   if (nj('<b>36</b>와') !== '<b>36</b>과' || nj('2³을') !== '2³을' || nj('2³를') !== '2³을' || nj('12을') !== '12를') E.push('nj: 숫자·거듭제곱 뒤 조사 맞추기');
   const txt = P2 => P2.title + (P2.finalQ || '') + JSON.stringify(P2.steps) + JSON.stringify(P2.calc || '');
-  const all = Object.keys(GEN).filter(k => /^(primeJudge|primePow|pfacFac|pfacCnt|pfacSq|gclGcf|gclLcm|ld_(prime|pfac|gcflcm)_)/.test(k));
+  const all = Object.keys(GEN).filter(k => /^(primeJudge|primePow|pfacFac|pfacDiv|pfacSq|gclGcf|gclLcm|ld_(prime|pfac|gcflcm)_)/.test(k));
   if (all.length < 30) E.push(`이 단원 생성기가 ${all.length}개뿐이에요`);
   for (const k of all) {
     for (let seed = 1; seed <= 150; seed++) {
@@ -33,8 +33,18 @@ export default function ({ sandbox, T, vm }) {
       const G = GEN[k](seed), m = G.title.match(/<b>(\d+)<\/b>[와과] <b>(\d+)<\/b>/), last = G.steps[G.steps.length - 1];
       if (!m || last.ans !== fn(+m[1], +m[2])) { E.push(`${k}(seed ${seed}): 최대공약수·최소공배수 답이 달라요`); break; }
     }
-    const C = GEN.ld_pfac_2_goal(seed), cn = +C.title.match(/<b>(\d+)<\/b>/)[1];
-    if (C.steps[0].ans !== nDiv(fac(cn))) { E.push(`ld_pfac_2_goal(seed ${seed}): 약수의 개수`); break; }
+    // [T182] 유형 2 = 약수 모두 구하기: 정답 목록 = 실제 약수, 틀린 목록은 약수 목록이 아니에요 · 거꾸로는 지수 · 🌳 복합 ①은 개수
+    const dl = n => P.divisors(n).join(', ');
+    const C = GEN.ld_pfac_2_goal(seed), cn = +C.title.match(/<b>(\d+)<\/b>/)[1], c0 = C.steps[0];
+    if (c0.ans !== dl(cn) || c0.choices.filter(x => x === dl(cn)).length !== 1 || c0.choices.length < 3) { E.push(`ld_pfac_2_goal(seed ${seed}): 약수 목록`); break; }
+    const D = GEN.pfacDiv(seed), dn = +D.steps[2].ans.split(', ').pop(), d1 = D.steps[1];
+    if (D.steps[2].ans !== dl(dn) || dn % d1.ans || d1.ans === 1 || d1.ans === dn) { E.push(`pfacDiv(seed ${seed}): 표의 ㉠ 칸 · 약수 목록`); break; }
+    const V = GEN.ld_pfac_2_rev(seed), vl = V.title.match(/<b>([^<]+)<\/b>/)[1].split(', ').map(Number), vn = vl[vl.length - 1], vb = V.title.replace(/<sup>a<\/sup>/, '^' + V.steps[0].ans);
+    if (dl(vn) !== vl.join(', ')) { E.push(`ld_pfac_2_rev(seed ${seed}): 약수 목록과 지수`); break; }
+    { const t = vb.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '^' + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).match(/^(\d+)(?:\^(\d))? × (\d+)(?:\^(\d))?의/), v = Math.pow(+t[1], +(t[2] || 1)) * Math.pow(+t[3], +(t[4] || 1));
+      if (v !== vn) { E.push(`ld_pfac_2_rev(seed ${seed}): a = ${V.steps[0].ans}이면 ${v}, 약수 목록의 끝은 ${vn}`); break; } }
+    const K = S.pfac.genCompound.C1(seed), kn = +K.title.match(/<b>(\d+)<\/b>/)[1];
+    if (K.steps[2].ans !== nDiv(fac(kn)) || fac(kn).length !== 2) { E.push(`pfac C1(seed ${seed}): 약수의 개수(소인수 두 개)`); break; }
     const Q = GEN.ld_pfac_3_goal(seed), qn = +Q.title.match(/<b>(\d+)<\/b>/)[1], k3 = Q.steps[0].ans, rt = Math.round(Math.sqrt(qn * k3));
     if (rt * rt !== qn * k3 || [...Array(k3).keys()].slice(1).some(x => { const r = Math.round(Math.sqrt(qn * x)); return r * r === qn * x; })) { E.push(`ld_pfac_3_goal(seed ${seed}): 가장 작은 수가 아니에요`); break; }
     const R = GEN.ld_pfac_1_rev(seed), fs = R.title.match(/<b>([^<]+)<\/b>/)[1];
