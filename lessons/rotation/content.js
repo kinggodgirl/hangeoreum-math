@@ -11,7 +11,7 @@ HG_TRACKS.register('rotation',{
   kind:'concept',
   owlScenes:[
     {lv:1,cap:'장면 ① 한 바퀴 빙글! 평면도형이 입체가 돼요',svg:()=>rotSweepFig('rect',{auto:false}),
-      play:HG_PICK({key:'sweep',at:1,predict:true,choices:['원기둥','원뿔','구'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'원기둥',ok:'좋은 예상이에요! 정말 그런지 돌려 볼게요.',no:'이제 돌려서 확인해 볼게요.'}),beats:[
+      play:HG_PICK({key:'sweep',at:1,predict:true,choices:['원기둥','원뿔','구'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'원기둥',ok:'예상이 맞았어요. 정말 그런지 돌려 볼게요.',no:'이제 돌려서 확인해 볼게요.'}),beats:[
       {say:'<b>직사각형</b>의 한 변에 기준이 되는 직선 <span class="kw">회전축 <i>l</i></span>을 대요.',hl:rotShow('face'),tag:{t:'회전축',xy:[50,30],at:'left'}},
       {say:'이 직사각형을 회전축 둘레로 <b>한 바퀴</b> 돌리면 어떤 입체가 될까요? 예상해 보세요.',hl:rotShow('face'),task:'sweep'},   /* [T95] 예상 먼저 */
       {say:'회전축 둘레로 <b>한 바퀴</b> 돌려 볼까요? 지나간 자리가 입체로 남아요.',hl:rotShow('',true)},
@@ -22,7 +22,7 @@ HG_TRACKS.register('rotation',{
       {say:'<b>반원</b>을 지름 둘레로 돌리면 공 모양 <b>구</b>가 돼요. 반구가 아니라 온전한 구예요!',fig:()=>rotSweepFig('semi',{pad:0.36})}
     ]},
     {lv:1,cap:'장면 ② 모선과 회전축',svg:()=>rotSweepFig('tri',{start:TAU,auto:false}),
-      play:HG_PICK({key:'gen',at:1,predict:true,choices:['기울어진 변','바닥 변','회전축에 붙은 변'],goal:'어느 변이 돌면서 옆면을 만들지 예상해 보세요',ans:'기울어진 변',ok:'좋은 예상이에요! 돌려서 확인해 봐요.',no:'이제 돌려서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'gen',at:1,predict:true,choices:['기울어진 변','바닥 변','회전축에 붙은 변'],goal:'어느 변이 돌면서 옆면을 만들지 예상해 보세요',ans:'기울어진 변',ok:'예상이 맞았어요. 돌려서 확인해 봐요.',no:'이제 돌려서 확인해 봐요.'}),beats:[
       {say:'원뿔을 만든 직각삼각형을 다시 볼까요? 가운데 기준 직선이 <span class="kw">회전축</span>이에요.',hl:rotShow('axis')},
       {say:'삼각형의 세 변 중에서 돌면서 원뿔의 <b>옆면</b>을 만드는 변은 어느 것일까요?',hl:rotShow('axis'),task:'gen'},   /* [T97] 예상 먼저 */
       {say:'삼각형의 기울어진 변이 돌면서 <b>옆면</b>을 만들어요. 이 선분을 <span class="kw">모선</span>이라고 해요.',fig:()=>rotSweepFig('tri',{show:'gen',dur:3200})},
@@ -30,12 +30,12 @@ HG_TRACKS.register('rotation',{
       {say:'원기둥은 세로 변이 돌아서 옆면이 돼요. 원기둥의 모선은 축과 나란해요.',fig:()=>rotSweepFig('rect',{show:'gen',dur:3200})}
     ]},
     {lv:1,cap:'장면 ③ 원뿔을 평행하게 자르면?',svg:()=>rotCutFig(),
-      play:HG_PICK({key:'cut',at:1,predict:true,choices:['원','삼각형','사각형'],goal:'잘린 자리 모양을 예상해 보세요',ans:'원',ok:'좋은 예상이에요! 확인해 봐요.',no:'이제 잘린 자리를 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'cut',at:1,predict:true,choices:['원','삼각형','사각형'],goal:'잘린 자리 모양을 예상해 보세요',ans:'원',ok:'예상이 맞았어요. 확인해 봐요.',no:'이제 잘린 자리를 확인해 봐요.'}),beats:[
       {say:'원뿔을 <b>밑면에 평행한 평면</b>으로 잘라 볼게요. 평면이 내려와요.',hl:rotCutGo('plane')},
       {say:'평면이 지나간 자리(단면)는 어떤 모양일까요?',hl:rotCutGo('plane'),task:'cut'},   /* [T97] 예상 먼저 */
       {say:'잘린 자리(단면)는 <b>원</b>이에요. 밑면보다 작은 원이죠.',hl:rotCutGo('plane')},
       {say:'위쪽 작은 원뿔을 들어 올리면, 아래에 남은 입체가 <span class="kw">원뿔대</span>예요. 두 밑면은 평행하지만 크기가 달라요.',hl:rotCutGo('lift')}
-    ],ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥','구'],ans:'원뿔대',hint:'원뿔을 자르면 위쪽은 작은 원뿔, 아래쪽은 위아래 원의 크기가 다른 입체가 남아요.',ok:'정확해요! 위아래 원의 크기가 다른 원뿔대예요.'}},
+    ],ask:{q:'원뿔을 밑면에 평행한 평면으로 자를 때 생기는 입체 중 원뿔이 아닌 쪽은?',choices:['원뿔대','각뿔대','원기둥','구'],ans:'원뿔대',hint:'원뿔을 자르면 위쪽은 작은 원뿔, 아래쪽은 위아래 원의 크기가 다른 입체가 남아요.',ok:'맞아요. 위아래 원의 크기가 다른 원뿔대예요.'}},
     {lv:1,cap:'장면 ④ 돌려도 모양이 그대로일까?',svg:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.8)},{mesh:TYPE.prism.mk(6),cap:'육각기둥',hl:rotSpin,after:(ctx,vw)=>afterAxis(ctx,vw,1.7)}]}),
       play:HG_PICK({key:'spin',at:0,goal:'돌아도 모양이 그대로인 입체를 눌러 보세요',ans:0,ok:'맞아요! 원기둥은 돌아도 그대로예요.',no:'그 입체는 모서리가 왔다 갔다 해요. 다른 쪽을 눌러 봐요.'}),beats:[
       {say:'두 입체가 가운데 축 둘레로 돌고 있어요. 돌아도 모양이 <b>그대로</b>인 것은 어느 쪽일까요?',task:'spin'},   /* [T95] 보고 직접 고르기 */
@@ -43,7 +43,7 @@ HG_TRACKS.register('rotation',{
       {say:'육각기둥은 모서리가 왔다 갔다 하며 모양이 바뀌어요. 면이 모두 평평한 다각형인 <b>다면체</b>이고, 회전체가 아니에요.',tag:{t:'다면체',on:'.ct-3d-item:nth-child(2) .ct-3d-stage',at:'top',dy:42}}
     ]},
     {lv:1,cap:'장면 ⑤ 축에서 떨어진 도형을 돌리면',svg:()=>rotSweepFig('gap',{auto:false}),
-      play:HG_PICK({key:'gap',at:1,predict:true,choices:['가운데가 뚫린 원기둥','꽉 찬 원기둥','원뿔'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'가운데가 뚫린 원기둥',ok:'좋은 예상이에요! 돌려서 확인해 봐요.',no:'이제 돌려서 확인해 봐요.'}),beats:[
+      play:HG_PICK({key:'gap',at:1,predict:true,choices:['가운데가 뚫린 원기둥','꽉 찬 원기둥','원뿔'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'가운데가 뚫린 원기둥',ok:'예상이 맞았어요. 돌려서 확인해 봐요.',no:'이제 돌려서 확인해 봐요.'}),beats:[
       {say:'이번엔 직사각형이 회전축에서 <b>떨어져</b> 있어요.',hl:rotShow('face')},
       {say:'이 직사각형을 한 바퀴 돌리면 어떤 입체가 될까요?',hl:rotShow('face'),task:'gap'},   /* [T97] 예상 먼저 */
       {say:'한 바퀴 돌리면… 가운데에 <b>구멍</b>이 뚫린 원기둥이 돼요. 축과 도형 사이 빈틈이 구멍이 돼요.',hl:rotShow('',true)}
@@ -58,7 +58,7 @@ HG_TRACKS.register('rotation',{
     {id:'t1rtq3',kind:'rtq3',q:'"원뿔대의 두 밑면은 서로 합동이다." 맞나요?',fig:()=>figRotSolid3D('frust',{hl:'baseAsk',axis:false}),choices:['아니요','맞아요'],ans:'아니요',hint:'위쪽 원이 아래쪽 원보다 작아요.',why:'맞아요! 원뿔대의 두 밑면은 크기가 달라 합동이 아니에요.'}
   ],
   schemaQs:[
-    {id:'rtq1',q:'다음 중 <b>회전체</b>가 맞는지 고르세요: 원기둥 vs 사각기둥',fig:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥'},{mesh:SOLIDS.cube.mk(),cap:'사각기둥'}]}),choices:['원기둥만 회전체','사각기둥만 회전체','둘 다 회전체'],ans:'원기둥만 회전체',hint:'직사각형을 돌려 만들 수 있는 것은 원기둥이에요.',why:'맞아요! 원기둥·원뿔·원뿔대·구만 회전체예요.'},
+    {id:'rtq1',q:'다음 중 <b>회전체</b>가 맞는지 고르세요: 원기둥 vs 사각기둥',fig:()=>({items:[{mesh:SOLIDS.cyl.mk(),cap:'원기둥'},{mesh:SOLIDS.cube.mk(),cap:'사각기둥'}]}),choices:['원기둥만 회전체','사각기둥만 회전체','둘 다 회전체'],ans:'원기둥만 회전체',hint:'평면도형 하나를 축 둘레로 돌려서 만들 수 있는 입체인지 생각해 봐요.',why:'맞아요! 원기둥·원뿔·원뿔대·구만 회전체예요.'},
     {id:'rtq2',q:'직각이 있는 사다리꼴을 직각이 두 개 붙은 변 둘레로 돌리면 무엇이 되나요?',fig:()=>planeRotSVG('trap'),choices:['원뿔대','원뿔','원기둥'],ans:'원뿔대',hint:'윗변과 아랫변 반지름 길이가 달라요.',why:'맞아요! 위아래 원 크기가 다른 원뿔대가 돼요.'},
     {id:'rtq3',q:'"원뿔대의 두 밑면은 서로 합동이다." 맞나요?',fig:()=>figRotSolid3D('frust',{hl:'baseAsk',axis:false}),choices:['아니요','맞아요'],ans:'아니요',hint:'위쪽 원이 아래쪽 원보다 작아요.',why:'아니에요! 원뿔대의 두 밑면은 크기가 달라 합동이 아니에요.'}
   ],

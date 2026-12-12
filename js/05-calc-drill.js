@@ -39,7 +39,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
       onFinish:(first,info)=>{const st=calcState(id),n=info.total,rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
         const need=Math.ceil(n*0.8),star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'새 단계 도전');award(fin,null,rep?'익힌 단계 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
         const fx=Math.min(NUM(info.fixed),FIX_MAX),vsMe=prev==null?'':pct>prev?`<br>내 최고 기록 ${prev}% → 오늘 ${pct}%. 지난번의 나를 넘었어요!`:`<br>내 최고 기록 ${prev}% · 오늘 ${pct}%`;
-        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`${L}단계 별을 받았어요!${L<LV.length?' 다음 단계가 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'잘했어요! 이미 받은 별이에요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
+        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`${L}단계 별을 받았어요!${L<LV.length?' 다음 단계가 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
           ${(()=>{const bs=calcPre(id).filter(x=>!calcDone(x));if(!(first<need&&bs.length))return'';const L=calcNm(bs[bs.length-1]);return`<p class="sum-tip lad-back"><b>바탕 다지기</b> ${bs.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}${josa(L,'을','를').slice(L.length)} 먼저 다지면 이 계산이 훨씬 쉬워져요.</p>`})()}
           ${ptsLine([[rep?'익힌 단계 다시 하기':'끝까지',fin],['다시 맞힘',fx*FIX_PTS],['새 단계 도전',fresh?3:0],['별',star?5:0]])}
           ${info.tip?`<p class="sum-tip"><b>자주 나온 실수</b> ${info.tip}</p>`:''}
@@ -47,13 +47,12 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
           ${(()=>{const FL=OBJ(DB._needCalc).id===id&&calcFromLesson();if(!FL)return'';if(first>=need){delete DB._needCalc;save()}
             return`<div class="calc-ret"><b>${first>=need?'막혔던 계산을 해냈어요!':'잘 연습했어요.'}</b> 이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`})()}
           <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 단계':'한 번 더'}</button></div>`;
-        if(!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>draw();$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
+        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>draw();$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
   draw()}
-/* [T21] 기초 연산 한 단계를 끝내면 폭죽 + 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
+/* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));
-  box.insertAdjacentHTML('afterbegin',`<div class="calc-nudge"><b>🎉 ${first?'오늘의 할 일 하나를 끝냈어요!':'한 단계 더 해냈어요!'}</b><span>${nx?`다른 것을 하러 가 볼까요? 다음 할 일은 <b>${nx.t}</b>예요.`:'오늘의 길잡이에 있는 할 일을 모두 했어요. 정말 멋져요!'}</span>
-    <span class="cn-go">${nx?`<a class="btn primary" href="${nx.href}">${nx.t} →</a>`:''}<a class="btn ghost" href="#home">오늘의 길잡이 보기</a></span></div>`);
-  const n=$('.calc-nudge',box);setTimeout(()=>{if(typeof confettiAt==='function')confettiAt(n,true)},60)}
+  box.insertAdjacentHTML('afterbegin',`<div class="calc-nudge"><b>🎉 ${first?'오늘의 할 일 하나를 끝냈어요!':'한 단계 더 해냈어요!'}</b><span>${nx?`다른 것을 하러 가 볼까요? 다음 할 일은 <b>${nx.t}</b>예요.`:'오늘의 길잡이에 있는 할 일을 모두 했어요.'}</span>
+    <span class="cn-go">${nx?`<a class="btn primary" href="${nx.href}">${nx.t} →</a>`:''}<a class="btn ghost" href="#home">오늘의 길잡이 보기</a></span></div>`);}
 /* ── 시작점 찾기: 맞았는지 하나씩 알려 주지 않고, 끝나고 추천 순서만 ── */
 const DIAG=[['add',1],['add2',2],['facts',1],['facts',2],['facts',3],['div',1],['div',2],['order',1],['order',2],['fracbase',1],['fracbase',2]];
 const DIAG_ORDER=['add','add2','facts','div','order','fracbase'];
@@ -72,33 +71,11 @@ function viewCalcStart(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</sp
       DIAG_ORDER.forEach(id=>{const s=calcState(id),lr=lvRes[id]||{};if(res[id]){s.unlock=calcLvN(id);if(!s.due){s.box=Math.max(s.box,1);s.due=addDays(today(),2)}}else if(lr[1]&&!lr[2]&&!lr[3]){s.unlock=Math.max(s.unlock,2)}else if(lr[1]&&lr[2]&&lr[3]===false){s.unlock=calcLvN(id)}});save();dayBump('diag');award(5,'calcdiag');
       app.innerHTML=`<div class="unit-head"><div><h1>시작점을 찾았어요</h1><p>잘하는 것은 지키고, 흔들리는 것부터 다져요.</p></div></div>
        ${good.length?`<div class="card panel"><h2 style="margin-top:0">잘하고 있어요</h2><p>${good.map(id=>`<span class="chip">${nm(id)}</span>`).join(' ')}</p><p class="muted" style="margin-bottom:0">이 주제들은 오늘의 계산에서 가끔 복습해요.</p></div>`:''}
-       <div class="card panel"><h2 style="margin-top:0">${plan.length?'여기부터 해요':'기초가 튼튼해요!'}</h2>
+       <div class="card panel"><h2 style="margin-top:0">${plan.length?'여기부터 해요':'시작점 찾기 문제를 모두 맞혔어요'}</h2>
         ${plan.length?`<ol class="dg-plan">${plan.map(id=>`<li><a href="#calc-${id}"><b>${nm(id)}</b><span>${DIAG_WHY[id]}</span></a></li>`).join('')}</ol><p class="muted">하루에 한 주제씩, 생각하는 법부터 익혀요.</p><p style="margin:0"><a class="btn primary" href="#calc-${plan[0]}">${nm(plan[0])} 시작하기</a></p>`
           :'<p>이번 시험 핵심 연산(원과 부채꼴, 입체도형)으로 바로 넘어가요.</p><p style="margin:0"><a class="btn primary" href="#calc-pi">π가 있는 계산 시작하기</a></p>'}</div>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`}
     ask()}}
-/* ── [T27] 틀린 풀이 찾기: 오늘의 계산 중 1~2문제는 '친구의 틀린 답'을 먼저 보여 줘요.
-   어디서 잘못했는지 고르고(같은 주제의 다른 실수들이 보기) → 바른 답을 구해요. 이유를 잘못 고르면 끝에 비슷한 문제가 한 번 더.
-   친구의 틀린 답은 생성기의 errs(흔한 실수)에서, 학생이 최근 자주 틀린 주제(DB._calcErrs)부터 골라요 ── */
-const eaTxt=m=>String(m).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),eaHead=m=>eaTxt(m).split(/(?<=\.)\s/)[0];
-/* 보기에는 '무엇을 했는지'만 짧게(첫 문장, ~었어요/~했어요 꼴). 고른 뒤 전체 설명(바르게 하는 법)을 보여 줘요 */
-const eaDx=h=>/[었았렸했썼뺐셌꿨눴봤웠겼졌]어요\.$/.test(h),EA_OPS=['더했어요.','뺐어요.','곱했어요.','나눴어요.'],EA_FAM=[/더했|더하|\+/,/뺐|빼|−/,/곱|×|²/,/나눴|나누|÷/],EA_SIM=[/지름을 그대로|대신 지름/,/먼저|차례로|괄호/,/빠뜨|나누지 않/],EA_MORE={pi:['반지름에 바로 π를 붙였어요.','반지름 대신 지름을 넣었어요.']},eaPool={};
-function eaPoolOf(T,L){const k=T.id+':'+L;if(eaPool[k])return eaPool[k];const S=new Set(),r=mulberry(97);
-  for(let m=0;m<40;m++){const g=T.gen(L,r);(g.errs||[]).forEach(x=>{const h=x&&x.m&&eaHead(x.m);if(h&&eaDx(h)&&!/\d/.test(h))S.add(h)})}
-  return eaPool[k]=[...S]}
-function errFind(q,r){if(!q||q.type==='choice'||(q.type==='sn'&&q.ansText)||!q.errs)return null;
-  if(q.tid==='pi'&&NUM(q.lv)>1&&!/반지름/.test(eaTxt(q.q)))return null;/* 지름이 그림에 있는 원 문제는 '지름을 반지름처럼'과 '넓이·둘레 바꿈'이 겹쳐서 빼요 */const T=CALC.find(t=>t.id===q.tid);if(!T)return null;
-  const es=q.errs.filter(e=>e&&e.m&&isFinite(e.a)&&Math.abs(e.a-q.ans)>1e-9&&eaDx(eaHead(e.m)));if(!es.length)return null;
-  const mine=new Set(Object.values(OBJ(DB._calcErrs)).filter(x=>x&&x.tid===q.tid).map(x=>eaHead(x.m)));
-  const e=es.find(x=>mine.has(eaHead(x.m)))||es[Math.floor(r()*es.length)],h0=eaHead(e.m),H=new Set([h0]),ds=[];
-  const qt=eaTxt(q.q),eaAsked=h=>{const m=h.match(/^(.+?)(의 개수)?[을를] 구했어요\.$/);return!!m&&qt.includes(m[1])},fam=h=>EA_FAM.filter(f=>f.test(h)),sim=h=>EA_SIM.filter(f=>f.test(h)),f0=fam(h0),isOp=f0.length>0,s0=sim(h0),put=h=>{if(ds.length>=3||H.has(h)||fam(h).some(f=>f0.includes(f))||sim(h).some(f=>s0.includes(f))||(!isOp&&EA_OPS.includes(h))||eaAsked(h))return;H.add(h);s0.push(...sim(h));f0.push(...fam(h));ds.push(h)};
-  es.filter(x=>Math.abs(x.a-e.a)>1e-9).forEach(x=>put(eaHead(x.m)));shuffle(r,eaPoolOf(T,q.lv||1)).forEach(put);shuffle(r,EA_MORE[T.id]||[]).forEach(put);if(isOp)shuffle(r,EA_OPS).forEach(put);
-  for(let L=1;L<=calcLvN(T.id)&&ds.length<3;L++)if(L!==q.lv)shuffle(r,eaPoolOf(T,L)).forEach(put);if(ds.length<2)return null;
-  const w=q.type==='pi'&&e.pi===false?String(e.a)+(q.suffix?' '+q.suffix:''):fmtAns({type:q.type,ans:e.a,suffix:q.suffix});
-  return{w,m:e.m,ans:h0,choices:shuffle(r,[h0,...ds])}}
-function errFindAdd(Q,r,n){const hot=Object.values(OBJ(DB._calcErrs)),score=q=>hot.filter(x=>x&&x.tid===q.tid).reduce((s,x)=>s+NUM(x.n),0),used=new Set();
-  const cand=shuffle(r,Q.filter(q=>!q.extra&&q.errs)).sort((a,b)=>score(b)-score(a));
-  for(const q of cand){if(n<=0)break;if(used.has(q.tid))continue;const E=errFind(q,r);if(!E)continue;q.ea=E;used.add(q.tid);n--}}
 /* ── [T36] 오늘의 계산 (총정리 2-4): ① 집중할 칸 2문제 + ② 섞기(복습 날이 된 칸 → 해 본 칸) · ③ 모자라면 지금 차시 바탕 계산 · 끝에 ⭐ 미리 도전 1문제
    길잡이에서 오면 6문제 고정(집중 2 + 섞기 4), 메뉴에서 오면 5/10문제를 고를 수 있어요. 같은 칸이 연달아 나오지 않게 섞어요. */
 const DRILL_FOCUS=2,DRILL_GUIDE_N=6;
