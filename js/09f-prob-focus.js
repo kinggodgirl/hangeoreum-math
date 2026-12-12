@@ -36,7 +36,7 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 .pf-fs.ct-schema .ct-hit:disabled{opacity:1}.pf-fs.ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
 .pf-fs.ct-schema .next-row .btn{scroll-margin-bottom:24px}
 @media (max-width:600px){.pf-fs.ct-schema .ct-card-h{margin-bottom:8px;gap:6px}.pf-fs.ct-schema .ct-card-h h2{font-size:var(--fs-17)}.pf-fs.ct-schema .ct-schema-prog>span:not(.ct-dot-step){display:none}
-.pf-fs.ct-schema .ct-stage{gap:8px}.pf-fs.ct-schema .ct-fig{padding:4px}.pf-fs.ct-schema .ct-fig svg{max-height:min(200px,28vh);width:auto;max-width:100%;display:block;margin:0 auto}
+.pf-fs.ct-schema .ct-stage{gap:8px}.pf-fs.ct-schema .ct-fig{padding:4px}.pf-fs.ct-schema .ct-fig svg{max-height:min(300px,36vh);width:auto;max-width:100%;display:block;margin:0 auto}
 .pf-fs.ct-schema .ct-3d-grid:not(.duo) .ct-3d-stage{height:min(190px,28vh);margin:0 auto}.pf-fs.ct-schema .ct-3d-hint{margin-top:0}
 .pf-fs.ct-schema .ct-schema-q{font-size:var(--fs-17);margin:0 0 6px}.pf-fs.ct-schema .ct-hit-row{margin:6px 0}
 .pf-fs.ct-schema .feedback,.pf-fs.ct-schema .ct-cool{margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}.pf-fs.ct-schema .next-row{margin-top:8px}}

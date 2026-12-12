@@ -699,7 +699,8 @@ function renderT1Schema(host,lid,spec,onNextPart){
           btn.classList.add('bad');
           $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
           /* [T156] 선생님 2026-12-12: 틀리면 그림 설명 뒤 숫자만 바꾼 같은 종류 문제를 한 번 더(맞혀야 다음으로) */
-          if(AG.length){$('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqAgain">같은 종류 한 번 더 →</button></div>`;const ab=$('#sqAgain',host);ab.onclick=()=>{alt++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
+          if(AG.length){$$('#sqOpts .ct-hit',host).forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')}); /* [T227] 총정리 1-4: 틀리면 바른 보기를 보여 주고 비슷한 문제로 */
+            $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqAgain">같은 종류 한 번 더 →</button></div>`;const ab=$('#sqAgain',host);ab.onclick=()=>{alt++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
           coolTimer=setTimeout(()=>{$$('#sqOpts .ct-hit',host).forEach(b=>{if(b!==btn)b.disabled=false})},1500);
         }
       };
