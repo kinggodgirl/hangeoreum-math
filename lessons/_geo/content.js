@@ -58,7 +58,7 @@ HG_TRACKS.register('bangle',spec('bangle',{
       hints:{'예각':'예각은 90°보다 작은 각이에요.','직각':'직각은 정확히 90°예요.','평각':'평각은 180°예요.'},errs:{'예각':'kind','직각':'kind','평각':'kind'},ok:'90° < 120° < 180°라서 둔각이에요.'}})],
   owlSummary:['예각(0°~90°) · 직각(90°) · 둔각(90°~180°) · 평각(180°)','맞꼭지각의 크기는 같아요','한 직선 위에서 이웃한 두 각의 합은 180°'],
   firstGuide:[
-    guide('bangle',1,{title:'유형 1 · 각의 분류',problem:'크기가 <b>75°</b>인 각은 어떤 각인가요?',fig:E('75°'),
+    guide('bangle',1,{title:'유형 1 · 각의 분류',problem:'크기가 <b>75°</b>인 각은 어떤 각인가요?',
       wantChips:['각의 종류','각의 크기','맞꼭지각'],wantAns:'각의 종류',givenChips:[{k:'a',t:'75° < 90°',ok:true},{k:'b',t:'0°보다 커요',ok:true},{k:'t',t:'75° > 90°',ok:false}],
       teacherEq:'0° < 75° < 90° → <b>예각</b>',pairQ:'둔각이 아닌 까닭은?',pairChoices:['90°보다 작아서','75가 홀수라서','180°보다 작아서'],pairAns:'90°보다 작아서',
       calcPrompt:'90 − 75 = ?',calcAns:15,calcTopic:'eq',calcExplain:'<b>15</b>°만큼 직각보다 작아요.'}),
@@ -157,7 +157,7 @@ HG_TRACKS.register('tricon',spec('tricon',{
       hints:{'2 cm, 3 cm, 5 cm':'2 + 3 = 5, 가장 긴 변과 같으면 납작해져요.','4 cm, 4 cm, 9 cm':'4 + 4 = 8 < 9라서 닿지 않아요.'},errs:{'2 cm, 3 cm, 5 cm':'equal','4 cm, 4 cm, 9 cm':'short'},ok:'5 + 6 = 11 > 10이라 그릴 수 있어요.'}})],
   owlSummary:['세 변의 길이: (가장 긴 변) < (나머지 두 변의 합)','하나로 정해지는 조건: 세 변 · 두 변과 그 끼인각 · 한 변과 그 양 끝 각','세 각만 알면 크기가 정해지지 않아요(닮은 삼각형이 많아요)'],
   firstGuide:[
-    guide('tricon',1,{title:'유형 1 · 세 변의 길이 사이의 관계',problem:'세 변의 길이가 <b>4 cm, 7 cm, 10 cm</b>인 삼각형을 그릴 수 있나요?',fig:E('4 cm, 7 cm, 10 cm'),
+    guide('tricon',1,{title:'유형 1 · 세 변의 길이 사이의 관계',problem:'세 변의 길이가 <b>4 cm, 7 cm, 10 cm</b>인 삼각형을 그릴 수 있나요?',
       wantChips:['그릴 수 있는지','넓이','둘레'],wantAns:'그릴 수 있는지',givenChips:[{k:'a',t:'가장 긴 변 10 cm',ok:true},{k:'b',t:'4 + 7 = 11',ok:true},{k:'t',t:'4 + 10 = 14',ok:false}],
       teacherEq:'10 < 11 → <b>그릴 수 있어요</b>',pairQ:'가장 긴 변과 비교하는 까닭은?',pairChoices:['가장 긴 변이 가장 닿기 어려워서','10이 짝수라서','둘레를 구하려고'],pairAns:'가장 긴 변이 가장 닿기 어려워서',
       calcPrompt:'4 + 7 = ?',calcAns:11,calcTopic:'add',calcExplain:'<b>11</b>, 10보다 커요.'}),

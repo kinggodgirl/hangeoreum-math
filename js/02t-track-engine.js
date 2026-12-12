@@ -774,8 +774,8 @@ function renderT1Guide(host,lid,spec){
         <div class="ct-hit-row" style="margin:0">${GUIDE.map((x,i)=>`<button type="button" class="chip${i===gIdx?' on':''}" data-gi="${i}">${i+1}번${p.t1Solo[x.tyNo]?' ✓':''}</button>`).join('')}</div>
       </div>
       <div class="box plain" style="margin-top:0">${g.problem}</div>
-      <div class="ct-stage">
-        <div class="ct-fig" id="fgFig"></div>
+      <div class="ct-stage"${g.fig?'':' style="grid-template-columns:1fr"'}>
+        ${g.fig?'<div class="ct-fig" id="fgFig"></div>':''}
         <div class="ct-guide">
           <div class="ct-gstep ${s0Done?'done':'cur'}">
             <div class="ct-gstep-h"><span class="ct-gnum">${s0Done?'✓':'1'}</span>이 문제에서 구하려는 것은 무엇인가요?</div>
@@ -806,7 +806,7 @@ function renderT1Guide(host,lid,spec){
       <div id="fgSoloHost"></div>
       ${s3Done?`<div class="next-row" style="justify-content:flex-start"><button type="button" class="btn ghost" id="fgNext">${gIdx+1<GUIDE.length?'다음 유형 연습하기 →':'차시 마무리 하러 가기 →'}</button></div>`:''}
     </div>`;
-    mountTrackFig($('#fgFig',host),g.fig?g.fig(hl,true):null,{interactive:true,cap:'안내에 따라 눌러 보면 그림에서 바로 확인돼요'});
+    mountTrackFig($('#fgFig',host),g.fig?g.fig(hl,true):null,{interactive:true,cap:'안내에 따라 눌러 보면 그림에서 바로 확인돼요'});   /* [T214] 그림이 없는 따라 풀기는 그림 칸 없이 한 칸 */
 
     $$('[data-gi]',host).forEach(b=>b.onclick=()=>{gIdx=+b.dataset.gi;step=0;foundGiven=new Set();helped=false;twinDone=false;draw()});
     $$('[data-w]',host).forEach(b=>b.onclick=()=>{

@@ -11,7 +11,7 @@ HG_TRACKS.register('graph',{
   kind:'proc',
   /* [T54] 조작 그림: 약속(가로·세로의 뜻)은 먼저 알려 주고, 선 모양 ↔ 움직임은 직접 움직여 본 뒤 이름 붙이기 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 그래프로 움직임 읽기',svg:wkStatic,play:playWalk,beats:[
+    {lv:1,cap:'장면 ① 그래프로 움직임을 읽으려면?',svg:wkStatic,play:playWalk,beats:[
       {say:'이 그래프의 가로는 <span class="kw">시간</span>, 세로는 <span class="kw">집에서 떨어진 거리</span>예요. 그래프 위 점 하나는 "그 시각에 집에서 얼마나 떨어져 있었나"를 알려 줘요.'},
       {say:'빨간 점을 끌어 시간을 움직여 보세요. 위의 아이가 어떻게 움직이나요?',task:'walk'},
       {say:'선이 <span class="kw">오른쪽 위로</span> 가면 집에서 멀어지고(증가), <b>수평</b>이면 멈춰 있고, <span class="warn">오른쪽 아래로</span> 가면 돌아와요(감소).'},
@@ -21,7 +21,7 @@ HG_TRACKS.register('graph',{
         hints:{'오른쪽 위로 올라가는 선':'올라가는 선은 거리가 늘 때예요. 멈춰 있으면 거리가 늘지 않아요.','오른쪽 아래로 내려가는 선':'내려가는 선은 집으로 돌아올 때예요. 멈추면 거리가 그대로예요.','세로로 곧게 선 선':'세로선은 시간이 안 흐르는데 거리만 바뀐다는 뜻이라 일어날 수 없어요. 2분 동안 시간은 흘러요.'},
         errs:{'오른쪽 위로 올라가는 선':'up','오른쪽 아래로 내려가는 선':'down','세로로 곧게 선 선':'vert'},
         ok:'맞아요! 시간은 흐르는데 거리는 그대로라서 수평인 선이에요.'}},
-    {lv:2,cap:'장면 ② 물병 모양과 물 높이',svg:btStatic,play:playBottle,beats:[
+    {lv:2,cap:'장면 ② 물병 모양에 따라 물 높이는 어떻게 변할까?',svg:btStatic,play:playBottle,beats:[
       {say:'물병에 물을 <b>일정하게</b> 넣어요. 그래프의 가로는 <span class="kw">시간</span>, 세로는 <span class="kw">물의 높이</span>예요.'},
       {say:'병 ①은 아래부터 위까지 폭이 같아요. 점을 끌어 물을 채워 보세요.',task:'fillA'},
       {say:'병 ②는 아래가 넓고 위가 좁아요. 다시 채워 보세요. 무엇이 다른가요?',task:'fillB'},

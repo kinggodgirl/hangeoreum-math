@@ -26,7 +26,7 @@ HG_TRACKS.register('inv',{
   kind:'concept',
   /* [T56] 조작 그림: 넓이 12인 직사각형의 가로를 바꿔 표 채우기 → '반비례' 이름 → 곱 = a. 합이 같은 사탕 나누기(비사례) 비교 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 넓이가 같은 직사각형',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'1×4=4'},{x:2,y:2,lab:'2×2=4'}]}),play:playRect,beats:[
+    {lv:1,cap:'장면 ① 넓이가 같은 직사각형은 어떻게 변할까?',svg:()=>owlPlane({inv:4,pts:[{x:1,y:4,lab:'1×4=4'},{x:2,y:2,lab:'2×2=4'}]}),play:playRect,beats:[
       {say:'넓이가 12인 직사각형이에요. 가로를 <span class="kw">x</span>, 세로를 <span class="kw">y</span>라고 할게요.'},
       {say:'빨간 꼭짓점을 끌어 가로를 바꿔 보세요. 세로는 어떻게 바뀌나요?',task:'rect'},
       {say:'x가 2배, 3배가 될 때 y는 ½배, ⅓배가 되는 관계를 <span class="kw">반비례</span>라고 해요.',exp:'happy'},

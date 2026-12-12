@@ -12,18 +12,18 @@ HG_TRACKS.register('volume',{
   compoundBridgeNo:4,
   owlScenes:[
     /* [T39] 🌱 첫 부분 '다시 떠올리기'(초등 직육면체의 부피) */
-    {lv:1,cap:'장면 ① 다시 떠올리기: 직육면체의 부피',svg:()=>figBox3D(4,3,5,{hl:'base1'}),
+    {lv:1,cap:'장면 ① 다시 떠올리기: 직육면체의 부피는?',svg:()=>figBox3D(4,3,5,{hl:'base1'}),
       play:HG_PICK({key:'layer',at:0,predict:true,choices:['7개','12개','60개'],goal:'바닥 한 층에 쌓기나무가 몇 개 깔릴지 예상해 보세요',ans:'12개',ok:'예상이 맞았어요. 세어서 확인해 봐요.',no:'이제 한 줄씩 세어서 확인해 봐요.'}),beats:[
       {say:'초등학교에서 배운 <b>직육면체의 부피</b>를 다시 떠올려요. 부피는 <span class="kw">1 cm³ 쌓기나무</span>가 몇 개 들어가는지예요.',task:'layer',hl:'base1'},
       {say:'바닥 한 층에 가로 4개 × 세로 3개 = <span class="num">12개</span>가 깔려요. 이게 바닥의 넓이 12 cm²와 같아요.',hl:'base1'},
       {say:'이 층을 높이만큼 <span class="num">5층</span> 쌓으면 12 × 5 = <span class="num">60개</span>, 곧 <b>60 cm³</b>예요.',hl:'all'},
       {say:'가로 × 세로가 바로 <span class="kw">밑넓이</span>! 그래서 <b>부피 = 밑넓이 × 높이</b>예요. 이 생각이 모든 기둥에 그대로 쓰여요.',hl:'base1',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 바닥이 어떤 모양이어도 층으로 쌓아요',svg:()=>figBox3D(4,3,5,{hl:'base1'}),play:playStack,beats:[
+    {lv:1,cap:'장면 ② 바닥이 어떤 모양이어도 부피를 구하려면?',svg:()=>figBox3D(4,3,5,{hl:'base1'}),play:playStack,beats:[
       '이번엔 바닥이 <span class="kw">ㄱ자 모양</span>인 기둥이에요. 가로 × 세로로는 셀 수 없어요. 바닥 한 층에 쌓기나무가 <span class="num">7개</span>예요.',
       {say:'▲ ▼ 버튼으로 층을 쌓았다 뺐다 해 보세요. 쌓기나무 수가 어떻게 바뀌나요?',task:'free'},
       {say:'이번엔 거꾸로! 🎯 말한 부피가 되게 쌓아 보세요.',task:'vol'},
       {say:'바닥이 어떤 모양이어도 <b>(한 층의 개수) × (층수)</b>, 곧 <b>(밑넓이) × (높이)</b>가 부피예요. 모든 기둥에 쓸 수 있어요!',exp:'happy'}]},
-    {lv:1,cap:'장면 ③ 원판을 쌓으면 원기둥!',svg:()=>figCyl3D(3,5,{hl:'base1'}),play:playDisc,beats:[
+    {lv:1,cap:'장면 ③ 원판을 쌓으면 어떤 입체가 될까?',svg:()=>figCyl3D(3,5,{hl:'base1'}),play:playDisc,beats:[
       '반지름 3 cm, 두께 1 cm인 원판이에요. 원판 1장의 부피 = 밑넓이 9π × 1 = 9π cm³예요.',
       {say:'원판을 쌓았다 뺐다 해 보세요. 부피는 어떻게 늘어나나요?',task:'free'},
       {say:'목표 부피가 되게 쌓아 보세요.',task:'vol'},

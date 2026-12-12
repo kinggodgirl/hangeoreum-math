@@ -11,13 +11,13 @@ HG_TRACKS.register('conearea2',{
   kind:'proc',
   compoundBridgeNo:3,
   owlScenes:[
-    {lv:1,cap:'장면 ① 원뿔 옆면을 굴려 찍으면 부채꼴!',svg:()=>figCone3D(2,null,6,{hl:'all'}),play:playConeRoll,beats:[
+    {lv:1,cap:'장면 ① 원뿔 옆면을 굴려 찍으면 어떤 모양일까?',svg:()=>figCone3D(2,null,6,{hl:'all'}),play:playConeRoll,beats:[
       '밑면의 반지름이 2 cm, 모선이 6 cm인 원뿔의 옆면에 물감을 바르고 바닥에 눕혀요. 위에서 내려다본 모습이에요.',
       {say:'원뿔을 끌어서 굴려 보세요. 뾰족한 꼭짓점은 제자리예요. 🎯 빨간 점이 다시 바닥에 닿으면 딱 한 바퀴!',task:'roll'},
       '찍힌 자국은 <b>부채꼴</b>이에요! 부채꼴의 반지름은 바닥에 닿아 있던 <span class="kw">모선</span> 6 cm예요.',
       '부채꼴의 호는 밑면이 한 바퀴 굴러간 길이예요. 그래서 <b>부채꼴의 호 = 밑면의 둘레</b> = 지름 × π = <span class="num">4π cm</span>!',
       {say:'원뿔을 펼치면 밑면 <span class="kw">원 1개</span>와 옆면 <span class="kw">부채꼴 1개</span>예요. 호와 밑면 둘레가 딱 맞닿지요?',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 원뿔 옆넓이 = (호의 반) × 모선!',say:'원뿔을 펼치면 옆면이 부채꼴! 부채꼴의 호 = 밑면 둘레(<span class="num">지름 × π</span>).<br>따라서 옆넓이 = <span class="num">(호의 반) × (모선)</span> = <span class="num">r × l × π</span>!',svg:()=>coneNetSVG(3,5),
+    {lv:1,cap:'장면 ② 원뿔의 옆넓이는 어떻게 구할까?',say:'원뿔을 펼치면 옆면이 부채꼴! 부채꼴의 호 = 밑면 둘레(<span class="num">지름 × π</span>).<br>따라서 옆넓이 = <span class="num">(호의 반) × (모선)</span> = <span class="num">r × l × π</span>!',svg:()=>coneNetSVG(3,5),
       ask:{q:'밑면 반지름 4 cm, 높이 3 cm, 모선 5 cm인 원뿔의 겉넓이를 구할 때 <b>옆넓이</b>에 쓸 길이는?',choices:['모선 5 cm','높이 3 cm','지름 8 cm'],ans:'모선 5 cm',hint:'전개도를 펼쳤을 때 부채꼴의 반지름이 되는 기울어진 선분이에요!',ok:'맞아요. 겉넓이는 모선 5 cm를 써서 4π × 5 = 20π cm²예요.'}}
   ],
   owlSummary:['원뿔 겉넓이 = 밑넓이(r²π) + 옆넓이','옆면은 부채꼴! 부채꼴 호 = 밑면 둘레','원뿔 옆넓이 = (호의 반) × 모선 = r l π (높이 쓰지 않기!)'],

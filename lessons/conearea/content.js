@@ -10,7 +10,7 @@ const {playPyrN,playPyrNet}=window.HG_LES.conearea;
 HG_TRACKS.register('conearea',{
   kind:'proc',
   owlScenes:[
-    {lv:1,cap:'장면 ① 정사각뿔을 펼쳐 면 세기',svg:()=>figPyr3D(4,4,null,5,{hl:'all'}),play:playPyrNet,beats:[
+    {lv:1,cap:'장면 ① 정사각뿔을 펼치면 면이 몇 개일까?',svg:()=>figPyr3D(4,4,null,5,{hl:'all'}),play:playPyrNet,beats:[
       '밑면이 한 변 4 cm인 정사각형, 옆면이 높이 5 cm인 삼각형으로 된 정사각뿔을 위에서 내려다봤어요.',
       {say:'빨간 점을 끌어 옆면을 바닥까지 펼쳐 보세요.',task:'open'},
       {say:'펼친 전개도에서 면을 하나씩 눌러 세어 보세요. 밑면은 몇 개인가요?',task:'count'},

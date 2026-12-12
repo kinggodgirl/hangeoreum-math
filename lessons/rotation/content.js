@@ -10,7 +10,7 @@ const {ROT_OX,rotCutFig,rotCutGo,rotRapid,rotShow,rotSpin,rotSweepFig}=window.HG
 HG_TRACKS.register('rotation',{
   kind:'concept',
   owlScenes:[
-    {lv:1,cap:'장면 ① 한 바퀴 빙글! 평면도형이 입체가 돼요',svg:()=>rotSweepFig('rect',{auto:false}),
+    {lv:1,cap:'장면 ① 평면도형을 한 바퀴 돌리면?',svg:()=>rotSweepFig('rect',{auto:false}),
       play:HG_PICK({key:'sweep',at:1,predict:true,choices:['원기둥','원뿔','구'],goal:'한 바퀴 돌리면 무엇이 될지 예상해 보세요',ans:'원기둥',ok:'예상이 맞았어요. 정말 그런지 돌려 볼게요.',no:'이제 돌려서 확인해 볼게요.'}),beats:[
       {say:'<b>직사각형</b>의 한 변에 기준이 되는 직선 <span class="kw">회전축 <i>l</i></span>을 대요.',hl:rotShow('face'),tag:{t:'회전축',xy:[50,30],at:'left'}},
       {say:'이 직사각형을 회전축 둘레로 <b>한 바퀴</b> 돌리면 어떤 입체가 될까요? 예상해 보세요.',hl:rotShow('face'),task:'sweep'},   /* [T95] 예상 먼저 */
@@ -21,7 +21,7 @@ HG_TRACKS.register('rotation',{
       {say:'직각이 두 개인 <b>사다리꼴</b>을 돌리면? 위아래 원의 크기가 다른 <b>원뿔대</b>!',fig:()=>rotSweepFig('trap')},
       {say:'<b>반원</b>을 지름 둘레로 돌리면 공 모양 <b>구</b>가 돼요. 반구가 아니라 온전한 구예요!',fig:()=>rotSweepFig('semi',{pad:0.36})}
     ]},
-    {lv:1,cap:'장면 ② 모선과 회전축',svg:()=>rotSweepFig('tri',{start:TAU,auto:false}),
+    {lv:1,cap:'장면 ② 무엇을 축으로 돌렸을까?',svg:()=>rotSweepFig('tri',{start:TAU,auto:false}),
       play:HG_PICK({key:'gen',at:1,predict:true,choices:['기울어진 변','바닥 변','회전축에 붙은 변'],goal:'어느 변이 돌면서 옆면을 만들지 예상해 보세요',ans:'기울어진 변',ok:'예상이 맞았어요. 돌려서 확인해 봐요.',no:'이제 돌려서 확인해 봐요.'}),beats:[
       {say:'원뿔을 만든 직각삼각형을 다시 볼까요? 가운데 기준 직선이 <span class="kw">회전축</span>이에요.',hl:rotShow('axis')},
       {say:'삼각형의 세 변 중에서 돌면서 원뿔의 <b>옆면</b>을 만드는 변은 어느 것일까요?',hl:rotShow('axis'),task:'gen'},   /* [T97] 예상 먼저 */

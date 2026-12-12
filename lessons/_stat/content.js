@@ -118,11 +118,11 @@ HG_TRACKS.register('relf',spec('relf',{
       hints:{'5':'거꾸로 나눴어요. 10 ÷ 50이에요.','0.5':'10 ÷ 50을 다시 계산해 봐요.'},errs:{'5':'swap','0.5':'calc'},ok:'10 ÷ 50 = 0.2예요.'}})],
   owlSummary:['상대도수 = (그 계급의 도수) ÷ (도수의 총합)','상대도수의 합은 언제나 1','도수 = (도수의 총합) × (상대도수) · 총합이 다른 두 자료를 비교할 때 써요'],
   firstGuide:[
-    guide('relf',1,{title:'유형 1 · 상대도수 구하기',problem:'도수의 총합이 <b>40</b>이고 어떤 계급의 도수가 <b>6</b>일 때, 상대도수를 구하시오.',fig:E('~도수 6','~도수의 총합 40'),
+    guide('relf',1,{title:'유형 1 · 상대도수 구하기',problem:'도수의 총합이 <b>40</b>이고 어떤 계급의 도수가 <b>6</b>일 때, 상대도수를 구하시오.',
       wantChips:['상대도수','도수','도수의 총합'],wantAns:'상대도수',givenChips:[{k:'a',t:'도수 6',ok:true},{k:'b',t:'총합 40',ok:true},{k:'t',t:'40 ÷ 6',ok:false}],
       teacherEq:'6 ÷ 40 = <b>0.15</b>',pairQ:'6을 40으로 나누는 까닭은?',pairChoices:['전체에 대한 그 계급의 비율이라서','6이 작아서','40이 짝수라서'],pairAns:'전체에 대한 그 계급의 비율이라서',
       calcPrompt:'6 ÷ 40을 분수로 쓰면 6/40 = 3/20. 이를 소수로 바꾼 값 × 100은?',calcAns:15,calcTopic:'fdconv',calcExplain:'3/20 = 0.15, × 100 = <b>15</b>예요.'}),
-    guide('relf',2,{title:'유형 2 · 상대도수로 도수 구하기',problem:'도수의 총합이 <b>50</b>이고 상대도수가 <b>0.3</b>인 계급의 도수를 구하시오.',fig:E('~도수의 총합 50','~상대도수 0.3'),
+    guide('relf',2,{title:'유형 2 · 상대도수로 도수 구하기',problem:'도수의 총합이 <b>50</b>이고 상대도수가 <b>0.3</b>인 계급의 도수를 구하시오.',
       wantChips:['도수','상대도수','총합'],wantAns:'도수',givenChips:[{k:'a',t:'총합 50',ok:true},{k:'b',t:'상대도수 0.3',ok:true},{k:'t',t:'50 ÷ 0.3',ok:false}],
       teacherEq:'50 × 0.3 = <b>15</b>',pairQ:'곱하는 까닭은?',pairChoices:['상대도수 = 도수 ÷ 총합을 거꾸로 써서','0.3이 작아서','50이 커서'],pairAns:'상대도수 = 도수 ÷ 총합을 거꾸로 써서',
       calcPrompt:'50 × 0.3 = ?',calcAns:15,calcTopic:'dec',calcExplain:'<b>15</b>예요.'})],

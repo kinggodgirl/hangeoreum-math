@@ -11,20 +11,20 @@ HG_TRACKS.register('coord',{
   kind:'proc',
   /* [T49] 선생님 요청(2026-12-02): 읽고 넘기는 장면 대신 직접 끌고 찍어 보며 확인해요(play). */
   owlScenes:[
-    {lv:1,cap:'장면 ① 수직선 위의 점',svg:nlStatic,play:playNumLine,beats:[
+    {lv:1,cap:'장면 ① 수직선 위의 점은 어떻게 나타낼까?',svg:nlStatic,play:playNumLine,beats:[
       {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
       {say:'0에서 <b>오른쪽으로 가면 +</b>, <span class="warn">왼쪽으로 가면 −</span>예요. 점 A가 걸어가는 걸 봐요.'},
       {say:'이번엔 직접 점 A를 끌어 보세요. 점이 있는 곳의 수가 어떻게 바뀌나요?',task:'free'},
       {say:'점 A가 3에 살고 있어요. 이렇게 <b>점이 사는 위치를 괄호와 수로</b> <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
       {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요. 좌표가 어떻게 바뀌나요?',task:'nl'},
       {say:'점 A가 −3에 살면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 순서쌍 (x, y) — 가로 먼저, 세로 나중',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
+    {lv:1,cap:'장면 ② 평면 위의 점은 어떻게 나타낼까?',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
       {say:'좌표평면은 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 원점 O에서 만나요.'},
       {say:'점 P에서 x축으로 내려간 수 2가 <b>x좌표</b>, y축으로 간 수 3이 <b>y좌표</b>예요. 이 두 수를 순서대로 짝지은 <span class="kw">(2, 3)</span>을 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(2, 3)</b>처럼 써요.'},
       {say:'이제 직접 해 봐요. 🎯 점은 어디일까요? 그림에 찍어 보세요.',task:'pair'},
       {say:'부엉 쌤 길: 원점 O에서 <span class="kw">가로로 먼저</span> x만큼, 그다음 <b>세로로</b> y만큼 가요.'},
       {say:'순서를 바꾼 <b style="color:#2a4d9e">파란 점</b>은 전혀 다른 곳이에요. 순서쌍은 <span class="warn">순서가 중요해요</span>!',exp:'warn'}]},
-    {lv:1,cap:'장면 ③ 네 개의 방 = 사분면',svg:()=>owlPlane({qHL:2,pts:[{x:-2,y:2,lab:'제2 (−,+)'}]}),play:playQuad,beats:[
+    {lv:1,cap:'장면 ③ 좌표축이 나눈 네 부분은?',svg:()=>owlPlane({qHL:2,pts:[{x:-2,y:2,lab:'제2 (−,+)'}]}),play:playQuad,beats:[
       {say:'두 축이 평면을 네 칸으로 나눠요. 오른쪽 위부터 시곗바늘 반대 방향으로 <span class="kw">제1·제2·제3·제4사분면</span>이에요.'},
       {say:'점을 끌고 다니며 네 칸을 모두 가 보세요. 칸이 바뀌면 부호가 어떻게 바뀌나요?',task:'visit'},
       {say:'이번엔 점을 <b>축 위</b>에 올려 보세요. 칸 색이 어떻게 되나요?',task:'axis'},

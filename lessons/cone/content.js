@@ -16,7 +16,7 @@ HG_TRACKS.register('cone',{
       {say:'원뿔 컵에 물을 가득 담아 원기둥 그릇에 부어요. 🎯 몇 번 부으면 가득 찰까요? 먼저 짐작해 보세요.',task:'guess'},
       {say:'이제 직접 부어 봐요! 🥤 버튼을 눌러요.',task:'pour'},
       {say:'딱 <span class="num">3번</span>이에요. 원뿔 부피는 원기둥의 <b>⅓</b>! 각뿔도 똑같아서 <b>(뿔의 부피) = (밑넓이) × (높이) ÷ 3</b>이에요.',exp:'happy'}]},
-    {lv:1,cap:'장면 ② 모선이 아니라 수직 높이! · 뿔대는 큰 뿔 − 작은 뿔',svg:()=>figFrustCone3D(6,3,8,4),play:playFrust,beats:[
+    {lv:1,cap:'장면 ② 높이는 어디를 재야 할까? · 뿔대의 부피는?',svg:()=>figFrustCone3D(6,3,8,4),play:playFrust,beats:[
       '밑면의 반지름이 6 cm인 원뿔이에요. 그림에 8 cm, 10 cm인 선분이 있어요.',
       {say:'부피를 구할 때 쓰는 높이는 어느 선일까요? 그림에서 눌러 보세요.',task:'h'},
       '부피에는 <span class="warn">수직 높이</span> 8 cm를 써요(10 cm는 모선). 큰 원뿔 부피 = 36π × 8 ÷ 3 = 96π cm³.',

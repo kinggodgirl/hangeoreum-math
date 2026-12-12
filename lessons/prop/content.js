@@ -25,7 +25,7 @@ HG_TRACKS.register('prop',{
   kind:'concept',
   /* [T56] 조작 그림: 문자 x, y의 뜻은 먼저 → 사과 수를 바꿔 표를 채운 뒤 '정비례' 이름 붙이기 → 식 y = ax. 봉투 값이 더해지면(비사례) 직접 비교 */
   owlScenes:[
-    {lv:1,cap:'장면 ① 사과 수와 값',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),play:playApple,beats:[
+    {lv:1,cap:'장면 ① 사과 수가 늘면 값은?',svg:()=>owlPlane({a:2,pts:[{x:1,y:2,lab:'(1,2)'},{x:2,y:4,lab:'(2,4)'}]}),play:playApple,beats:[
       {say:'사과 한 개는 200원이에요. 사과 수를 <span class="kw">x</span>, 값을 <span class="kw">y</span>라고 할게요.'},
       {say:'빨간 점을 끌어 사과 수를 바꿔 보세요. 값은 어떻게 바뀌나요?',task:'apples'},
       {say:'x가 2배, 3배가 될 때 y도 2배, 3배가 되는 관계를 <span class="kw">정비례</span>라고 해요.',exp:'happy',big:true},
