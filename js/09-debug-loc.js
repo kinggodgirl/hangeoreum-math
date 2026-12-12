@@ -113,7 +113,7 @@ const extra=()=>{
 };
 if(typeof addEventListener==='function'){
   addEventListener('click',onTap,true);
-  addEventListener('error',e=>onErr(e&&(e.message||(e.target&&e.target.src&&'불러오기 실패 '+e.target.src))||'오류',e&&e.filename?`${e.filename}:${e.lineno}`:''),true);
+  addEventListener('error',(/** @type {any} */ e)=>onErr(e&&(e.message||(e.target&&e.target.src&&'불러오기 실패 '+e.target.src))||'오류',e&&e.filename?`${e.filename}:${e.lineno}`:''),true);
   addEventListener('unhandledrejection',e=>{const r=e&&e.reason;onErr(r&&(r.message||String(r))||'Promise 오류','')});
 }
 if(typeof console==='object'&&console&&typeof console.error==='function'){
@@ -197,7 +197,7 @@ function describe(n){
   const cd=b?codeOf(b):codeOf(n);if(cd)L.push(`• 누르면: ${cd}`);
   try{
     const r=n.getBoundingClientRect(),cs=getComputedStyle(n);
-    L.push(`• 모양: ${Math.round(r.width)}×${Math.round(r.height)}px · 화면 위에서 ${Math.round(r.top)}px · 글자 ${cs.fontSize} ${cs.fontWeight>=600?'굵게':''} · 글자색 ${cs.color} · 배경 ${cs.backgroundColor}${cs.display==='none'||cs.visibility==='hidden'?' · 숨김':''}`);
+    L.push(`• 모양: ${Math.round(r.width)}×${Math.round(r.height)}px · 화면 위에서 ${Math.round(r.top)}px · 글자 ${cs.fontSize} ${+cs.fontWeight>=600?'굵게':''} · 글자색 ${cs.color} · 배경 ${cs.backgroundColor}${cs.display==='none'||cs.visibility==='hidden'?' · 숨김':''}`);
   }catch(e){}
   const oh=(n.outerHTML||'').replace(/\s*dbg-hl/g,'').replace(/ class=""/g,'').replace(/\s+/g,' ');L.push(`• HTML 앞부분: ${oh.length>220?oh.slice(0,220)+'…':oh}`);
   return L;
@@ -244,13 +244,13 @@ function pickStart(){
 function menuClose(){const m=$('#dbgLocMenu');if(m)m.remove()}
 function menuOpen(b){
   if($('#dbgLocMenu')){menuClose();return}
-  const m=el('<div id="dbgLocMenu" class="dbg-menu" data-dbg="1" role="menu"><button type="button" data-a="all">📋 이 화면 복사</button><button type="button" data-a="pick">👆 콕 집어 신고</button></div>');
+  const m=/** @type {any} */(el('<div id="dbgLocMenu" class="dbg-menu" data-dbg="1" role="menu"><button type="button" data-a="all">📋 이 화면 복사</button><button type="button" data-a="pick">👆 콕 집어 신고</button></div>'));
   document.body.appendChild(m);
   try{const r=b.getBoundingClientRect();const top=r.top>innerHeight/2;m.style[top?'bottom':'top']=(top?innerHeight-r.top+6:r.bottom+6)+'px';m.style[r.left>innerWidth/2?'right':'left']=(r.left>innerWidth/2?innerWidth-r.right:r.left)+'px'}catch(e){}
-  m.onclick=async ev=>{const a=ev.target.closest&&ev.target.closest('[data-a]');if(!a)return;menuClose();
+  m.onclick=async (/** @type {any} */ ev)=>{const a=ev.target.closest&&ev.target.closest('[data-a]');if(!a)return;menuClose();
     if(a.dataset.a==='pick')pickStart();
     else done(await copyTxt(HG_LOC.format({blank:true})),'이 화면 위치·코드를 복사했어요! 붙여 넣고 본 것·바꿀 점을 적어 주세요.');};
-  setTimeout(()=>addEventListener('click',function off(ev){if(!(ev.target.closest&&ev.target.closest('#dbgLocMenu,#dbgLocBtn'))){menuClose();removeEventListener('click',off,true)}},true),0);
+  setTimeout(()=>addEventListener('click',function off(/** @type {any} */ ev){if(!(ev.target.closest&&ev.target.closest('#dbgLocMenu,#dbgLocBtn'))){menuClose();removeEventListener('click',off,true)}},true),0);
 }
 
 function ensureStyle(){
