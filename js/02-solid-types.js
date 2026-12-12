@@ -106,8 +106,6 @@ const PTYPES={
     {no:3,nm:'꼭짓점 · 모서리 · 면의 개수',tb:'214쪽 3번',key:'면: 이름에 있어요 · 꼭짓점: <b>층마다</b> 세어 더하기 · 모서리: <b>층 사이 + 층 둘레</b>를 위층부터',pt:['regular:count','regular:edge','regular:vertex','regular:floor','regular:sum'],src:['regularStep','regular']},
     {no:4,nm:'성질 ○× · 옳지 않은 것',tb:'215쪽 1번',key:'다섯 가지의 <b>면 모양</b>과 <b>한 꼭짓점에 모인 면의 개수</b>를 표로 떠올려 하나씩 확인해요.',pt:['regular:tf'],src:['regular']}]};
 const tyKey=(lid,no)=>`ty_${lid}_${no}`;
-const tyBanner=(T_,open)=>`<div class="tyb"><span class="tyn">유형 ${T_.no}</span><b>${T_.nm}</b><span class="tytb">${/쪽/.test(T_.tb)?'교과서 ':''}${T_.tb}</span></div>`+
-  (open?`<div class="tykey"><span>핵심</span>${T_.key}</div>`:`<details class="tykey"><summary>핵심 보기</summary>${T_.key}</details>`);
 Object.entries(PTYPES).forEach(([lid,list])=>list.forEach(T_=>{const g=tyKey(lid,T_.no);
   GEN[g]=seed=>{const src=T_.src[seed%T_.src.length];for(let t=0;t<400;t++){const P=GEN[src](seed*31+t*7919);if(T_.pt.includes(P.ptype))return P}return GEN[T_.src[0]](seed)};
   LESSON_OF[g]=lid}));

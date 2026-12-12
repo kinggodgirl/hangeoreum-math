@@ -82,11 +82,11 @@
         const det = q('details.ct-wx'), sum = pick('details.ct-wx summary'), ow = pick('.owl-wrap');
         if (tr === 1) {
           if (det && !det.open) return N('🦉 <b>부엉 쌤 그림극</b>을 눌러 펼치고 <b>끝까지</b> 봐요. 🌱 첫걸음은 그림극을 보면 <b>B 선생님과 같이 따라 풀기</b>가 열려요.', sum);
-          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
+          return N('🦉 <b>부엉 쌤 그림극</b>을 끝까지 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>B 선생님과 같이 따라 풀기</b>로 가요.', ow || tab(2));
         }
         if (tr === 3) return N('🌳 두걸음은 개념을 빠르게 훑고 넘어가요. 헷갈리는 곳만 그림극을 보고, <b>복합 문제 연습</b>으로 가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
         if (det && !det.open) return N('수업에서 배웠으면 건너뛰어도 돼요. 헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 눌러 펼쳐 봐요. 다 보면 <b>② 유형 익히기</b>로 가요.', sum);
-        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. 그림을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
+        if (ow) return N('🦉 <b>부엉 쌤 그림극</b>을 봐요. <b>다음 ▶</b>을 누르면 다음 줄로 넘어가요. 다 보면 <b>② 유형 익히기</b>로 가요.', ow);
         return N('다 읽었으면 위쪽 <b>② 유형 익히기</b>를 눌러요.', tab(2));
       }
       case 'steps': {
@@ -163,7 +163,7 @@
     };
     const sk = q('.hw-wskip', c); if (sk) sk.onclick = () => { lsSet(LS_NOLOGIN, '1'); c.remove(); mountWelcome() };
     q('.hw-wtour', c).onclick = () => { if (window.HG_TOUR) HG_TOUR.start('home') };
-    q('.hw-woff', c).onclick = () => { lsSet(LS_OFF, '1'); c.remove(); if (typeof toast === 'function') toast('숨겼어요. 막히면 맨 위 <b>?</b> 버튼을 눌러요.') };
+    q('.hw-woff', c).onclick = () => { lsSet(LS_OFF, '1'); c.remove(); if (typeof toast === 'function') toast('숨겼어요. 막히면 맨 위 ? 버튼을 눌러요.') };
   }
   HG_HOOKS.on('home', () => mountWelcome(), 40);
 
@@ -195,7 +195,8 @@
     if (/^(teacher|bossview|print|howto)/.test(h)) return;
     if (tipsSeen().includes(seenK) || startedCount() > 3) return;
     if (q('.ht-intro, .ht-tip, #howPop')) return;
-    if (k === 'concept' && q('#app .owl-wrap')) return;   /* [T97] 부엉극장에서는 띄우지 않아요: 무대를 가리고, '다음 ▶' 버튼이 이미 할 일을 알려 줘요 */
+    if (k === 'concept' && q('#app .owl-wrap')) return;
+    if (q('.pf-fs, .ld, #plHost')) return;   /* [T128] 문제를 푸는 화면에서도 띄우지 않아요: 아래 고정 막대와 정답 확인 버튼을 가려요 */   /* [T97] 부엉극장에서는 띄우지 않아요: 무대를 가리고, '다음 ▶' 버튼이 이미 할 일을 알려 줘요 */
     const n = get(h);
     markSeen(seenK);
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';
@@ -237,7 +238,7 @@
     else html = `<span class="hw-gi">🎯</span><span class="hw-gt"><b>이 차시의 목표 = ③ 차시 마무리 통과</b> · ${(n => n === 1 ? '①은' : n === 2 ? '②는' : '여기는')(tabNo(C.tab))} 목표를 위한 준비예요.</span><button type="button" class="btn ghost mini hw-ggo">③ 마무리로 →</button>`;
     bar = document.createElement('div'); bar.className = 'hw-goalbar' + (C.tab === 'practice' && !done ? ' on' : '') + (done ? ' done' : ''); bar.dataset.k = key; bar.innerHTML = html;
     tabs.insertAdjacentElement('afterend', bar);
-    const g = q('.hw-ggo', bar); if (g && t3) g.onclick = () => t3.click();
+    const g = q('.hw-ggo', bar); if (g && q('#app .lh-now')) g.remove(); else if (g && t3) g.onclick = () => t3.click();   /* [T128] '지금 할 일' 상자가 있으면 버튼은 그것 하나만 */
   }
   let gbT = 0;
   const gbLater = () => { cancelAnimationFrame(gbT); gbT = requestAnimationFrame(() => { try { goalBar() } catch (e) { } }) };
