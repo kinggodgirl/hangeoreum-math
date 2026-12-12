@@ -660,7 +660,7 @@ function renderT1Rapid(host,lid,spec,onNextPart){
 function renderT1Schema(host,lid,spec,onNextPart){
   if(spec.schemaRapid&&typeof spec.schemaRapid.make==='function')return renderT1Rapid(host,lid,spec,onNextPart);
   const p=lesProg(lid),QS=spec.schemaQs||[];
-  let idx=0,coolTimer=null,shownAt=Date.now();
+  let idx=0,alt=0,coolTimer=null,shownAt=Date.now(); /* [T156] alt: 틀린 뒤 푸는 '같은 종류' 몇 번째(문제의 again 목록) */
   const draw=()=>{
     if(coolTimer){clearTimeout(coolTimer);coolTimer=null}
     if(idx>=QS.length){
@@ -670,7 +670,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
       const gb=$('#toGuideBtn',host);if(gb)gb.onclick=onNextPart;
       return;
     }
-    const q=QS[idx];shownAt=Date.now();
+    const AG=QS[idx].again||[],q=alt&&AG.length?Object.assign({},QS[idx],AG[(alt-1)%AG.length]):QS[idx];shownAt=Date.now();
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'구별하기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     host.innerHTML=`<div class="ct-card ct-schema">
       <div class="ct-card-h"><h2>맞을까? 아닐까? 구별하기</h2><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
@@ -692,12 +692,14 @@ function renderT1Schema(host,lid,spec,onNextPart){
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('ok');
           $('#sqMsg',host).innerHTML=`<div class="feedback ok" style="margin-top:10px">${q.why}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqNext">${idx+1<QS.length?'다음 모양 보기 →':'완료!'}</button></div>`;
-          const nb=$('#sqNext',host);if(nb){nb.onclick=()=>{idx++;draw()};setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T153] 다음 버튼이 화면 밖이면 보이는 곳까지 */
+          const nb=$('#sqNext',host);if(nb){nb.onclick=()=>{idx++;alt=0;draw()};setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T153] 다음 버튼이 화면 밖이면 보이는 곳까지 */
         }else{
           recordMetric(ms,'schema_wrong');if(q.figWhy)mountTrackFig($('#sqFig',host),q.figWhy(),{interactive:true});
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
           btn.classList.add('bad');
           $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
+          /* [T156] 선생님 2026-12-12: 틀리면 그림 설명 뒤 숫자만 바꾼 같은 종류 문제를 한 번 더(맞혀야 다음으로) */
+          if(AG.length){$('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqAgain">같은 종류 한 번 더 →</button></div>`;const ab=$('#sqAgain',host);ab.onclick=()=>{alt++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
           coolTimer=setTimeout(()=>{$$('#sqOpts .ct-hit',host).forEach(b=>{if(b!==btn)b.disabled=false})},1500);
         }
       };
