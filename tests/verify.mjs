@@ -640,7 +640,7 @@ for (const w of ['원의 둘레', '원의 넓이', '면', '모서리', '꼭짓�
   if ([no('prop'), no('propg'), no('inv'), no('invg')].join(',') !== '3,4,5,6') errors.push('[T35] graph lesson numbers');
   if ([no('area'), no('area2'), no('volume'), no('conearea'), no('conearea2'), no('cone')].join(',') !== '5,6,7,8,9,10') errors.push('[T35] solid lesson numbers');
   const kinds = vm.runInContext("JSON.stringify(['coord','graph','rotprop','prop','propg','inv','invg'].map(l=>HG_TRACKS.specs[l].kind))", sandbox);
-  if (kinds !== JSON.stringify(['proc', 'proc', 'proc', 'concept', 'concept', 'concept', 'concept'])) errors.push(`[T35] kinds ${kinds}`);
+  if (kinds !== JSON.stringify(['concept', 'proc', 'proc', 'concept', 'concept', 'concept', 'concept'])) errors.push(`[T35] kinds ${kinds}`);
   const out = JSON.parse(vm.runInContext(`(()=>{const d={prop:{concept:true,steps:2,track:2,trackDone:2,rev:{ty1:{ok:'2026-11-01'},ty3:{ok:'2026-11-02'},ty4:{due:'2026-11-29',err:1}},tyS:{1:3,4:1},t1Solo:{2:true,4:true},metaLog:[1,2]},
     area:{rev:{ty2:{ok:'x'},ty3:{due:'y'}},tyS:{1:1,2:2,3:3}},conearea:{rev:{ty1:{ok:'a'},ty4:{ok:'b'}}},
     _rev:[{g:'ty_prop_4',seed:5,lid:'prop'},{g:'ty_prop_1',seed:6,lid:'prop'},{g:'propGraph',seed:7,lid:'prop'}],_raid:{miss:{'prop:ty3':2,'prop:C2':1,'inv:ty1':1}}};
