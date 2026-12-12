@@ -57,11 +57,12 @@ function svgGrid(n){const c=Math.min(16,Math.floor(150/n)),W=n*c+60;let g='';for
 function svgHalf(a,h){return`<svg class="cfig" viewBox="0 0 230 130" width="230" role="img" aria-label="밑변 ${a}, 높이 ${h}인 삼각형은 직사각형의 절반"><rect x="30" y="14" width="170" height="90" fill="none" stroke="#1d2640" stroke-width="1.6" stroke-dasharray="6 4"/>
   <polygon points="30,104 200,104 120,14" fill="#cfe0fb" stroke="#1d2640" stroke-width="2"/><line x1="120" y1="14" x2="120" y2="104" stroke="#c0504d" stroke-width="1.6" stroke-dasharray="4 3"/>
   <text x="115" y="124" text-anchor="middle" class="ct sm">밑변 ${a}</text><text x="126" y="66" class="ct sm" fill="#b02a2a">높이 ${h}</text></svg>`}
-function svgTenFrame(a,b){const need=10-a,rest=b-need,c=26,W=10*c+40,H=2*c+46;let g='';
+/* [T170] o.bare: 문제용 — 식·남은 수 글 없이 그림만(선생님 2026-12-12) */
+function svgTenFrame(a,b,o={}){const need=10-a,rest=b-need,c=26,W=10*c+40,H=o.bare?2*c+16:2*c+46;let g='';
   const frame=(x0,fill)=>{for(let i=0;i<10;i++){const x=x0+(i%5)*c,y=8+Math.floor(i/5)*c;g+=`<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#fff" stroke="#1d2640" stroke-width="1.5"/>`;const f=fill(i);if(f)g+=`<circle cx="${x+c/2}" cy="${y+c/2}" r="${c*0.33}" fill="${f}"/>`}};
   frame(10,i=>i<a?'#2a64c8':'#e08a1e');frame(30+5*c,i=>i<rest?'#e08a1e':null);
-  g+=`<text x="${10+2.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">${a} + ${need} = 10</text><text x="${30+7.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">남은 ${rest}</text>`;
-  return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="10칸 틀: ${a}에 ${need}를 채워 10을 만들고 ${rest}가 남아요">${g}</svg>`}
+  if(!o.bare)g+=`<text x="${10+2.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">${a} + ${need} = 10</text><text x="${30+7.5*c}" y="${2*c+32}" text-anchor="middle" class="ct sm">남은 ${rest}</text>`;
+  return`<svg class="cfig" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${o.bare?`10칸 틀 두 개: 파란 점 ${a}개와 주황 점 ${b}개`:`10칸 틀: ${a}에 ${need}를 채워 10을 만들고 ${rest}가 남아요`}">${g}</svg>`}
 function svgBlocks(a,b){const u=7,rw=u*1.6;let g='',y=8;[a,b].forEach(n=>{const T=Math.floor(n/10),O=n%10;let x=50;g+=`<text x="40" y="${y+u*5+6}" text-anchor="end" class="ct">${n}</text>`;
     for(let i=0;i<T;i++){g+=`<rect x="${x}" y="${y}" width="${rw}" height="${u*10}" rx="2" fill="#cfe0fb" stroke="#1d2640" stroke-width="1.3"/>`;for(let k=1;k<10;k++)g+=`<line x1="${x}" y1="${y+k*u}" x2="${x+rw}" y2="${y+k*u}" stroke="#1d2640" stroke-width=".5"/>`;x+=rw+5}
     x+=10;for(let i=0;i<O;i++){const cx=x+(i%5)*(u+5),cy=y+u*10-(Math.floor(i/5)+1)*(u+5);g+=`<rect x="${cx}" y="${cy}" width="${u+1}" height="${u+1}" rx="1.5" fill="#fde2b8" stroke="#1d2640" stroke-width="1.2"/>`}
