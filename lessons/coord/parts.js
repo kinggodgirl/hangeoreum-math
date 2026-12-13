@@ -119,7 +119,7 @@ function playPair(slot,ctl){
   const T=[[-2,3],[4,-1],[1,4],[-3,-2],[3,2],[-4,1]];let ti=0,b=0,cur=null,solved=null,inCell=false;const vis=new Set();
   const tg=()=>T[ti];
   const live=()=>b===4||b===5; /* [T227] 박자 1 '보물 쪽지 찍기'는 구별하기 첫 문제와 겹쳐 빼고 두 곳만 보여 줘요 */
-  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 직접 찍어 보세요`;
+  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요?`;
   const toVal=p=>{const fx=(p.x-PP.cx)/PP.st,fy=(PP.cy-p.y)/PP.st;inCell=Math.abs(fx-Math.round(fx))>0.3&&Math.abs(fy-Math.round(fy))>0.3;return ppVal(p)};
   const CELL='점은 칸 안이 아니라 <b>선과 선이 만나는 곳</b>에 찍어요. 가장 가까운 곳으로 옮겼어요.';
   const drawSolved=()=>{const [x,y]=solved||T[0];
