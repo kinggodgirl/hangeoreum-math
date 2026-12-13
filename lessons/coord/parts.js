@@ -33,12 +33,15 @@ function playNumLine(slot,ctl){
   const F=plFrame(slot,gB(NL.W,NL.H,nlBase()+`<g class="opl-pt" style="display:none"><circle r="9" fill="${INK}"/><text class="opl-lab" y="-15" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">A</text></g>`,'수직선 위의 점 A를 끌어 보세요'));
   const pt=F.svg.querySelector('.opl-pt');
   F.svg.setAttribute('tabindex','0');
-  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,moved=false,sP=false,sN=false;
+  const POOL=[-3,-2,-4,-1];let v=0,b=0,goal=-3,moved=false,sP=false,sN=false,mor=false,morT=0;
   /* [T52] 조작 먼저 → 이름 붙이기. [T218] 선생님 2026-12-12(근거 기반 개편): '오른쪽 +, 왼쪽 −'도 말하기 전에 먼저 끌어 봐요.
      박자 1 끌어 보기(부호 낱말 없이 수만) → 박자 2 양수·음수 이름(화살표) → 박자 3 '좌표' 이름 → 박자 4 해 보기 */
   const show=()=>{pt.style.display=b>=1?'':'none';pt.setAttribute('transform',`translate(${nlX(v)},${NL.y0})`);
     ppTick(F.svg,b>=1?v:null,null,HL);
-    F.read.innerHTML=b>=1&&b<=2?`점 A가 있는 곳: <b class="opl-big" style="color:${HL}">${neg(v)}</b>`:b>=3?`점 A의 좌표: <b class="opl-big">A(<span style="color:${HL}">${neg(v)}</span>)</b>`:'';
+    /* [T227] 선생님 2026-12-13: 읽은 값은 +3 · 0 · −3으로(기호 하나만 다른 짝이라 0의 양쪽이 한눈에 대비돼요. 0은 부호 없음). 눈금은 + 없이.
+       '좌표' 이름 박자(3)에서 그 자리의 +3이 A(3)으로 바뀌어요(+를 생략하는 것을 그림으로) */
+    const sg=v>0?'+'+v:neg(v);
+    F.read.innerHTML=b>=1&&b<=2||(b===3&&!mor)?`점 A가 있는 곳: <b class="opl-big" style="color:${HL}">${sg}</b>`:b>=3?`점 A의 좌표: <b class="opl-big">A(<span style="color:${HL}">${neg(v)}</span>)</b>`:'';
     if(b===1&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
       F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">0의 오른쪽</span><span class="${sN?'on':''}">0의 왼쪽</span></div>`;
       if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽과 왼쪽에서 수가 어떻게 달랐나요? 왼쪽 수에는 무엇이 붙었나요?')}}};
@@ -56,10 +59,11 @@ function playNumLine(slot,ctl){
   };
   plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},()=>{plPop(F.read);judge()});
   F.svg.addEventListener('keydown',e=>{if(!live())return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();v=Math.max(-NL.R,Math.min(NL.R,v+(e.key==='ArrowRight'?1:-1)));moved=true;show()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();judge()}});
-  return{beat(nb){
+  return{beat(nb,_a,sb){
     b=nb;plTouch(F.svg,live());
     if(b<1)v=0;
     if(b===3)v=3;
+    clearTimeout(morT);mor=b!==3||(sb||0)>=2;if(b===3&&sb===1)morT=setTimeout(()=>{if(b!==3)return;mor=true;show();plPop(F.read)},900);   /* 'A(3)처럼'이라고 말하는 토막에서 한 번 바뀌어요 */
     plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 점 A를 끌어서 0의 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
     if(b<1||b===2||b===3)F.msg.innerHTML='';
     show();
