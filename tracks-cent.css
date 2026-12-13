@@ -593,3 +593,13 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 .opl-fl{stroke-dasharray:1;stroke-dashoffset:0;animation:oplFl .55s ease-out 1}
 @keyframes oplFl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.opl-fl{animation:none}}
+
+/* [T227] 선생님 2026-12-13: 휴대폰 그림극 = 스크롤 없는 한 장(js/09o-owl-snap.js가 html.hg-one을 켜요). 맨 위 막대 · 얇은 네 칸 진행 줄 · 무대 */
+html.hg-one,html.hg-one body{overflow:hidden;overscroll-behavior:none}
+html.hg-one #app .ct-tabs.ct-tabs{position:fixed;z-index:12;left:0;right:0;top:var(--one-top,60px);height:28px;margin:0;padding:11px 12px;gap:5px;border:0;background:var(--paper);box-sizing:border-box;cursor:pointer}
+html.hg-one #app .ct-tabs .ct-tab{min-height:0;height:6px;padding:0;margin:0;border:0;border-radius:var(--r-pill);background:var(--line);pointer-events:none;overflow:hidden}
+html.hg-one #app .ct-tabs .ct-tab>*{display:none}
+html.hg-one #app .ct-tabs .ct-tab.done{background:var(--ok)}
+html.hg-one #app .ct-tabs .ct-tab.on{background:var(--ink)}
+html.hg-one #app .owl-wrap{position:fixed;z-index:11;left:0;right:0;top:calc(var(--one-top,60px) + 28px);bottom:0;min-height:0!important;margin:0;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:var(--paper)}
+html.hg-one #app .ct-tabs::after{content:'⌄';flex:none;width:14px;font-size:var(--fs-14);line-height:6px;text-align:center;color:var(--ink-soft)}
