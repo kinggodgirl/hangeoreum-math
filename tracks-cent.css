@@ -661,3 +661,11 @@ html.hg-one #app .ct-tabs::after{content:'⌄';flex:none;width:14px;font-size:va
 .cd-pair-h b.cur{background:var(--hi);border-radius:var(--r-xs)}
 .cd-pair-h small{font-family:inherit;font-size:var(--fs-13);color:var(--ink-soft);margin-left:8px}
 .cd-plot-f svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 8px}
+/* [T227] 선생님 2026-12-13: 구별하기 · 🌱 차시 마무리도 그림극처럼 — 휴대폰에서는 얇은 네 칸 진행 줄 + 스크롤 없는 한 장(js/09o-owl-snap.js가 .hg-stage를 달아요) */
+html.hg-one #app .hg-stage{position:fixed;z-index:11;left:0;right:0;top:calc(var(--one-top,60px) + 28px);bottom:0;margin:0;border:0;border-radius:0;box-shadow:none;padding:6px 14px 84px;background:var(--paper);overflow-y:auto;overscroll-behavior:contain;min-height:0}
+html.hg-one #app #ctBody.hg-stage>.ct-card{border:0;box-shadow:none;padding:0;background:none}
+html.hg-one #app #ctBody.hg-stage>.ct-chk-bar{padding:0;border:0;background:none;margin-bottom:4px;font-size:var(--fs-13);min-height:0}
+html.hg-one #app #ctBody.hg-stage .ct-fig{padding:4px}
+html.hg-one #app #ctBody.hg-stage .ct-fig svg{max-height:min(260px,32vh);width:auto;max-width:100%;display:block;margin:0 auto}
+html.hg-one #app #ctBody.hg-stage .ct-schema-q{font-size:var(--fs-17);margin:6px 0}
+html.hg-one #app #ctBody.hg-stage :is(.feedback,.ct-cool){margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}

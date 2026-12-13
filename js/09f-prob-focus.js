@@ -103,7 +103,10 @@ function scan() {
   /* [T227] 선생님 2026-12-12: 🌱 구별하기는 덮지 않고 '자석'으로(부엉 쌤 그림극과 같은 움직임). 탭 줄이 맨 위 막대 밑에 붙고, 위로 올리면 걸음 · 제목이 보여요 */
   const m = /** @type {any} */ (document.querySelector('#app .ct-card.ct-rapid, #app .ct-card.ct-schema, #app .ct-card.ct-follow:not(.pf-fs)'));
   if (m) { if (!m.classList.contains('pf-mag')) { css(); m.classList.add('pf-mag'); if (!document.querySelector('.lh-now, #plOffer') && W.HG_OWLSNAP && W.HG_OWLSNAP.toTabs) W.HG_OWLSNAP.toTabs(); } return; }
-  const c = document.querySelector('#app .ct-card:has(.ct-schema-q)'); if (c) focus(c, at);
+  const c = /** @type {any} */ (document.querySelector('#app .ct-card:has(.ct-schema-q)')); if (!c) return;
+  /* [T227] 선생님 2026-12-13: 휴대폰의 🌱 차시 마무리는 덮지 않고 그림극과 같은 '한 장'(얇은 진행 줄 · js/09o-owl-snap.js) */
+  if ((W.innerWidth || 0) <= 600 && c.querySelector('#t1Ch') && W.HG_OWLSNAP && W.HG_OWLSNAP.oneSync) { if (c.classList.contains('pf-fs')) unfocus(c); W.HG_OWLSNAP.oneSync(); return; }
+  focus(c, at);
 }
 /* [T188] 휴대폰 키패드 화면: 그림은 150px에서 시작해, 확인 단추까지 첫 화면에 남는 만큼 250px까지 키워요(그림 글자가 너무 작지 않게, 1-7 가 문제 화면 2).
    답 칸 · 키패드 밑 힌트가 늘면 다시 줄여요. 스크롤한 뒤에는 건드리지 않아요 */
