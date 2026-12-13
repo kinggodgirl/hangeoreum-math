@@ -16,7 +16,7 @@ HG_TRACKS.register('coord',{
       {say:'수직선에서는 <span class="kw">0</span>이 기준이에요.'},
       {say:'점 A를 끌어서 0의 오른쪽에도, 왼쪽에도 놓아 보세요. 점이 있는 곳의 수가 어떻게 달라지나요?',task:'free'},
       {say:'0의 오른쪽은 <b>양수(+)</b>, 왼쪽은 <span class="warn">−가 붙은 음수</span>예요. 0에서 멀어질수록 칸 수가 커져요.'},
-      {say:'점 A가 3에 있어요. 이렇게 <b>점이 있는 곳의 수</b>를 <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요.'},
+      {say:'점 A가 3에 있어요. 이렇게 <b>점이 있는 곳의 수</b>를 <span class="kw">A(3)</span>처럼 나타낸 것을 점 A의 <span class="kw">좌표</span>라고 해요. +3의 +는 생략해서 써요.'},
       {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요.',task:'nl'},
       {say:'점 A가 −3에 있으면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 평면 위의 점은 어떻게 나타낼까?',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
