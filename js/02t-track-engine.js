@@ -305,8 +305,13 @@ function owlSaySync(host){
   const bub=host&&host.querySelector?host.querySelector('#owlBub'):null;if(!bub)return;
   const sl=host.querySelector('.owl-fig-slot'),g=sl&&sl.querySelector('.opl-goal'),m=sl&&sl.querySelector('.opl-msgs');
   const gh=g&&!g.hidden&&g.innerHTML.trim()?`<p class="owl-line now owl-do">${g.innerHTML}</p>`:'',ms=m?[...m.querySelectorAll('.opl-msg')].map(x=>x.outerHTML).join(''):'',mh=ms?`<div class="owl-fb">${ms}</div>`:'';   /* 한마디(.opl-msg)만 옮겨요. 진행 표시(가 본 쪽 등)는 그림 칸에 남아요 */
-  const h=(mh||gh)?mh+gh:(bub._say||'');
+  /* [T227] 말 구역은 한 번에 한 가지: 해냈다는 한마디(.ok)가 뜨면 🎯 해 볼 일은 빼요(둘 다 두면 넘쳐서 그림 위 읽은 값을 가려요). 틀림 한마디는 새 할 일과 같이 */
+  const okNow=!!(m&&m.querySelector('.opl-msg.ok'));
+  const h=(mh||gh)?mh+(okNow?'':gh):(bub._say||'');
   if(bub._last!==h){bub._last=h;bub.innerHTML=h}
+  /* 틀림 한마디 + 새 할 일처럼 말이 길어 말 구역(98px)을 넘칠 때만 구역을 그만큼 늘려요(그림 위 읽은 값을 가리지 않게). 다음 단추 자리는 그대로예요 */
+  try{const row=host.querySelector('.owl-stage.owl-new:not(.owl-big)>.owl-row'),say=row&&row.querySelector('.owl-say');
+    if(row){row.style.height='';if(say&&mh){const need=Math.ceil(say.getBoundingClientRect().height),has=Math.ceil(row.getBoundingClientRect().height);if(need>has+2)row.style.height=need+'px'}}}catch(e){}
 }
 function owlSplitBeat(b){
   if(!b||b.big||typeof b.say!=='string')return b;
