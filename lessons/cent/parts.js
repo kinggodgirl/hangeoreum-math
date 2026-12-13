@@ -254,7 +254,7 @@ function plFrame(slot,svgHTML){
   return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs')};
 }
 const plSetGoal=(F,h)=>{F.goal.hidden=!h;F.goal.innerHTML=h||''};
-const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
+const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on);svg.dataset.tap=on?'':'1'};   /* [T227] 끌 것이 없는 박자에는 그림을 눌러도 다음으로 */
 const angOf=(C,p)=>{let a=Math.atan2(C[1]-p.y,p.x-C[0])*180/Math.PI;return(a+360)%360};
 window.HG_OPL={PL_MSG,plPointer,plFrame,plSetGoal,plTouch,angOf};/* [T63] 원과 부채꼴 다른 차시(lessons/sector 등)도 같이 써요 */
 const PLC=[170,128],PLR=92;
