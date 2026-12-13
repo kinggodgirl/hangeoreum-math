@@ -2,7 +2,7 @@
 /* ── 화면: 주제 하나 ── */
 function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'){viewCalcMap();return}const T=CALC.find(t=>t.id===id);if(!T){location.hash='#calc';return}stopSpeak();
   crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>${T.nm}</span>`;
-  let L=calcMaxLv(id),CNT=calcLenPref(),mode='home',wayIdx=-1;const LV=T.lv||CALC_LV;
+  let L=calcMaxLv(id),mode='home',wayIdx=-1;const LV=T.lv||CALC_LV;
   const draw=()=>{const st=calcState(id),wList=T.ways.filter(Boolean),wN=wList.length,wd=T.ways.filter((w,k)=>w&&st.ways[k]).length;let wn=0;
     const nowStep=st.stars>=1?'prac':(wN>0&&wd===0)?'way':'prac';
     const steps=[];
@@ -13,7 +13,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     if(mode==='home'){
       const wk=weakPre(id),W=calcPath(id);
       const ladMeta=W?`<div class="lad-bar lad-bar-foot"><span class="lad-where">${W.P.ic} ${W.P.nm} 갈래 · <b>${W.i+1}</b> / ${W.ids.length}칸</span><span class="lad-nav">${W.prev?`<a class="chip" href="#calc-${W.prev}">← 앞 칸 ${calcNm(W.prev)}</a>`:''}${W.next?`<a class="chip" href="#calc-${W.next}">다음 칸 ${calcNm(W.next)} →</a>`:''}<a class="chip" href="#calc-map">🗺 연결맵</a></span></div>`:'';
-      app.innerHTML=`${calcBackBar()}<div class="unit-head ctop"><div class="ctop-h"><h1>${T.nm}</h1><div class="ctop-r">${starRow(st.stars,LV.length)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</div></div><p class="ctop-use">${st.stars>=LV.length?`별 ${LV.length}개를 모두 모았어요. 언제든 다시 연습할 수 있어요.`:`차례대로 익히고 별 ${LV.length}개를 모아 봐요.`}${typeof HG_FIRM==='object'?HG_FIRM.note(id):''}</p></div>
+      app.innerHTML=`${calcBackBar()}<div class="unit-head ctop"><div class="ctop-h"><h1>${T.nm}</h1><div class="ctop-r">${starRow(st.stars,LV.length)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</div></div><p class="ctop-use">${st.stars>=LV.length?`별 ${LV.length}개를 모두 모아 이 칸을 통과했어요. 언제든 다시 연습할 수 있어요.`:st.stars>0?`별 ${LV.length}개를 다 모으면 이 칸을 통과해요. (${st.stars} / ${LV.length})`:`차례대로 익히고 별 ${LV.length}개를 모아 봐요.`}${typeof HG_FIRM==='object'?HG_FIRM.note(id):''}</p></div>
        ${calcDue(id)?'<p class="calc-due">복습할 때예요! 하루 이틀 지나 다시 떠올리면 더 오래 기억해요.</p>':''}
        <ol class="croad">${steps.map((s,idx)=>{const isNow=s.k===nowStep&&!s.done;
          return`<li class="cr-item${isNow?' now':s.done?' done':''}"><span class="cr-no" aria-hidden="true">${s.done?CHECK:idx+1}</span><div class="cr-b"><div class="cr-t"><b>${s.nm}</b>${isNow?'<i class="ctag now">지금 할 일</i>':''}${s.badge?`<small class="cr-bg">${s.badge}</small>`:''}</div><p class="cr-sub">${s.sub}</p></div>${isNow?`<button type="button" class="btn primary cr-go" data-open="${s.k}">${s.go}</button>`:`<button type="button" class="btn ghost cr-open" data-open="${s.k}">${s.done?s.re:'열기'}</button>`}</li>`}).join('')}</ol>
@@ -38,15 +38,16 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
          <p class="calc-more ctab-skip"><button type="button" class="toPrac">바로 연습하기</button></p></div>`;
       }
     }else{
-      const lvDesc=LV[L-1].replace(/^별\s*\d+\s*·\s*/,''),needN=Math.ceil(CNT*0.8);
+      const lvDesc=LV[L-1].replace(/^별\s*\d+\s*·\s*/,''),rule=typeof HG_AUTO==='object'?HG_AUTO.rule(id,L):{count:L>=LV.length?8:5,need:L>=LV.length?7:4,isLast:L>=LV.length},CNT=rule.count,needN=rule.need;
       const addFold=id==='add'&&typeof HG_ADDF==='object'?`<details class="cmeta-fold ptable-fold"><summary>내 덧셈 표 · 익힘 ${typeof HG_ADDF.known==='function'?HG_ADDF.known():0}/${HG_ADDF.PAIRS.length}</summary><div class="cmeta-body">${HG_ADDF.card()}</div></details>`:'';
       const factFold=id==='facts'?`<details class="cmeta-fold ptable-fold"><summary>내 구구단 표 · 익힘 ${factsKnown()}/36</summary><div class="cmeta-body">${factGridHTML()}<div class="fLearn"></div></div></details>`:'';
+      const qb=st.stars>=LV.length&&typeof HG_AUTO==='object'&&HG_AUTO.isCore(id)?HG_AUTO.quickBest(id):null;
+      const autoBonus=st.stars>=LV.length&&typeof HG_AUTO==='object'&&HG_AUTO.isCore(id)?`<div class="card panel auto-bonus"><p class="auto-bonus-t"><b>⚡ 바로 떠올리기 연습</b></p><p class="auto-bonus-sub">8문제를 막힘없이 떠올려 봐요. 타이머는 보이지 않아요.${qb!=null?` · 내 최고 <b>${qb}/8</b>`:''}</p><p class="ppanel-go"><button type="button" class="btn autoQuickGo">⚡ 8문제 바로 떠올리기 →</button></p></div>`:'';
       panel=`<div class="card panel ppanel"><div class="seg seg-thin calcLv" role="tablist" aria-label="별 번호">${range(LV.length).map(i=>i+1).map(k=>`<button type="button" data-l="${k}" class="${k===L?'on':''}" ${k>calcMaxLv(id)?'disabled':''}>${k>calcMaxLv(id)?'🔒 ':''}별 ${k}${k<=st.stars?' ★':''}</button>`).join('')}</div>
        <p class="ppanel-lv"><b>${lvDesc}</b>${st.best[L]!=null?` <small class="muted">· 내 최고 ${NUM(st.best[L])}%</small>`:''}</p>
-       <p class="ppanel-goal">${CNT}문제 중 <b>${needN}문제 이상</b> 맞히면 별 ${L}${L<=st.stars?' <span class="muted">(이미 받은 별)</span>':''}</p>
+       <p class="ppanel-goal">${CNT}문제 중 <b>${needN}문제 이상</b> 맞히면 별 ${L}${rule.isLast?' · 마무리 섞어 풀기':''}${L<=st.stars?' <span class="muted">(이미 받은 별)</span>':''}</p>
        ${wd===0&&L===1&&wN>0?'<p class="calc-hint">처음이라면 <button type="button" class="hint-way">생각하는 법 먼저 보기 →</button></p>':''}
-       <div class="calc-len"><div class="seg seg-thin calcCnt" role="tablist" aria-label="문제 수"><button type="button" data-n="5" class="${CNT===5?'on':''}">5문제 · 가볍게</button><button type="button" data-n="10" class="${CNT===10?'on':''}">10문제 · 탄탄하게</button></div></div>
-       <p class="ppanel-go"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>${factFold}${addFold}`;
+       <p class="ppanel-go"><button type="button" class="btn primary calcGo">${CNT}문제 시작 →</button></p></div>${autoBonus}${factFold}${addFold}`;
     }
     const backLbl=(mode==='way'&&activeK>=0&&wN>1)?'‹ 생각하는 법':`‹ ${T.nm} 할 일`;
     const stepLbl=(mode==='way'&&activeK>=0&&wN>1)?`방법 ${validKs.indexOf(activeK)+1} / ${wN}`:`${curIdx+1} / ${steps.length} · ${curStep.nm}`;
@@ -67,21 +68,31 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
       const hw=$('.hint-way',app);if(hw)hw.onclick=()=>{mode='way';wayIdx=-1;stopSpeak();draw()};
       if(id==='facts')$$('.fgrid .fc',app).forEach(c=>c.onclick=()=>factLearn($('.fLearn',app),+c.dataset.a,+c.dataset.b));
       $$('.calcLv button',app).forEach(b=>b.onclick=()=>{L=+b.dataset.l;draw()});
-      $$('.calcCnt button',app).forEach(b=>b.onclick=()=>{CNT=+b.dataset.n;lsSet('hangeoreum-calc-len',CNT);draw()});
-      $('.calcGo',app).onclick=()=>run();
+      const aq=$('.autoQuickGo',app);if(aq)aq.onclick=()=>run(true);
+      $('.calcGo',app).onclick=()=>run(false);
     }};
-  function run(){stopSpeak();const r=mulberry(newSeed());let Q;
-    if(id==='facts')Q=factSet(L,r,CNT);
+  function run(quick=false){stopSpeak();const r=mulberry(newSeed()),rule=typeof HG_AUTO==='object'?HG_AUTO.rule(id,L):{count:L>=LV.length?8:5,need:L>=LV.length?7:4,isLast:L>=LV.length},CNT=quick?8:rule.count,isAuto=quick||(typeof HG_AUTO==='object'&&HG_AUTO.isAuto(id,L));let Q;
+    if(quick)Q=HG_AUTO.quickSet(id,r,CNT);
+    else if(id==='facts')Q=factSet(L,r,CNT);
     else{Q=[];const seen=new Set(),mk=()=>calcQ(T,L,r);for(let i=0;i<80&&Q.length<CNT;i++){const q=mk(),k=q.q+'|'+q.ans;if(seen.has(k))continue;seen.add(k);Q.push(q)}
       for(let i=0;i<40&&Q.length<CNT;i++){const q=mk();if(Q.slice(-3).some(x=>x.q===q.q))continue;Q.push(q)}Q=Q.slice(0,CNT)}  /* 문제가 적은 단계는 간격을 두고 다시 묻기 */
-    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back calcStop">‹ 그만하기</button><span class="cfoc-step">${T.nm} · 별 ${L}</span></div>
+    app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back calcStop">‹ 그만하기</button><span class="cfoc-step">${T.nm} · ${quick?'⚡ 바로 떠올리기':`별 ${L}`}</span></div>
      <div class="card panel pdr-card"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
     $('.calcStop',app).onclick=()=>{if(id==='facts')save();draw()};
-    drillRun(Q,{label:`${T.nm} 별 ${L} 연습`,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms)},
-      onFinish:(first,info)=>{const st=calcState(id),n=info.total,rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
-        const need=Math.ceil(n*0.8),star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
+    drillRun(Q,{label:quick?`${T.nm} 바로 떠올리기`:`${T.nm} 별 ${L} 연습`,auto:isAuto,onAnswer:(q,res)=>{if(q.fact)factRecord(q.fact,res.ok,res.ms);else if(isAuto&&typeof HG_CSIG==='object')HG_CSIG.ms(id,res.ok,res.ms)},
+      onFinish:(first,info)=>{const n=info.total;
+        if(quick){const rec=HG_AUTO.recordFast(id,0,info.fast,n);if(first>=7&&info.fast>=6)calcSchedule(id,10);save();dayBump('calc');const fx=Math.min(NUM(info.fixed),FIX_MAX),fin=calcFinishPts(n,true);award(fin,null,'바로 떠올리기 연습');
+          $('.dIn',app).innerHTML=`<div class="feedback ok" style="text-align:center"><b>⚡ 바로 떠올리기 연습 완료!</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}</div>
+            ${HG_AUTO.summaryHTML(info.fast,n,info.fastFixed,rec)}
+            ${ptsLine([['끝까지',fin],['다시 맞힘',fx*FIX_PTS]])}
+            ${info.tip?`<p class="sum-tip"><b>자주 나온 실수</b> ${info.tip}</p>`:''}
+            <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">한 번 더</button></div>`;
+          $('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>run(true);return}
+        const st=calcState(id),rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
+        const need=rule.need,star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));const autoHtml=isAuto?HG_AUTO.summaryHTML(info.fast,n,info.fastFixed,HG_AUTO.recordFast(id,L,info.fast,n)):'';save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
         const fx=Math.min(NUM(info.fixed),FIX_MAX),vsMe=prev==null?'':pct>prev?`<br>내 최고 기록 ${prev}% → 오늘 ${pct}%. 지난번의 나를 넘었어요!`:`<br>내 최고 기록 ${prev}% · 오늘 ${pct}%`;
         $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`별 ${L}을 받았어요!${L<LV.length?' 다음 별이 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
+          ${autoHtml}
           ${(()=>{const bs=calcPre(id).filter(x=>!calcDone(x));if(!(first<need&&bs.length))return'';const L=calcNm(bs[bs.length-1]);return`<p class="sum-tip lad-back"><b>바탕 다지기</b> ${bs.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}${josa(L,'을','를').slice(L.length)} 먼저 다지면 이 계산이 훨씬 쉬워져요.</p>`})()}
           ${ptsLine([[rep?'받은 별 다시 하기':'끝까지',fin],['다시 맞힘',fx*FIX_PTS],['다음 별 도전',fresh?3:0],['별',star?5:0]])}
           ${info.tip?`<p class="sum-tip"><b>자주 나온 실수</b> ${info.tip}</p>`:''}
@@ -89,7 +100,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
           ${(()=>{const FL=OBJ(DB._needCalc).id===id&&calcFromLesson();if(!FL)return'';if(first>=need){delete DB._needCalc;save()}
             return`<div class="calc-ret"><b>${first>=need?'막혔던 계산을 해냈어요!':'잘 연습했어요.'}</b> 이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`})()}
           <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 별':'한 번 더'}</button></div>`;
-        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run()}}})}
+        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run(false)}}})}
   draw()}
 /* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));
@@ -126,7 +137,7 @@ const lvOfT=t=>Math.max(1,Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)||1));
 function preCandidate(focus){const P=OBJ(DB._calcPre),t0=today();if(P.day===t0)return null;   /* 하루 1문제 */
   const fresh=t=>t&&calcVisible(t)&&!calcStarted(t.id)&&!diagOk(t.id);
   if(P.id&&!P.miss&&NUM(P.n)===1&&P.d<t0){const t=CALC.find(c=>c.id===P.id);if(fresh(t))return t}   /* 맞힌 다음 날 같은 칸 한 번 더 */
-  const ready=t=>fresh(t)&&t!==focus&&!(P.miss&&P.id===t.id)&&calcPre(t.id).length>0&&calcPre(t.id).every(x=>NUM(calcPeek(x).stars)>=1);
+  const ready=t=>fresh(t)&&t!==focus&&!(P.miss&&P.id===t.id)&&calcPre(t.id).length>0&&calcPre(t.id).every(x=>calcDone(x));
   const lad=CALC_PATHS.flatMap(p=>p.ids).map(id=>CALC.find(c=>c.id===id)).filter(Boolean),base=lessonBaseIds();
   return lad.find(t=>base.includes(t.id)&&ready(t))||lad.find(t=>inExam(t)&&ready(t))||lad.find(ready)||null}
 function preResult(id,ok){const P=OBJ(DB._calcPre),t0=today();let msg='';

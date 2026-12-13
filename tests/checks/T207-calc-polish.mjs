@@ -10,7 +10,7 @@ export default function ({ sandbox, vm, read }) {
     DB._needCalc = { id: 'signmul', from: 'prop', at: Date.now() };
     const tNeed = calcNowT();
     delete DB._needCalc;
-    DB._calc = { sub: { stars: 1 }, mul: { stars: 1 } };
+    DB._calc = { sub: { stars: 2 }, mul: { stars: 3 } };
     const tBase = calcNowT();
     for (const k of Object.keys(DB)) delete DB[k];
     Object.assign(DB, JSON.parse(keep));
@@ -24,7 +24,7 @@ export default function ({ sandbox, vm, read }) {
   if (res.diag !== 'sub') E.push(`시작점 찾기 흔들린 칸이 차시 바탕보다 먼저여야 해요(${res.diag})`);
   if (res.why !== '시작점 찾기에서 추천한 칸') E.push(`추천 까닭 문구가 달라요(${res.why})`);
   if (res.need !== 'signmul') E.push(`차시에서 막힌 계산이 최우선이어야 해요(${res.need})`);
-  if (!res.base) E.push('시작점 찾기 칸에 별을 받으면 차시 바탕 계산으로 넘어가야 해요');
+  if (!res.base || res.base === 'sub' || res.base === 'mul') E.push(`별을 모두 모은 칸 다음 차시 바탕 계산으로 넘어가야 해요(${res.base})`);
 
   const keys = read('js/05-calc-keys.js');
   const wf = keys.slice(keys.indexOf('function wayFlow('));
