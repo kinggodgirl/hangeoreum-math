@@ -300,12 +300,28 @@ function owlSplitSay(html){
   if(cur)out.push(cur);
   return out.length>1?out:null;
 }
+/* [T227] 말 구역 = 설명하는 말 / 해 볼 일 / 맞음 · 틀림 한마디가 같은 자리에서 바뀌어요. 그림 조작(.owl-play)이 그림 칸에 적은 것을 여기로 옮겨 보여 줘요 */
+function owlSaySync(host){
+  const bub=host&&host.querySelector?host.querySelector('#owlBub'):null;if(!bub)return;
+  const sl=host.querySelector('.owl-fig-slot'),g=sl&&sl.querySelector('.opl-goal'),m=sl&&sl.querySelector('.opl-msgs');
+  const gh=g&&!g.hidden&&g.innerHTML.trim()?`<p class="owl-line now owl-do">${g.innerHTML}</p>`:'',ms=m?[...m.querySelectorAll('.opl-msg')].map(x=>x.outerHTML).join(''):'',mh=ms?`<div class="owl-fb">${ms}</div>`:'';   /* 한마디(.opl-msg)만 옮겨요. 진행 표시(가 본 쪽 등)는 그림 칸에 남아요 */
+  const h=(mh||gh)?mh+gh:(bub._say||'');
+  if(bub._last!==h){bub._last=h;bub.innerHTML=h}
+}
 function owlSplitBeat(b){
   if(!b||b.big||typeof b.say!=='string')return b;
   const parts=owlSplitSay(b.say);
   return parts?Object.assign({},b,{parts}):b;
 }
-function owlBeats(sc){
+/* [T227] 선생님 2026-12-13: 장면 물음(cap)은 따로 줄을 두지 않고 그 장면 첫 박자의 첫 말로 나와요(화면은 말 → 그림 → 막대 세 구역뿐) */
+function owlCapFirst(sc,bs){
+  const q=String(sc.cap||'').replace(/^\s*장면\s*\S+\s*/,'').trim(),b0=bs[0];
+  if(!q||!b0||b0.big)return bs;
+  bs[0]=Object.assign({},b0,{parts:[q].concat(Array.isArray(b0.parts)&&b0.parts.length?b0.parts:[b0.say||'']),capQ:1});
+  return bs;
+}
+function owlBeats(sc){return owlCapFirst(sc,owlBeats0(sc))}
+function owlBeats0(sc){
   if(Array.isArray(sc.beats)&&sc.beats.length)return sc.beats.map(b=>owlSplitBeat(typeof b==='string'?{say:b}:b));
   const s=String(sc.say||''),parts=s.split(/(?<=[.!?])\s+/).filter(x=>x.trim());
   const bal=x=>(x.match(/<span\b/g)||[]).length===(x.match(/<\/span>/g)||[]).length&&(x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
@@ -411,7 +427,7 @@ function mountOwlShow(host,lid,spec,opt={}){
       if(anim&&(bt.hl!==undefined||beat===0))views.forEach(o=>owlPulse(o.v));}
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
-    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub){bub._say=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`;owlSaySync(host)}}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
     {const st=$('.owl-stage',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중). 자막이 가운데로 떠도 무대 높이는 그대로 */
       if(st){if(big&&!st.classList.contains('owl-big'))st.style.minHeight=(st.offsetHeight||0)+'px';if(!big)st.style.minHeight='';st.classList.toggle('owl-big',big)}
       paintTags();if(typeof setTimeout==='function')setTimeout(paintTags,380)}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
@@ -459,7 +475,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     host.innerHTML=`<div class="owl-wrap owl-tap" tabindex="0" role="group" aria-label="부엉 쌤 개념 그림극. 화면을 누르면 다음으로 넘어가요.">
       <!-- [T227] 선생님 2026-12-13: 그림 위 제목 · 걸음 배지는 뺐어요(탭이 이미 말해요). 장면 점은 아래 막대로 -->
       <div class="owl-panel owl-v2">
-        <div class="owl-stage owl-new"><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}<div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div>
+        <div class="owl-stage owl-new"><div class="owl-row"><div class="owl-say"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div></div>
       </div>
       <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
       <div class="owl-hint" hidden></div>
@@ -471,12 +487,13 @@ function mountOwlShow(host,lid,spec,opt={}){
       </div>
     </div>`;
     mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl){sl._figK=-1;
-      if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}}}
+      if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}
+      {const sv=sl.querySelector(':scope>svg');if(sv&&sv.setAttribute)sv.setAttribute('preserveAspectRatio','xMidYMin meet')}   /* [T227] 그림은 그림 칸 위쪽에 붙여요(말 바로 아래) */
+      if(typeof MutationObserver==='function'){try{new MutationObserver(()=>owlSaySync(host)).observe(sl,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})}catch(e){}}}}
     const wrap=$('.owl-wrap',host);
     /* [T227] 휴대폰: 탭 줄이 맨 위에 붙었을 때 무대가 화면 바닥까지 차게 높이를 맞춰요 → 다음 단추가 늘 화면 바닥 같은 자리(박자마다 움직이지 않게) */
     try{if(typeof innerWidth==='number'&&innerWidth<=600){const tb=document.querySelector('#app .ct-tabs'),tp=document.querySelector('.top');
-      if(tb&&tp){const h=innerHeight-tp.getBoundingClientRect().height-(wrap.getBoundingClientRect().top-tb.getBoundingClientRect().top)-10;if(h>360)wrap.style.minHeight=Math.round(h)+'px'}
-      const sv=$('.owl-fig-slot svg',host),sl=$('.owl-fig-slot',host);if(sv&&sl){const sh=sv.getBoundingClientRect().height;if(sh>0&&sh<200)sl.style.paddingTop=Math.round(Math.min(70,(230-sh)/2))+'px'}}}catch(e){}   /* 낮은 그림(수직선)은 조금 내려 말풍선과 너무 멀지 않게. 장면 안에서는 늘 같은 자리 */
+      if(tb&&tp){const h=innerHeight-tp.getBoundingClientRect().height-(wrap.getBoundingClientRect().top-tb.getBoundingClientRect().top)-10;if(h>360)wrap.style.minHeight=Math.round(h)+'px'}}}catch(e){}
     wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;sub=0;finished=false;extra=false;enter()}});

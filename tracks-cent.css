@@ -553,15 +553,29 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 #t1SubHost .ct-follow .ct-gstep.done .ct-eq-box{font-size:var(--fs-15);padding:4px 8px;margin:2px 0;text-align:left;border:0;background:none;color:var(--ink)}
 #t1SubHost .ct-follow .ct-guide{gap:6px}
 @media(max-width:600px){#t1SubHost .ct-follow .ct-card-h{margin-bottom:6px}#t1SubHost .ct-follow .box.plain{padding:8px 12px;margin-bottom:6px}#t1SubHost .ct-follow .ct-stage{gap:8px}}
-/* [T227] 그림극 걷어내기 · 자리 고정(선생님 2026-12-13): 그림 위 제목 줄 없음, 장면 물음은 맨 위 한 줄, 그림은 늘 위에 붙고(해 볼 일 · 읽은 값은 그림 아래에 나와요),
-   말풍선은 무대 바닥 · 다음 단추는 화면 바닥에 붙어 박자가 바뀌어도 움직이지 않아요. 움직이는 것은 짚는 곳뿐이게 */
-.owl-wrap{display:flex;flex-direction:column}
-.owl-wrap>.owl-panel{flex:1 0 auto;display:flex;flex-direction:column}
-.owl-panel.owl-v2 .owl-stage{flex:1 0 auto;justify-content:flex-start}
-.owl-panel.owl-v2 .owl-stage>.owl-cap{order:-1;align-self:stretch;margin:0 0 8px;text-align:left;font-size:var(--fs-14)}
-.owl-panel.owl-v2 .owl-stage>.owl-row{margin-top:auto;min-height:104px}
-.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{min-height:0}
-.owl-play>svg{order:-1}
+/* [T227] 그림극 기본 구조(선생님 2026-12-13): 화면은 세 구역뿐 — 말(위, 세 줄 높이 고정) → 그림(크기 고정) → 막대(바닥). 학생이 하는 순서(읽고 → 보고 → 누르기)대로 위에서 아래로.
+   박자가 바뀌어도 구역 자리와 크기는 그대로, 바뀌는 것은 그림 안뿐. 글자는 모바일 본문 표준(17px · 줄 간격 1.5), 부엉 쌤 얼굴은 아주 작게 */
+.owl-wrap{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.owl-wrap>.owl-panel{flex:1 0 auto;display:flex;flex-direction:column;border:0;border-radius:0;background:none}
+.owl-wrap>.owl-bar{margin:0}
 .owl-bar .owl-prog{display:none}
 .owl-bar .owl-dots{flex:none;gap:7px;margin:0 2px}
-.owl-wrap>.owl-bar{margin-top:0}
+.owl-panel.owl-v2 .owl-stage{flex:1 0 auto;justify-content:flex-start;padding:0;border:0;border-radius:0}
+.owl-panel.owl-v2 .owl-stage>.owl-row{position:relative;z-index:2;align-self:stretch;height:98px;margin:0;padding:0;background:none;border:0}
+.owl-say{position:absolute;left:0;right:0;top:0;min-height:100%;box-sizing:border-box;display:flex;align-items:flex-start;gap:8px;padding:11px 16px 10px 12px;background:var(--paper);border-bottom:1px solid var(--line);text-align:left}
+.owl-panel.owl-v2 .owl-stage .owl-av{flex:none;width:26px;height:26px;margin-top:0;border-width:1px;animation:none}
+.owl-panel.owl-v2 .owl-stage .owl-av svg{width:22px;height:22px}
+.owl-panel.owl-v2 .owl-bub{flex:1;min-width:0;font-size:var(--fs-17);line-height:1.5}
+.owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-17);line-height:1.5;font-weight:500;margin:0}
+.owl-bub .owl-fb .opl-msg{margin:0 0 4px;padding:0;background:none;font-size:var(--fs-16);line-height:1.5}
+.owl-bub .owl-fb .opl-msg.ok{color:#1f5c38}.owl-bub .owl-fb .opl-msg.bad{color:#7a4a0c}
+.owl-bub .owl-do{font-weight:600}
+.owl-panel.owl-v2 .owl-stage>.owl-fig-slot{flex:1 1 300px;min-height:200px;max-width:none;box-sizing:border-box;padding:8px 12px;justify-content:center}
+.owl-panel.owl-v2 .owl-stage>.owl-fig-slot>svg{flex:1 1 0;min-height:0;width:100%;max-width:440px;height:auto}
+.owl-panel.owl-v2 .owl-fig-slot .opl-goal,.owl-panel.owl-v2 .owl-fig-slot .opl-msgs .opl-msg{display:none!important}
+/* 크게 한마디: 아주 중요한 말에만. 그림을 가려도 돼요(교육적 효과가 먼저) */
+.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{height:auto;min-height:0}
+.owl-panel.owl-v2 .owl-stage.owl-big{padding-top:98px}   /* 큰 말이 떠도 그림 칸은 제자리 */
+.owl-stage.owl-big .owl-say{position:static;min-height:0;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;border:0;text-align:center}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-av{width:40px;height:40px}.owl-panel.owl-v2 .owl-stage.owl-big .owl-av svg{width:34px;height:34px}
+@media(min-width:601px){.owl-panel.owl-v2 .owl-stage>.owl-fig-slot{flex-basis:380px}}
