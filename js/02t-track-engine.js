@@ -330,7 +330,7 @@ function owlWrap(html,flow){
   const sents=[[]],END=/[.?!…]["”’)]?\s*$/;
   [...root.childNodes].forEach(c=>{
     if(flow){sents[0].push(c);return}   /* 한마디가 길 때(세 문장 넘게)는 문장마다 끊지 않고 이어 써요. 덩어리 지키기는 그대로 */
-    if(c.nodeType===1&&c.tagName==='BR'){sents.push([]);return}
+    if(c.nodeType===1&&c.nodeName==='BR'){sents.push([]);return}
     if(c.nodeType===3){const ps=c.nodeValue.split(/([.?!…]["”’)]?\s+)/);for(let i=0;i<ps.length;i+=2){const t=ps[i]+(ps[i+1]||'');if(t)sents[sents.length-1].push(document.createTextNode(t));if(ps[i+1])sents.push([])}return}
     sents[sents.length-1].push(c)});
   /* 강조 덩어리가 문장 끝 부호로 끝났으면 거기서 문장을 닫아요 */
@@ -338,7 +338,7 @@ function owlWrap(html,flow){
   const out=document.createElement('div');
   S.filter(g=>g.some(x=>(x.textContent||'').trim())).forEach(g=>{const e=mk('ow-s');g.forEach(x=>e.appendChild(x));
     /* ③ 강조 낱말은 통째로, 바로 붙은 조사('(3, 2)를' · '사분면에')도 같이 */
-    [...e.querySelectorAll('.kw,b,strong,.warn')].forEach(k=>{if(outComma(k)||k.closest('.ow-k')||(k.parentNode.closest&&k.parentNode.closest('.kw,b,strong,.warn')))return;
+    [...e.querySelectorAll('.kw,b,strong,.warn')].forEach(k=>{if(outComma(k)||k.closest('.ow-k')||(k.parentElement&&k.parentElement.closest('.kw,b,strong,.warn')))return;
       const w=mk('ow-k'),pv=k.previousSibling,nx=k.nextSibling;k.parentNode.insertBefore(w,k);
       if(pv&&pv.nodeType===3){const m=pv.nodeValue.match(/[^\s]+$/);if(m){pv.nodeValue=pv.nodeValue.slice(0,-m[0].length);w.appendChild(document.createTextNode(m[0]))}}
       w.appendChild(k);
@@ -829,55 +829,71 @@ function renderT1Guide(host,lid,spec){
     }});
   };
 
+  let flOpen=null;
   const draw=()=>{
     const g=GUIDE[gIdx];
     if(!g){host.innerHTML='';return}
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'따라 풀기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Guide',guideId:g.id,tyNo:g.tyNo,guideStep:step,inSolo:false,rapidIdx:0,schemaId:'',prob:null});
-    const hl=step===0?[]:step===1?(foundGiven.size?g.givenChips.filter(c=>foundGiven.has(c.k)&&c.hl).map(c=>c.hl):(g.wantHl||[])):(g.wantHl||[]);
+    const hl=step===0?[]:step===1?(foundGiven.size?g.givenChips.filter(c=>foundGiven.has(c.k)&&c.hl).map(c=>c.hl):(g.wantHl||[])):(g.wantHl||[]).concat(g.doneHl||[]);   /* doneHl: 주어진 것을 다 고른 뒤 그림에 남길 표시 */
     stepShown=Date.now();
     const s0Done=step>0,s1Done=step>1,s2Done=step>2,s3Done=step>3;
     const calcNm=g.calcBase&&window.HG_BASE&&HG_BASE.TOPICS[g.calcBase]?HG_BASE.TOPICS[g.calcBase].short:(typeof CALC!=='undefined'&&CALC.find(c=>c.id===g.calcTopic)||{}).nm||g.calcTopic;   /* [T101] calcBase: 뜻 바탕 다지기로 보내요 */
 
-    host.innerHTML=`<div class="ct-card ct-follow">
+    /* [T227] 선생님 2026-12-13(상담 결정): 끝낸 줄은 쌓지 않고 ① 고른 것을 문제 글 · 그림에 색으로(구할 것 주황 · 주어진 것 파랑) ② 줄 3 풀이 글은 줄 4 위에 그대로 ③ 이름 붙은 네 칸 줄(누르면 그 줄이 펴져요) ④ 맞히면 네 줄 한눈 정리 */
+    const flMark=(h,n,c)=>n&&h.includes(n)?h.replace(n,`<span class="${c}">${n}</span>`):h;
+    let flProb=String(g.problem);
+    if(step>0)flProb=flMark(flProb,g.wantMark||g.wantAns,'fl-ask');
+    g.givenChips.filter(c=>c.ok&&(step>1||foundGiven.has(c.k))).forEach(c=>{flProb=flMark(flProb,c.mark||c.t,'fl-given')});
+    const flGiven=g.givenChips.filter(c=>c.ok).map(c=>c.t).join(' · ');
+    const flEq=`<div class="ct-eq-box${/[=<>]/.test(String(g.teacherEq).replace(/<[^>]+>/g,''))?'':' txt'}">${g.teacherEq}</div>`;
+    if(flOpen!=null&&(flOpen>=step||step>3))flOpen=null;
+    const flBar=`<div class="ct-fl-bar">${['구할 것','주어진 것','풀이','답'].map((n,i)=>`<button type="button" class="ct-fl-cell ${i<step?'done':i===step?'cur':'todo'}${flOpen===i?' open':''}" data-fl="${i}"${i<step&&step<4?'':' disabled'}>${i<step?'✓ ':''}${n}</button>`).join('')}</div>`;
+    const flPeek=flOpen==null?'':`<div class="ct-fl-peek">${flOpen===0?`<span class="fl-ask">${g.wantAns}</span>`:flOpen===1?`<span class="fl-given">${flGiven}</span>`:`${g.teacherEq} <small class="ct-fl-ok">✓ ${g.pairAns}</small>`}</div>`;
+    host.innerHTML=`<div class="ct-card ct-follow${s3Done?' ct-fl-end':''}">
       <div class="ct-card-h">
         <h2>${g.title}</h2>
         <div class="ct-hit-row" style="margin:0">${GUIDE.map((x,i)=>`<button type="button" class="chip${i===gIdx?' on':''}" data-gi="${i}">${i+1}번${p.t1Solo[x.soloKey||x.tyNo]?' ✓':''}</button>`).join('')}</div>
       </div>
-      <div class="box plain" style="margin-top:0">${g.problem}</div>
+      <div class="box plain" style="margin-top:0">${flProb}</div>
       <div class="ct-stage"${g.fig?'':' style="grid-template-columns:1fr"'}>
         ${g.fig?'<div class="ct-fig" id="fgFig"></div>':''}
+        <div class="ct-fl-low">
         <div class="ct-guide">
-          <div class="ct-gstep ${s0Done?'done':'cur'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s0Done?'✓':'1'}</span>이 문제에서 구하려는 것은 무엇인가요?</div>
-            ${s0Done?`<small style="color:var(--ok)">✓ ${g.wantAns}</small>`:`<div class="ct-hit-row">${g.wantChips.map(c=>`<button type="button" class="ct-hit" data-w="${c}">${c}</button>`).join('')}</div><div id="fgM0"></div>`}
-          </div>
-          <div class="ct-gstep ${s1Done?'done':step===1?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s1Done?'✓':'2'}</span>문제에 주어진 것을 모두 눌러 보세요</div>
-            ${step<1?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s1Done?`<small style="color:var(--ok)">✓ ${g.givenChips.filter(c=>c.ok).map(c=>c.t).join(' · ')}</small>`
-              :`<div class="ct-hit-row">${g.givenChips.map(c=>`<button type="button" class="ct-hit${foundGiven.has(c.k)?' ok':''}" data-gk="${c.k}" ${foundGiven.has(c.k)?'disabled':''}>${c.t}</button>`).join('')}</div><div id="fgM1"></div>`}
-          </div>
-          <div class="ct-gstep ${s2Done?'done':step===2?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s2Done?'✓':'3'}</span>${g.pairHead||'선생님 풀이 식의 숫자가 어디서 왔는지 맞춰 봐요'}</div>
-            ${step<2?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':`<div class="ct-eq-box">${g.teacherEq}</div>`+(s2Done?`<small style="color:var(--ok)">✓ ${g.pairAns}</small>`
-              :`<p style="margin:6px 0">${g.pairQ}</p><div class="ct-hit-row">${g.pairChoices.map(c=>`<button type="button" class="ct-hit" data-p="${c}">${c}</button>`).join('')}</div><div id="fgM2"></div>`)}
-          </div>
-          <div class="ct-gstep ${s3Done?'done':step===3?'cur':'lock'}">
-            <div class="ct-gstep-h"><span class="ct-gnum">${s3Done?'✓':'4'}</span>${g.calcHead||'계산해서 답을 넣어 보세요'}</div>
-            ${step<3?'<small class="muted">🔒 앞 단계를 마치면 열려요</small>':s3Done?(helped?fgHelpBoxHTML(g,calcNm,stayPicked):`<div class="feedback ok">${g.calcExplain}</div>`)
-              :`<p style="margin:4px 0">${g.calcPrompt}</p>
-                <div class="ct-input-row"><input type="text" class="ct-inp" id="fgInp" placeholder="?" inputmode="text"><button type="button" class="btn primary" id="fgChk">확인</button></div>
-                <div id="fgM3"></div>
-                <div class="ct-calchelp">
-                  <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요?</button>
-                </div>`}
-          </div>
+          ${flBar}${flPeek}
+          ${step===0?`<div class="ct-gstep cur">
+            <div class="ct-gstep-h"><span class="ct-gnum">1</span>이 문제에서 구하려는 것은 무엇인가요?</div>
+            <div class="ct-hit-row">${g.wantChips.map(c=>`<button type="button" class="ct-hit" data-w="${c}">${c}</button>`).join('')}</div><div id="fgM0"></div>
+          </div>`:step===1?`<div class="ct-gstep cur">
+            <div class="ct-gstep-h"><span class="ct-gnum">2</span>문제에 주어진 것을 모두 눌러 보세요</div>
+            <div class="ct-hit-row">${g.givenChips.map(c=>`<button type="button" class="ct-hit${foundGiven.has(c.k)?' ok':''}" data-gk="${c.k}" ${foundGiven.has(c.k)?'disabled':''}>${c.t}</button>`).join('')}</div><div id="fgM1"></div>
+          </div>`:step===2?`<div class="ct-gstep cur">
+            <div class="ct-gstep-h"><span class="ct-gnum">3</span>${g.pairHead||'선생님 풀이 식의 숫자가 어디서 왔는지 맞춰 봐요'}</div>
+            ${flEq}
+            <p style="margin:6px 0">${g.pairQ}</p><div class="ct-hit-row">${g.pairChoices.map(c=>`<button type="button" class="ct-hit" data-p="${c}">${c}</button>`).join('')}</div><div id="fgM2"></div>
+          </div>`:step===3?`<div class="ct-gstep cur">
+            <div class="ct-fl-keep">${flEq}<small class="ct-fl-ok">✓ ${g.pairAns}</small></div>
+            <div class="ct-gstep-h"><span class="ct-gnum">4</span>${g.calcHead||'계산해서 답을 넣어 보세요'}</div>
+            <p style="margin:4px 0">${g.calcPrompt}</p>
+            <div class="ct-input-row"><input type="text" class="ct-inp" id="fgInp" placeholder="?" inputmode="text"><button type="button" class="btn primary" id="fgChk">확인</button></div>
+            <div id="fgM3"></div>
+            <div class="ct-calchelp">
+              <button type="button" class="ct-calchelp-toggle" id="fgHelpBtn">🤔 계산이 어렵나요?</button>
+            </div>
+          </div>`:`<div class="ct-fl-sum">
+            <div class="ct-fl-row"><span class="ct-fl-nm">구할 것</span><span class="fl-ask">${g.wantAns}</span></div>
+            <div class="ct-fl-row"><span class="ct-fl-nm">주어진 것</span><span class="fl-given">${flGiven}</span></div>
+            <div class="ct-fl-row"><span class="ct-fl-nm">풀이</span><span>${g.teacherEq}<small class="ct-fl-ok"> ✓ ${g.pairAns}</small></span></div>
+            <div class="ct-fl-row"><span class="ct-fl-nm">답</span><span>${helped?fgHelpBoxHTML(g,calcNm,stayPicked):g.calcExplain}</span></div>
+          </div>`}
+        </div>
+        <div id="fgSoloHost"></div>
+        ${s3Done?`<div class="next-row" style="justify-content:flex-start"><button type="button" class="btn ghost" id="fgNext">${gIdx+1<GUIDE.length?'다음 유형 연습하기 →':'차시 마무리 하러 가기 →'}</button></div>`:''}
         </div>
       </div>
-      <div id="fgSoloHost"></div>
-      ${s3Done?`<div class="next-row" style="justify-content:flex-start"><button type="button" class="btn ghost" id="fgNext">${gIdx+1<GUIDE.length?'다음 유형 연습하기 →':'차시 마무리 하러 가기 →'}</button></div>`:''}
     </div>`;
     mountTrackFig($('#fgFig',host),g.fig?g.fig(hl,true):null,{interactive:true,cap:'안내에 따라 눌러 보면 그림에서 바로 확인돼요'});   /* [T214] 그림이 없는 따라 풀기는 그림 칸 없이 한 칸 */
 
+    $$('[data-fl]',host).forEach(b=>b.onclick=()=>{const i=+b.dataset.fl;flOpen=flOpen===i?null:i;draw()});
     $$('[data-gi]',host).forEach(b=>b.onclick=()=>{gIdx=+b.dataset.gi;step=0;foundGiven=new Set();helped=false;twinDone=false;draw()});
     $$('[data-w]',host).forEach(b=>b.onclick=()=>{
       const ms=Date.now()-stepShown;

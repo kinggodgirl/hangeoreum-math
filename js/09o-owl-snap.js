@@ -77,7 +77,7 @@ function oneOn(o) { return !!o && o.w > 0 && o.w <= 600 && !!o.owl && !!o.tabs &
 let oneOff = false, oneT = 0;
 function oneSync() {
   if (typeof document !== 'object' || !document.documentElement) return;
-  const R = document.documentElement, w = /** @type {any} */ (document.querySelector('#app .owl-wrap'));
+  const R = document.documentElement, w = /** @type {any} */ (document.querySelector('#app .owl-wrap') || document.querySelector('#app .ct-card.ct-follow'));   /* 🌱 따라 풀기도 같은 한 장 */
   const ok = !!w && !!w.getBoundingClientRect && !w.closest('details:not([open])') && !w.closest('.pf-fs, .ld-fs') && w.getClientRects().length > 0;   /* 고정된 무대는 offsetParent가 없어서 크기로 봐요 */
   const nb = ok ? w.querySelector('#owlNext') : null, top = /** @type {any} */ (document.querySelector('.top'));
   const on = oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: oneOff, fin: !!nb && /다음 활동으로/.test(nb.textContent || '') });
@@ -94,7 +94,7 @@ if (typeof addEventListener === 'function' && typeof document === 'object') {
     const t = /** @type {any} */ (e.target); if (!t || !t.closest) return;
     const R = document.documentElement;
     if (R.classList.contains('hg-one') && t.closest('#app .ct-tabs')) { e.preventDefault(); e.stopPropagation(); oneOff = true; oneSync(); return; }
-    if (oneOff && t.closest('#app .owl-wrap')) { oneOff = false; oneLater(); }
+    if (oneOff && t.closest('#app .owl-wrap, #app .ct-card.ct-follow')) { oneOff = false; oneLater(); }
   }, true);
   if (typeof MutationObserver === 'function') {
     const boot = () => { const app = document.getElementById('app'); if (!app) return; try { new MutationObserver(oneLater).observe(app, { childList: true, subtree: true, characterData: true }); } catch (e) {} oneLater(); };

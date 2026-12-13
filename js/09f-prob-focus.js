@@ -95,7 +95,7 @@ function after(root) {
   /* 틀린 보기는 그 자리에 남겨요(공용 화면은 흔들기만 해요) */
   if (!root.dataset.pfW) { root.dataset.pfW = '1'; root.addEventListener('click', e => { const t = /** @type {any} */ (e.target), b = t && t.closest ? t.closest('.choices button') : null; if (b && b.classList.contains('shake')) { b.classList.add('pf-wrong'); b.disabled = true; } }); }
   const at = where(location.hash, typeof LESSONS !== 'undefined' ? LESSONS : []);
-  if (at) focus(root.closest('.ct-card'), at);
+  if (at && !root.closest('.ct-follow')) focus(root.closest('.ct-card'), at);   /* [T227] 🌱 따라 풀기의 혼자 확인은 덮지 않고 같은 화면에서 이어 가요 */
 }
 /* 공용 문제 화면을 쓰지 않는 카드(🌱 구별하기 · 🌱 차시 마무리): 화면에 나타나면 같은 집중 화면으로 */
 function scan() {
