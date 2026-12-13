@@ -136,7 +136,7 @@ const checkStep = st => {
   if (!st || !st.q) return false;
   if (st.type === 'choice') return Array.isArray(st.choices) && st.choices.includes(st.ans) && new Set(st.choices).size === st.choices.length;
   if (!Number.isFinite(st.ans)) return false;
-  const a = st.type === 'pi' ? (st.ans === 1 ? 'π' : st.ans + 'π') : st.type === 'sn' ? (st.ansText || sgnTxt(st.ans)) : String(st.ans);
+  const a = typeof st.chk === 'function' ? String(st.ans) /* [T227] 화면에서 푸는 칸(ui · chk)은 답 기록용 수로 */ : st.type === 'pi' ? (st.ans === 1 ? 'π' : st.ans + 'π') : st.type === 'sn' ? (st.ansText || sgnTxt(st.ans)) : String(st.ans);
   return check(st, a) === true;
 };
 

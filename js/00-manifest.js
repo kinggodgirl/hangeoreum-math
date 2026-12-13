@@ -87,6 +87,7 @@ window.HG_MANIFEST = {
     'lessons/cone/content.js',
     'lessons/_graph/parts.js',   // 좌표평면과 그래프 6차시: 같이 쓰는 그림·조작 (T78)
     'lessons/coord/parts.js',
+    'lessons/coord/ladder.js',   // 🌿 계단 문제 (T227)
     'lessons/coord/content.js',
     'lessons/graph/parts.js',
     'lessons/graph/content.js',

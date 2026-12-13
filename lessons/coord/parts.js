@@ -235,21 +235,28 @@ if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
   const read=(seed,r)=>{const [x,y]=xy(r),ask=Math.floor(seed/3)%2===0?'x':'y',v=ask==='x'?x:y;
     return{ptype:'coord:read',title:`좌표평면 위의 점 P의 <b>${ask}좌표</b>를 구하시오.`,fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},finalQ:`점 P의 ${ask}좌표는?`,
       steps:[{tag:`${ask}축 따라 읽기`,q:`점 P의 <b>${ask}좌표</b>는 얼마인가요?`,type:'sn',ans:v,ansText:ng(v),hint:ask==='x'?'P에서 x축(가로선)으로 똑바로 내려다본 눈금을 읽어요.':'P에서 y축(세로선)으로 똑바로 옆으로 본 눈금을 읽어요.',ok:`점 P${ptx(x,y)}의 ${ask}좌표는 ${ng(v)}예요.`}]}};
-  const write=(seed,r)=>{const [x,y]=xy(r),A=code(x,y),st={tag:'순서쌍으로 쓰기',q:'<b>x좌표 → y좌표</b> 순서로 넣어 보세요.',type:'pair',ans:A,ansText:'P'+ptx(x,y),hint:'가로(x) 먼저, 세로(y) 나중이에요.',ok:`점 P의 좌표는 P${ptx(x,y)}예요.`,chk:v=>String(v)===String(A)};
+  const wStep=(x,y)=>{const A=code(x,y),st={tag:'순서쌍으로 쓰기',q:'<b>x좌표 → y좌표</b> 순서로 넣어 보세요.',type:'sn',ans:A,ansText:'P'+ptx(x,y),hint:'가로(x) 먼저, 세로(y) 나중이에요.',ok:`점 P의 좌표는 P${ptx(x,y)}예요.`,chk:v=>Number(v)===A};
     st.ui=onTry=>{const w=mkEl('<div class="cd-pair"><div class="cd-pair-h"></div><div class="cd-pair-k"></div></div>');let got=null;const hd=/** @type {any} */(w.firstChild),kb=/** @type {any} */(w.lastChild);if(!hd||!kb)return w;   /* 화면 없는 검사 환경 */
-      const draw=()=>{hd.innerHTML=`P( <b class="${got==null?'cur':''}">${got==null?'?':ng(got)}</b> , <b class="${got==null?'':'cur'}">?</b> ) <small>${got==null?'x좌표부터':'이제 y좌표'}</small>`;kb.innerHTML='';
-        kb.appendChild(answerUI({type:'sn'},v=>{const want=got==null?x:y;if(check({type:'sn',ans:want},v)===true){if(got==null){got=x;draw();return true}return onTry(String(A))}
-          st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';return onTry('x')}))};
+      const draw=()=>{hd.innerHTML=`P( <b class="${got==null?'cur':''}">${got==null?'?':ng(got)}</b> , <b class="${got==null?'':'cur'}">?</b> ) <small>${got==null?'x좌표부터':'이제 y좌표'}</small>`;kb.innerHTML=[-3,-2,-1,0,1,2,3].map(v=>`<button type="button" class="btn cd-nb" data-v="${v}">${ng(v)}</button>`).join('');
+        /* [T227] 좌표는 −3 ~ 3인 정수라 키패드 대신 눈금 줄에서 골라요(그림과 답 넣는 곳이 휴대폰 한 화면에 들어가게) */
+        Array.prototype.forEach.call(kb.children,b=>{b.onclick=()=>{const v=+b.dataset.v,want=got==null?x:y;if(v===want){if(got==null){got=x;draw();return}onTry(String(A));return}
+          st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';onTry('x')}})};
       draw();return w};
+    return st};
+  const write=(seed,r)=>{const [x,y]=xy(r),st=wStep(x,y);
     return{ptype:'coord:read',screenOnly:1,title:'좌표평면 위의 점 P의 좌표를 구하시오.',fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},steps:[st]}};
-  const plot=(seed,r)=>{let [x,y]=xy(r);const Q=_graph.plotQ(x,y),A=code(x,y),st={tag:'점 찍기',q:'그림에서 점 P의 자리를 눌러 찍고 확인을 눌러요.',type:'plot',ans:A,ansText:'P'+ptx(x,y),hint:Q.hint,ok:Q.why.replace('맞아요! ',''),chk:v=>String(v)===String(A)};
+  const pStep=(x,y)=>{const Q=_graph.plotQ(x,y),A=code(x,y),st={tag:'점 찍기',q:'그림에서 점 P의 자리를 눌러 찍고 확인을 눌러요.',type:'sn',ans:A,ansText:'P'+ptx(x,y),hint:Q.hint,ok:Q.why.replace('맞아요! ',''),chk:v=>Number(v)===A};
     st.ui=onTry=>{const w=mkEl('<div class="cd-plot"><div class="cd-plot-f figbox"></div><button type="button" class="btn primary" disabled>확인</button></div>'),f=/** @type {any} */(w.firstChild),ok=/** @type {any} */(w.lastChild);let sel=null;if(!f||!ok)return w;
       const paint=()=>{f.innerHTML=Q.plot.fig(sel);const svg=f.querySelector('svg');if(!svg)return;svg.style.cursor='pointer';svg.style.touchAction='manipulation';
         svg.addEventListener('click',e=>{let u=0,v=0;try{const m=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m);u=q.x;v=q.y}catch(er){return}
           const at=Q.plot.at(u,v);if(!at)return;sel=at;ok.disabled=false;paint()})};
       ok.onclick=()=>{if(!sel)return;st.hint=Q.plot.hint(sel[0],sel[1]);onTry(String(code(sel[0],sel[1])))};
       paint();return w};
-    return{ptype:'coord:read',screenOnly:1,title:`좌표평면 위에 점 P<b>${ptx(x,y)}</b>${/[013678]$/.test(String(Math.abs(y)))?'을':'를'} 나타내시오.`,fig:null,steps:[st]}};
+    return st};
+  const plotTitle=(x,y)=>`좌표평면 위에 점 P<b>${ptx(x,y)}</b>${/[013678]$/.test(String(Math.abs(y)))?'을':'를'} 나타내시오.`;
+  const plot=(seed,r)=>{const [x,y]=xy(r),st=pStep(x,y);
+    return{ptype:'coord:read',screenOnly:1,title:plotTitle(x,y),fig:null,steps:[st]}};
+  window.HG_LES._coordQ={wStep,pStep,plotTitle,box,mkEl};   /* 🌿 계단(lessons/coord/ladder.js)이 같이 써요 */
   GEN.coordRW=seed=>{const r=mulberry(seed);return[read,write,plot][seed%3](seed,r)};
   /* [T227] 선생님 2026-12-13 🌿 한걸음: 유형 1 · 3 그림을 🌱과 같은 그림으로(점은 잉크 · 눈금 진한 회색, 빨강은 '틀림'이라 쓰지 않아요 · 답이 보이는 점선 없음),
      유형 4는 첫 물음의 답을 다음 물음이 미리 말하지 않게(gate) · 힌트가 정답을 말하지 않게. seed → 숫자 · 정답은 js/06d-unit-graph.js와 똑같아요 */
@@ -263,6 +270,10 @@ if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
     s1.gate=1;s1.hint=onX?'x축은 가로선이에요. 그 위에 있으면 위아래로 몇 칸 움직였을까요?':'y축은 세로선이에요. 그 위에 있으면 좌우로 몇 칸 움직였을까요?';
     s2.hint=onX?'어떤 수에서 그 수를 빼야 0이 될까요?':'어떤 수에 그 수를 더해야 0이 될까요? 부호를 잘 봐요.';return q};
   const T2=PTYPES.coord.find(t=>t.no===2);if(T2)T2.src=['coordRW'];
+  /* [T227] 선생님 2026-12-13(상담 결정): '축 위 조건으로 a 구하기'는 교과서 기본 범위가 아니라 🌿 유형에서 빼고 🌳 복합 문제(C3)로 옮겨요. GEN.coordTerm은 그대로 남아요.
+     유형 카드의 풀이 열쇠(key)는 이 차시만 그 유형을 끝낸 뒤에 보여요(keyLate, 목표 문제를 풀기 전에 푸는 법을 먼저 말하지 않게) */
+  {const i4=PTYPES.coord.findIndex(t=>t.no===4);if(i4>=0)PTYPES.coord.splice(i4,1)}
+  PTYPES.coord.forEach(t=>{t.keyLate=1});
   if(typeof LESSON_OF==='object')LESSON_OF.coordRW='coord';
 }
 window.HG_LES.coord={nlQuiz,nlStatic,playNumLine,playPair,playQuad};

@@ -5,6 +5,7 @@
 'use strict';
 const {owlPlane,plotQ}=window.HG_LES._graph;
 const {nlQuiz,nlStatic,playNumLine,playPair,playQuad}=window.HG_LES.coord;
+const neg=window.HG_LES._graph.neg;
 
 /* ── 1차시 coord ── */
 HG_TRACKS.register('coord',{
@@ -89,36 +90,55 @@ HG_TRACKS.register('coord',{
     3:{no:3,nm:'사분면과 축 위의 점',prob:'점이 어느 사분면에 있는지 구하기',fig:()=>owlPlane({nums:1,qHL:4,pts:[{x:3,y:-2,lab:'P'}]}),steps:[{t:'① 0이 있는지 먼저 보기',hl:[],body:'x=0 또는 y=0이면 축 위(사분면 아님!)'},{t:'② 부호 짝 확인',hl:[],body:'1(+,+), 2(−,+), 3(−,−), 4(+,−)'},{t:'③ 사분면 답하기',hl:[],body:'기호를 떠올려 결정'}],pitfall:'⚠️ (0, 3), (−5, 0) 같은 축 위 점을 사분면으로 고르지 마세요!'},
     4:{no:4,nm:'축 위의 점 조건',prob:'x축·y축 위의 점으로 미지수 구하기',fig:()=>owlPlane({nums:1,pts:[{x:3,y:0,lab:'P'}]}),steps:[{t:'① 어떤 축 위인가?',hl:[],body:'x축 위 → y=0 / y축 위 → x=0'},{t:'② 방정식 세우기',hl:[],body:'그 좌표 식 = 0'},{t:'③ 값 구하기',hl:[],body:'일차방정식으로 미지수 구하기'}],pitfall:'⚠️ "x축 위면 y=0, y축 위면 x=0" — 문자 반대로 기억하지 않기!'}
   },
+  /* [T227] 선생님 2026-12-13(상담 결정): 🌿 유형 1 · 2에 계단(lessons/coord/ladder.js). 유형 3은 판단형이라 없어요 */
+  ladder:window.HG_LES._coordLadder,
   compoundList:[
     {id:'C1',nm:'복합 ① · 점 P(a, b) 사분면 → 바뀐 점의 사분면 찾기',sub:'부호 +, −를 결정해 (b, a), (a−b, ab)의 사분면 찾기'},
-    {id:'C2',nm:'복합 ② · 세 점으로 만든 삼각형 넓이 구하기',sub:'축 위 또는 평행한 두 점 거리를 밑변으로 삼각형 넓이 구하기'}
+    {id:'C2',nm:'복합 ② · 세 점으로 만든 삼각형 넓이 구하기',sub:'축 위 또는 평행한 두 점 거리를 밑변으로 삼각형 넓이 구하기'},
+    {id:'C3',nm:'복합 ③ · 축 위의 점 조건으로 값 구하기',sub:'x축 위면 y좌표가 0, y축 위면 x좌표가 0 → 일차방정식으로 a 구하기'}
   ],
   genCompound:{
+    /* [T227] 교과서 점검 꼴: Q(b, a) · Q(a − b, ab) · Q(b, −a)를 번갈아. (a − b, ab)는 a, b의 부호가 다를 때만 정해져서 제2 · 제4사분면에서만 내요 */
     C1:seed=>{
-      const r=(seed*1664525+1013904223)>>>0,qd=[1,2,3,4][r%4];
-      const sa=(qd===1||qd===4)?1:-1,sb=qd<=2?1:-1;
-      const qName=sa>0?(sb>0?'제1사분면':'제4사분면'):(sb>0?'제2사분면':'제3사분면');
-      const newQ=(sb>0&&(-sa)>0)?'제1사분면':(sb<0&&(-sa)>0)?'제2사분면':(sb<0&&(-sa)<0)?'제3사분면':'제4사분면';
+      const r=(seed*1664525+1013904223)>>>0,form=seed%3,qd=form===1?[2,4][r%2]:[1,2,3,4][r%4];
+      const sa=(qd===1||qd===4)?1:-1,sb=qd<=2?1:-1,sg=v=>v>0?'양수 (+)':'음수 (−)',pm=v=>v>0?'+':'−',CH=['양수 (+)','음수 (−)'];
+      const qOf=(u,v)=>u>0?(v>0?'제1사분면':'제4사분면'):(v>0?'제2사분면':'제3사분면'),qName=qOf(sa,sb);
+      const F=[{nm:'Q(b, a)',u:sb,v:sa,q1:'b의 부호는?',h1:'b는 P의 y좌표예요. 위쪽이면 +, 아래쪽이면 −예요.',q2:'a의 부호는?',h2:'a는 P의 x좌표예요. 오른쪽이면 +, 왼쪽이면 −예요.',t1:'b의 부호',t2:'a의 부호'},
+        {nm:'Q(a − b, ab)',u:sa,v:-1,q1:'a − b의 부호는?',h1:sa>0?'양수에서 음수를 빼면 더 커져요.':'음수에서 양수를 빼면 더 작아져요.',q2:'ab의 부호는?',h2:'부호가 다른 두 수를 곱하면 어떤 부호가 될까요?',t1:'a − b의 부호',t2:'ab의 부호'},
+        {nm:'Q(b, −a)',u:sb,v:-sa,q1:'b의 부호는?',h1:'b는 P의 y좌표예요. 위쪽이면 +, 아래쪽이면 −예요.',q2:'−a의 부호는?',h2:'a의 부호를 먼저 찾고, −가 붙으면 부호가 반대로 바뀌어요.',t1:'b의 부호',t2:'−a의 부호'}][form],newQ=qOf(F.u,F.v);
       return{id:'C1',combo:[3,2],comboWhy:'① 주어진 사분면에서 a, b의 부호를 찾고(유형 3) → ② 새 순서쌍의 부호 확인(유형 2)',ptype:'coord:c1',
-        title:`점 P(a, b)가 <b>${qName}</b> 위의 점일 때, 점 <b>Q(b, −a)</b>는 몇 사분면 위의 점인지 구하시오.`,
-        fig:{svg:()=>owlPlane({qHL:qd,pts:[{x:sa*2,y:sb*2,lab:'P(a,b)'}]})},finalQ:'점 Q(b, −a)가 속하는 사분면은?',
+        title:`점 P(a, b)가 <b>${qName}</b> 위의 점일 때, 점 <b>${F.nm}</b>는 어느 사분면 위의 점인지 구하시오.`,
+        fig:{svg:()=>owlPlane({qHL:qd,pts:[{x:sa*2,y:sb*2,lab:'P'}]})},finalQ:`점 ${F.nm}가 속하는 사분면은?`,
         steps:[
-          {tag:'1단계 · a, b 부호 확인',q:`${qName} 위의 점 P(a, b)에서 b의 부호는?`,type:'choice',choices:['양수 (+)','음수 (−)'],ans:sb>0?'양수 (+)':'음수 (−)',hint:'y좌표의 부호(위쪽 +, 아래쪽 −)를 봐요.'},
-          {tag:'2단계 · −a의 부호 확인',q:`−a의 부호는? (a가 ${sa>0?'양수':'음수'}이므로 부호가 반대!)`,type:'choice',choices:['양수 (+)','음수 (−)'],ans:(-sa)>0?'양수 (+)':'음수 (−)',hint:'음수 기호 −가 붙으면 부호가 반대로 바뀌어요.'},
-          {tag:'3단계 · Q(b, −a)의 사분면',q:`따라서 점 Q(b, −a)는 몇 사분면인가요?`,type:'choice',choices:['제1사분면','제2사분면','제3사분면','제4사분면'],ans:newQ,hint:`부호 (${sb>0?'+':'−'}, ${-sa>0?'+':'−'})`,ok:`Q(b, −a)는 ${newQ}에 있어요!`}
+          {tag:`1단계 · ${F.t1}`,q:`${qName} 위의 점 P(a, b)에서 ${F.q1}`,type:'choice',choices:CH,ans:sg(F.u),hint:F.h1},
+          {tag:`2단계 · ${F.t2}`,q:F.q2,type:'choice',choices:CH,ans:sg(F.v),hint:F.h2},
+          {tag:`3단계 · ${F.nm}의 사분면`,q:`따라서 점 ${F.nm}는 어느 사분면 위의 점인가요?`,type:'choice',choices:['제1사분면','제2사분면','제3사분면','제4사분면'],ans:newQ,hint:`부호가 (${pm(F.u)}, ${pm(F.v)})인 점이에요.`,ok:`${F.nm}는 ${newQ} 위의 점이에요.`}
         ]};
     },
     C2:seed=>{
       const r=(seed*22695477+1)>>>0,a=[2,4,6][r%3],b=2+(r>>>3)%5,area=a*b/2;
-      return{id:'C2',combo:[2,4],comboWhy:'① 좌표평면 위 축 위의 점 위치를 찾고(유형 2) → ② 축 위 거리로 삼각형 넓이(유형 4)',ptype:'coord:c2',
+      return{id:'C2',combo:[2,4],comboWhy:'① 좌표평면에서 축 위의 점 위치를 찾고(유형 2) → ② 축 위의 거리로 삼각형 넓이',ptype:'coord:c2',
         title:`세 점 O(0, 0), A(${a}, 0), B(0, ${b})를 꼭짓점으로 하는 삼각형 OAB의 <b>넓이</b>를 구하시오.`,
         fig:{svg:()=>owlPlane({pts:[{x:0,y:0,lab:'O'},{x:a>4?4:a,y:0,lab:`A(${a},0)`},{x:0,y:b>4?4:b,lab:`B(0,${b})`}]})},finalQ:'삼각형 OAB의 넓이는?',
         steps:[
           {tag:'1단계 · 밑변과 높이',q:`밑변 OA의 길이 = ${a}, 높이 OB의 길이 = ?`,type:'num',ans:b,hint:'y축 위의 점 B(0, '+b+')까지 원점에서의 거리예요.'},
           {tag:'2단계 · 삼각형 넓이 (÷ 2)',q:`넓이 = (${a} × ${b}) ÷ 2 = ?`,type:'num',ans:area,hint:`${a*b} ÷ 2`,ok:`삼각형 넓이 = ${area}`}
         ]};
+    },
+    /* [T227] 축 위의 뜻 + 일차방정식(🌿 유형 4에서 옮김). 마지막 줄은 구한 값으로 점이 어디 있는지 다시 판단해요(x좌표가 0이면 x축 위라는 오개념) */
+    C3:seed=>{
+      const r=(seed*69069+12345)>>>0,onX=seed%2===0,k=2+r%6,m=1+(r>>>4)%4,ax=onX?'x축':'y축',oth=onX?'y축':'x축',v=onX?'a':'b',val=onX?k:-k;
+      const P=onX?`P(${m}, a − ${k})`:`P(b + ${k}, ${m})`,eq=onX?`a − ${k} = 0`:`b + ${k} = 0`,Qp=onX?`Q(a − ${k}, ${m})`:`Q(${m}, b + ${k})`;
+      return{id:'C3',combo:[3,2],comboWhy:'① 축 위의 점은 어느 좌표가 0인지 떠올리고(유형 3) → ② 그 좌표 = 0으로 식을 세워 값을 구해요',ptype:'coord:term',
+        title:`점 <b>${P}</b>가 <b>${ax}</b> 위의 점일 때, ${v}의 값을 구하시오.`,fig:{svg:()=>owlPlane({nums:1})},finalQ:`${v}의 값은?`,
+        steps:[
+          {tag:'1단계 · 어느 좌표가 0?',gate:1,q:`${ax} 위의 점은 어느 좌표가 0인가요?`,type:'choice',choices:['x좌표','y좌표'],ans:onX?'y좌표':'x좌표',hint:onX?'x축은 가로선이에요. 그 위에 있는 점은 위아래로 몇 칸 움직였을까요?':'y축은 세로선이에요. 그 위에 있는 점은 좌우로 몇 칸 움직였을까요?'},
+          {tag:'2단계 · 식 세우기',gate:1,q:'알맞은 식을 고르세요.',type:'choice',choices:onX?[eq,`${m} = 0`,`a − ${k} = ${m}`]:[`${m} = 0`,eq,`b + ${k} = ${m}`],ans:eq,hint:`점 ${P}에서 ${onX?'y좌표':'x좌표'}는 어느 것인가요? 그 식이 0이 돼요.`},
+          {tag:`3단계 · ${v}의 값`,q:`${eq}에서 ${v}의 값은?`,type:'sn',ans:val,ansText:neg(val),hint:onX?'어떤 수에서 그 수를 빼야 0이 될까요?':'어떤 수에 그 수를 더해야 0이 될까요? 부호를 잘 봐요.',ok:`${v} = ${neg(val)}`},
+          {tag:'4단계 · 다시 판단',q:`${v} = ${neg(val)}일 때, 점 <b>${Qp}</b>는 어디에 있나요?`,type:'choice',choices:[`${ax} 위`,`${oth} 위`,'원점'],ans:`${oth} 위`,hint:`${onX?'x좌표':'y좌표'}가 0인 점이에요. 그림을 떠올려 봐요. ${onX?'좌우로':'위아래로'} 한 칸도 움직이지 않은 점은 어느 축 위에 있을까요?`,ok:`${onX?'x좌표':'y좌표'}가 0인 점은 ${oth} 위에 있어요.`}
+        ]};
     }
   },
-  t3PracticeCids:['C1','C2']
+  t3PracticeCids:['C1','C2','C3']
 });
 })();

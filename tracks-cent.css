@@ -659,6 +659,9 @@ html.hg-one #app .ct-tabs::after{content:'⌄';flex:none;width:14px;font-size:va
 .cd-pair-h{font-family:var(--math);font-size:var(--fs-20);margin:0 0 8px}
 .cd-pair-h b{display:inline-block;min-width:1.6em;text-align:center}
 .cd-pair-h b.cur{background:var(--hi);border-radius:var(--r-xs)}
+/* [T227] 순서쌍 쓰기: 눈금 줄(−3 ~ 3)에서 고르기 */
+.cd-pair-k{display:flex;gap:4px}
+.cd-pair-k .cd-nb{flex:1 1 0;min-width:0;min-height:44px;padding:0;font-family:var(--math);font-size:var(--fs-17)}
 .cd-pair-h small{font-family:inherit;font-size:var(--fs-13);color:var(--ink-soft);margin-left:8px}
 .cd-plot-f svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 8px}
 /* [T227] 선생님 2026-12-13: 구별하기 · 🌱 차시 마무리도 그림극처럼 — 휴대폰에서는 얇은 네 칸 진행 줄 + 스크롤 없는 한 장(js/09o-owl-snap.js가 .hg-stage를 달아요) */
