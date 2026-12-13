@@ -19,14 +19,14 @@ function calcReportMount(host,q,label){if(!host||!q)return;const T=CALC.find(t=>
     HG_LOC.setProb({title:plainQ(q.q),seed:q.seed,ptype:'calc',mode:label,step:0,totalSteps:1})}}catch(e){}
   if(typeof HG_REPORT!=='undefined'&&HG_REPORT.mount)HG_REPORT.mount(host,{lesson:'calc',gen:null,seed:null})}
 /** @param {any} Q @param {any} [o] */
-function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.forEach(q=>{q.state=null;q.type=q.type||'num'});
-  const counted=Q.filter(q=>!q.extra),queue=Q.slice(),log=[];let first=0,fixed=0,busy=false,missRun=0,streak=0;
+function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산',auto=false}={}){Q.forEach(q=>{q.state=null;q.type=q.type||'num'});
+  const counted=Q.filter(q=>!q.extra),queue=Q.slice(),log=[];let first=0,fixed=0,fast=0,fastFixed=0,slowReqs=0,busy=false,missRun=0,streak=0;
   const bar=()=>{const cur=queue[0];$('.dbar',host).innerHTML=counted.map(q=>`<i class="${q.state||(q===cur?'cur':'')}"></i>`).join('')};
   const flash=(h,c)=>{const f=$('.dflash',host);f.innerHTML=h;f.className='dflash'+(c?' '+c:'')};
   const again=q=>q.regen?Object.assign(q.regen(),{retry:true,state:null}):Object.assign({},q,{retry:true,state:null,tried:false});
   function ask(){busy=false;if(queue[0]&&queue[0].pre&&queue.length>1)queue.push(queue.shift());   /* ⭐ 미리 도전은 다시 풀 문제까지 다 끝난 맨 뒤에 */
     bar();const q=queue[0];window.__cq=q;window.__cs=null;if(!q){finish();return}
-    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
+    $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.slowRetry?'⚡ 다시 떠올리기':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
     $('.dq',host).innerHTML=q.q;flash('');keyCue(q);const io=$('.dIn',host);io.innerHTML='';stopSpeak();calcReportMount($('.drill',host),q,`${label} ${$('.dNo',host).textContent}`);const sb=$('.dSay',host);if(sb)sb.onclick=()=>speak(sayText(q.q+(q.suffix?` (단위 ${q.suffix})`:'')),sb);
     if(missRun>=2&&q.steps&&q.steps.length&&!q.extra&&!q.retry){missRun=0;
       io.innerHTML=`<div class="offer"><p>두 문제 연속 막혔어요. 이번 문제는 <b>쪼개서</b> 같이 풀까요?</p><div class="next-row" style="justify-content:center;margin:8px 0 0"><button type="button" class="btn primary oYes">쪼개서 풀기</button><button type="button" class="btn oNo">혼자 해 볼게요</button></div></div>`;
@@ -41,7 +41,7 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.for
       if(res==='nopi'){flash('π를 붙여서 답해요. 예) 12π','bad');return false}
       if(res==='nosign'){flash('+ 또는 − 부호를 붙여 답해요.','bad');return false}
       busy=true;const counts=!q.retry&&!q.extra;onAnswer&&onAnswer(q,{ok:res===true,ms,counted:counts});
-      if(res===true){if(counts){q.state='ok';first++}missRun=0;streak++;queue.shift();const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(fix?'틀린 것을 스스로 고쳐서 맞혔어요.':streak>=3&&streak%3===0?`${streak}문제 연속 맞혔어요.`:okMsg(q),'ok');setTimeout(ask,reduced?0:450);return true}
+      if(res===true){const fastLim=typeof FAST_MS==='number'?FAST_MS:4000,isFast=ms!=null&&ms<=fastLim;if(counts){q.state='ok';first++;if(isFast)fast++}if(q.slowRetry&&isFast)fastFixed++;missRun=0;streak++;queue.shift();if(auto&&counts&&!isFast&&slowReqs<2&&!q.slowRetry){slowReqs++;queue.splice(Math.min(queue.length,3),0,Object.assign({},q,{extra:true,slowRetry:true,state:null}))}const fix=q.retry&&!q.extra;if(fix){fixed++;if(fixed<=FIX_MAX)award(FIX_PTS,null,'다시 해서 맞혔어요')}flash(q.slowRetry&&isFast?'⚡ 이번엔 바로 떠올렸어요!':fix?'틀린 것을 스스로 고쳐서 맞혔어요.':streak>=3&&streak%3===0?`${streak}문제 연속 맞혔어요.`:okMsg(q),'ok');setTimeout(ask,reduced?0:450);return true}
       streak=0;if(counts){q.state='hint';missRun++}const why0=diagnose(q,v);if(why0){log.push(why0);if(counts)recordCalcErr(q.tid,why0)}const K=keyFor(q),why=(why0?`<span class="diag">${why0}</span><br>`:'')+(K?`<span class="kline">💡 ${K.w} · ${K.say}</span><br>`:'');
       if(q.steps&&q.steps.length){flash(`${why||'답이 달라요. '}<b>쪼개서</b> 같이 풀어 봐요.`,'bad');help(q,io,false)}
       else{flash(`${why}정답은 ${M_(fmtAns(q))}.${counts?' 끝에 한 번 더 나와요.':''}`,'bad');queue.shift();if(counts)queue.push(again(q));setTimeout(ask,reduced?0:2600)}
@@ -60,7 +60,7 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산'}={}){Q.for
       if(same){flash(`한 단계씩 나눠서 풀었어요. 정답은 ${M_(fmtAns(q))}.${counts?' <span class="muted">비슷한 문제가 끝에 한 번 더 나와요.</span>':''}`,'ok');io.insertAdjacentHTML('beforeend','<div class="next-row" style="justify-content:center"><button type="button" class="btn primary dNext">다음 문제 →</button></div>');$('.dNext',io).onclick=next}
       else{flash('이제 처음 문제의 답을 골라 보세요.');io.innerHTML='';io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v2=>{const c=check({type:q.type,ans:q.ans},v2);if(c===true){flash('맞았어요!','ok');setTimeout(next,reduced?0:600);return true}flash(c==='nopi'?'π를 붙여서 답해요.':'답이 달라요. 위의 단계를 다시 살펴봐요.');return false}))}}})}
   function finish(){bar();$('.dq',host).innerHTML='';{const rr=$('.drill > .rep-row.hgrep-free',host),dc=$('.dcue',host);if(rr)rr.remove();if(dc)dc.innerHTML=''}$('.dNo',host).textContent='끝!';flash('');const cnt={};log.forEach(m=>{cnt[m]=(cnt[m]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-    onFinish&&onFinish(first,{tip:top&&top[1]>=2?top[0]:'',total:counted.length,fixed})}
+    onFinish&&onFinish(first,{tip:top&&top[1]>=2?top[0]:'',total:counted.length,fixed,fast,fastFixed})}
   ask()}
 /* ── 화면: 기초 연산 목록 ── */
 /* 이번 시험 범위: 좌표평면과 그래프 · 원과 부채꼴 · 입체도형 (구의 겉넓이·부피 제외) = 19차시 범위. 범위가 바뀌면 이 세 줄만 고쳐요
@@ -108,12 +108,12 @@ const CALC_NOW=typeof SITE.calcNow==='string'?SITE.calcNow:'';
 /* [T36 · T207] 추천 칸 우선순위: ① 막힌 계산 ② 선생님이 정한 칸 ③ 시작점 찾기 흔들린 칸(plan) ④ 지금 차시 바탕 계산 ⑤ 미리 도전 틀린 칸 */
 function calcNowT(){const nd=needCalcT();if(nd)return nd;
   const sel=CALC_NOW&&CALC.find(c=>c.id===CALC_NOW);if(sel&&calcVisible(sel)&&!calcDone(sel.id))return sel;
-  const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id));if(dg)return dg;
-  const b=lessonBaseIds().map(id=>CALC.find(c=>c.id===id)).find(t=>NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id));if(b)return b;
-  const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);return pt&&calcVisible(pt)&&NUM(calcPeek(pt.id).stars)<1?pt:null}
+  const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&!calcDone(t.id)&&!diagOk(t.id));if(dg)return dg;
+  const b=lessonBaseIds().map(id=>CALC.find(c=>c.id===id)).find(t=>!calcDone(t.id)&&!diagOk(t.id));if(b)return b;
+  const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);return pt&&calcVisible(pt)&&!calcDone(pt.id)?pt:null}
 const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=nd===t&&typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from);
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
-  if(calcPlan().includes(t.id)&&NUM(calcPeek(t.id).stars)<1&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
+  if(calcPlan().includes(t.id)&&!calcDone(t.id)&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
 /* ── 기초 연산 사다리: 4갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
@@ -128,7 +128,7 @@ const calcNm=id=>(CALC.find(t=>t.id===id)||{}).nm||'';
 /* 한 갈래에서 지금 할 칸: 별을 하나도 못 받은 첫 칸(없으면 다 익히지 않은 첫 칸). 시작점 찾기에서 맞힌 칸은 건너뛰어요 */
 /* [T36] 미리 도전을 이틀 연속 맞힌 칸(DB._calcSkip[id]=날짜)도 시작점 찾기에서 맞힌 칸처럼 건너뛰어요 */
 const diagOk=id=>OBJ(OBJ(DB._calcDiag).res)[id]===true||!!OBJ(DB._calcSkip)[id];
-const pathNow=ids=>ids.find(id=>NUM(calcPeek(id).stars)<1&&!diagOk(id))||ids.find(id=>!calcDone(id)&&!diagOk(id))||ids.find(id=>!calcDone(id))||null;
+const pathNow=ids=>ids.find(id=>!calcDone(id)&&!diagOk(id))||ids.find(id=>!calcDone(id))||null;
 /* [T147] 화면 규칙: '지금 여기'는 목록 전체에서 한 칸만(viewCalc의 now). 갈래는 접어 두고 지금 칸·복습 칸이 있는 갈래만 펴요.
    갈래 설명·시험 범위 꼬리표는 title로만(인지 부하), 끝낸 칸은 옅게, 지금 칸만 진한 테두리(시각적 위계) */
 function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)&&(!exam||EXAM_FOCUS.includes(x)||base.has(x))});if(!ids.length)return'';

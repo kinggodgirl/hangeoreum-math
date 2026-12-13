@@ -42,5 +42,23 @@ export default function ({ sandbox, vm, read }) {
   if (!/@keyframes wfade/.test(css) || !/done-fig/.test(wf)) {
     E.push('생각하는 법 단계 전환 애니메이션(@keyframes wfade, done-fig)이 있어야 해요');
   }
+  const A = sandbox.HG_AUTO;
+  if (!A || A.rule('div', 1).count !== 5 || A.rule('div', 1).need !== 4 || A.rule('div', 3).count !== 8 || A.rule('div', 3).need !== 7) {
+    E.push('HG_AUTO.rule은 일반 별 5/4, 마지막 별 8/7이어야 해요');
+  }
+  const lvLens = JSON.parse(vm.runInContext(`JSON.stringify({
+    divr: CALC.find(t=>t.id==='divr').lv.length,
+    sub: CALC.find(t=>t.id==='sub').lv.length,
+    fracop: CALC.find(t=>t.id==='fracop').lv.length,
+    signmul: CALC.find(t=>t.id==='signmul').lv.length
+  })`, sandbox));
+  if (lvLens.divr !== 2 || lvLens.sub !== 2 || lvLens.fracop !== 2 || lvLens.signmul !== 2) {
+    E.push(`단순한 칸(divr·sub·fracop·signmul)은 별 2개여야 해요(${JSON.stringify(lvLens)})`);
+  }
+  const pn = vm.runInContext(`(()=>{const keep=JSON.stringify(DB);for(const k of Object.keys(DB))delete DB[k];DB._calc={div:{stars:1}};const r=pathNow(['div','divr']);for(const k of Object.keys(DB))delete DB[k];Object.assign(DB,JSON.parse(keep));return r})()`, sandbox);
+  if (pn !== 'div') E.push(`별을 다 받지 않은 칸(div ★1/3)은 pathNow에서 계속 남고 넘기지 않아야 해요(${pn})`);
+  if (/class="[^"]*calcCnt/.test(vt) || !/autoQuickGo/.test(vt)) {
+    E.push('칸 화면은 5/10 선택 버튼(.calcCnt)을 빼고 바로 떠올리기 연습(.autoQuickGo)을 둬야 해요');
+  }
   return E;
 }
