@@ -68,5 +68,38 @@ function toTabs() {
     if (Math.abs(to - (W.scrollY || 0)) < 2) return; busy = true; try { W.scrollTo({ top: to, behavior: 'auto' }); } catch (e) { busy = false; } };
   setTimeout(go, 0); setTimeout(go, 250);
 }
-W.HG_OWLSNAP = { snapBy, toTabs };
+/* [T227] 선생님 2026-12-13: 휴대폰 그림극은 '스크롤 없는 한 장' — 넘기려다 스크롤되어 화면이 어지러워지는 일을 없애요.
+ *   맨 위 막대 · 얇은 네 칸 진행 줄(탭 줄에서 글자를 뺀 것) · 무대가 화면을 꽉 채우고 페이지는 움직이지 않아요.
+ *   진행 줄을 누르면 한 장 모드를 풀어 탭 글자 · 걸음 · 제목이 다시 보이고, 무대를 누르면 다시 한 장이 돼요.
+ *   그림극을 끝까지 보면('다음 활동으로') 저절로 풀려 다음 안내가 보여요. 태블릿 · 컴퓨터는 그대로. */
+/** 화면 없는 규칙: 한 장 모드를 켤까 @param {{w:number,owl:boolean,tabs:boolean,off:boolean,fin:boolean}} o */
+function oneOn(o) { return !!o && o.w > 0 && o.w <= 600 && !!o.owl && !!o.tabs && !o.off && !o.fin; }
+let oneOff = false, oneT = 0;
+function oneSync() {
+  if (typeof document !== 'object' || !document.documentElement) return;
+  const R = document.documentElement, w = /** @type {any} */ (document.querySelector('#app .owl-wrap'));
+  const ok = !!w && !!w.getBoundingClientRect && !w.closest('details:not([open])') && !w.closest('.pf-fs, .ld-fs') && w.getClientRects().length > 0;   /* 고정된 무대는 offsetParent가 없어서 크기로 봐요 */
+  const nb = ok ? w.querySelector('#owlNext') : null, top = /** @type {any} */ (document.querySelector('.top'));
+  const on = oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: oneOff, fin: !!nb && /다음 활동으로/.test(nb.textContent || '') });
+  if (on) { R.style.setProperty('--one-top', Math.round(top && top.getBoundingClientRect ? top.getBoundingClientRect().height : 0) + 'px'); if ((W.scrollY || 0) > 0) { busy = true; try { W.scrollTo(0, 0); } catch (e) { busy = false; } } }
+  if (R.classList.contains('hg-one') !== on) R.classList.toggle('hg-one', on);
+}
+const oneLater = () => { clearTimeout(oneT); oneT = setTimeout(oneSync, 60); };
+if (typeof addEventListener === 'function' && typeof document === 'object') {
+  addEventListener('hashchange', () => { oneOff = false; oneLater(); setTimeout(oneSync, 400); });
+  addEventListener('load', () => { oneLater(); setTimeout(oneSync, 600); });
+  addEventListener('resize', oneLater);
+  /* 진행 줄을 누르면 풀고(탭으로 가지 않아요), 무대를 누르면 다시 한 장 */
+  addEventListener('click', e => {
+    const t = /** @type {any} */ (e.target); if (!t || !t.closest) return;
+    const R = document.documentElement;
+    if (R.classList.contains('hg-one') && t.closest('#app .ct-tabs')) { e.preventDefault(); e.stopPropagation(); oneOff = true; oneSync(); return; }
+    if (oneOff && t.closest('#app .owl-wrap')) { oneOff = false; oneLater(); }
+  }, true);
+  if (typeof MutationObserver === 'function') {
+    const boot = () => { const app = document.getElementById('app'); if (!app) return; try { new MutationObserver(oneLater).observe(app, { childList: true, subtree: true, characterData: true }); } catch (e) {} oneLater(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  }
+}
+W.HG_OWLSNAP = { snapBy, toTabs, oneOn, oneSync };
 })();
