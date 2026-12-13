@@ -42,9 +42,10 @@ function playNumLine(slot,ctl){
        '좌표' 이름 박자(3)에서 그 자리의 +3이 A(3)으로 바뀌어요(+를 생략하는 것을 그림으로) */
     const sg=v>0?'+'+v:neg(v);
     F.read.innerHTML=b>=1&&b<=2||(b===3&&!mor)?`점 A가 있는 곳: <b class="opl-big" style="color:${HL}">${sg}</b>`:b>=3?`점 A의 좌표: <b class="opl-big">A(<span style="color:${HL}">${neg(v)}</span>)</b>`:'';
-    if(b===1&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
+    /* [T227] 선생님 2026-12-13: 해 볼 일은 끝낸 뒤 ◀로 돌아와도 그대로 보여요(떴다 안 떴다 하지 않게). 끝낸 표시는 '가 본 쪽' 두 칸이 켜진 것 */
+    if(b===1){if(v>0)sP=true;if(v<0)sN=true;const was=ctl.isDone('free');
       F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">0의 오른쪽</span><span class="${sN?'on':''}">0의 왼쪽</span></div>`;
-      if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽과 왼쪽에서 수가 어떻게 달랐나요? 왼쪽 수에는 무엇이 붙었나요?')}}};
+      if(sP&&sN&&!was){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽과 왼쪽에서 수가 어떻게 달랐나요? 왼쪽 수에는 무엇이 붙었나요?')}}};
   const live=()=>b===1||b>=4;
   const goalTxt=()=>`🎯 점 A를 끌어서 <b>${neg(goal)}</b>에 놓아 보세요`;
   const judge=()=>{
@@ -64,7 +65,7 @@ function playNumLine(slot,ctl){
     if(b<1)v=0;
     if(b===3)v=3;
     clearTimeout(morT);mor=b!==3||(sb||0)>=2;if(b===3&&sb===1)morT=setTimeout(()=>{if(b!==3)return;mor=true;show();plPop(F.read)},900);   /* 'A(3)처럼'이라고 말하는 토막에서 한 번 바뀌어요 */
-    plSetGoal(F,b===1&&!ctl.isDone('free')?'🎯 점 A를 끌어서 0의 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
+    plSetGoal(F,b===1?'🎯 점 A를 끌어서 0의 <b>오른쪽</b>에도, <b>왼쪽</b>에도 놓아 보세요':b===4&&!ctl.isDone('nl')?goalTxt():'');
     if(b<1||b===2||b===3)F.msg.innerHTML='';
     show();
   }};
@@ -166,7 +167,7 @@ function playPair(slot,ctl){
     if(b===4){cur=cur&&b===4?cur:{x:3,y:2};if(!ctl.isDone('drag'))F.msg.innerHTML=''}
     if(b===5&&!ctl.isDone('pair')){cur=null;F.msg.innerHTML=''}
     if(b>=6){drawSolved();const [x,y]=solved||T[0];cur={x,y};gh.style.display='none';F.msg.innerHTML=''}
-    plSetGoal(F,b===4&&!ctl.isDone('drag')?'🎯 점 P를 여기저기 끌어 보세요':b===5&&!ctl.isDone('pair')?goalTxt():'');
+    plSetGoal(F,b===4?'🎯 점 P를 여기저기 끌어 보세요':b===5&&!ctl.isDone('pair')?goalTxt():'');
     show();
   }};
 }
@@ -214,9 +215,9 @@ function playQuad(slot,ctl){
   return{beat(nb){
     b=nb;if(ql)ql.style.opacity=b>=1&&b!==3?'.55':'';
     if(b<1){cur=null;F.msg.innerHTML=''}
-    if(b===1&&!ctl.isDone('three')){cur=null;F.msg.innerHTML=list();plSetGoal(F,'🎯 <b>제2 · 제1 · 제3사분면</b>에 점을 하나씩 찍어 보세요')}
+    if(b===1){cur=null;F.msg.innerHTML=list();plSetGoal(F,'🎯 <b>제2 · 제1 · 제3사분면</b>에 점을 하나씩 찍어 보세요')}
     else if(b===2&&!ctl.isDone('pred4')){cur=null;F.msg.innerHTML='';plSetGoal(F,pred?'🎯 이제 <b>제4사분면</b>에 점을 찍어 확인해 봐요':'🤔 제4사분면의 점은 부호가 어떨까요? <b>찍기 전에 먼저 골라 보세요</b>')}
-    else if(b===4&&!ctl.isDone('axis')){cur={x:2,y:1};F.msg.innerHTML='';plSetGoal(F,'🎯 이번엔 점을 <b>x축이나 y축 위</b>에 올려 보세요')}
+    else if(b===4){cur={x:2,y:1};F.msg.innerHTML='';plSetGoal(F,'🎯 이번엔 점을 <b>x축이나 y축 위</b>에 올려 보세요')}
     else{plSetGoal(F,'');if(b===3||b>=5)F.msg.innerHTML='';if(b===3)cur=null}
     plTouch(F.svg,live());drawBar();show();
   }};
