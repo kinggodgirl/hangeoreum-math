@@ -34,6 +34,7 @@ window.HG_MANIFEST = {
     'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)
     'js/05m-calc-firm.js',      // 기초 연산 '단단히 익힘' 표시 HG_FIRM (T136)
     'js/05u-calc-auto.js',      // 기초 연산 별 규칙·작업기억 바로 떠올리기 HG_AUTO (T233)
+    'js/05v-calc-mix.js',       // 기초 연산 헷갈리는 계산 구별하기 HG_MIX (T234)
     'js/05a-calc-assign.js',    // 교사가 오늘의 계산 주제 정하기 HG_ASSIGN (T137, 서버 SQL은 supabase/assign.sql · 아직 미적용)
     'js/05t-calc-signal.js',    // 기초 연산 '도움 필요' 신호(막힘 · 빨라지지 않음) HG_CSIG (T138)
     'js/06-unit-int.js',        // 정수와 유리수

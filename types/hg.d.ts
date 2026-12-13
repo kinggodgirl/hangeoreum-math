@@ -261,3 +261,7 @@ declare var HG_GROW: { first(id: string, L: number, pct: number): void; [k: stri
 declare var HG_HELP: { items(o: any): { k: string; t: string; s: string }[]; sync(): void; open(): any; close(): void };
 /** [T224] 공부법 칭찬 한마디(js/09v-habit.js): line('daily'|'again'|'fix', 연속 일수) · done(rep, good, wrongs) → 'fix' 한마디 또는 '' */
 declare var HG_HABIT: { line(kind: string, n?: number): string; done(rep: any, good: boolean, wrongs: number): string };
+/** [T233] 기초 연산 별 규칙·작업기억 바로 떠올리기(js/05u-calc-auto.js) */
+declare var HG_AUTO: { FAST_MS: number; CORE: Record<string, number[]>; rule(id: string, L: number): { count: number; need: number; isLast: boolean }; isCore(id: string): boolean; isAuto(id: string, L: number): boolean; quickSet(id: string, r: () => number, count?: number): any[]; recordFast(id: string, L: number, fast: number, total: number): any; quickBest(id: string): number | null; summaryHTML(fast: number, total: number, fastFixed: number, rec: any): string; [k: string]: any };
+/** [T234] 기초 연산 헷갈리는 계산 구별하기(js/05v-calc-mix.js) */
+declare var HG_MIX: { PACKS: any[]; buildSet(packId: string, r: () => number, count?: number): any[]; view(sub?: string): void; ladderRow(pathKey: string): string; recOf(id: string): any; isReady(P: any): boolean; [k: string]: any };

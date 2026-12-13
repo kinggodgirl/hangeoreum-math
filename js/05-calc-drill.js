@@ -1,6 +1,6 @@
 /* ───────── 기초 연산: 주제 화면(viewCalcTopic)·시작점 찾기·틀린 풀이 찾기·오늘의 계산(viewDrill)·오늘의 길잡이 (T79에서 나눔) ───────── */
 /* ── 화면: 주제 하나 ── */
-function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'){viewCalcMap();return}const T=CALC.find(t=>t.id===id);if(!T){location.hash='#calc';return}stopSpeak();
+function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'){viewCalcMap();return}if(id==='mix'||id.startsWith('mix-')){if(typeof HG_MIX==='object')HG_MIX.view(id.slice(4));return}const T=CALC.find(t=>t.id===id);if(!T){location.hash='#calc';return}stopSpeak();
   crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>${T.nm}</span>`;
   let L=calcMaxLv(id),mode='home',wayIdx=-1;const LV=T.lv||CALC_LV;
   const draw=()=>{const st=calcState(id),wList=T.ways.filter(Boolean),wN=wList.length,wd=T.ways.filter((w,k)=>w&&st.ways[k]).length;let wn=0;
