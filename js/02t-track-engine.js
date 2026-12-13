@@ -494,7 +494,10 @@ function mountOwlShow(host,lid,spec,opt={}){
     /* [T227] 휴대폰: 탭 줄이 맨 위에 붙었을 때 무대가 화면 바닥까지 차게 높이를 맞춰요 → 다음 단추가 늘 화면 바닥 같은 자리(박자마다 움직이지 않게) */
     try{if(typeof innerWidth==='number'&&innerWidth<=600){const tb=document.querySelector('#app .ct-tabs'),tp=document.querySelector('.top');
       if(tb&&tp){const h=innerHeight-tp.getBoundingClientRect().height-(wrap.getBoundingClientRect().top-tb.getBoundingClientRect().top)-10;if(h>360)wrap.style.minHeight=Math.round(h)+'px'}}}catch(e){}
-    wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
+    /* [T227] 선생님 2026-12-13: 직접 해 보기가 있는 장면도, 해 볼 것이 없는 박자에는 그림을 눌러 넘어가요(눌러도 아무 일이 없으면 당황해요). 그림이 '지금은 끌 것 없음'(svg[data-tap=1])이라고 알려 줄 때만 */
+    wrap.onclick=e=>{const t=e.target;if(!t.closest)return;if(t.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage'))return;
+      if(t.closest('.owl-play')){const nb=$('#owlNext',host);const sl=t.closest('.owl-fig-slot'),free=t.closest('svg[data-tap="1"]')||(t===sl&&sl.querySelector(':scope>svg[data-tap="1"]'));if(!free||(nb&&/✋/.test(nb.textContent)))return}
+      next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;sub=0;finished=false;extra=false;enter()}});
     $('#owlPrev',host).onclick=prev;
