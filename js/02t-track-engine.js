@@ -328,7 +328,7 @@ function owlWrap(html,flow){
   nowrap(root);
   /* ① 문장마다 한 줄(.ow-s). 맨 바깥에서만 나눠요(강조 안의 마침표는 그 덩어리가 끝날 때) */
   const sents=[[]],END=/[.?!…]["”’)]?\s*$/;
-  [...root.childNodes].forEach(c=>{
+  Array.from(root.childNodes).forEach(c=>{
     if(flow){sents[0].push(c);return}   /* 한마디가 길 때(세 문장 넘게)는 문장마다 끊지 않고 이어 써요. 덩어리 지키기는 그대로 */
     if(c.nodeType===1&&c.nodeName==='BR'){sents.push([]);return}
     if(c.nodeType===3){const ps=c.nodeValue.split(/([.?!…]["”’)]?\s+)/);for(let i=0;i<ps.length;i+=2){const t=ps[i]+(ps[i+1]||'');if(t)sents[sents.length-1].push(document.createTextNode(t));if(ps[i+1])sents.push([])}return}
@@ -338,7 +338,7 @@ function owlWrap(html,flow){
   const out=document.createElement('div');
   S.filter(g=>g.some(x=>(x.textContent||'').trim())).forEach(g=>{const e=mk('ow-s');g.forEach(x=>e.appendChild(x));
     /* ③ 강조 낱말은 통째로, 바로 붙은 조사('(3, 2)를' · '사분면에')도 같이 */
-    [...e.querySelectorAll('.kw,b,strong,.warn')].forEach(k=>{if(outComma(k)||k.closest('.ow-k')||(k.parentElement&&k.parentElement.closest('.kw,b,strong,.warn')))return;
+    Array.from(e.querySelectorAll('.kw,b,strong,.warn')).forEach(k=>{if(outComma(k)||k.closest('.ow-k')||(k.parentElement&&k.parentElement.closest('.kw,b,strong,.warn')))return;
       const w=mk('ow-k'),pv=k.previousSibling,nx=k.nextSibling;k.parentNode.insertBefore(w,k);
       if(pv&&pv.nodeType===3){const m=pv.nodeValue.match(/[^\s]+$/);if(m){pv.nodeValue=pv.nodeValue.slice(0,-m[0].length);w.appendChild(document.createTextNode(m[0]))}}
       w.appendChild(k);
