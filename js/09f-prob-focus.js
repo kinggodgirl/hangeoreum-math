@@ -31,7 +31,7 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 .pf-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pf-prog>div{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pf-prog i{display:block;height:6px;border-radius:3px;background:var(--ink)}.pf-prog span{flex:none;font-size:var(--fs-13);font-weight:700;color:var(--ink-soft)}
 .choices button.pf-wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);cursor:default}.choices button.pf-wrong::after{content:"✕";margin-left:12px;font-weight:700}
 .choices button.pf-right,.choices button.pf-right:disabled{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);opacity:1}.choices button.pf-right::after{content:"○";margin-left:12px;font-weight:700}
-@media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:250px;width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
+@media (max-width:600px){.pf-fs .prob-fig.svgfig svg{max-height:min(250px,34vh);width:auto;max-width:100%;display:block;margin:0 auto}.pf-fs .prob-q{font-size:var(--fs-17)}}
 @media (min-width:700px){.pf-fs .prob-body:has(.prob-fig){grid-template-columns:minmax(240px,.8fr) 1.2fr}}
 /* [T153] 🌱 구별하기 · 빠른 구별: 고른 보기는 흐리지 않고(규칙 12), 휴대폰에서는 그림 · 물음 · 보기 · 풀이 · 다음 버튼이 한 화면에 */
 :is(.pf-fs,.pf-mag).ct-schema .ct-hit:disabled{opacity:1}:is(.pf-fs,.pf-mag).ct-schema .ct-hit:disabled:not(.ok):not(.bad){color:var(--ink-soft);border-color:var(--line-strong)}
@@ -49,6 +49,7 @@ body:has(.tt-btn) .pf-pts,body:has(.tt-btn) .ld-pts{margin-right:48px}
 @media (min-width:601px){.pf-fs .prob-fig.svgfig svg,.ld-fs .prob-fig.svgfig svg{max-height:340px;width:auto;max-width:100%;display:block;margin:0 auto}}
 /* [T188] 🌳 복합 문제: 문제 고르기는 얇은 한 줄(규칙 3), 핵심 유형은 작은 한 줄(규칙 6) · 상자 한 겹(규칙 11) → 휴대폰 첫 화면에 문제와 첫 답 칸(규칙 2) */
 .pf-fs .ct-card-h{margin-bottom:8px}.pf-fs .ct-card-h h2{font-size:var(--fs-18)}
+.pf-fs>.ct-card-h.pf-low{margin:12px auto 0;justify-content:flex-start}.pf-fs>.ct-card-h.pf-low h2{display:none}.pf-fs>.ct-card-h.pf-low .btn{min-height:40px;padding:0 4px;border:0;background:none;box-shadow:none;font-size:var(--fs-14);color:var(--ink-soft);text-decoration:underline}
 .pf-fs .ct-card-h .ct-hit-row{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:6px;padding-bottom:2px;scrollbar-width:none}.pf-fs .ct-card-h .ct-hit-row::-webkit-scrollbar{display:none}
 .pf-fs .ct-card-h .ct-hit-row .chip{flex:none;white-space:nowrap;min-height:40px}
 .pf-fs .ct-keyty{border:0;background:none;margin:0 0 8px}.pf-fs .ct-keyty>summary{padding:9px 0;min-height:40px;box-sizing:border-box;font-size:var(--fs-14)}
@@ -62,7 +63,10 @@ function where(hash, lessons) {
   return { lid: m[1], tab: m[2] };
 }
 let off = null;   /* ‹ 로 나온 카드: 그 카드는 다시 덮지 않아요(새 문제가 새 카드에 그려지면 다시) */
-function unfocus(card) { if (!card) return; card.classList.remove('pf-fs'); const b = card.querySelector(':scope > .pf-top'); if (b) b.remove(); }
+function unfocus(card) { if (!card) return; card.classList.remove('pf-fs'); const b = card.querySelector(':scope > .pf-top'); if (b) b.remove();
+  const low = card.querySelector(':scope > .ct-card-h.pf-low'); if (low) { low.classList.remove('pf-low'); card.prepend(low); } }
+/* [T227] 선생님 2026-12-13 🌿 한걸음: 머리줄에 유형 이름(차시 이름은 이미 알아요), '유형 N 문제 풀기' 제목 줄은 겹치니 빼고 🔄 새 숫자 문제만 문제 밑 작은 한 줄로(규칙 6) */
+function tyTitle(card) { const b = document.querySelector('#app .tybar'); if (!b || !card.querySelector('#t2ProbHost')) return ''; const n = b.querySelector('.tyn'), t = b.querySelector('b'); return n && t ? t.textContent : ''; }
 /* 몇 문제 가운데 몇 번째(화면 없음): 차시 마무리는 엔진이 📍 위치에 적어 둔 값을 읽어요. 없으면 null */
 function prog(loc, tab) { const i = loc ? +loc.schemaIdx : 0, n = loc ? +loc.schemaTotal : 0; return tab === 'practice' && n > 0 && i > 0 ? [Math.min(i, n), n] : null; }
 function focus(card, at) {
@@ -76,7 +80,8 @@ function focus(card, at) {
     const L = LESSONS.find(l => l.id === at.lid), me = typeof DB === 'object' && DB ? /** @type {any} */ (DB)._me : null;
     bar = document.createElement('div'); bar.className = 'pf-top';
     bar.innerHTML = `<button type="button" class="pf-back" aria-label="차시 화면으로 돌아가기">‹</button><div class="pf-tt"></div><div class="pf-pts">⭐ ${(me && +me.pts) || 0}</div>`;
-    /** @type {any} */ (bar.querySelector('.pf-tt')).textContent = `${L ? L.title : ''} · ${TAB[at.tab]}`;
+    /** @type {any} */ (bar.querySelector('.pf-tt')).textContent = tyTitle(card) || `${L ? L.title : ''} · ${TAB[at.tab]}`;
+    const hd = card.querySelector(':scope > .ct-card-h'); if (hd && hd.querySelector('#t2New')) { hd.classList.add('pf-low'); card.appendChild(hd); }
     /** @type {any} */ (bar.querySelector('.pf-back')).onclick = () => { off = card; unfocus(card); };
     card.prepend(bar);
   }

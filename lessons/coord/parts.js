@@ -251,6 +251,17 @@ if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
       paint();return w};
     return{ptype:'coord:read',screenOnly:1,title:`좌표평면 위에 점 P<b>${ptx(x,y)}</b>${/[013678]$/.test(String(Math.abs(y)))?'을':'를'} 나타내시오.`,fig:null,steps:[st]}};
   GEN.coordRW=seed=>{const r=mulberry(seed);return[read,write,plot][seed%3](seed,r)};
+  /* [T227] 선생님 2026-12-13 🌿 한걸음: 유형 1 · 3 그림을 🌱과 같은 그림으로(점은 잉크 · 눈금 진한 회색, 빨강은 '틀림'이라 쓰지 않아요 · 답이 보이는 점선 없음),
+     유형 4는 첫 물음의 답을 다음 물음이 미리 말하지 않게(gate) · 힌트가 정답을 말하지 않게. seed → 숫자 · 정답은 js/06d-unit-graph.js와 똑같아요 */
+  const o1=GEN.coordNL,o3=GEN.coordQuad,o4=GEN.coordTerm,JO=_graph.plJo;
+  if(typeof o1==='function')GEN.coordNL=seed=>{const q=o1(seed),r=mulberry(seed),a=ri(r,-4,-1),b=ri(r,1,4),lab=seed%2?'B':'A',st=q.steps[0];
+    q.fig={svg:()=>box(nlQuiz({pts:[[a,'A'],[b,'B']]}))};st.q=`점 ${lab}의 좌표는 얼마인가요?`;st.hint='0에서 어느 쪽으로 몇 칸인지 세어 봐요. 왼쪽이면 −를 붙여요.';return q};
+  if(typeof o3==='function')GEN.coordQuad=seed=>{const q=o3(seed),m=String(q.title).replace(/−/g,'-').match(/\((-?\d+), (-?\d+)\)/),x=+m[1],y=+m[2];
+    q.title=`점 P<b>${ptx(x,y)}</b>${JO(Math.abs(y),'은','는')} 어느 사분면 위의 점인지 고르시오.`;q.fig={svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))};
+    q.steps[0].q='점 P의 위치를 고르세요.';q.steps[0].hint='x좌표와 y좌표의 부호를 봐요. 0이 있으면 그 점은 좌표축 위에 있어요.';return q};
+  if(typeof o4==='function')GEN.coordTerm=seed=>{const q=o4(seed),onX=seed%2===0,s1=q.steps[0],s2=q.steps[1];
+    s1.gate=1;s1.hint=onX?'x축은 가로선이에요. 그 위에 있으면 위아래로 몇 칸 움직였을까요?':'y축은 세로선이에요. 그 위에 있으면 좌우로 몇 칸 움직였을까요?';
+    s2.hint=onX?'어떤 수에서 그 수를 빼야 0이 될까요?':'어떤 수에 그 수를 더해야 0이 될까요? 부호를 잘 봐요.';return q};
   const T2=PTYPES.coord.find(t=>t.no===2);if(T2)T2.src=['coordRW'];
   if(typeof LESSON_OF==='object')LESSON_OF.coordRW='coord';
 }
