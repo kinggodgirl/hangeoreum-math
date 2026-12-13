@@ -726,6 +726,17 @@ function renderT1Rapid(host,lid,spec,onNextPart){
   draw();
 }
 
+/* [T227] 점 찍기 문항(q.plot): 그림을 누르면 가장 가까운 격자점에 노란 점 → [확인] 하나. done(맞음, 틀린 자리 한마디) */
+function t1PlotMount(figHost,optHost,q,done){
+  let sel=null,locked=false;
+  optHost.innerHTML='<button type="button" class="btn primary" id="plOk" disabled>확인</button>';
+  const ok=optHost.querySelector('#plOk');
+  const paint=()=>{mountTrackFig(figHost,q.plot.fig(sel),{interactive:true});const svg=figHost.querySelector('svg');if(!svg)return;svg.style.cursor='pointer';svg.style.touchAction='manipulation';
+    svg.addEventListener('click',e=>{if(locked)return;let u=0,v=0;try{const m=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const r=pt.matrixTransform(m);u=r.x;v=r.y}catch(er){return}
+      const at=q.plot.at(u,v);if(!at)return;sel=at;ok.disabled=false;paint()})};
+  ok.onclick=()=>{if(!sel||locked)return;locked=true;ok.disabled=true;const A=q.plot.ans,good=sel[0]===A[0]&&sel[1]===A[1];done(good,good?'':q.plot.hint(sel[0],sel[1]))};
+  paint();
+}
 function renderT1Schema(host,lid,spec,onNextPart){
   if(spec.schemaRapid&&typeof spec.schemaRapid.make==='function')return renderT1Rapid(host,lid,spec,onNextPart);
   const p=lesProg(lid),QS=spec.schemaQs||[];
@@ -740,6 +751,7 @@ function renderT1Schema(host,lid,spec,onNextPart){
       return;
     }
     const AG=QS[idx].again||[],q=alt&&AG.length?Object.assign({},QS[idx],AG[(alt-1)%AG.length]):QS[idx];shownAt=Date.now();
+    if(q.id)(p.t1Seen||(p.t1Seen={}))[q.id]=1;   /* [T227] 본 문항: 🌱 마무리가 안 본 짝 문제를 골라요 */
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'구별하기',section:'',file:'js/02t-track-engine.js',fn:'renderT1Schema',schemaId:q.id||('q'+(idx+1)),schemaIdx:idx+1,schemaTotal:QS.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     host.innerHTML=`<div class="ct-card ct-schema">
       <div class="ct-card-h"><div class="ct-schema-prog">${QS.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${QS.length}</span></div></div>
@@ -753,27 +765,27 @@ function renderT1Schema(host,lid,spec,onNextPart){
       </div></div>`;
     mountTrackFig($('#sqFig',host),q.fig?q.fig(true):null,{interactive:true}); /* [T153] 뜻 없는 그림 밑 글은 빼요 */
     if(typeof HG_REPORT!=='undefined')HG_REPORT.mount($('.ct-schema',host),{lesson:lid}); /* [T29] 신고 버튼 */
-    $$('#sqOpts .ct-hit',host).forEach(btn=>{
-      btn.onclick=()=>{
-        const v=btn.dataset.v,ms=Date.now()-shownAt;
-        if(v===q.ans){
+    const judge=(good,btn,hintTxt)=>{
+        const ms=Date.now()-shownAt;
+        if(good){
           recordMetric(ms,null);if(q.figWhy)mountTrackFig($('#sqFig',host),q.figWhy(),{interactive:true}); /* [T153] 답한 뒤 그림으로 까닭 */
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
-          btn.classList.add('ok');
+          if(btn)btn.classList.add('ok');
           $('#sqMsg',host).innerHTML=`<div class="feedback ok" style="margin-top:10px">${q.why}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqNext">${idx+1<QS.length?'다음 모양 보기 →':'완료!'}</button></div>`;
           const nb=$('#sqNext',host);if(nb){nb.onclick=()=>{idx++;alt=0;draw()};setTimeout(()=>nb.scrollIntoView({block:'nearest',behavior:'smooth'}),30)} /* [T153] 다음 버튼이 화면 밖이면 보이는 곳까지 */
         }else{
           recordMetric(ms,'schema_wrong');if(q.figWhy)mountTrackFig($('#sqFig',host),q.figWhy(),{interactive:true});
           $$('#sqOpts .ct-hit',host).forEach(b=>b.disabled=true);
-          btn.classList.add('bad');
-          $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
+          if(btn)btn.classList.add('bad');
+          $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${hintTxt||q.hint}<br><small>그림을 천천히 다시 보고 골라 봐요.</small></div>`;
           /* [T156] 선생님 2026-12-12: 틀리면 그림 설명 뒤 숫자만 바꾼 같은 종류 문제를 한 번 더(맞혀야 다음으로) */
           if(AG.length){$$('#sqOpts .ct-hit',host).forEach(b=>{if(b.dataset.v===q.ans)b.classList.add('ok')}); /* [T227] 총정리 1-4: 틀리면 바른 보기를 보여 주고 비슷한 문제로 */
-            $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${q.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqAgain">같은 종류 한 번 더 →</button></div>`;const ab=$('#sqAgain',host);ab.onclick=()=>{alt++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
+            $('#sqMsg',host).innerHTML=`<div class="ct-cool">💡 ${hintTxt||q.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="sqAgain">같은 종류 한 번 더 →</button></div>`;const ab=$('#sqAgain',host);ab.onclick=()=>{alt++;draw()};setTimeout(()=>ab.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return}
           coolTimer=setTimeout(()=>{$$('#sqOpts .ct-hit',host).forEach(b=>{if(b!==btn)b.disabled=false})},1500);
         }
-      };
-    });
+    };
+    if(q.plot)t1PlotMount($('#sqFig',host),$('#sqOpts',host),q,(good,h)=>judge(good,null,h));
+    else $$('#sqOpts .ct-hit',host).forEach(btn=>{btn.onclick=()=>judge(btn.dataset.v===q.ans,btn,'')});
   };
   draw();
 }
@@ -968,9 +980,15 @@ function renderT1Practice(body,lid,spec){
   /* [T20] schemaRapid.check = 마무리에 섞을 빠른 구별 종류 번호들. 틀리면 같은 종류의 다른 그림(make)으로 다시 확인해요. */
   const R=spec.schemaRapid,rapidItem=k=>{const mk=sd=>{const it=R.make(k,k+R.kinds*(1+sd%900));return{id:'r'+k+'_'+sd,kind:'r'+k,q:it.q||R.q,fig:()=>it.fig,choices:it.choices||R.choices,ans:it.ans,also:it.also,both:it.both,why:it.why,hint:`정답은 <b>${(it.both||[it.ans]).join(', ')}</b>예요. ${it.why}`}};const first=mk(Math.floor(Math.random()*900)+1);first.make=mk;return first};
   const rapidPool=R&&Array.isArray(R.check)?R.check.map(rapidItem):[];
-  const basePool=spec.t1Check&&spec.t1Check.length?spec.t1Check:(rapidPool.length?[]:(spec.schemaQs||[]).map((q,i)=>({id:'t1q'+i,kind:'k'+i,q:q.q,fig:q.fig,choices:q.choices,ans:q.ans,hint:q.hint})));
+  /* [T227] 선생님 2026-12-13(상담 결정): 구별하기와 같은 문항을 다시 내지 않아요. 갈래마다 아직 안 본 짝 문제(again)를 하나 고르고(다 봤으면 아무 짝), 갈래 순서를 섞어요. 틀리면 그 갈래의 다른 짝으로 */
+  const seen=p.t1Seen||(p.t1Seen={}),fromSchema=!(spec.t1Check&&spec.t1Check.length)&&!rapidPool.length;
+  const famItem=(q,i)=>{const fam=[q].concat((q.again||[]).map(a=>Object.assign({},q,a))),rnd=a=>a[Math.floor(Math.random()*a.length)];
+    const choose=not=>{const twins=fam.slice(1).filter(a=>a!==not),fresh=twins.filter(a=>!seen[a.id]);return fresh.length?rnd(fresh):!seen[fam[0].id]&&fam[0]!==not?fam[0]:twins.length?rnd(twins):fam[0]};
+    const conv=a=>({id:a.id||('t1q'+i),kind:'k'+i,q:a.q,fig:a.fig,figWhy:a.figWhy,plot:a.plot,choices:a.choices,ans:a.ans,hint:a.hint,why:a.why,make:()=>conv(choose(a))});
+    return conv(choose(null))};
+  const basePool=spec.t1Check&&spec.t1Check.length?spec.t1Check:(rapidPool.length?[]:(spec.schemaQs||[]).map(famItem));
   const pool=rapidPool.concat(basePool);
-  if(rapidPool.length)for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  if(rapidPool.length||fromSchema)for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   let qQueue=pool.slice(),idx=0,recheckKind=null,consecKind=null,rescued=false,doneSet=new Set();
   let bothPick=new Set();
   const draw=()=>{
@@ -994,6 +1012,7 @@ function renderT1Practice(body,lid,spec){
       return;
     }
     const item=qQueue[idx],shownAt=Date.now();
+    if(fromSchema&&item.id)seen[item.id]=1;
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'practice',subtab:'차시 마무리',section:'',file:'js/02t-track-engine.js',fn:'renderT1Practice',schemaId:item.id||item.kind,schemaIdx:idx+1,schemaTotal:qQueue.length,rapidIdx:0,guideId:'',inSolo:false,prob:null});
     body.innerHTML=`<div class="ct-chk-bar"><b>🌱 첫걸음 차시 마무리</b><span>진행 ${Math.min(doneSet.size,pool.length)} / ${pool.length}</span></div>
       ${recheckKind===item.kind?'<div class="ct-recheck">💡 실수일 수 있어요! 같은 종류 문제를 한 번 더 확인해 볼게요.</div>':''}
@@ -1006,6 +1025,15 @@ function renderT1Practice(body,lid,spec){
       </div></div>`;
     mountTrackFig($('#t1Fig',body),item.fig?item.fig(false):null,{interactive:false});
     if(typeof HG_REPORT!=='undefined')HG_REPORT.mount($('.ct-card',body),{lesson:lid}); /* [T29] 신고 버튼 */
+    /* [T227] 점 찍기 문항: 보기 단추 대신 그림을 눌러 찍고 [확인] */
+    if(item.plot){t1PlotMount($('#t1Fig',body),$('#t1Ch',body),item,(good,h)=>{const ms=Date.now()-shownAt;
+      if(item.figWhy)mountTrackFig($('#t1Fig',body),item.figWhy(),{interactive:false});
+      if(good){recordMetric(ms,null);doneSet.add(item.kind);consecKind=null;recheckKind=null;
+        $('#t1Msg',body).innerHTML=`<div class="feedback ok" style="margin-top:8px">${item.why||'맞았어요.'}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="t1Nxt">${idx+1<qQueue.length?'다음 문제 →':'결과 보기 →'}</button></div>`;
+      }else{recordMetric(ms,'t1_check_wrong');if(consecKind===item.kind){rescued=true;draw();return}
+        consecKind=item.kind;recheckKind=item.kind;qQueue.splice(idx+1,0,Object.assign(item.make(),{kind:item.kind}));
+        $('#t1Msg',body).innerHTML=`<div class="ct-cool">💡 ${h||item.hint}</div><div class="next-row" style="justify-content:flex-start"><button type="button" class="btn primary" id="t1Nxt">확인 문제 하나 더 →</button></div>`}
+      const nb=$('#t1Nxt',body);if(nb)nb.onclick=()=>{idx++;draw()}});return}
     $$('#t1Ch .ct-hit',body).forEach(b=>b.onclick=()=>{
       const ms=Date.now()-shownAt;
       if(item.also&&item.also[b.dataset.v]){b.disabled=true;$('#t1Msg',body).innerHTML=`<div class="ct-cool">💡 ${item.also[b.dataset.v]}</div>`;return}

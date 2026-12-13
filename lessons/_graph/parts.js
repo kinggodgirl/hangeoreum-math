@@ -30,6 +30,8 @@ function owlPlane(opt={}){
   if(opt.walk){const w=opt.walk,ah=(x,y,d)=>{const t={r:[[-7,-4],[-7,4]],l:[[7,-4],[7,4]],u:[[-4,7],[4,7]],d:[[-4,-7],[4,-7]]}[d];return`<path d="M${x},${y} l${t[0][0]},${t[0][1]} M${x},${y} l${t[1][0]},${t[1][1]}" stroke="${BL}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`};
     if(w.x){s+=`<line x1="${cx}" y1="${cy}" x2="${X(w.x)}" y2="${cy}" stroke="${BL}" stroke-width="3.2"/>`+ah(X(w.x),cy,w.x>0?'r':'l')+`<text x="${f1((cx+X(w.x))/2)}" y="${cy-7}" font-size="13" font-weight="700" text-anchor="middle" fill="${BL}" font-family="${SF}">${Math.abs(w.x)}칸</text>`}
     if(w.y){s+=`<line x1="${X(w.x)}" y1="${cy}" x2="${X(w.x)}" y2="${f1(Y(w.y)+(w.y>0?8:-8))}" stroke="${BL}" stroke-width="3.2"/>`+ah(X(w.x),f1(Y(w.y)+(w.y>0?8:-8)),w.y>0?'u':'d')+`<text x="${X(w.x)+(w.x<0?-7:7)}" y="${f1((cy+Y(w.y))/2)+4}" font-size="13" font-weight="700" text-anchor="${w.x<0?'end':'start'}" fill="${BL}" font-family="${SF}">${Math.abs(w.y)}칸</text>`}}
+  /* [T227] sel:{x,y} 학생이 지금 고른 격자점(노랑 = 지금 고른 것) */
+  if(opt.sel)s+=`<circle cx="${X(opt.sel.x)}" cy="${Y(opt.sel.y)}" r="8" fill="#ffe680" stroke="${INK}" stroke-width="1.6"/>`;
   const PC=opt.nums?INK:RD;(opt.pts||[]).forEach(p=>{s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${PC}"/><text x="${X(p.x)+8}" y="${Y(p.y)-8}" font-size="${opt.nums?14:12}" font-weight="700" fill="${PC}"${opt.nums?' font-style="italic"':''}>${p.lab||''}</text>`});
   return gB(W,H,s);
 }
@@ -65,6 +67,20 @@ function plFrame(slot,svgHTML){
 const plSetGoal=(F,h)=>{if(h){F.goal.hidden=false;F.goal.innerHTML=h}else{F.goal.hidden=true;F.goal.innerHTML=''}};
 const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on);svg.dataset.tap=on?'':'1'};   /* [T227] 끌 것이 없는 박자(data-tap=1)에는 그림을 눌러도 다음으로 넘어가요 */
 const pairTxt=(x,y)=>`(${neg(x)}, ${neg(y)})`;
+/* [T227] 선생님 2026-12-13(상담 결정): 점 찍기 문항 — 「좌표평면 위에 점 P(x, y)를 나타내시오.」 그림의 격자점을 누르면 가장 가까운 격자점에 노란 점, [확인]으로 채점.
+   틀린 자리 = 오개념 하나씩(순서 바꿈 · x 부호 · y 부호). choices · ans는 기록 · 검사용 글(보기 단추는 없어요) */
+function plotQ(x,y){
+  const P=(sel,more)=>owlPlane(Object.assign({nums:1,sel:sel?{x:sel[0],y:sel[1]}:null},more||{}));
+  const lr=x<0?'왼쪽':'오른쪽',ud=y>0?'위':'아래',ax=Math.abs(x),ay=Math.abs(y);
+  return{choices:[pairTxt(x,y)],ans:pairTxt(x,y),fig:()=>P(null),figWhy:()=>P(null,{walk:{x,y},pts:[{x,y,lab:'P'}]}),
+    hint:`가로 먼저 ${lr}으로 <b>${ax}칸</b>, 그다음 ${ud}로 <b>${ay}칸</b>이에요.`,why:`맞아요! ${lr}으로 ${ax}칸, ${ud}로 ${ay}칸 간 점이에요.`,
+    plot:{ans:[x,y],fig:sel=>P(sel),
+      at:(u,v)=>{const a=Math.round((u-125)/22),b=Math.round((110-v)/22);return Math.abs(a)>4||Math.abs(b)>4?null:[a,b]},
+      hint:(a,b)=>a===y&&b===x&&x!==y?`앞 수 ${neg(x)}${plJo(ax,'은','는')} 가로예요. ${lr}으로 ${ax}칸 먼저 가요.`
+        :a===-x&&b===y?`${neg(x)}${plJo(ax,'은','는')} 0에서 ${lr}이에요.`
+        :a===x&&b===-y?`${neg(y)}${plJo(ay,'은','는')} ${ud}쪽이에요.`
+        :`가로 먼저 ${neg(x)}, 그다음 세로 ${neg(y)}${plJo(ay,'을','를')} 찾아요.`}};
+}
 const ppPt=(cls,col,show)=>`<g class="${cls}"${show?'':' style="display:none"'}><circle r="8" fill="${col}"/><text class="opl-lab" x="10" y="-11" font-size="15" font-weight="700" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"></text></g>`;
 
 
@@ -267,5 +283,5 @@ const big=(id,q,fig,choices,ans,hint,why)=>({id,kind:id,q,fig,choices,ans,hint,w
 function pick_(r,arr){return arr[r%arr.length]}
 
 window.HG_LES=window.HG_LES||{};
-window.HG_LES._graph={BL,GY,HL,HLs,INK,INV_A,OK,PL_MSG,PROP_A,PROP_AN,PROP_AP,RD,R_EQ,R_PI,SF,ax_,big,f1,gB,neg,owlPlane,pairTxt,pick_,plFrame,plFrameT,plJo,plPointer,plSetGoal,plSlide,plTable,plTouch,playA,playPlot,playTableSlide,ppPt,rEqSVG,rPick,rPlaneSVG,rRnd,rTabSVG,t1FromSchema,timesTabSVG};
+window.HG_LES._graph={BL,GY,HL,HLs,INK,INV_A,OK,PL_MSG,PROP_A,PROP_AN,PROP_AP,RD,R_EQ,R_PI,SF,ax_,big,f1,gB,neg,owlPlane,pairTxt,plotQ,pick_,plFrame,plFrameT,plJo,plPointer,plSetGoal,plSlide,plTable,plTouch,playA,playPlot,playTableSlide,ppPt,rEqSVG,rPick,rPlaneSVG,rRnd,rTabSVG,t1FromSchema,timesTabSVG};
 })();

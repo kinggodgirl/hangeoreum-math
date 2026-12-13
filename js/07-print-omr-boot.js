@@ -21,7 +21,7 @@ function pwMake(lids,n,seed,legacy){const r=mulberry(seed),slots=[];
     const T=PTYPES[lid];if(T)T.forEach(t=>slots.push({lid,key:tyKey(lid,t.no),nm:`${t.nm}`,no:t.no}));else slots.push({lid,key:lid,nm:'',no:null})});
   const order=[];while(order.length<n){shuffle(r,slots.slice()).forEach(s=>{if(order.length<n)order.push(s)})}
   const seen=new Set(),out=[];
-  order.forEach((s,i)=>{let P=null;for(let t=0;t<30;t++){const q=GEN[s.key](ri(r,1,1e6));const sig=q.title+JSON.stringify(q.steps.map(x=>x.ans));if(!seen.has(sig)){seen.add(sig);P=q;break}}
+  order.forEach((s,i)=>{let P=null;for(let t=0;t<30;t++){const q=GEN[s.key](ri(r,1,1e6));if(q.screenOnly)continue;const sig=q.title+JSON.stringify(q.steps.map(x=>x.ans));if(!seen.has(sig)){seen.add(sig);P=q;break}}
     if(P)out.push({P,lid:s.lid,real:s.real,nm:s.nm,no:s.no})});
   /* 쉬운 것부터: 차시 순서 → 같은 차시는 섞인 그대로 (옛 답안지는 옛 차시 순서 그대로) */
   const no=lid=>LESSONS.findIndex(l=>l.id===lid);out.sort((a,b)=>no(a.lid)-no(b.lid));

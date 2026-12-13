@@ -655,3 +655,9 @@ html.hg-one #app .ct-tabs::after{content:'⌄';flex:none;width:14px;font-size:va
 .ct-fl-nm{font-size:var(--fs-13);color:var(--ink-soft)}
 .fl-ask,.fl-given{display:inline-block}
 @media(max-width:600px){html.hg-one #app .ct-follow #fgFig{padding:0;border:0;background:none}html.hg-one #app .ct-follow #fgFig svg{height:clamp(150px,26vh,230px)}html.hg-one #app .ct-follow .box.plain{margin-bottom:2px}}
+/* [T227] 🌿 좌표 유형 2: 순서쌍 쓰기 · 점 찍기 */
+.cd-pair-h{font-family:var(--math);font-size:var(--fs-20);margin:0 0 8px}
+.cd-pair-h b{display:inline-block;min-width:1.6em;text-align:center}
+.cd-pair-h b.cur{background:var(--hi);border-radius:var(--r-xs)}
+.cd-pair-h small{font-family:inherit;font-size:var(--fs-13);color:var(--ink-soft);margin-left:8px}
+.cd-plot-f svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 8px}
