@@ -42,12 +42,21 @@ const plJo=(n,a,b)=>/[013678]$/.test(String(n))?a:b;
 const PL_MSG=(cls,h)=>`<div class="opl-msg ${cls}">${h}</div>`;
 const plPos=(svg,e)=>{const m=svg.getScreenCTM&&svg.getScreenCTM();if(!m)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(m.inverse())};
 /* 끌기·찍기: on()이 참일 때만, 손가락을 떼면 end() */
-function plPointer(svg,on,toVal,move,end){
-  let drag=false;
-  svg.addEventListener('pointerdown',e=>{if(!on())return;const p=plPos(svg,e);if(!p)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();move(toVal(p))});
-  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=plPos(svg,e);if(p)move(toVal(p))});
-  const fin=()=>{if(!drag)return;drag=false;end()};
-  svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+/* [T227] 선생님 2026-12-13: 누른 '곳'으로 뜻을 나눠요 — zone(p)이 있으면 조작하는 대상 위(수직선 둘레 · 모눈 안)를 누를 때만 점이 옮겨 가고,
+   그 밖의 빈 곳을 누르면 그림극이 다음으로 넘어가요(엔진이 svg[data-tap=1]을 봐요). 끌기는 어디서 시작해도 점이 따라와요(8px 넘게 움직이면 끌기) */
+function plPointer(svg,on,toVal,move,end,zone){
+  let drag=false,wait=null;
+  const grab=e=>{drag=true;wait=null;try{svg.setPointerCapture(e.pointerId)}catch(x){}};
+  svg.addEventListener('pointerdown',e=>{if(!on())return;const p=plPos(svg,e);if(!p)return;
+    if(zone&&!zone(p)){wait={x:e.clientX,y:e.clientY};return}
+    grab(e);e.preventDefault();move(toVal(p))});
+  svg.addEventListener('pointermove',e=>{
+    if(wait&&Math.hypot(e.clientX-wait.x,e.clientY-wait.y)>8)grab(e);
+    if(!drag)return;const p=plPos(svg,e);if(p)move(toVal(p))});
+  const fin=()=>{
+    if(wait){wait=null;svg.dataset.tap='1';setTimeout(()=>{if(svg.classList.contains('opl-live'))svg.dataset.tap=''},80);return}   /* 빈 곳 누르기 → 바로 뒤따르는 click을 엔진이 '다음'으로 */
+    if(!drag)return;drag=false;end()};
+  svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',()=>{wait=null;if(drag){drag=false;end()}});
 }
 function plFrame(slot,svgHTML){
   slot.innerHTML=`<div class="opl-goal" hidden></div>${svgHTML}<div class="opl-abar"></div><div class="opl-tw"></div><div class="opl-read"></div><div class="opl-msgs"></div>`;
