@@ -971,17 +971,12 @@ function orderedTypes(lid,spec){
   return spec.t2Order.map(no=>TL.find(t=>t.no===no)).filter(Boolean);
 }
 
+/* [T227] 선생님 2026-12-13: 그림극 위의 두 줄(이미 배웠으면… · 접는 머리 줄)을 걷어내고 그림극을 바로 보여 줘요. 건너뛰기는 그림극 밑 작은 한 줄 */
 function renderT2Concept(body,lid,spec){
   const rows=spec.stratRows||[];
   body.innerHTML=`
-    <div class="ct-pass-bar">
-      <span>이미 배웠으면 건너뛰어도 완료로 인정돼요.</span>
-      <a class="btn primary" href="#${lid}-practice">바로 마무리 도전 →</a>
-    </div>
-    <details class="ct-wx" style="margin-bottom:14px">
-      <summary class="ct-wx-toggle"><span class="ct-wx-tag">🦉 부엉 쌤 개념 그림극</span><span class="ct-wx-sum">화면을 누르며 그림으로 핵심 원리 복습하기</span><span class="ct-wx-chev">펼치기 ▾</span></summary>
-      <div class="ct-wx-body" id="t2OwlHost"></div>
-    </details>
+    <div id="t2OwlHost"></div>
+    <p class="ct-skipline"><a href="#${lid}-practice">이미 배웠으면 바로 마무리 도전 →</a></p>
     ${rows.length?`<div class="cp-strat" style="margin-top:0">
       <h2>문제 조건별 풀이 전략 고르기</h2>
       <table class="cp-strat-table">

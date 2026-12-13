@@ -581,3 +581,12 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 .owl-stage.owl-big .owl-say{position:static;min-height:0;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;border:0;text-align:center}
 .owl-panel.owl-v2 .owl-stage.owl-big .owl-av{width:40px;height:40px}.owl-panel.owl-v2 .owl-stage.owl-big .owl-av svg{width:34px;height:34px}
 @media(min-width:601px){.owl-panel.owl-v2 .owl-stage>.owl-fig-slot{flex-basis:380px}}
+
+/* [T227] 선생님 2026-12-13: 읽은 값은 늘 같은 자리(말 바로 아래 · 그림 바로 위 한 줄)에서 숫자만 바뀌어요. 자리는 비어 있어도 잡아 둬요(그림이 움직이지 않게) */
+.owl-panel.owl-v2 .owl-fig-slot .opl-read{order:-1;flex:none;min-height:30px;margin:0 0 2px;font-size:var(--fs-17);line-height:30px;text-align:center}
+.owl-panel.owl-v2 .owl-fig-slot .opl-read .opl-big{font-size:var(--fs-20);font-weight:700}
+.opl-read.opl-pop{animation:oplPop .28s ease-out}
+@keyframes oplPop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.opl-read.opl-pop{animation:none}}
+.ct-skipline{margin:6px 0 16px;text-align:right}
+.ct-skipline a{display:inline-flex;align-items:center;min-height:40px;font-size:var(--fs-14);font-weight:600;color:var(--accent)}

@@ -11,7 +11,7 @@ function nlBase(){
   const {W,H,y0,R}=NL;let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/>`;
   s+=`<g data-b="0"><line class="dr" x1="${nlX(-R)-16}" y1="${y0}" x2="${nlX(R)+16}" y2="${y0}" stroke="${INK}" stroke-width="2"/>`;
   s+=`<polygon points="${nlX(R)+20},${y0} ${nlX(R)+10},${y0-5} ${nlX(R)+10},${y0+5}" fill="${INK}"/>`;
-  for(let v=-R;v<=R;v++)s+=`<line x1="${nlX(v)}" y1="${y0-6}" x2="${nlX(v)}" y2="${y0+6}" stroke="${INK}" stroke-width="${v?1.4:2.2}"/><text x="${nlX(v)}" y="${y0+25}" text-anchor="middle" font-size="${v?14:16}" font-weight="${v?400:700}" fill="${INK}">${neg(v)}</text>`;
+  for(let v=-R;v<=R;v++)s+=`<line x1="${nlX(v)}" y1="${y0-6}" x2="${nlX(v)}" y2="${y0+6}" stroke="${INK}" stroke-width="${v?1.4:2.2}"/><text class="opl-tx" data-v="${v}" x="${nlX(v)}" y="${y0+25}" text-anchor="middle" font-size="${v?14:16}" font-weight="${v?400:700}" fill="${INK}">${neg(v)}</text>`;
   s+=`</g><g data-b="2"><line class="dr" x1="${nlX(0.4)}" y1="${y0-30}" x2="${nlX(4.4)}" y2="${y0-30}" stroke="${BL}" stroke-width="2.6"/><polygon points="${nlX(4.4)+8},${y0-30} ${nlX(4.4)-2},${y0-35} ${nlX(4.4)-2},${y0-25}" fill="${BL}"/>`+
     `<text x="${nlX(2.4)}" y="${y0-38}" text-anchor="middle" font-size="13" font-family="${SF}" font-weight="700" fill="${BL}">오른쪽은 +</text>`+
     `<line class="dr" x1="${nlX(-0.4)}" y1="${y0-30}" x2="${nlX(-4.4)}" y2="${y0-30}" stroke="${HL}" stroke-width="2.6"/><polygon points="${nlX(-4.4)-8},${y0-30} ${nlX(-4.4)+2},${y0-35} ${nlX(-4.4)+2},${y0-25}" fill="${HL}"/>`+
@@ -37,8 +37,8 @@ function playNumLine(slot,ctl){
   /* [T52] 조작 먼저 → 이름 붙이기. [T218] 선생님 2026-12-12(근거 기반 개편): '오른쪽 +, 왼쪽 −'도 말하기 전에 먼저 끌어 봐요.
      박자 1 끌어 보기(부호 낱말 없이 수만) → 박자 2 양수·음수 이름(화살표) → 박자 3 '좌표' 이름 → 박자 4 해 보기 */
   const show=()=>{pt.style.display=b>=1?'':'none';pt.setAttribute('transform',`translate(${nlX(v)},${NL.y0})`);
-    /* [T227] 선생님 2026-12-13: 조작한 결과(점이 있는 곳의 수)는 끄는 점 바로 위에 붙어 따라다녀요(아래 줄에 따로 적으면 조작과 결과가 멀어요) */
-    F.read.innerHTML='';{const t=pt.querySelector('.opl-lab');if(t){t.textContent=b>=3?`A(${neg(v)})`:b>=1?`A는 ${neg(v)}`:'A';t.setAttribute('fill',b===3?HL:INK)}}
+    ppTick(F.svg,b>=1?v:null,null,HL);
+    F.read.innerHTML=b>=1&&b<=2?`점 A가 있는 곳: <b class="opl-big" style="color:${HL}">${neg(v)}</b>`:b>=3?`점 A의 좌표: <b class="opl-big">A(<span style="color:${HL}">${neg(v)}</span>)</b>`:'';
     if(b===1&&!ctl.isDone('free')){if(v>0)sP=true;if(v<0)sN=true;
       F.msg.innerHTML=`<div class="opl-list">가 본 쪽: <span class="${sP?'on':''}">0의 오른쪽</span><span class="${sN?'on':''}">0의 왼쪽</span></div>`;
       if(sP&&sN){ctl.log('free',true);ctl.done('free');F.msg.innerHTML=PL_MSG('ok','오른쪽과 왼쪽에서 수가 어떻게 달랐나요? 왼쪽 수에는 무엇이 붙었나요?')}}};
@@ -54,7 +54,7 @@ function playNumLine(slot,ctl){
     const nx=POOL.filter(x=>x!==goal);goal=nx[Math.floor(Math.random()*nx.length)];
     F.msg.innerHTML=PL_MSG('bad','💡 '+why+' 이번엔 다른 수로 해 봐요.');plSetGoal(F,goalTxt());
   };
-  plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},judge);
+  plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},()=>{plPop(F.read);judge()});
   F.svg.addEventListener('keydown',e=>{if(!live())return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();v=Math.max(-NL.R,Math.min(NL.R,v+(e.key==='ArrowRight'?1:-1)));moved=true;show()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();judge()}});
   return{beat(nb){
     b=nb;plTouch(F.svg,live());
@@ -76,7 +76,7 @@ function ppBase(extra=''){
   for(let i=-R;i<=R;i++)if(i)s+=`<line x1="${ppX(-R)}" y1="${ppY(i)}" x2="${ppX(R)}" y2="${ppY(i)}" stroke="#dce3ef" stroke-width="0.9"/><line x1="${ppX(i)}" y1="${ppY(-R)}" x2="${ppX(i)}" y2="${ppY(R)}" stroke="#dce3ef" stroke-width="0.9"/>`;
   s+=`<g data-b="0"><line class="dr" x1="${ppX(-R)-12}" y1="${cy}" x2="${ppX(R)+12}" y2="${cy}" stroke="${INK}" stroke-width="2"/><line class="dr" x1="${cx}" y1="${ppY(-R)+12}" x2="${cx}" y2="${ppY(R)-12}" stroke="${INK}" stroke-width="2"/>`;
   s+=`<text x="${ppX(R)+14}" y="${cy+5}" font-size="15" font-style="italic" fill="${INK}">x</text><text x="${cx+7}" y="${ppY(R)-10}" font-size="15" font-style="italic" fill="${INK}">y</text><text x="${cx-14}" y="${cy+16}" font-size="13" font-style="italic" fill="${INK}">O</text>`;
-  for(let i=-R;i<=R;i++)if(i)s+=`<text x="${ppX(i)}" y="${cy+16}" text-anchor="middle" font-size="12.5" fill="${TK}">${neg(i)}</text><text x="${cx-6}" y="${ppY(i)+4.5}" text-anchor="end" font-size="12.5" fill="${TK}">${neg(i)}</text>`;
+  for(let i=-R;i<=R;i++)if(i)s+=`<text class="opl-tx" data-v="${i}" x="${ppX(i)}" y="${cy+16}" text-anchor="middle" font-size="12.5" fill="${TK}">${neg(i)}</text><text class="opl-ty" data-v="${i}" x="${cx-6}" y="${ppY(i)+4.5}" text-anchor="end" font-size="12.5" fill="${TK}">${neg(i)}</text>`;
   return s+'</g>'+extra;
 }
 /* [T227] 선생님 2026-12-13: 지금 말하는 곳을 그림에서 짚어요. 표시는 한 가지(노란 형광펜, 말풍선의 노란 낱말과 같은 뜻 = 지금 말하는 것) */
@@ -84,6 +84,12 @@ const TK='#5a6377',FOC='#ffe680';
 const focLine=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${FOC}" stroke-width="11" stroke-linecap="round"/>`;
 const focDot=(x,y,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${FOC}"/>`;
 const focBox=(x,y,w,h=20)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="5" fill="${FOC}"/>`;
+/* [T227] 선생님 2026-12-13: 조작한 결과는 글로 따로 적기보다 그림의 변화로 — 점을 끌면 닿은 눈금 숫자만 진하게(가로 = 주황, 세로 = 파랑).
+   읽은 값(순서쌍)은 늘 같은 자리(그림 바로 위 한 줄)에서 숫자만 바뀌어요. 끄는 손가락 밑에는 글을 두지 않아요 */
+const ppTick=(svg,x,y,cx,cy)=>{svg.querySelectorAll('.opl-tx,.opl-ty').forEach(t=>{const X=t.classList.contains('opl-tx'),on=+t.dataset.v===(X?x:y);
+  if(t._f==null){t._f=t.getAttribute('fill');t._w=t.getAttribute('font-weight')||'400';t._s=t.getAttribute('font-size')}
+  t.setAttribute('fill',on?(X?(cx||HL):(cy||BL)):t._f);t.setAttribute('font-weight',on?'800':t._w);t.setAttribute('font-size',on?+t._s+3:t._s)})};
+const plPop=el=>{el.classList.remove('opl-pop');void el.offsetWidth;el.classList.add('opl-pop')};
 const ppFocus=(svg,html)=>{const g=svg.querySelector('.opl-foc');if(g)g.innerHTML=html||''};
 const ppMove=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${ppX(x)},${ppY(y)})`);const t=g.querySelector('.opl-lab');if(t){const L=lab==null?'':String(lab),long=L.replace(/<[^>]+>/g,'').length>8,fl=x>=(long?1:3);if(L.indexOf('<')>=0)t.innerHTML=L;else t.textContent=L;t.setAttribute('x',fl?-11:11);t.setAttribute('text-anchor',fl?'end':'start');t.setAttribute('y',y>=3?26:-12)}};   /* [T227] lab에 <tspan>을 주면 색 글자. 긴 이름표는 오른쪽 절반에서 왼쪽으로 뒤집어요 */
 const ppVal=p=>({x:Math.max(-PP.R,Math.min(PP.R,Math.round((p.x-PP.cx)/PP.st))),y:Math.max(-PP.R,Math.min(PP.R,Math.round((PP.cy-p.y)/PP.st)))});
@@ -114,11 +120,12 @@ function playPair(slot,ctl){
       `<text x="${ppX(x)+(x>0?7:-7)}" y="${f1((ppY(0)+ppY(y))/2+4)}" text-anchor="${x>0?'start':'end'}" font-size="12.5" font-family="${SF}" font-weight="700" fill="${BL}">② 세로 ${neg(y)}</text>`;
     sw.innerHTML=x===y?'':`<g transform="translate(${ppX(y)},${ppY(x)})"><circle r="8" fill="${BL}"/><text x="${y>=3?-10:10}" y="${x>=3?24:-11}" text-anchor="${y>=3?'end':'start'}" font-size="13" font-weight="700" fill="${BL}">${pairTxt(y,x)}</text></g>`;};
   const xy=(x,y)=>`(<b style="color:${HL}">${neg(x)}</b>, <b style="color:${BL}">${neg(y)}</b>)`;
-  const show=()=>{if(cur)ppMove(pt,cur.x,cur.y,b===4?`P(<tspan fill="${HL}">${neg(cur.x)}</tspan>, <tspan fill="${BL}">${neg(cur.y)}</tspan>)`:b===1?'':pairTxt(cur.x,cur.y));else pt.style.display='none';   /* [T227] 좌표는 끄는 점 옆에(가로 = 주황 점선, 세로 = 파랑 점선과 같은 색) */
+  const show=()=>{if(cur)ppMove(pt,cur.x,cur.y,b===4?'P':'');else pt.style.display='none';
+    ppTick(F.svg,b===4&&cur?cur.x:null,b===4&&cur?cur.y:null);
     drop.innerHTML=b===4&&cur?`<line x1="${ppX(cur.x)}" y1="${ppY(cur.y)}" x2="${ppX(cur.x)}" y2="${ppY(0)}" stroke="${HL}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${ppX(cur.x)}" y1="${ppY(cur.y)}" x2="${ppX(0)}" y2="${ppY(cur.y)}" stroke="${BL}" stroke-width="2" stroke-dasharray="5 4"/>`:'';
-    F.read.innerHTML=''};
+    F.read.innerHTML=!cur?'':b===4?`P<span class="opl-big">${xy(cur.x,cur.y)}</span>`:b>=5?`찍은 점: <b class="opl-big">${pairTxt(cur.x,cur.y)}</b>`:''};
   const end=()=>{
-    if(!cur)return;
+    if(!cur)return;plPop(F.read);
     const tip=inCell?PL_MSG('bad','💡 '+CELL):'';
     if(b===1&&!ctl.isDone('guess')){const {x,y}=cur,k=x===3&&y===2?'h':x===2&&y===3?'v':'o';
       ctl.log('guess',true,k==='o'?'other':k);cd.style.display='';ctl.done('guess');plSetGoal(F,'');
@@ -175,7 +182,8 @@ function playQuad(slot,ctl){
   const show=()=>{
     if(!cur){pt.style.display='none';ppShade(F.svg,0);F.read.innerHTML='';return}
     const q=QD(cur.x,cur.y);ppShade(F.svg,q);
-    ppMove(pt,cur.x,cur.y,q?pairTxt(cur.x,cur.y)+(b>=3||got[q]?` <tspan fill="${HL}">(${sgn(cur.x)}, ${sgn(cur.y)})</tspan>`:''):pairTxt(cur.x,cur.y)+' 축 위');F.read.innerHTML='';   /* [T227] 읽은 값은 점 옆에 */
+    ppMove(pt,cur.x,cur.y,'');ppTick(F.svg,cur.x,cur.y,INK,INK);
+    F.read.innerHTML=q?`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → 제${q}사분면${b>=3||got[q]?` <b>(${sgn(cur.x)}, ${sgn(cur.y)})</b>`:''}`:`<b class="opl-big">${pairTxt(cur.x,cur.y)}</b> → <b class="opl-warn">축 위! 어느 칸에도 들어 있지 않아요</b>`;
   };
   const end=()=>{
     if(!cur)return;const q=QD(cur.x,cur.y);
