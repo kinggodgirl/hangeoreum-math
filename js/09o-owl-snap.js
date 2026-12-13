@@ -77,12 +77,30 @@ function oneOn(o) { return !!o && o.w > 0 && o.w <= 600 && !!o.owl && !!o.tabs &
 let oneOff = false, oneT = 0;
 function oneSync() {
   if (typeof document !== 'object' || !document.documentElement) return;
-  const R = document.documentElement, w = /** @type {any} */ (document.querySelector('#app .owl-wrap') || document.querySelector('#app .ct-card.ct-follow'));   /* 🌱 따라 풀기도 같은 한 장 */
+  const R = document.documentElement, w = oneStage();
   const ok = !!w && !!w.getBoundingClientRect && !w.closest('details:not([open])') && !w.closest('.pf-fs, .ld-fs') && w.getClientRects().length > 0;   /* 고정된 무대는 offsetParent가 없어서 크기로 봐요 */
   const nb = ok ? w.querySelector('#owlNext') : null, top = /** @type {any} */ (document.querySelector('.top'));
   const on = oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: oneOff, fin: !!nb && /다음 활동으로/.test(nb.textContent || '') });
   if (on) { R.style.setProperty('--one-top', Math.round(top && top.getBoundingClientRect ? top.getBoundingClientRect().height : 0) + 'px'); if ((W.scrollY || 0) > 0) { busy = true; try { W.scrollTo(0, 0); } catch (e) { busy = false; } } }
   if (R.classList.contains('hg-one') !== on) R.classList.toggle('hg-one', on);
+  /* 진행 줄을 눌러 편 동안에는 탭 줄 끝에 ⌃(다시 접기)를 보여요 */
+  const open = !on && oneOff && oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: false, fin: false });
+  if (R.classList.contains('hg-one-open') !== open) R.classList.toggle('hg-one-open', open);
+  /* 구별하기 · 🌱 차시 마무리: 지금 푸는 칸에 표시(.hg-stage)를 달아 무대로 써요. 문제가 바뀌면 맨 위부터 */
+  document.querySelectorAll('#app .hg-stage').forEach(x => { if (!on || x !== w) x.classList.remove('hg-stage'); });
+  if (on && w && !w.classList.contains('owl-wrap') && !w.classList.contains('ct-follow')) {
+    w.classList.add('hg-stage');
+    const q = w.querySelector('.ct-schema-q'), t = q ? q.textContent : '';
+    if (w._oneQ !== t) { w._oneQ = t; w.scrollTop = 0; }
+    /* 답한 뒤 '다음' 단추가 화면 밑으로 밀리면 그 단추까지만 올려요(한 번) */
+    const nx = /** @type {any} */ (w.querySelector('#t1Nxt, #sqNext, #sqAgain'));
+    if (nx && w._oneN !== nx) { w._oneN = nx; const d = nx.getBoundingClientRect().bottom + 16 - (W.innerHeight || 0); if (d > 0) w.scrollTop += d; }
+  }
+}
+/** 한 장으로 보여 줄 무대: 그림극 · 🌱 따라 풀기 · 구별하기 · 🌱 차시 마무리(문제를 푸는 동안만) */
+function oneStage() {
+  const d = document, body = /** @type {any} */ (d.querySelector('#app #ctBody'));
+  return /** @type {any} */ (d.querySelector('#app .owl-wrap') || d.querySelector('#app .ct-card.ct-follow') || d.querySelector('#app .ct-card.ct-schema, #app .ct-card.ct-rapid') || (body && body.querySelector('#t1Ch') ? body : null));
 }
 const oneLater = () => { clearTimeout(oneT); oneT = setTimeout(oneSync, 60); };
 if (typeof addEventListener === 'function' && typeof document === 'object') {
@@ -94,7 +112,9 @@ if (typeof addEventListener === 'function' && typeof document === 'object') {
     const t = /** @type {any} */ (e.target); if (!t || !t.closest) return;
     const R = document.documentElement;
     if (R.classList.contains('hg-one') && t.closest('#app .ct-tabs')) { e.preventDefault(); e.stopPropagation(); oneOff = true; oneSync(); return; }
-    if (oneOff && t.closest('#app .owl-wrap, #app .ct-card.ct-follow')) { oneOff = false; oneLater(); }
+    /* 편 뒤: 탭 줄 끝의 ⌃(탭 글자가 아닌 줄 바탕)이나 무대를 누르면 다시 한 장 */
+    if (oneOff && R.classList.contains('hg-one-open') && t.matches && t.matches('#app .ct-tabs')) { e.preventDefault(); oneOff = false; oneSync(); return; }
+    if (oneOff && oneStage() && oneStage().contains(t)) { oneOff = false; oneLater(); }
   }, true);
   if (typeof MutationObserver === 'function') {
     const boot = () => { const app = document.getElementById('app'); if (!app) return; try { new MutationObserver(oneLater).observe(app, { childList: true, subtree: true, characterData: true }); } catch (e) {} oneLater(); };
