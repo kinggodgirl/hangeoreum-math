@@ -20,7 +20,7 @@ HG_TRACKS.register('coord',{
       {say:'이제 직접 해 봐요! 점 A를 끌어서 🎯 수에 놓아 보세요.',task:'nl'},
       {say:'점 A가 −3에 있으면 좌표는 <span class="kw">A(−3)</span>이에요. 점 이름 뒤 괄호 안에 위치의 수를 써요.',exp:'happy'}]},
     {lv:1,cap:'장면 ② 평면 위의 점은 어떻게 나타낼까?',svg:()=>owlPlane({pts:[{x:3,y:2,lab:'(3,2)'},{x:2,y:3,lab:'(2,3)'}]}),play:playPair,beats:[
-      {say:'평면에서는 가로 <span class="kw">x축</span>과 세로 <span class="kw">y축</span>이 <b>원점 O</b>에서 만나요.'},
+      {say:'평면에서는 <span class="ow-n">가로 <span class="kw">x축</span>과</span> <span class="ow-n">세로 <span class="kw">y축</span>이</span> <b>원점 O</b>에서 만나요.'},
       {say:'쪽지에 <b>"3, 2"</b>라고만 적혀 있으면 보물은 이 두 곳 가운데 어디일까요?'}, /* [T227] 찍기 과제는 구별하기 첫 문제가 먼저 했어요 */
       {say:'수 두 개만으로는 헷갈려요. 그래서 약속했어요. <span class="kw">앞의 수는 가로, 뒤의 수는 세로!</span>',big:true},
       {say:'가로로 간 수 3을 <b>x좌표</b>, 세로로 간 수 2를 <b>y좌표</b>라고 해요. 순서를 정해 짝지은 <span class="kw">(3, 2)</span>를 <span class="kw">순서쌍</span>이라 하고, 점 P의 <span class="kw">좌표</span>는 <b>P(3, 2)</b>처럼 써요.'},

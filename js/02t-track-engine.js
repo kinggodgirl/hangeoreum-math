@@ -301,12 +301,56 @@ function owlSplitSay(html){
   return out.length>1?out:null;
 }
 /* [T227] 말 구역 = 설명하는 말 / 해 볼 일 / 맞음 · 틀림 한마디가 같은 자리에서 바뀌어요. 그림 조작(.owl-play)이 그림 칸에 적은 것을 여기로 옮겨 보여 줘요 */
+/* [T227] 줄바꿈 규정(선생님 2026-12-13, 총정리 2-1 다 1번): ① 문장이 끝나면 줄을 바꿔요 ② 한 문장이 한 줄을 넘으면 쉼표 뒤에서 먼저 끊어요(낱말 가운데는 금지)
+   ③ 쪼개지 않는 덩어리 = 강조 낱말 · 순서쌍과 식 · 수와 단위 · 따옴표 안 ④ 마지막 줄에 낱말 하나만 남기지 않아요 ⑥ 글쓴이가 넣은 <br>이 먼저.
+   글(HTML)을 문장(.ow-s 한 줄씩) → 쉼표 덩어리(.ow-c 되도록 한 줄에) → 안 쪼개는 덩어리(.ow-n · .ow-k)로 감싸기만 해요. 글자는 바꾸지 않아요 */
+function owlWrap(html,flow){
+  if(typeof document!=='object'||!document.createElement||typeof html!=='string'||!html)return html;
+  let root;try{root=document.createElement('div');root.innerHTML=html}catch(e){return html}
+  if(root.querySelector('.ow-s,p,div,table,ul,ol,svg'))return html;   /* 이미 감쌌거나 글줄이 아닌 것은 그대로 */
+  const mk=(c)=>{const e=document.createElement('span');e.className=c;return e};
+  const NOW=/([A-Za-z]?\([^()]{1,14}\)[가-힣]{0,5}|\d+(?:\.\d+)?\s(?:cm²|cm³|cm|m|km|°|원|개|칸|분|번|초|배)(?![가-힣A-Za-z])|"[^"]{1,14}"|“[^”]{1,14}”)/;
+  /* ③ 글자 마디 안의 순서쌍 · 수와 단위 · 따옴표는 한 덩어리로 */
+  const nowrap=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3){const parts=c.nodeValue.split(NOW);if(parts.length<2)return;const f=document.createDocumentFragment();
+      parts.forEach((t,i)=>{if(!t)return;if(i%2){const e=mk('ow-n');e.textContent=t;f.appendChild(e)}else f.appendChild(document.createTextNode(t))});n.replaceChild(f,c)}
+    else if(c.nodeType===1&&c.tagName!=='BR')nowrap(c)})};
+  /* ② 쉼표 뒤에서 먼저 끊기: 쉼표로 나뉜 덩어리를 .ow-c로(한 줄에 들어가면 통째로, 안 들어가면 그 덩어리만 다음 줄로) */
+  const clauses=n=>{const kids=[...n.childNodes];if(!/,\s/.test(n.textContent||''))return false;
+    const groups=[[]];kids.forEach(c=>{
+      if(c.nodeType===3){const ps=c.nodeValue.split(/(,\s+)/);for(let i=0;i<ps.length;i+=2){const t=ps[i]+(ps[i+1]?',':'');if(t)groups[groups.length-1].push(document.createTextNode(t));if(ps[i+1])groups.push([])}}
+      else{if(c.nodeType===1&&c.tagName!=='BR'&&!c.classList.contains('ow-n')&&clauses(c))c.classList.add('ow-in');groups[groups.length-1].push(c)}});
+    const G=groups.filter(g=>g.some(x=>(x.textContent||'').trim()));if(G.length<2){return false}
+    while(n.firstChild)n.removeChild(n.firstChild);
+    G.forEach((g,i)=>{const e=mk('ow-c');g.forEach(x=>e.appendChild(x));n.appendChild(e);if(i<G.length-1)n.appendChild(document.createTextNode(' '))});return true};
+  /* 순서쌍 (3, 2) 안의 쉼표는 끊는 자리가 아니에요 */
+  const outComma=el=>{const c=el.cloneNode(true);c.querySelectorAll('.ow-n').forEach(x=>x.remove());return /,\s/.test(c.textContent||'')};
+  nowrap(root);
+  /* ① 문장마다 한 줄(.ow-s). 맨 바깥에서만 나눠요(강조 안의 마침표는 그 덩어리가 끝날 때) */
+  const sents=[[]],END=/[.?!…]["”’)]?\s*$/;
+  [...root.childNodes].forEach(c=>{
+    if(flow){sents[0].push(c);return}   /* 한마디가 길 때(세 문장 넘게)는 문장마다 끊지 않고 이어 써요. 덩어리 지키기는 그대로 */
+    if(c.nodeType===1&&c.tagName==='BR'){sents.push([]);return}
+    if(c.nodeType===3){const ps=c.nodeValue.split(/([.?!…]["”’)]?\s+)/);for(let i=0;i<ps.length;i+=2){const t=ps[i]+(ps[i+1]||'');if(t)sents[sents.length-1].push(document.createTextNode(t));if(ps[i+1])sents.push([])}return}
+    sents[sents.length-1].push(c)});
+  /* 강조 덩어리가 문장 끝 부호로 끝났으면 거기서 문장을 닫아요 */
+  const S=[];sents.forEach(g=>{let cur=[];g.forEach(x=>{cur.push(x);if(!flow&&x.nodeType===1&&END.test(x.textContent||'')){S.push(cur);cur=[]}});if(cur.length)S.push(cur)});
+  const out=document.createElement('div');
+  S.filter(g=>g.some(x=>(x.textContent||'').trim())).forEach(g=>{const e=mk('ow-s');g.forEach(x=>e.appendChild(x));
+    /* ③ 강조 낱말은 통째로, 바로 붙은 조사('(3, 2)를' · '사분면에')도 같이 */
+    [...e.querySelectorAll('.kw,b,strong,.warn')].forEach(k=>{if(outComma(k)||k.closest('.ow-k')||(k.parentNode.closest&&k.parentNode.closest('.kw,b,strong,.warn')))return;
+      const w=mk('ow-k'),pv=k.previousSibling,nx=k.nextSibling;k.parentNode.insertBefore(w,k);
+      if(pv&&pv.nodeType===3){const m=pv.nodeValue.match(/[^\s]+$/);if(m){pv.nodeValue=pv.nodeValue.slice(0,-m[0].length);w.appendChild(document.createTextNode(m[0]))}}
+      w.appendChild(k);
+      if(nx&&nx.nodeType===3){const m=nx.nodeValue.match(/^[^\s,]+/);if(m){nx.nodeValue=nx.nodeValue.slice(m[0].length);w.appendChild(document.createTextNode(m[0]))}}});
+    if(!flow)clauses(e);out.appendChild(e)});
+  return out.innerHTML||html;
+}
 function owlSaySync(host){
   const bub=host&&host.querySelector?host.querySelector('#owlBub'):null;if(!bub)return;
   const sl=host.querySelector('.owl-fig-slot'),g=sl&&sl.querySelector('.opl-goal'),m=sl&&sl.querySelector('.opl-msgs');
-  const gh=g&&!g.hidden&&g.innerHTML.trim()?`<p class="owl-line now owl-do">${g.innerHTML}</p>`:'',ms=m?[...m.querySelectorAll('.opl-msg')].map(x=>x.outerHTML).join(''):'',mh=ms?`<div class="owl-fb">${ms}</div>`:'';   /* 한마디(.opl-msg)만 옮겨요. 진행 표시(가 본 쪽 등)는 그림 칸에 남아요 */
+  const gh=g&&!g.hidden&&g.innerHTML.trim()?`<p class="owl-line now owl-do">${owlWrap(g.innerHTML)}</p>`:'',okNow=!!(m&&m.querySelector('.opl-msg.ok')),msOf=fl=>m?[...m.querySelectorAll('.opl-msg')].map(x=>`<div class="${x.className}">${owlWrap(x.innerHTML,fl)}</div>`).join(''):'',ms0=msOf(false),ms=((ms0.match(/class="ow-s"/g)||[]).length+(gh&&!okNow?1:0)>3)?msOf(true):ms0,mh=ms?`<div class="owl-fb">${ms}</div>`:'';   /* 한마디(.opl-msg)만 옮겨요. 진행 표시(가 본 쪽 등)는 그림 칸에 남아요 */
   /* [T227] 말 구역은 한 번에 한 가지: 해냈다는 한마디(.ok)가 뜨면 🎯 해 볼 일은 빼요(둘 다 두면 넘쳐서 그림 위 읽은 값을 가려요). 틀림 한마디는 새 할 일과 같이 */
-  const okNow=!!(m&&m.querySelector('.opl-msg.ok'));
   const h=(mh||gh)?mh+(okNow?'':gh):(bub._say||'');
   if(bub._last!==h){bub._last=h;bub.innerHTML=h}
   /* 틀림 한마디 + 새 할 일처럼 말이 길어 말 구역(98px)을 넘칠 때만 구역을 그만큼 늘려요(그림 위 읽은 값을 가리지 않게). 다음 단추 자리는 그대로예요 */
@@ -432,7 +476,7 @@ function mountOwlShow(host,lid,spec,opt={}){
       if(anim&&(bt.hl!==undefined||beat===0))views.forEach(o=>owlPulse(o.v));}
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
-    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub){bub._say=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`;owlSaySync(host)}}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub){bub._say=`<p class="owl-line now">${owlWrap(arcSymHTML(ps[Math.max(0,sub)]))}</p>`;owlSaySync(host)}}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
     {const st=$('.owl-stage',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중). 자막이 가운데로 떠도 무대 높이는 그대로 */
       if(st){if(big&&!st.classList.contains('owl-big'))st.style.minHeight=(st.offsetHeight||0)+'px';if(!big)st.style.minHeight='';st.classList.toggle('owl-big',big)}
       paintTags();if(typeof setTimeout==='function')setTimeout(paintTags,380)}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
