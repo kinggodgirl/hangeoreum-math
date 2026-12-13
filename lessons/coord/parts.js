@@ -236,14 +236,14 @@ if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
     return{ptype:'coord:read',title:`좌표평면 위의 점 P의 <b>${ask}좌표</b>를 구하시오.`,fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},finalQ:`점 P의 ${ask}좌표는?`,
       steps:[{tag:`${ask}축 따라 읽기`,q:`점 P의 <b>${ask}좌표</b>는 얼마인가요?`,type:'sn',ans:v,ansText:ng(v),hint:ask==='x'?'P에서 x축(가로선)으로 똑바로 내려다본 눈금을 읽어요.':'P에서 y축(세로선)으로 똑바로 옆으로 본 눈금을 읽어요.',ok:`점 P${ptx(x,y)}의 ${ask}좌표는 ${ng(v)}예요.`}]}};
   const write=(seed,r)=>{const [x,y]=xy(r),A=code(x,y),st={tag:'순서쌍으로 쓰기',q:'<b>x좌표 → y좌표</b> 순서로 넣어 보세요.',type:'pair',ans:A,ansText:'P'+ptx(x,y),hint:'가로(x) 먼저, 세로(y) 나중이에요.',ok:`점 P의 좌표는 P${ptx(x,y)}예요.`,chk:v=>String(v)===String(A)};
-    st.ui=onTry=>{const w=mkEl('<div class="cd-pair"><div class="cd-pair-h"></div><div class="cd-pair-k"></div></div>');let got=null;const hd=/** @type {any} */(w.firstChild),kb=/** @type {any} */(w.lastChild);
+    st.ui=onTry=>{const w=mkEl('<div class="cd-pair"><div class="cd-pair-h"></div><div class="cd-pair-k"></div></div>');let got=null;const hd=/** @type {any} */(w.firstChild),kb=/** @type {any} */(w.lastChild);if(!hd||!kb)return w;   /* 화면 없는 검사 환경 */
       const draw=()=>{hd.innerHTML=`P( <b class="${got==null?'cur':''}">${got==null?'?':ng(got)}</b> , <b class="${got==null?'':'cur'}">?</b> ) <small>${got==null?'x좌표부터':'이제 y좌표'}</small>`;kb.innerHTML='';
         kb.appendChild(answerUI({type:'sn'},v=>{const want=got==null?x:y;if(check({type:'sn',ans:want},v)===true){if(got==null){got=x;draw();return true}return onTry(String(A))}
           st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';return onTry('x')}))};
       draw();return w};
     return{ptype:'coord:read',screenOnly:1,title:'좌표평면 위의 점 P의 좌표를 구하시오.',fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},steps:[st]}};
   const plot=(seed,r)=>{let [x,y]=xy(r);const Q=_graph.plotQ(x,y),A=code(x,y),st={tag:'점 찍기',q:'그림에서 점 P의 자리를 눌러 찍고 확인을 눌러요.',type:'plot',ans:A,ansText:'P'+ptx(x,y),hint:Q.hint,ok:Q.why.replace('맞아요! ',''),chk:v=>String(v)===String(A)};
-    st.ui=onTry=>{const w=mkEl('<div class="cd-plot"><div class="cd-plot-f figbox"></div><button type="button" class="btn primary" disabled>확인</button></div>'),f=/** @type {any} */(w.firstChild),ok=/** @type {any} */(w.lastChild);let sel=null;
+    st.ui=onTry=>{const w=mkEl('<div class="cd-plot"><div class="cd-plot-f figbox"></div><button type="button" class="btn primary" disabled>확인</button></div>'),f=/** @type {any} */(w.firstChild),ok=/** @type {any} */(w.lastChild);let sel=null;if(!f||!ok)return w;
       const paint=()=>{f.innerHTML=Q.plot.fig(sel);const svg=f.querySelector('svg');if(!svg)return;svg.style.cursor='pointer';svg.style.touchAction='manipulation';
         svg.addEventListener('click',e=>{let u=0,v=0;try{const m=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m);u=q.x;v=q.y}catch(er){return}
           const at=Q.plot.at(u,v);if(!at)return;sel=at;ok.disabled=false;paint()})};
