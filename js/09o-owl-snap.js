@@ -83,6 +83,9 @@ function oneSync() {
   const on = oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: oneOff, fin: !!nb && /다음 활동으로/.test(nb.textContent || '') });
   if (on) { R.style.setProperty('--one-top', Math.round(top && top.getBoundingClientRect ? top.getBoundingClientRect().height : 0) + 'px'); if ((W.scrollY || 0) > 0) { busy = true; try { W.scrollTo(0, 0); } catch (e) { busy = false; } } }
   if (R.classList.contains('hg-one') !== on) R.classList.toggle('hg-one', on);
+  /* 진행 줄을 눌러 편 동안에는 탭 줄 끝에 ⌃(다시 접기)를 보여요 */
+  const open = !on && oneOff && oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: false, fin: false });
+  if (R.classList.contains('hg-one-open') !== open) R.classList.toggle('hg-one-open', open);
   /* 구별하기 · 🌱 차시 마무리: 지금 푸는 칸에 표시(.hg-stage)를 달아 무대로 써요. 문제가 바뀌면 맨 위부터 */
   document.querySelectorAll('#app .hg-stage').forEach(x => { if (!on || x !== w) x.classList.remove('hg-stage'); });
   if (on && w && !w.classList.contains('owl-wrap') && !w.classList.contains('ct-follow')) {
@@ -109,6 +112,8 @@ if (typeof addEventListener === 'function' && typeof document === 'object') {
     const t = /** @type {any} */ (e.target); if (!t || !t.closest) return;
     const R = document.documentElement;
     if (R.classList.contains('hg-one') && t.closest('#app .ct-tabs')) { e.preventDefault(); e.stopPropagation(); oneOff = true; oneSync(); return; }
+    /* 편 뒤: 탭 줄 끝의 ⌃(탭 글자가 아닌 줄 바탕)이나 무대를 누르면 다시 한 장 */
+    if (oneOff && R.classList.contains('hg-one-open') && t.matches && t.matches('#app .ct-tabs')) { e.preventDefault(); oneOff = false; oneSync(); return; }
     if (oneOff && oneStage() && oneStage().contains(t)) { oneOff = false; oneLater(); }
   }, true);
   if (typeof MutationObserver === 'function') {

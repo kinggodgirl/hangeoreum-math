@@ -669,3 +669,8 @@ html.hg-one #app #ctBody.hg-stage .ct-fig{padding:4px}
 html.hg-one #app #ctBody.hg-stage .ct-fig svg{max-height:min(260px,32vh);width:auto;max-width:100%;display:block;margin:0 auto}
 html.hg-one #app #ctBody.hg-stage .ct-schema-q{font-size:var(--fs-17);margin:6px 0}
 html.hg-one #app #ctBody.hg-stage :is(.feedback,.ct-cool){margin-top:6px!important;padding:8px 12px;font-size:var(--fs-15)}
+/* [T227] 선생님 2026-12-13: 진행 줄을 눌러 편 뒤에는 탭 줄 끝 ⌃를 눌러 다시 접어요(⌄로 펴고 ⌃로 접기) */
+html.hg-one-open #app .ct-tabs.ct-tabs{cursor:pointer}
+html.hg-one-open #app .ct-tabs::after{content:'⌃';flex:none;width:40px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);color:var(--ink-soft)}
+html.hg-one-open #app .ct-tabs .ct-tab{flex:1 1 auto;min-width:0;padding:6px 2px}
+html.hg-one-open #app .ct-tabs .ct-tab .ct-tab-lbl b{font-size:var(--fs-14)}
