@@ -80,17 +80,19 @@ function ppBase(extra=''){
   return s+'</g>'+extra;
 }
 /* [T227] 선생님 2026-12-13: 지금 말하는 곳을 그림에서 짚어요. 표시는 한 가지(노란 형광펜, 말풍선의 노란 낱말과 같은 뜻 = 지금 말하는 것) */
-const TK='#5a6377',FOC='#ffe680';
-const focLine=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${FOC}" stroke-width="11" stroke-linecap="round"/>`;
-const focDot=(x,y,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${FOC}"/>`;
-const focBox=(x,y,w,h=20)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="5" fill="${FOC}"/>`;
+const TK='#5a6377',FOC='#f5c400';
+/* 얇은 노란 줄이 한 번 그어져요(축 = 축 밑에 깔린 줄, 점 = 둘레 고리, 이름표 = 밑줄). 면으로 칠하지 않아요 */
+const FA=`class="opl-fl" pathLength="1" fill="none" stroke="${FOC}" stroke-linecap="round"`;
+const focLine=(x1,y1,x2,y2)=>`<line ${FA} x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="6"/>`;
+const focDot=(x,y,r=13)=>`<circle ${FA} cx="${x}" cy="${y}" r="${r}" stroke-width="3.5"/>`;
+const focBox=(x,y,w,h=20)=>`<line ${FA} x1="${f1(x+2)}" y1="${f1(y+h+1)}" x2="${f1(x+w-2)}" y2="${f1(y+h+1)}" stroke-width="3.5"/>`;
 /* [T227] 선생님 2026-12-13: 조작한 결과는 글로 따로 적기보다 그림의 변화로 — 점을 끌면 닿은 눈금 숫자만 진하게(가로 = 주황, 세로 = 파랑).
    읽은 값(순서쌍)은 늘 같은 자리(그림 바로 위 한 줄)에서 숫자만 바뀌어요. 끄는 손가락 밑에는 글을 두지 않아요 */
 const ppTick=(svg,x,y,cx,cy)=>{svg.querySelectorAll('.opl-tx,.opl-ty').forEach(t=>{const X=t.classList.contains('opl-tx'),on=+t.dataset.v===(X?x:y);
   if(t._f==null){t._f=t.getAttribute('fill');t._w=t.getAttribute('font-weight')||'400';t._s=t.getAttribute('font-size')}
   t.setAttribute('fill',on?(X?(cx||HL):(cy||BL)):t._f);t.setAttribute('font-weight',on?'800':t._w);t.setAttribute('font-size',on?+t._s+3:t._s)})};
 const plPop=el=>{el.classList.remove('opl-pop');void el.offsetWidth;el.classList.add('opl-pop')};
-const ppFocus=(svg,html)=>{const g=svg.querySelector('.opl-foc');if(g)g.innerHTML=html||''};
+const ppFocus=(svg,html)=>{const g=svg.querySelector('.opl-foc');if(g&&g._h!==(html||'')){g._h=html||'';g.innerHTML=g._h}};   /* 같은 곳을 다시 그리지 않아요(한 번만 그어져요) */
 const ppMove=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${ppX(x)},${ppY(y)})`);const t=g.querySelector('.opl-lab');if(t){const L=lab==null?'':String(lab),long=L.replace(/<[^>]+>/g,'').length>8,fl=x>=(long?1:3);if(L.indexOf('<')>=0)t.innerHTML=L;else t.textContent=L;t.setAttribute('x',fl?-11:11);t.setAttribute('text-anchor',fl?'end':'start');t.setAttribute('y',y>=3?26:-12)}};   /* [T227] lab에 <tspan>을 주면 색 글자. 긴 이름표는 오른쪽 절반에서 왼쪽으로 뒤집어요 */
 const ppVal=p=>({x:Math.max(-PP.R,Math.min(PP.R,Math.round((p.x-PP.cx)/PP.st))),y:Math.max(-PP.R,Math.min(PP.R,Math.round((PP.cy-p.y)/PP.st)))});
 function ppShade(svg,q){const g=svg.querySelector('.opl-qs'),R=PP.R*PP.st;if(!g)return;const r={1:[PP.cx,PP.cy-R],2:[PP.cx-R,PP.cy-R],3:[PP.cx-R,PP.cy],4:[PP.cx,PP.cy]}[q];g.innerHTML=r?`<rect x="${r[0]}" y="${r[1]}" width="${R}" height="${R}" fill="${HLs}" fill-opacity=".75"/>`:''}
@@ -151,7 +153,7 @@ function playPair(slot,ctl){
     /* [T227] 짚기: 박자마다 지금 말하는 것 하나에만 노란 형광펜. 지난 것(x좌표 · y좌표 이름)은 회색으로 한 단계 낮춰요 */
     {const {cx,cy,R}=PP,s2=b===3&&sb>=1;
       exn.style.display=s2?'':'none';exL.forEach(t=>t.setAttribute('fill',s2?TK:t.dataset.c||(t.dataset.c=t.getAttribute('fill'))));
-      ppFocus(F.svg,b===0?focLine(ppX(-R),cy,ppX(R),cy)+focLine(cx,ppY(-R),cx,ppY(R)):b===1?focDot(ppX(3),ppY(2))+focDot(ppX(2),ppY(3)):b===3&&!s2?focBox(ppX(3)-30,ppY(0)+15,60)+focBox(ppX(0)-64,ppY(2)-23,60):s2?focBox(ppX(3)+6,ppY(2)-27,62,22):'')}
+      ppFocus(F.svg,b===0?focLine(ppX(-R),cy,ppX(R),cy)+focLine(cx,ppY(-R),cx,ppY(R)):b===1?focDot(ppX(3),ppY(2))+focDot(ppX(2),ppY(3)):b===3&&!s2?focBox(ppX(3)-30,ppY(0)+10,60)+focBox(ppX(0)-64,ppY(2)-23,60):s2?focBox(ppX(3)+6,ppY(2)-27,62,22):'')}
     cd.style.display=b===1||b===2?'':'none';c23.style.opacity=b===2?'.3':'';
     if(b<1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
     if(b===1)cur=null;

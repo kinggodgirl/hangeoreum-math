@@ -590,3 +590,6 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 @media (prefers-reduced-motion:reduce){.opl-read.opl-pop{animation:none}}
 .ct-skipline{margin:6px 0 16px;text-align:right}
 .ct-skipline a{display:inline-flex;align-items:center;min-height:40px;font-size:var(--fs-14);font-weight:600;color:var(--accent)}
+.opl-fl{stroke-dasharray:1;stroke-dashoffset:0;animation:oplFl .55s ease-out 1}
+@keyframes oplFl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.opl-fl{animation:none}}
