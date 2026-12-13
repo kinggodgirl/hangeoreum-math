@@ -300,12 +300,28 @@ function owlSplitSay(html){
   if(cur)out.push(cur);
   return out.length>1?out:null;
 }
+/* [T227] 말 구역 = 설명하는 말 / 해 볼 일 / 맞음 · 틀림 한마디가 같은 자리에서 바뀌어요. 그림 조작(.owl-play)이 그림 칸에 적은 것을 여기로 옮겨 보여 줘요 */
+function owlSaySync(host){
+  const bub=host&&host.querySelector?host.querySelector('#owlBub'):null;if(!bub)return;
+  const sl=host.querySelector('.owl-fig-slot'),g=sl&&sl.querySelector('.opl-goal'),m=sl&&sl.querySelector('.opl-msgs');
+  const gh=g&&!g.hidden&&g.innerHTML.trim()?`<p class="owl-line now owl-do">${g.innerHTML}</p>`:'',ms=m?[...m.querySelectorAll('.opl-msg')].map(x=>x.outerHTML).join(''):'',mh=ms?`<div class="owl-fb">${ms}</div>`:'';   /* 한마디(.opl-msg)만 옮겨요. 진행 표시(가 본 쪽 등)는 그림 칸에 남아요 */
+  const h=(mh||gh)?mh+gh:(bub._say||'');
+  if(bub._last!==h){bub._last=h;bub.innerHTML=h}
+}
 function owlSplitBeat(b){
   if(!b||b.big||typeof b.say!=='string')return b;
   const parts=owlSplitSay(b.say);
   return parts?Object.assign({},b,{parts}):b;
 }
-function owlBeats(sc){
+/* [T227] 선생님 2026-12-13: 장면 물음(cap)은 따로 줄을 두지 않고 그 장면 첫 박자의 첫 말로 나와요(화면은 말 → 그림 → 막대 세 구역뿐) */
+function owlCapFirst(sc,bs){
+  const q=String(sc.cap||'').replace(/^\s*장면\s*\S+\s*/,'').trim(),b0=bs[0];
+  if(!q||!b0||b0.big)return bs;
+  bs[0]=Object.assign({},b0,{parts:[q].concat(Array.isArray(b0.parts)&&b0.parts.length?b0.parts:[b0.say||'']),capQ:1});
+  return bs;
+}
+function owlBeats(sc){return owlCapFirst(sc,owlBeats0(sc))}
+function owlBeats0(sc){
   if(Array.isArray(sc.beats)&&sc.beats.length)return sc.beats.map(b=>owlSplitBeat(typeof b==='string'?{say:b}:b));
   const s=String(sc.say||''),parts=s.split(/(?<=[.!?])\s+/).filter(x=>x.trim());
   const bal=x=>(x.match(/<span\b/g)||[]).length===(x.match(/<\/span>/g)||[]).length&&(x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
@@ -387,7 +403,7 @@ function mountOwlShow(host,lid,spec,opt={}){
   };
   const paint=anim=>{
     const sc=scenes[idx],bs=B[idx],bt=bs[beat]||bs[0],atEnd=beat>=bs.length-1&&sub>=partsOf(bt).length-1,showAsk=!!sc.ask&&atEnd,needAsk=showAsk&&!askedDone.has(scenes[idx]),isLast=idx>=scenes.length-1;
-    {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim)}
+    {const pl=$('.owl-fig-slot',host);if(pl&&pl._play&&typeof pl._play.beat==='function')pl._play.beat(beat,!!anim,sub)}   /* [T227] sub: 그 박자 안 몇째 말 토막인지(말하는 곳을 그림에서 짚을 때 써요) */
     const svg=$('.owl-fig-slot svg',host);   /* [T94] 말풍선(부엉 쌤 얼굴 그림)이 무대 안으로 들어와서 그림 자리만 찾아요 */
     if(svg){
       const gs=$$('[data-b]',svg);
@@ -411,7 +427,7 @@ function mountOwlShow(host,lid,spec,opt={}){
       if(anim&&(bt.hl!==undefined||beat===0))views.forEach(o=>owlPulse(o.v));}
     const av=$('.owl-av',host);if(av)av.innerHTML=owlAvatarSVG(bt.exp||sc.exp||'normal');
     const bub=$('#owlBub',host);
-    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub)bub.innerHTML=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
+    {const ps=partsOf(bt);if(sub>ps.length-1)sub=ps.length-1;if(bub){bub._say=`<p class="owl-line now">${arcSymHTML(ps[Math.max(0,sub)])}</p>`;owlSaySync(host)}}   /* [T94] 지금 하는 말 한 줄만 크게(예전 말은 ◀로) */
     {const st=$('.owl-stage',host),big=!!bt.big;   /* [T94] 박자에 big:true면 그림을 흐리게 하고 말만 크게 가운데에(이목 집중). 자막이 가운데로 떠도 무대 높이는 그대로 */
       if(st){if(big&&!st.classList.contains('owl-big'))st.style.minHeight=(st.offsetHeight||0)+'px';if(!big)st.style.minHeight='';st.classList.toggle('owl-big',big)}
       paintTags();if(typeof setTimeout==='function')setTimeout(paintTags,380)}   /* [T94] 말풍선은 그림 안 위쪽에 떠 있고, 그 높이만큼 그림을 내려 가리지 않게 */
@@ -457,25 +473,27 @@ function mountOwlShow(host,lid,spec,opt={}){
     const sc=scenes[idx],hadFocus=typeof host.contains==='function'&&typeof document==='object'&&host.contains(document.activeElement);
     seenS.add(sc);
     host.innerHTML=`<div class="owl-wrap owl-tap" tabindex="0" role="group" aria-label="부엉 쌤 개념 그림극. 화면을 누르면 다음으로 넘어가요.">
-      <div class="owl-top">
-        <span class="owl-title">🦉 부엉 쌤의 개념 그림극 <span class="owl-lv l${lvOf(sc)}" title="이 장면은 ${LV_NM[lvOf(sc)]} 내용이에요">${LV_NM[lvOf(sc)]}</span></span>
-        <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div>
-      </div>
+      <!-- [T227] 선생님 2026-12-13: 그림 위 제목 · 걸음 배지는 뺐어요(탭이 이미 말해요). 장면 점은 아래 막대로 -->
       <div class="owl-panel owl-v2">
-        <div class="owl-stage owl-new"><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div>${sc.cap?`<div class="owl-cap">${sc.cap}</div>`:''}<div class="owl-row"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div>
+        <div class="owl-stage owl-new"><div class="owl-row"><div class="owl-say"><div class="owl-av"></div><div class="owl-bub" id="owlBub" aria-live="polite"></div></div></div><div class="owl-fig-slot"></div><div class="owl-tags" aria-hidden="true"></div></div>
       </div>
       <div id="owlAskHost"></div><div id="owlSumHost"></div><div id="owlGoHost"></div>
       <div class="owl-hint" hidden></div>
       <div class="owl-bar">
         <button type="button" class="btn ghost mini" id="owlPrev" aria-label="이전 말로">◀</button>
         <button type="button" class="btn ghost mini" id="owlReplay" hidden>↺ 다시 보기</button>
-        <span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
+        <div class="owl-dots">${scenes.map((x,i)=>`<button type="button" class="owl-dot lv${lvOf(x)}" data-oi="${i}" aria-label="${i+1}장면 · ${LV_NM[lvOf(x)]}"></button>`).join('')}</div><span class="owl-prog" aria-hidden="true"><i></i></span><span class="owl-pg muted"></span>
         <button type="button" class="btn primary owl-next" id="owlNext">다음 ▶</button>
       </div>
     </div>`;
     mountTrackFig($('.owl-fig-slot',host),sc.svg?sc.svg(true):null,{interactive:true});{const sl=$('.owl-fig-slot',host);if(sl){sl._figK=-1;
-      if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}}}
+      if(typeof sc.play==='function'){sl.classList.add('owl-play');sl._play=sc.play(sl,ctlFor(sc))||{}}
+      {const sv=sl.querySelector(':scope>svg');if(sv&&sv.setAttribute)sv.setAttribute('preserveAspectRatio','xMidYMin meet')}   /* [T227] 그림은 그림 칸 위쪽에 붙여요(말 바로 아래) */
+      if(typeof MutationObserver==='function'){try{new MutationObserver(()=>owlSaySync(host)).observe(sl,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})}catch(e){}}}}
     const wrap=$('.owl-wrap',host);
+    /* [T227] 휴대폰: 탭 줄이 맨 위에 붙었을 때 무대가 화면 바닥까지 차게 높이를 맞춰요 → 다음 단추가 늘 화면 바닥 같은 자리(박자마다 움직이지 않게) */
+    try{if(typeof innerWidth==='number'&&innerWidth<=600){const tb=document.querySelector('#app .ct-tabs'),tp=document.querySelector('.top');
+      if(tb&&tp){const h=innerHeight-tp.getBoundingClientRect().height-(wrap.getBoundingClientRect().top-tb.getBoundingClientRect().top)-10;if(h>360)wrap.style.minHeight=Math.round(h)+'px'}}}catch(e){}
     wrap.onclick=e=>{if(e.target.closest&&e.target.closest('button,a,input,select,label,.owl-ask,.owl-sum,canvas,.ct-3d-stage,.owl-play'))return;next()};
     wrap.onkeydown=e=>{if(e.target!==wrap)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}};
     $$('[data-oi]',host).forEach(b=>b.onclick=()=>{const t=+b.dataset.oi;if(canJump(t)){idx=t;beat=0;sub=0;finished=false;extra=false;enter()}});
@@ -953,17 +971,12 @@ function orderedTypes(lid,spec){
   return spec.t2Order.map(no=>TL.find(t=>t.no===no)).filter(Boolean);
 }
 
+/* [T227] 선생님 2026-12-13: 그림극 위의 두 줄(이미 배웠으면… · 접는 머리 줄)을 걷어내고 그림극을 바로 보여 줘요. 건너뛰기는 그림극 밑 작은 한 줄 */
 function renderT2Concept(body,lid,spec){
   const rows=spec.stratRows||[];
   body.innerHTML=`
-    <div class="ct-pass-bar">
-      <span>이미 배웠으면 건너뛰어도 완료로 인정돼요.</span>
-      <a class="btn primary" href="#${lid}-practice">바로 마무리 도전 →</a>
-    </div>
-    <details class="ct-wx" style="margin-bottom:14px">
-      <summary class="ct-wx-toggle"><span class="ct-wx-tag">🦉 부엉 쌤 개념 그림극</span><span class="ct-wx-sum">화면을 누르며 그림으로 핵심 원리 복습하기</span><span class="ct-wx-chev">펼치기 ▾</span></summary>
-      <div class="ct-wx-body" id="t2OwlHost"></div>
-    </details>
+    <div id="t2OwlHost"></div>
+    <p class="ct-skipline"><a href="#${lid}-practice">이미 배웠으면 바로 마무리 도전 →</a></p>
     ${rows.length?`<div class="cp-strat" style="margin-top:0">
       <h2>문제 조건별 풀이 전략 고르기</h2>
       <table class="cp-strat-table">

@@ -553,3 +553,43 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 #t1SubHost .ct-follow .ct-gstep.done .ct-eq-box{font-size:var(--fs-15);padding:4px 8px;margin:2px 0;text-align:left;border:0;background:none;color:var(--ink)}
 #t1SubHost .ct-follow .ct-guide{gap:6px}
 @media(max-width:600px){#t1SubHost .ct-follow .ct-card-h{margin-bottom:6px}#t1SubHost .ct-follow .box.plain{padding:8px 12px;margin-bottom:6px}#t1SubHost .ct-follow .ct-stage{gap:8px}}
+/* [T227] 그림극 기본 구조(선생님 2026-12-13): 화면은 세 구역뿐 — 말(위, 세 줄 높이 고정) → 그림(크기 고정) → 막대(바닥). 학생이 하는 순서(읽고 → 보고 → 누르기)대로 위에서 아래로.
+   박자가 바뀌어도 구역 자리와 크기는 그대로, 바뀌는 것은 그림 안뿐. 글자는 모바일 본문 표준(17px · 줄 간격 1.5), 부엉 쌤 얼굴은 아주 작게 */
+.owl-wrap{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.owl-wrap>.owl-panel{flex:1 0 auto;display:flex;flex-direction:column;border:0;border-radius:0;background:none}
+.owl-wrap>.owl-bar{margin:0}
+.owl-bar .owl-prog{display:none}
+.owl-bar .owl-dots{flex:none;gap:7px;margin:0 2px}
+.owl-panel.owl-v2 .owl-stage{flex:1 0 auto;justify-content:flex-start;padding:0;border:0;border-radius:0}
+.owl-panel.owl-v2 .owl-stage>.owl-row{position:relative;z-index:2;align-self:stretch;height:98px;margin:0;padding:0;background:none;border:0}
+.owl-say{position:absolute;left:0;right:0;top:0;min-height:100%;box-sizing:border-box;display:flex;align-items:flex-start;gap:8px;padding:11px 16px 10px 12px;background:var(--paper);border-bottom:1px solid var(--line);text-align:left}
+.owl-panel.owl-v2 .owl-stage .owl-av{flex:none;width:18px;height:18px;margin-top:4px;border:0;background:none;animation:none}
+.owl-panel.owl-v2 .owl-stage .owl-av svg{width:18px;height:18px}
+.owl-panel.owl-v2 .owl-bub{flex:1;min-width:0;font-size:var(--fs-17);line-height:1.5}
+.owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-17);line-height:1.5;font-weight:500;margin:0;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}   /* 줄 길이를 고르게, 낱말 가운데서 끊지 않아요 */
+.owl-panel.owl-v2 .owl-bub .kw{padding:0 3px;border-radius:4px}
+.owl-say{gap:6px;padding-left:10px}
+.owl-bub .owl-fb .opl-msg{margin:0 0 4px;padding:0;background:none;font-size:var(--fs-16);line-height:1.5}
+.owl-bub .owl-fb .opl-msg.ok{color:#1f5c38}.owl-bub .owl-fb .opl-msg.bad{color:#7a4a0c}
+.owl-bub .owl-do{font-weight:600}
+.owl-panel.owl-v2 .owl-stage>.owl-fig-slot{flex:1 1 300px;min-height:200px;max-width:none;box-sizing:border-box;padding:8px 12px;justify-content:center}
+.owl-panel.owl-v2 .owl-stage>.owl-fig-slot>svg{flex:1 1 0;min-height:0;width:100%;max-width:440px;height:auto}
+.owl-panel.owl-v2 .owl-fig-slot .opl-goal,.owl-panel.owl-v2 .owl-fig-slot .opl-msgs .opl-msg{display:none!important}
+/* 크게 한마디: 아주 중요한 말에만. 그림을 가려도 돼요(교육적 효과가 먼저) */
+.owl-panel.owl-v2 .owl-stage.owl-big>.owl-row{height:auto;min-height:0}
+.owl-panel.owl-v2 .owl-stage.owl-big{padding-top:98px}   /* 큰 말이 떠도 그림 칸은 제자리 */
+.owl-stage.owl-big .owl-say{position:static;min-height:0;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;border:0;text-align:center}
+.owl-panel.owl-v2 .owl-stage.owl-big .owl-av{width:40px;height:40px}.owl-panel.owl-v2 .owl-stage.owl-big .owl-av svg{width:34px;height:34px}
+@media(min-width:601px){.owl-panel.owl-v2 .owl-stage>.owl-fig-slot{flex-basis:380px}}
+
+/* [T227] 선생님 2026-12-13: 읽은 값은 늘 같은 자리(말 바로 아래 · 그림 바로 위 한 줄)에서 숫자만 바뀌어요. 자리는 비어 있어도 잡아 둬요(그림이 움직이지 않게) */
+.owl-panel.owl-v2 .owl-fig-slot .opl-read{order:-1;flex:none;min-height:30px;margin:0 0 2px;font-size:var(--fs-17);line-height:30px;text-align:center}
+.owl-panel.owl-v2 .owl-fig-slot .opl-read .opl-big{font-size:var(--fs-20);font-weight:700}
+.opl-read.opl-pop{animation:oplPop .28s ease-out}
+@keyframes oplPop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.opl-read.opl-pop{animation:none}}
+.ct-skipline{margin:6px 0 16px;text-align:right}
+.ct-skipline a{display:inline-flex;align-items:center;min-height:40px;font-size:var(--fs-14);font-weight:600;color:var(--accent)}
+.opl-fl{stroke-dasharray:1;stroke-dashoffset:0;animation:oplFl .55s ease-out 1}
+@keyframes oplFl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.opl-fl{animation:none}}

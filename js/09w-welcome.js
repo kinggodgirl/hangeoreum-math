@@ -88,7 +88,7 @@
         }
         if (tr === 3) return N('헷갈리는 곳만 보고 넘어가요.', pick('#ctBody a.btn.primary', '#app a.btn.primary') || tab(2));
         if (det && !det.open) return N('헷갈리면 🦉 <b>부엉 쌤 그림극</b>을 펼쳐 봐요.', sum);
-        if (ow) return N('<b>다음 ▶</b>을 눌러 끝까지 봐요.', ow);
+        if (ow) return N('헷갈리는 곳만 보고 위쪽 <b>유형 익히기</b>로 가요.', tab(2));   /* [T227] 🌿 그림극은 접는 줄 없이 바로 보여요(복습용) */
         return N('위쪽 <b>유형 익히기</b>를 눌러요.', tab(2));
       }
       case 'steps': {

@@ -56,7 +56,7 @@ function plFrame(slot,svgHTML){
 const plSetGoal=(F,h)=>{if(h){F.goal.hidden=false;F.goal.innerHTML=h}else{F.goal.hidden=true;F.goal.innerHTML=''}};
 const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
 const pairTxt=(x,y)=>`(${neg(x)}, ${neg(y)})`;
-const ppPt=(cls,col,show)=>`<g class="${cls}"${show?'':' style="display:none"'}><circle r="8" fill="${col}"/><text class="opl-lab" x="10" y="-11" font-size="13" font-weight="700" fill="${col}"></text></g>`;
+const ppPt=(cls,col,show)=>`<g class="${cls}"${show?'':' style="display:none"'}><circle r="8" fill="${col}"/><text class="opl-lab" x="10" y="-11" font-size="15" font-weight="700" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"></text></g>`;
 
 
 /* ── [T54] 2차시 graph 부엉 쌤 조작 그림 ──
