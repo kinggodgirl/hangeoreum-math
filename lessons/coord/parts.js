@@ -57,7 +57,7 @@ function playNumLine(slot,ctl){
     const nx=POOL.filter(x=>x!==goal);goal=nx[Math.floor(Math.random()*nx.length)];
     F.msg.innerHTML=PL_MSG('bad','💡 '+why+' 이번엔 다른 수로 해 봐요.');plSetGoal(F,goalTxt());
   };
-  plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},()=>{plPop(F.read);judge()});
+  plPointer(F.svg,live,p=>Math.max(-NL.R,Math.min(NL.R,Math.round((p.x-NL.cx)/NL.st))),nv=>{if(nv!==v)moved=true;v=nv;show()},()=>{plPop(F.read);judge()},p=>Math.abs(p.y-NL.y0)<=30&&p.x>=nlX(-NL.R)-24&&p.x<=nlX(NL.R)+24);
   F.svg.addEventListener('keydown',e=>{if(!live())return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();v=Math.max(-NL.R,Math.min(NL.R,v+(e.key==='ArrowRight'?1:-1)));moved=true;show()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();judge()}});
   return{beat(nb,_a,sb){
     b=nb;plTouch(F.svg,live());
@@ -98,6 +98,7 @@ const ppTick=(svg,x,y,cx,cy)=>{svg.querySelectorAll('.opl-tx,.opl-ty').forEach(t
 const plPop=el=>{el.classList.remove('opl-pop');void el.offsetWidth;el.classList.add('opl-pop')};
 const ppFocus=(svg,html)=>{const g=svg.querySelector('.opl-foc');if(g&&g._h!==(html||'')){g._h=html||'';g.innerHTML=g._h}};   /* 같은 곳을 다시 그리지 않아요(한 번만 그어져요) */
 const ppMove=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${ppX(x)},${ppY(y)})`);const t=g.querySelector('.opl-lab');if(t){const L=lab==null?'':String(lab),long=L.replace(/<[^>]+>/g,'').length>8,fl=x>=(long?1:3);if(L.indexOf('<')>=0)t.innerHTML=L;else t.textContent=L;t.setAttribute('x',fl?-11:11);t.setAttribute('text-anchor',fl?'end':'start');t.setAttribute('y',y>=3?26:-12)}};   /* [T227] lab에 <tspan>을 주면 색 글자. 긴 이름표는 오른쪽 절반에서 왼쪽으로 뒤집어요 */
+const ppIn=p=>Math.abs(p.x-PP.cx)<=PP.st*PP.R+14&&Math.abs(p.y-PP.cy)<=PP.st*PP.R+14;   /* [T227] 모눈 안(둘레 14 여유)을 눌러야 점이 찍혀요 */
 const ppVal=p=>({x:Math.max(-PP.R,Math.min(PP.R,Math.round((p.x-PP.cx)/PP.st))),y:Math.max(-PP.R,Math.min(PP.R,Math.round((PP.cy-p.y)/PP.st)))});
 function ppShade(svg,q){const g=svg.querySelector('.opl-qs'),R=PP.R*PP.st;if(!g)return;const r={1:[PP.cx,PP.cy-R],2:[PP.cx-R,PP.cy-R],3:[PP.cx-R,PP.cy],4:[PP.cx,PP.cy]}[q];g.innerHTML=r?`<rect x="${r[0]}" y="${r[1]}" width="${R}" height="${R}" fill="${HLs}" fill-opacity=".75"/>`:''}
 
@@ -150,7 +151,7 @@ function playPair(slot,ctl){
     F.msg.innerHTML=tip+PL_MSG('bad','💡 '+why+' 이번엔 다른 점으로 해 봐요.');plSetGoal(F,goalTxt());
   };
   plPointer(F.svg,live,toVal,v=>{cur=v;show();
-    if(b===4&&!ctl.isDone('drag')){vis.add(v.x+','+v.y);if(vis.size>=4){ctl.log('drag',true);ctl.done('drag');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','옆으로 가면 <b>앞의 수(x)</b>, 위아래로 가면 <b>뒤의 수(y)</b>가 바뀌지요?')}}},end);
+    if(b===4&&!ctl.isDone('drag')){vis.add(v.x+','+v.y);if(vis.size>=4){ctl.log('drag',true);ctl.done('drag');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','옆으로 가면 <b>앞의 수(x)</b>, 위아래로 가면 <b>뒤의 수(y)</b>가 바뀌지요?')}}},end,ppIn);
   const exn=Q('.opl-exn'),exL=[...ex.querySelectorAll('text')].filter(t=>t!==exn);
   return{beat(nb,_a,sb){
     b=nb;plTouch(F.svg,live());ex.style.display=b===3?'':'none';
@@ -209,7 +210,7 @@ function playQuad(slot,ctl){
   const drawBar=()=>{F.bar.innerHTML=b===2&&!ctl.isDone('pred4')?PRED.map(t=>`<button type="button" class="opl-ab${pred===t?' on':''}" data-p="${t}"${pred?' disabled':''}>${t}</button>`).join(''):'';
     F.bar.querySelectorAll('[data-p]').forEach(el=>{/** @type {any} */(el).onclick=()=>{if(pred)return;pred=/** @type {any} */(el).dataset.p;drawBar();plTouch(F.svg,live());
       plSetGoal(F,'🎯 이제 <b>제4사분면</b>에 점을 찍어 확인해 봐요');F.msg.innerHTML=''}})};
-  plPointer(F.svg,live,ppVal,v=>{cur=v;show()},end);
+  plPointer(F.svg,live,ppVal,v=>{cur=v;show()},end,ppIn);
   return{beat(nb){
     b=nb;if(ql)ql.style.opacity=b>=1&&b!==3?'.55':'';
     if(b<1){cur=null;F.msg.innerHTML=''}
