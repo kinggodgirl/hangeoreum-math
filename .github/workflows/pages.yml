@@ -1,0 +1,83 @@
+# [T232] 사이트 올리기: 본 사이트(main) + 시범 사이트(test → /test/)
+# GitHub 설정 → Pages → Source를 'GitHub Actions'로 바꿔야 이 파일이 사이트를 올려요.
+# 시범 사이트는 체험 모드(진짜 서버 연결 없음) · 저장 칸 따로(hgtest:) · 아래 띠. 자세히 .github/staging/README.md
+name: Deploy site (main + test)
+
+on:
+  push:
+    branches: [ main, test ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - name: Get main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          fetch-depth: 0
+
+      - name: Bring main into test (keeps the test site up to date)
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin test >/dev/null; then
+            git fetch origin test
+            git checkout -q -B test origin/test
+            if git merge --no-edit origin/main; then
+              git push origin test || echo "::warning::test 갈래에 main을 올리지 못했어요"
+            else
+              git merge --abort
+              echo "::warning::main과 test가 같은 곳을 달리 고쳐서 저절로 합치지 못했어요. 시범 사이트는 test 그대로 올려요."
+            fi
+          else
+            git checkout -q -B test origin/main
+            git push origin test
+          fi
+          git checkout -q main
+
+      - name: Get test
+        uses: actions/checkout@v4
+        with:
+          ref: test
+          path: stg
+
+      - name: Build
+        run: |
+          set -e
+          mkdir -p out
+          cp -a site/. out/ && rm -rf out/.git out/.github out/test
+          mkdir -p out/test
+          cp -a stg/. out/test/ && rm -rf out/test/.git out/test/.github
+          # 시범 사이트: 진짜 서버에 연결하지 않아요(체험 모드)
+          printf '\n/* [T232] 시범 사이트: 진짜 서버에 연결하지 않아요(체험 모드) */\nwindow.HG_CONFIG=window.HG_CONFIG||{};window.HG_CONFIG.supabaseUrl="";window.HG_CONFIG.supabaseAnonKey="";\n' >> out/test/config.js
+          cp site/.github/staging/staging-head.js site/.github/staging/staging-tail.js out/test/
+          f=out/test/index.html
+          perl -0pi -e 's#<script src="config.js"></script>#<script src="staging-head.js"></script>\n<script src="config.js"></script>#' "$f"
+          perl -0pi -e 's#(<script>\(function\(\)\{var v=Date.parse\(document.lastModified\),q=[^\n]*HG_MANIFEST\.scripts[^\n]*</script>)#$1\n<script src="staging-tail.js"></script>#' "$f"
+          grep -q 'staging-head.js' "$f" || { echo "::error::시범 사이트에 staging-head.js를 넣지 못했어요"; exit 1; }
+          grep -q 'staging-tail.js' "$f" || { echo "::error::시범 사이트에 staging-tail.js를 넣지 못했어요"; exit 1; }
+          touch out/.nojekyll
+          echo "main $(git -C site rev-parse --short main) / test $(git -C stg rev-parse --short HEAD)"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: dep
+        uses: actions/deploy-pages@v4
