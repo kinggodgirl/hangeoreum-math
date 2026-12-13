@@ -79,8 +79,9 @@ const QSG={1:'(+, +)',2:'(−, +)',3:'(−, −)',4:'(+, −)'};
 function ppBase(extra=''){
   const {W,H,R,cx,cy}=PP;let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-qs"></g><g class="opl-foc"></g>`;
   for(let i=-R;i<=R;i++)if(i)s+=`<line x1="${ppX(-R)}" y1="${ppY(i)}" x2="${ppX(R)}" y2="${ppY(i)}" stroke="#dce3ef" stroke-width="0.9"/><line x1="${ppX(i)}" y1="${ppY(-R)}" x2="${ppX(i)}" y2="${ppY(R)}" stroke="#dce3ef" stroke-width="0.9"/>`;
-  s+=`<g data-b="0"><line class="dr" x1="${ppX(-R)-12}" y1="${cy}" x2="${ppX(R)+12}" y2="${cy}" stroke="${INK}" stroke-width="2"/><line class="dr" x1="${cx}" y1="${ppY(-R)+12}" x2="${cx}" y2="${ppY(R)-12}" stroke="${INK}" stroke-width="2"/>`;
-  s+=`<text x="${ppX(R)+14}" y="${cy+5}" font-size="15" font-style="italic" fill="${INK}">x</text><text x="${cx+7}" y="${ppY(R)-10}" font-size="15" font-style="italic" fill="${INK}">y</text><text x="${cx-14}" y="${cy+16}" font-size="13" font-style="italic" fill="${INK}">O</text>`;
+  s+=`<g data-b="0"><line class="dr" x1="${ppX(-R)-12}" y1="${cy}" x2="${ppX(R)+12}" y2="${cy}" stroke="${INK}" stroke-width="2"/><line class="dr" x1="${cx}" y1="${ppY(-R)+12}" x2="${cx}" y2="${ppY(R)-12}" stroke="${INK}" stroke-width="2"/>`+
+    `<polygon points="${ppX(R)+19},${cy} ${ppX(R)+10},${cy-4.5} ${ppX(R)+10},${cy+4.5}" fill="${INK}"/><polygon points="${cx},${ppY(R)-19} ${cx-4.5},${ppY(R)-10} ${cx+4.5},${ppY(R)-10}" fill="${INK}"/>`;   /* [T227] 선생님 2026-12-13: 양의 방향 끝에 화살표 머리(수직선 그림과 같게) */
+  s+=`<text x="${ppX(R)+21}" y="${cy+5}" font-size="15" font-style="italic" fill="${INK}">x</text><text x="${cx+8}" y="${ppY(R)-9}" font-size="15" font-style="italic" fill="${INK}">y</text><text x="${cx-14}" y="${cy+16}" font-size="13" font-style="italic" fill="${INK}">O</text>`;
   for(let i=-R;i<=R;i++)if(i)s+=`<text class="opl-tx" data-v="${i}" x="${ppX(i)}" y="${cy+16}" text-anchor="middle" font-size="12.5" fill="${TK}">${neg(i)}</text><text class="opl-ty" data-v="${i}" x="${cx-6}" y="${ppY(i)+4.5}" text-anchor="end" font-size="12.5" fill="${TK}">${neg(i)}</text>`;
   return s+'</g>'+extra;
 }
@@ -118,7 +119,7 @@ function playPair(slot,ctl){
   const T=[[-2,3],[4,-1],[1,4],[-3,-2],[3,2],[-4,1]];let ti=0,b=0,cur=null,solved=null,inCell=false;const vis=new Set();
   const tg=()=>T[ti];
   const live=()=>b===4||b===5; /* [T227] 박자 1 '보물 쪽지 찍기'는 구별하기 첫 문제와 겹쳐 빼고 두 곳만 보여 줘요 */
-  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요? 직접 찍어 보세요`;
+  const goalTxt=()=>`🎯 점 <b>${pairTxt(...tg())}</b>${plJo(tg()[1],'은','는')} 어디일까요?`;
   const toVal=p=>{const fx=(p.x-PP.cx)/PP.st,fy=(PP.cy-p.y)/PP.st;inCell=Math.abs(fx-Math.round(fx))>0.3&&Math.abs(fy-Math.round(fy))>0.3;return ppVal(p)};
   const CELL='점은 칸 안이 아니라 <b>선과 선이 만나는 곳</b>에 찍어요. 가장 가까운 곳으로 옮겼어요.';
   const drawSolved=()=>{const [x,y]=solved||T[0];
@@ -159,7 +160,7 @@ function playPair(slot,ctl){
     /* [T227] 짚기: 박자마다 지금 말하는 것 하나에만 노란 형광펜. 지난 것(x좌표 · y좌표 이름)은 회색으로 한 단계 낮춰요 */
     {const {cx,cy,R}=PP,s2=b===3&&sb>=1;
       exn.style.display=s2?'':'none';exL.forEach(t=>t.setAttribute('fill',s2?TK:t.dataset.c||(t.dataset.c=t.getAttribute('fill'))));
-      ppFocus(F.svg,b===0?focLine(ppX(-R),cy,ppX(R),cy)+focLine(cx,ppY(-R),cx,ppY(R)):b===1?focDot(ppX(3),ppY(2))+focDot(ppX(2),ppY(3)):b===3&&!s2?focBox(ppX(3)-30,ppY(0)+10,60)+focBox(ppX(0)-64,ppY(2)-23,60):s2?focBox(ppX(3)+6,ppY(2)-27,62,22):'')}
+      ppFocus(F.svg,b===0&&sb>=1?focLine(ppX(-R),cy,ppX(R),cy)+focLine(cx,ppY(-R),cx,ppY(R)):b===1?focDot(ppX(3),ppY(2))+focDot(ppX(2),ppY(3)):b===3&&!s2?focBox(ppX(3)-30,ppY(0)+10,60)+focBox(ppX(0)-64,ppY(2)-23,60):s2?focBox(ppX(3)+6,ppY(2)-27,62,22):'')}
     cd.style.display=b===1||b===2?'':'none';c23.style.opacity=b===2?'.3':'';
     if(b<1){cur=null;gh.style.display='none';F.msg.innerHTML=''}
     if(b===1)cur=null;
@@ -224,5 +225,34 @@ function playQuad(slot,ctl){
 }
 
 window.HG_LES=window.HG_LES||{};
+/* [T227] 선생님 2026-12-13(상담 결정): 🌿 유형 2는 읽기(점 → 수) · 쓰기(x좌표 → y좌표 두 칸) · 찍기(수 → 점)를 번갈아 내요. 좌표에 0도 나와요(네 번에 한 번쯤, 가끔 원점).
+   쓰기 · 찍기는 화면에서만 푸는 문제라 인쇄 학습지 · 보스전에는 나오지 않아요(screenOnly). 옛 GEN.coordRead는 그대로 둬요(이미 인쇄한 학습지 채점용) */
+if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
+  const _graph=window.HG_LES._graph,P_=_graph.owlPlane,ptx=_graph.pairTxt,ng=_graph.neg;
+  const xy=r=>{const v=()=>(1+Math.floor(r()*3))*(r()<0.5?-1:1);let x=v(),y=v();const z=r();if(z<0.04){x=0;y=0}else if(z<0.16)x=0;else if(z<0.28)y=0;return[x,y]};
+  const box=s=>`<div class="figbox">${s}</div>`,code=(x,y)=>(x+5)*10+(y+5);   /* 답 기록용 수(채점은 chk, 보이는 답은 ansText) */
+  const mkEl=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+  const read=(seed,r)=>{const [x,y]=xy(r),ask=Math.floor(seed/3)%2===0?'x':'y',v=ask==='x'?x:y;
+    return{ptype:'coord:read',title:`좌표평면 위의 점 P의 <b>${ask}좌표</b>를 구하시오.`,fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},finalQ:`점 P의 ${ask}좌표는?`,
+      steps:[{tag:`${ask}축 따라 읽기`,q:`점 P의 <b>${ask}좌표</b>는 얼마인가요?`,type:'sn',ans:v,ansText:ng(v),hint:ask==='x'?'P에서 x축(가로선)으로 똑바로 내려다본 눈금을 읽어요.':'P에서 y축(세로선)으로 똑바로 옆으로 본 눈금을 읽어요.',ok:`점 P${ptx(x,y)}의 ${ask}좌표는 ${ng(v)}예요.`}]}};
+  const write=(seed,r)=>{const [x,y]=xy(r),A=code(x,y),st={tag:'순서쌍으로 쓰기',q:'<b>x좌표 → y좌표</b> 순서로 넣어 보세요.',type:'pair',ans:A,ansText:'P'+ptx(x,y),hint:'가로(x) 먼저, 세로(y) 나중이에요.',ok:`점 P의 좌표는 P${ptx(x,y)}예요.`,chk:v=>String(v)===String(A)};
+    st.ui=onTry=>{const w=mkEl('<div class="cd-pair"><div class="cd-pair-h"></div><div class="cd-pair-k"></div></div>');let got=null;const hd=/** @type {any} */(w.firstChild),kb=/** @type {any} */(w.lastChild);if(!hd||!kb)return w;   /* 화면 없는 검사 환경 */
+      const draw=()=>{hd.innerHTML=`P( <b class="${got==null?'cur':''}">${got==null?'?':ng(got)}</b> , <b class="${got==null?'':'cur'}">?</b> ) <small>${got==null?'x좌표부터':'이제 y좌표'}</small>`;kb.innerHTML='';
+        kb.appendChild(answerUI({type:'sn'},v=>{const want=got==null?x:y;if(check({type:'sn',ans:want},v)===true){if(got==null){got=x;draw();return true}return onTry(String(A))}
+          st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';return onTry('x')}))};
+      draw();return w};
+    return{ptype:'coord:read',screenOnly:1,title:'좌표평면 위의 점 P의 좌표를 구하시오.',fig:{svg:()=>box(P_({nums:1,pts:[{x,y,lab:'P'}]}))},steps:[st]}};
+  const plot=(seed,r)=>{let [x,y]=xy(r);const Q=_graph.plotQ(x,y),A=code(x,y),st={tag:'점 찍기',q:'그림에서 점 P의 자리를 눌러 찍고 확인을 눌러요.',type:'plot',ans:A,ansText:'P'+ptx(x,y),hint:Q.hint,ok:Q.why.replace('맞아요! ',''),chk:v=>String(v)===String(A)};
+    st.ui=onTry=>{const w=mkEl('<div class="cd-plot"><div class="cd-plot-f figbox"></div><button type="button" class="btn primary" disabled>확인</button></div>'),f=/** @type {any} */(w.firstChild),ok=/** @type {any} */(w.lastChild);let sel=null;if(!f||!ok)return w;
+      const paint=()=>{f.innerHTML=Q.plot.fig(sel);const svg=f.querySelector('svg');if(!svg)return;svg.style.cursor='pointer';svg.style.touchAction='manipulation';
+        svg.addEventListener('click',e=>{let u=0,v=0;try{const m=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m);u=q.x;v=q.y}catch(er){return}
+          const at=Q.plot.at(u,v);if(!at)return;sel=at;ok.disabled=false;paint()})};
+      ok.onclick=()=>{if(!sel)return;st.hint=Q.plot.hint(sel[0],sel[1]);onTry(String(code(sel[0],sel[1])))};
+      paint();return w};
+    return{ptype:'coord:read',screenOnly:1,title:`좌표평면 위에 점 P<b>${ptx(x,y)}</b>${/[013678]$/.test(String(Math.abs(y)))?'을':'를'} 나타내시오.`,fig:null,steps:[st]}};
+  GEN.coordRW=seed=>{const r=mulberry(seed);return[read,write,plot][seed%3](seed,r)};
+  const T2=PTYPES.coord.find(t=>t.no===2);if(T2)T2.src=['coordRW'];
+  if(typeof LESSON_OF==='object')LESSON_OF.coordRW='coord';
+}
 window.HG_LES.coord={nlQuiz,nlStatic,playNumLine,playPair,playQuad};
 })();

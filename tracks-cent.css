@@ -604,4 +604,60 @@ html.hg-one #app .ct-tabs .ct-tab.on{background:var(--ink)}
 html.hg-one #app .owl-wrap{position:fixed;z-index:11;left:0;right:0;top:calc(var(--one-top,60px) + 28px);bottom:0;min-height:0!important;margin:0;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:var(--paper)}
 html.hg-one #app .ct-tabs::after{content:'⌄';flex:none;width:14px;font-size:var(--fs-14);line-height:6px;text-align:center;color:var(--ink-soft)}
 /* [T227] 선생님 2026-12-13: 그림 둘레 주황 테두리는 키보드로 고를 때만 보이는 표시예요. 손가락으로 누르는 기기(휴대폰 · 태블릿)에서는 뜻 없이 떠서 빼요 */
-@media (hover:none),(pointer:coarse){.owl-play svg.opl-live:focus-visible{box-shadow:none}}
+@media (hover:none),(pointer:coarse){.owl-play svg.opl-live:focus-visible{box-shadow:none}
+  /* 끌 수 없는 박자의 그림에도 브라우저 기본 초점 테두리(삼성 인터넷은 주황)가 떠서, 손가락 기기에서는 그림 둘레 테두리 · 누름 번쩍임을 모두 꺼요 */
+  .owl-fig-slot svg,.owl-fig-slot svg:focus,.owl-fig-slot svg:focus-visible{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .owl-wrap,.owl-wrap:focus,.owl-wrap:focus-visible{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}}
+
+/* [T227] 줄바꿈 규정(선생님 2026-12-13): 문장마다 한 줄 · 쉼표 덩어리는 되도록 한 줄에 · 강조 낱말 · 순서쌍 · 수와 단위는 쪼개지 않기 · 마지막 줄에 낱말 하나만 남기지 않기 */
+.ow-s{display:block;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+.ow-c,.ow-k{display:inline-block;max-width:100%;vertical-align:baseline;text-wrap:balance}
+.ow-n{white-space:nowrap}
+.owl-panel.owl-v2 .owl-line.now{text-wrap:wrap}
+
+/* [T227] 🌱 따라 풀기 틀(선생님 2026-12-13): 머리는 제목 + 번호 한 줄 · 그림 크기 고정 · 선생님 풀이 글은 본문 크기 · 휴대폰은 스크롤 없는 한 장(위 = 문제 글 + 그림, 아래 = 줄) · 맞힌 뒤에도 같은 화면 */
+.ct-follow .ct-fl-low{display:contents}
+.ct-follow .ct-fl-low>#fgSoloHost,.ct-follow .ct-fl-low>.next-row{grid-column:1/-1}
+#t1SubHost .ct-follow .ct-card-h{flex-wrap:nowrap}
+#t1SubHost .ct-follow .ct-card-h h2{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#t1SubHost .ct-follow .ct-card-h .ct-hit-row{flex:none;flex-wrap:nowrap}
+#t1SubHost .ct-follow .ct-eq-box.txt{font-family:inherit;font-size:var(--fs-17);line-height:1.5;text-align:left;word-break:keep-all;text-wrap:balance}
+@media(max-width:600px){
+  #t1SubHost .ct-follow .ct-card-h h2{font-size:var(--fs-15)}
+  #t1SubHost .ct-follow .ct-card-h .chip{min-width:40px;padding-left:8px;padding-right:8px}
+  html.hg-one #app .ct-card.ct-follow{position:fixed;z-index:11;left:0;right:0;top:calc(var(--one-top,60px) + 28px);bottom:0;margin:0;border:0;border-radius:0;box-shadow:none;padding:6px 14px 0;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+  html.hg-one #app .ct-follow>*{flex:none}
+  html.hg-one #app .ct-follow .ct-stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:6px;align-items:stretch}
+  html.hg-one #app .ct-follow #fgFig{flex:none}
+  html.hg-one #app .ct-follow #fgFig svg{height:clamp(170px,28vh,230px);min-height:0;max-height:none}
+  html.hg-one #app .ct-follow .ct-fl-low{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:84px}
+  /* 답을 맞힌 뒤(혼자 확인 · 다음 문제)는 카드 전체가 한 덩어리로 움직여요 */
+  html.hg-one #app .ct-follow.ct-fl-end{display:block;overflow-y:auto;overscroll-behavior:contain;padding-bottom:84px}
+  html.hg-one #app .ct-follow.ct-fl-end .ct-stage{display:block}
+  html.hg-one #app .ct-follow.ct-fl-end .ct-fl-low{overflow:visible;padding-bottom:0}
+}
+/* [T227] 따라 풀기: 이름 붙은 네 칸 줄 · 고른 것 색으로 남기기 · 줄 3 풀이는 줄 4 위에 · 네 줄 한눈 정리(상담 결정 2026-12-13) */
+.fl-ask,.fl-ask b{color:var(--ask);font-weight:700}
+.fl-given,.fl-given b{color:var(--accent);font-weight:700}
+.ct-fl-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 8px}
+.ct-fl-cell{min-height:40px;padding:0 2px;border:0;border-top:4px solid var(--line);background:none;font:inherit;font-size:var(--fs-13);color:var(--ink-soft);text-align:center;white-space:nowrap;cursor:pointer}
+.ct-fl-cell:disabled{cursor:default}
+.ct-fl-cell.done{border-top-color:var(--ok);color:var(--ok)}
+.ct-fl-cell.cur{border-top-color:var(--ink);color:var(--ink);font-weight:700}
+.ct-fl-cell.open{background:#f4fbf7}
+.ct-fl-peek{margin:-4px 0 8px;padding:6px 10px;border-radius:var(--r-md);background:#f4fbf7;font-size:var(--fs-15)}
+.ct-fl-ok{color:var(--ok);font-size:var(--fs-14)}
+.ct-fl-keep{margin:0 0 8px;padding:0 0 8px;border-bottom:1px dashed var(--line)}
+.ct-fl-keep .ct-eq-box{margin:0 0 2px;padding:0;border:0;background:none;font-size:var(--fs-15)}
+#t1SubHost .ct-follow .ct-gstep.cur{box-shadow:none;padding:0}
+.ct-fl-sum{display:grid;gap:6px;margin:0 0 10px}
+.ct-fl-row{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:baseline;font-size:var(--fs-15)}
+.ct-fl-nm{font-size:var(--fs-13);color:var(--ink-soft)}
+.fl-ask,.fl-given{display:inline-block}
+@media(max-width:600px){html.hg-one #app .ct-follow #fgFig{padding:0;border:0;background:none}html.hg-one #app .ct-follow #fgFig svg{height:clamp(150px,26vh,230px)}html.hg-one #app .ct-follow .box.plain{margin-bottom:2px}}
+/* [T227] 🌿 좌표 유형 2: 순서쌍 쓰기 · 점 찍기 */
+.cd-pair-h{font-family:var(--math);font-size:var(--fs-20);margin:0 0 8px}
+.cd-pair-h b{display:inline-block;min-width:1.6em;text-align:center}
+.cd-pair-h b.cur{background:var(--hi);border-radius:var(--r-xs)}
+.cd-pair-h small{font-family:inherit;font-size:var(--fs-13);color:var(--ink-soft);margin-left:8px}
+.cd-plot-f svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 8px}

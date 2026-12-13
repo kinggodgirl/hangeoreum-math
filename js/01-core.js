@@ -442,6 +442,7 @@ function answerUI(step,onTry){
   /* [T148] 지우기 단추: 글꼴마다 ⌫ 글자가 아주 작게 나와서 그림으로(숫자만 한 크기) */
   const KP_DEL='<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true" style="display:block;margin:auto"><path d="M9 2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9L1.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 6.5l7 7M20 6.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const wrap=el('<div class="answer"></div>');
+  if(typeof step.ui==='function'){wrap.appendChild(step.ui(onTry));return wrap}   /* [T227] 문제가 가져온 답 넣는 장치(점 찍기 · 순서쌍 쓰기). 채점은 step.chk */
   if(step.type==='choice'){
     const box=el('<div class="choices"></div>');
     step.choices.forEach(c=>{const b=el(`<button type="button" class="${step.mathChoices?'math':''}"></button>`);b.textContent=c;b.onclick=()=>{const t=onTry(c);if(t===false){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}else if(t==='also'){b.classList.add('also');b.disabled=true}};box.appendChild(b)});
@@ -462,11 +463,12 @@ document.addEventListener('keydown',e=>{if(!activeBox||!activeBox.node.isConnect
   if(/^[0-9]$/.test(e.key))activeBox.press(e.key);else if(e.key==='-')activeBox.press('−');else if(e.key==='+')activeBox.press('+');else if(e.key==='/')activeBox.press('/');else if(e.key==='Backspace'){e.preventDefault();activeBox.press('⌫')}else if(e.key==='Enter'){e.preventDefault();activeBox.press('확인')}else if(e.key==='p'||e.key==='P')activeBox.press('π');else if(e.key==='.')activeBox.press('.')});
 const snVal=v=>{const t=String(v).replace('−','-').replace('+','');if(t.includes('/')){const[a,b]=t.split('/');const x=parseFloat(a),y=parseFloat(b);return y?x/y:NaN}return parseFloat(t)};
 function check(step,v){
+  if(typeof step.chk==='function')return step.chk(v);
   if(step.type==='choice')return v===step.ans;
   if(step.type==='sn'){if(step.needSign&&step.ans>0&&!String(v).startsWith('+'))return'nosign';const x=snVal(v);return isFinite(x)&&Math.abs(x-step.ans)<1e-9}
   if(step.type==='pi'){if(!v.includes('π'))return'nopi';const c=v.replace('π','');const k=c===''?1:parseFloat(c);return Math.abs(k-step.ans)<1e-9}
   if(v.includes('π'))return false;return Math.abs(parseFloat(v)-step.ans)<1e-9}
-function fmtAns(step){if(step.type==='sn')return(step.ansText||sgnTxt(step.ans))+(step.suffix?' '+step.suffix:'');if(step.suffix&&/^각/.test(step.suffix))return kn(step.ans)+step.suffix;if(step.type==='pi')return(step.ans===1?'':step.ans)+'π'+(step.suffix?' '+step.suffix:'');return step.ans+(step.suffix?' '+step.suffix:'')}
+function fmtAns(step){if(typeof step.chk==='function')return step.ansText||String(step.ans);if(step.type==='sn')return(step.ansText||sgnTxt(step.ans))+(step.suffix?' '+step.suffix:'');if(step.suffix&&/^각/.test(step.suffix))return kn(step.ans)+step.suffix;if(step.type==='pi')return(step.ans===1?'':step.ans)+'π'+(step.suffix?' '+step.suffix:'');return step.ans+(step.suffix?' '+step.suffix:'')}
 
 /* ───────── 단계 문제 화면 ───────── */
 /* ───────── 문제 신고 (학생) ─────────
