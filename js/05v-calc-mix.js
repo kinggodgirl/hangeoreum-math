@@ -252,11 +252,11 @@
         }));
         if (q.steps && q.steps.length) {
           const hb = el('<p class="dhelp"><button type="button" class="t-mini">도움: 쪼개서 풀기</button></p>');
-          hb.firstChild.onclick = () => { if (busy) return; busy = true; flash(''); runHelp(); };
+          /** @type {any} */(hb.firstChild).onclick = () => { if (busy) return; busy = true; flash(''); runHelp(); };
           io.appendChild(hb);
         }
         function runHelp() {
-          stepWalk(io, q.steps, {
+          stepWalk(io, q.steps, /** @type {any} */({
             lead: '한 단계씩 계산해요.',
             onDone: () => {
               const last = q.steps[q.steps.length - 1], same = last.ans === q.ans && (last.type || 'num') === q.type;
@@ -275,7 +275,7 @@
                 }));
               }
             },
-          });
+          }));
         }
       }
 
