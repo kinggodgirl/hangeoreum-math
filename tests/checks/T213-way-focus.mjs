@@ -60,5 +60,29 @@ export default function ({ sandbox, vm, read }) {
   if (/class="[^"]*calcCnt/.test(vt) || !/autoQuickGo/.test(vt)) {
     E.push('칸 화면은 5/10 선택 버튼(.calcCnt)을 빼고 바로 떠올리기 연습(.autoQuickGo)을 둬야 해요');
   }
+  const M = sandbox.HG_MIX;
+  if (!M || !Array.isArray(M.PACKS) || M.PACKS.length !== 5) {
+    E.push('HG_MIX.PACKS 5개 묶음이 있어야 해요');
+  } else {
+    for (const p of M.PACKS) {
+      const set = M.buildSet(p.id, sandbox.mulberry(7), 6);
+      if (!Array.isArray(set) || set.length !== 6) E.push(`HG_MIX(${p.id}): 6문제가 나와야 해요`);
+      for (let i = 0; i < set.length; i++) {
+        const it = set[i];
+        if (!it.q || !it.q.q || it.q.ans == null || !it.method || !Array.isArray(it.pickChoices) || it.pickChoices.length !== 3) {
+          E.push(`HG_MIX(${p.id}) #${i + 1}: 문항·정답·3개 선택지가 모두 있어야 해요`);
+          break;
+        }
+        if (i > 0 && it.method.k === set[i - 1].method.k) {
+          E.push(`HG_MIX(${p.id}): 같은 방법(${it.method.k})이 연달아 나오면 안 돼요`);
+          break;
+        }
+      }
+    }
+  }
+  const listSrc = read('js/05-calc-list.js');
+  if (!/#calc-mix/.test(listSrc) || !/HG_MIX\.ladderRow/.test(listSrc)) {
+    E.push('기초 연산 목록(.calc-more #calc-mix)과 갈래 마무리(HG_MIX.ladderRow)가 연결돼야 해요');
+  }
   return E;
 }
