@@ -563,10 +563,12 @@ a.dp-entry.dp-entry small{display:none}a.dp-entry.dp-entry .dp-go{margin-left:0;
 .owl-panel.owl-v2 .owl-stage{flex:1 0 auto;justify-content:flex-start;padding:0;border:0;border-radius:0}
 .owl-panel.owl-v2 .owl-stage>.owl-row{position:relative;z-index:2;align-self:stretch;height:98px;margin:0;padding:0;background:none;border:0}
 .owl-say{position:absolute;left:0;right:0;top:0;min-height:100%;box-sizing:border-box;display:flex;align-items:flex-start;gap:8px;padding:11px 16px 10px 12px;background:var(--paper);border-bottom:1px solid var(--line);text-align:left}
-.owl-panel.owl-v2 .owl-stage .owl-av{flex:none;width:26px;height:26px;margin-top:0;border-width:1px;animation:none}
-.owl-panel.owl-v2 .owl-stage .owl-av svg{width:22px;height:22px}
+.owl-panel.owl-v2 .owl-stage .owl-av{flex:none;width:18px;height:18px;margin-top:4px;border:0;background:none;animation:none}
+.owl-panel.owl-v2 .owl-stage .owl-av svg{width:18px;height:18px}
 .owl-panel.owl-v2 .owl-bub{flex:1;min-width:0;font-size:var(--fs-17);line-height:1.5}
-.owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-17);line-height:1.5;font-weight:500;margin:0}
+.owl-panel.owl-v2 .owl-line.now{font-size:var(--fs-17);line-height:1.5;font-weight:500;margin:0;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}   /* 줄 길이를 고르게, 낱말 가운데서 끊지 않아요 */
+.owl-panel.owl-v2 .owl-bub .kw{padding:0 3px;border-radius:4px}
+.owl-say{gap:6px;padding-left:10px}
 .owl-bub .owl-fb .opl-msg{margin:0 0 4px;padding:0;background:none;font-size:var(--fs-16);line-height:1.5}
 .owl-bub .owl-fb .opl-msg.ok{color:#1f5c38}.owl-bub .owl-fb .opl-msg.bad{color:#7a4a0c}
 .owl-bub .owl-do{font-weight:600}
