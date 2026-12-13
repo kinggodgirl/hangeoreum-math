@@ -54,7 +54,7 @@ function plFrame(slot,svgHTML){
   return{goal:slot.querySelector('.opl-goal'),svg:slot.querySelector('svg'),read:slot.querySelector('.opl-read'),msg:slot.querySelector('.opl-msgs'),tbl:slot.querySelector('.opl-tw'),bar:slot.querySelector('.opl-abar')};
 }
 const plSetGoal=(F,h)=>{if(h){F.goal.hidden=false;F.goal.innerHTML=h}else{F.goal.hidden=true;F.goal.innerHTML=''}};
-const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on)};
+const plTouch=(svg,on)=>{svg.style.touchAction=on?'none':'';svg.classList.toggle('opl-live',!!on);svg.dataset.tap=on?'':'1'};   /* [T227] 끌 것이 없는 박자(data-tap=1)에는 그림을 눌러도 다음으로 넘어가요 */
 const pairTxt=(x,y)=>`(${neg(x)}, ${neg(y)})`;
 const ppPt=(cls,col,show)=>`<g class="${cls}"${show?'':' style="display:none"'}><circle r="8" fill="${col}"/><text class="opl-lab" x="10" y="-11" font-size="15" font-weight="700" fill="${col}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"></text></g>`;
 
