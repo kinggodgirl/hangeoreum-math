@@ -78,7 +78,9 @@ let oneOff = false, oneT = 0;
 function oneSync() {
   if (typeof document !== 'object' || !document.documentElement) return;
   const R = document.documentElement, w = oneStage();
-  const ok = !!w && !!w.getBoundingClientRect && !w.closest('details:not([open])') && !w.closest('.pf-fs, .ld-fs') && w.getClientRects().length > 0;   /* 고정된 무대는 offsetParent가 없어서 크기로 봐요 */
+  /* 선생님 위치 보고 2026-12-14: #차시로 막 들어왔을 때(탭을 고르기 전)는 그림극을 한 장으로 띄우지 않아요. 탭을 누르거나 그림극을 누르면 그때 한 장 */
+  const home = landing();
+  const ok = !home && !!w && !!w.getBoundingClientRect && !w.closest('details:not([open])') && !w.closest('.pf-fs, .ld-fs') && w.getClientRects().length > 0;   /* 고정된 무대는 offsetParent가 없어서 크기로 봐요 */
   const nb = ok ? w.querySelector('#owlNext') : null, top = /** @type {any} */ (document.querySelector('.top'));
   const on = oneOn({ w: W.innerWidth || 0, owl: ok, tabs: !!document.querySelector('#app .ct-tabs'), off: oneOff, fin: !!nb && /다음 활동으로/.test(nb.textContent || '') });
   if (on) { R.style.setProperty('--one-top', Math.round(top && top.getBoundingClientRect ? top.getBoundingClientRect().height : 0) + 'px'); if ((W.scrollY || 0) > 0) { busy = true; try { W.scrollTo(0, 0); } catch (e) { busy = false; } } }
@@ -102,6 +104,8 @@ function oneStage() {
   const d = document, body = /** @type {any} */ (d.querySelector('#app #ctBody'));
   return /** @type {any} */ (d.querySelector('#app .owl-wrap') || d.querySelector('#app .ct-card.ct-follow') || d.querySelector('#app .ct-card.ct-schema, #app .ct-card.ct-rapid') || (body && body.querySelector('#t1Ch') ? body : null));
 }
+/** 주소가 #차시 그대로(탭을 고르지 않음)인지 */
+function landing() { const h = String((W.location && W.location.hash) || ''); return /^#[a-z0-9]+$/i.test(h) && !!document.querySelector('#app .ct-tabs'); }
 const oneLater = () => { clearTimeout(oneT); oneT = setTimeout(oneSync, 60); };
 if (typeof addEventListener === 'function' && typeof document === 'object') {
   addEventListener('hashchange', () => { oneOff = false; oneLater(); setTimeout(oneSync, 400); });
@@ -115,6 +119,8 @@ if (typeof addEventListener === 'function' && typeof document === 'object') {
     /* 편 뒤: 탭 줄 끝의 ⌃(탭 글자가 아닌 줄 바탕)이나 무대를 누르면 다시 한 장 */
     if (oneOff && R.classList.contains('hg-one-open') && t.matches && t.matches('#app .ct-tabs')) { e.preventDefault(); oneOff = false; oneSync(); return; }
     if (oneOff && oneStage() && oneStage().contains(t)) { oneOff = false; oneLater(); }
+    /* 막 들어온 화면에서 그림극을 누르면 개념 보기를 고른 것으로(주소만 #차시-concept, 화면은 그대로) */
+    if (landing() && t.closest('#app .owl-wrap') && typeof history === 'object' && history.replaceState) { try { history.replaceState(null, '', W.location.hash + '-concept'); } catch (er) {} oneLater(); }
   }, true);
   if (typeof MutationObserver === 'function') {
     const boot = () => { const app = document.getElementById('app'); if (!app) return; try { new MutationObserver(oneLater).observe(app, { childList: true, subtree: true, characterData: true }); } catch (e) {} oneLater(); };

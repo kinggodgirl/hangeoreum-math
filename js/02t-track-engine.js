@@ -1474,6 +1474,8 @@ function viewTrackLesson(id,tab){
     ];
 
   const doneMap=window.lessonProgressInfo(id).tabs;
+  /* [T227] 선생님 위치 보고 2026-12-14: 🌿 · 🌳에서 #차시로 들어왔을 때 개념 보기를 이미 했으면 '지금 할 일' 탭을 열어요(그림극이 다시 뜨지 않게) */
+  if(!explicitTab&&tr>=2&&activeTab==='concept'&&doneMap.concept&&window.HG_LHOME){const n=HG_LHOME.next({tr,tabDefs,doneMap,TL,p});if(n&&!n.done&&n.tab&&n.tab!=='concept')activeTab=n.tab}
 
   const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 오래 기억 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
