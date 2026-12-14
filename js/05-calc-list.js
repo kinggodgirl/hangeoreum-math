@@ -80,6 +80,7 @@ function examBase(){const S=new Set();if(!calcExamMode())return S;const isEx=id=
   const anc=new Set(),up=x=>calcPre(x).forEach(p=>{if(!anc.has(p)){anc.add(p);up(p)}});EXAM_FOCUS.forEach(up);
   Q.filter(id=>!isEx(id)).forEach(id=>{if(anc.has(id)&&!calcDone(id))S.add(id)});
   for(let i=0;i<Q.length;i++)calcPre(Q[i]).forEach(p=>{if(isEx(p)||S.has(p)||calcDone(p))return;const st=calcStruggle(p);if(st||(NUM(calcPeek(p).stars)<1&&dr[p]!==true)){S.add(p);if(st&&!Q.includes(p))Q.push(p)}});
+  if(typeof HG_DIAG==='object'&&HG_DIAG.slowBaseIds)HG_DIAG.slowBaseIds().forEach(id=>{if(!isEx(id)&&!calcDone(id))S.add(id)});
   return S}
 const inExam=t=>!calcExamMode()||EXAM_FOCUS.includes(t.id)||examBase().has(t.id);
 const examRank=id=>{const i=EXAM_FOCUS.indexOf(id);return i<0?(calcExamMode()&&examBase().has(id)?-1:99):i};
@@ -108,11 +109,12 @@ const CALC_NOW=typeof SITE.calcNow==='string'?SITE.calcNow:'';
 /* [T36 · T207] 추천 칸 우선순위: ① 막힌 계산 ② 선생님이 정한 칸 ③ 시작점 찾기 흔들린 칸(plan) ④ 지금 차시 바탕 계산 ⑤ 미리 도전 틀린 칸 */
 function calcNowT(){const nd=needCalcT();if(nd)return nd;
   const sel=CALC_NOW&&CALC.find(c=>c.id===CALC_NOW);if(sel&&calcVisible(sel)&&!calcDone(sel.id))return sel;
-  const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&!calcDone(t.id)&&!diagOk(t.id));if(dg)return dg;
+  const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&!calcDone(t.id)&&(!diagOk(t.id)||(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(t.id))));if(dg)return dg;
   const b=lessonBaseIds().map(id=>CALC.find(c=>c.id===id)).find(t=>!calcDone(t.id)&&!diagOk(t.id));if(b)return b;
   const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);return pt&&calcVisible(pt)&&!calcDone(pt.id)?pt:null}
 const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=nd===t&&typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from);
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
+  if(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(t.id)&&calcPlan().includes(t.id))return'시작점 찾기 · 빠르게 다지기';
   if(calcPlan().includes(t.id)&&!calcDone(t.id)&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
@@ -201,7 +203,7 @@ function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 �
   /* '지금 여기' 한 칸 = 오늘의 계산 집중할 칸(calcNowT·HG_ASSIGN)과 같게. 사다리에 없으면 시작점 찾기 추천 순서 → 첫 갈래의 지금 칸 */
   const inL=id=>CALC_PATHS.some(P=>P.ids.includes(id))&&calcVisible(CALC.find(c=>c.id===id)||{})&&(!exam||EXAM_FOCUS.includes(id)||B.has(id));
   const focus=(typeof HG_ASSIGN==='object'&&HG_ASSIGN.focus())||calcNowT();
-  const now=(()=>{if(focus&&inL(focus.id))return focus.id;const p=calcPlan().find(id=>inL(id)&&NUM(calcPeek(id).stars)<1&&!diagOk(id));if(p)return p;
+  const now=(()=>{if(focus&&inL(focus.id))return focus.id;const p=calcPlan().find(id=>inL(id)&&((NUM(calcPeek(id).stars)<1&&!diagOk(id))||(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(id))));if(p)return p;
     for(const P of CALC_PATHS){const n=pathNow(P.ids.filter(inL));if(n)return n}return null})(),fresh=!dg.d&&!CALC.some(t=>calcStarted(t.id));
   const vis=CALC.filter(t=>calcVisible(t)&&inExam(t)),stars=vis.reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0),starAll=vis.reduce((n,t)=>n+calcLvN(t.id),0),fk=factsKnown();
   const dueN=Math.min(2,dueIds.length);

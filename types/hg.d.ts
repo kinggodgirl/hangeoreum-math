@@ -267,7 +267,7 @@ declare var HG_AUTO: { FAST_MS: number; CORE: Record<string, number[]>; rule(id:
 declare var HG_MIX: { PACKS: any[]; buildSet(packId: string, r: () => number, count?: number): any[]; view(sub?: string): void; ladderRow(pathKey: string): string; recOf(id: string): any; isReady(P: any): boolean; [k: string]: any };
 /** [T205] 시작점 찾기 3판(js/05d-calc-diag.js) */
 declare var HG_DIAG: {
-  SKIP: Set<string>; DEC_IDS: Set<string>; ASK_LV: Record<string, number>;
+  SKIP: Set<string>; DEC_IDS: Set<string>; CORE_VERIFY: Record<string, string>; ASK_LV: Record<string, number>;
   FACT_N: number; MAX_Q: number; PATH_MAX: number; FACT_LIMIT: number;
   diagPaths(): { k: string; nm: string; ic: string; ids: string[] }[];
   keyMs(warm: any[]): number;
@@ -275,15 +275,21 @@ declare var HG_DIAG: {
   think(ms: number, q: any, k: number, away: boolean): number | null;
   makeItem(tid: string, lv: number, r: () => number, usedQs?: Set<string>): any;
   factPool(r: () => number): any[];
-  analyzePath(ids: string[], entries: any[], bottomUp: boolean, canSpendExtra: boolean): { done: boolean; stop: string | null; passMax: number; failMin: number; nextIdx: number | null; confirm: boolean };
+  analyzePath(ids: string[], entries: any[], bottomUp: boolean, canSpendExtra: boolean, verifyId?: string): { done: boolean; stop: string | null; passMax: number; failMin: number; estLimit: number; nextIdx: number | null; confirm: boolean };
   next(log: any[], paths?: any[]): any;
   factEval(factLog: any[]): Record<string, { state: 'ok' | 'slow' | 'bad'; ok: number; n: number; fast: number; avg: number | null }>;
   result(log: any[], k: number, d: string, paths?: any[]): any;
   apply(R: any, stateOf: (id: string) => any, lvN: (id: string) => number, dayAfter: (n: number) => string): void;
+  isSlowNeed(id: string, D?: any): boolean;
+  isSlowDue(id: string, D?: any, t?: string): boolean;
+  slowBaseIds(D?: any): string[];
+  mixSlow(out: any[], r: () => number, count: number, nf?: number, due?: any[], focus?: any, D?: any): any[];
+  onDrillDone(resMap: any, D?: any): void;
   collect(students: any[], paths?: any[]): any;
   teacher(box: Element | null, students: any[], nameFn?: (s: any) => string, onOpenStu?: (sid: string) => void): void;
   stuHTML(data: any): string;
   view(): void;
   [k: string]: any;
 };
+
 

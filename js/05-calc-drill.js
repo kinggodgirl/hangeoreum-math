@@ -160,6 +160,7 @@ function drillPlan(r,count=DRILL_GUIDE_N,opt={}){const out=[],focus=(typeof HG_A
   const basics=EXAM_FOCUS.map(id=>CALC.find(t=>t.id===id)).filter(t=>t&&calcVisible(t));i=0;   /* 차시가 하나도 없는 사이트에서만 */
   while(out.length<count&&basics.length&&i<60){const t=basics[i%basics.length];add(t,lvOfT(t));i++}
   if(typeof HG_ADDF==='object')HG_ADDF.mix(out,r,count,nf,due.length,focus);   /* [T134] 덧셈 표 1~2문제 */
+  if(typeof HG_DIAG==='object'&&HG_DIAG.mixSlow)HG_DIAG.mixSlow(out,r,count,nf,due,focus);   /* [T237] 시작점 찾기 빠르게 다지기 */
   const Q=shuffle(r,out.slice(0,count));for(let pass=0;pass<4;pass++)for(let j=1;j<Q.length;j++)if(Q[j].tid===Q[j-1].tid){const k=Q.findIndex((x,m)=>m>j&&x.tid!==Q[j].tid&&Q[m-1].tid!==Q[j].tid&&(m+1>=Q.length||Q[m+1].tid!==Q[j].tid));if(k>0)[Q[j],Q[k]]=[Q[k],Q[j]]}
   /* [T33] '친구의 틀린 풀이 찾기' · [T36] '이 계산에 떠올릴 낱말은?'(keyQuiz)은 넣지 않아요(선생님 결정) */
   const pt=opt.noPre?null:preCandidate(focus);
@@ -195,6 +196,7 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
       onFinish:(first,info)=>{clearInterval(timer);const ms=performance.now()-t0,timed=$('.tmT',app)&&$('.tmT',app).checked,up=[],again=[];
         Object.keys(res).forEach(tid=>{if(tid==='facts')return;const s=calcState(tid),nm=CALC.find(t=>t.id===tid).nm;
           if(res[tid]==='bad'){s.box=Math.max(1,s.box-1);s.due=addDays(today(),1);again.push(nm)}else if(calcDue(tid)){s.box=Math.min(5,s.box+1);s.due=addDays(today(),BOX_DAYS[s.box]);up.push(nm)}});
+        if(typeof HG_DIAG==='object'&&HG_DIAG.onDrillDone)HG_DIAG.onDrillDone(res);
         const need8=Math.ceil(info.total*0.8),isBest=timed&&first>=need8&&(!D.best||ms<D.best);if(isBest)D.best=ms;
         D.last=today();D.lastScore=first;D.runs=(D.runs||0)+1;save();bump('drill');dayBump('drill');if(typeof HG_WEEK==='object')HG_WEEK.done();/*[T139]*/if(first>=need8)dayBump('drill8');const fin=calcFinishPts(info.total,false),dayFirst=award(5,'drill:'+today(),'오늘의 계산 첫 완료');award(fin,null,'끝까지 했어요');const fx=Math.min(NUM(info.fixed),FIX_MAX);
         $('.dIn',hostBox).innerHTML=`<div class="feedback ok" style="text-align:center"><b>${effortLine(NUM(info.fixed),false)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${info.total}${timed?` · 걸린 시간 <b class="rm">${fmt(ms)}</b>`:''}${isBest?'<br>최고 기록이에요!':''}</div>

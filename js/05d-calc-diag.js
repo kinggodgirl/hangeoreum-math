@@ -15,6 +15,8 @@
   const SKIP = new Set(['place', 'est', 'surf', 'unit']);
   const DEC_IDS = new Set(['fdconv', 'dec', 'ratio']);
   const NUM_LOW = new Set(['add', 'add2', 'facts']);
+  /** @type {Record<string, string>} */
+  const CORE_VERIFY = { num: 'div', dec: 'dec', fig: 'area' };
 
   const FACT_N = 6;
   const MAX_Q = 20;
@@ -214,42 +216,92 @@
     return t > cap ? null : t;
   }
 
-  /** 갈래 하나 분석: 이진 탐색 + 멈춘 칸 1회 확인 */
-  function analyzePath(ids, entries, bottomUp, canSpendExtra) {
+  /** 갈래 하나 분석: 이진 탐색 + 멈춘 칸 1회 확인 + 위양성 교차 확인 */
+  function analyzePath(ids, entries, bottomUp, canSpendExtra, verifyId) {
     const m = ids.length;
-    if (!m) return { done: true, stop: null, passMax: -1, failMin: 0, nextIdx: null, confirm: false };
+    if (!m) return { done: true, stop: null, passMax: -1, failMin: 0, estLimit: -1, nextIdx: null, confirm: false };
     if (!entries.length) {
-      return { done: false, stop: null, passMax: -1, failMin: m, nextIdx: bottomUp ? 0 : m - 1, confirm: false };
+      return { done: false, stop: null, passMax: -1, failMin: m, estLimit: -1, nextIdx: bottomUp ? 0 : m - 1, confirm: false };
     }
-    let passMax = -1;
-    let failMin = m;
+    const passed = new Set();
+    const failed = new Set();
     const tent = new Set();
     for (let i = 0; i < m; i++) {
       const es = entries.filter(e => e.tid === ids[i]);
       if (!es.length) continue;
-      if (es.some(e => e.ok)) {
-        passMax = Math.max(passMax, i);
-      } else {
-        failMin = Math.min(failMin, i);
+      if (es.some(e => e.ok)) passed.add(i);
+      else {
+        failed.add(i);
         if (es.length === 1 && !es[0].skip) tent.add(i);
       }
     }
-    if (passMax === m - 1) return { done: true, stop: null, passMax, failMin, nextIdx: null, confirm: false };
-    if (failMin === passMax + 1) {
-      if (tent.has(failMin) && canSpendExtra) {
-        return { done: false, stop: null, passMax, failMin, nextIdx: failMin, confirm: true };
+    let failMin = m;
+    for (let i = 0; i < m; i++) {
+      if (failed.has(i)) { failMin = i; break; }
+    }
+    let passBelow = -1;
+    for (let i = failMin - 1; i >= 0; i--) {
+      if (passed.has(i)) { passBelow = i; break; }
+    }
+    const topPassed = passed.has(m - 1);
+    const vIdx = verifyId ? ids.indexOf(verifyId) : -1;
+
+    if (failMin === m) {
+      if (topPassed) {
+        if (vIdx >= 0 && vIdx < m - 1 && !passed.has(vIdx) && !failed.has(vIdx) && canSpendExtra) {
+          return { done: false, stop: null, passMax: m - 1, failMin: m, estLimit: m - 1, nextIdx: vIdx, confirm: false };
+        }
+        return { done: true, stop: null, passMax: m - 1, failMin: m, estLimit: m - 1, nextIdx: null, confirm: false };
       }
-      return { done: true, stop: ids[failMin], passMax, failMin, nextIdx: null, confirm: false };
+      if (!canSpendExtra) {
+        return { done: true, stop: null, passMax: passBelow, failMin: m, estLimit: passBelow, nextIdx: null, confirm: false };
+      }
+      const nextIdx = bottomUp
+        ? Math.min(m - 1, passBelow + (m >= 6 ? 2 : 1))
+        : Math.ceil((passBelow + failMin) / 2);
+      return { done: false, stop: null, passMax: passBelow, failMin: m, estLimit: passBelow, nextIdx, confirm: false };
     }
+
+    if (topPassed && vIdx === failMin && vIdx === 1) {
+      if (tent.has(failMin) && canSpendExtra) {
+        return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx: failMin, confirm: true };
+      }
+      return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: passBelow, nextIdx: null, confirm: false };
+    }
+
+    if (failMin === passBelow + 1) {
+      if (tent.has(failMin) && canSpendExtra) {
+        return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx: failMin, confirm: true };
+      }
+      return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: passBelow, nextIdx: null, confirm: false };
+    }
+
     if (!canSpendExtra) {
-      return { done: true, stop: failMin < m ? ids[failMin] : null, passMax, failMin, nextIdx: null, confirm: false };
+      return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: passBelow, nextIdx: null, confirm: false };
     }
-    const nextIdx = Math.ceil((passMax + failMin) / 2);
-    return { done: false, stop: null, passMax, failMin, nextIdx, confirm: false };
+    const nextIdx = Math.ceil((passBelow + failMin) / 2);
+    return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx, confirm: false };
   }
 
   function entriesOfPath(pathLog, P) {
     return pathLog.filter(e => (e.path ? e.path === P.k : P.ids.includes(e.tid)));
+  }
+
+  function phase1Failed(pathLog, tid) {
+    const es = (pathLog || []).filter(e => e.tid === tid);
+    return es.length > 0 && !es.some(e => e.ok);
+  }
+
+  /** 1부에서 이미 막힌 사실 축(add · facts)은 2부 중복 출제를 생략해요 */
+  function factSlotsOf(pathLog) {
+    const needAdd = !phase1Failed(pathLog, 'add');
+    const needFacts = !phase1Failed(pathLog, 'facts');
+    const slots = [];
+    for (let i = 0; i < 3; i++) {
+      if (needAdd) slots.push({ tid: 'add', lv: 1, k: i });
+      if (needFacts) slots.push({ tid: 'facts', lv: 3, k: i });
+    }
+    return slots;
   }
 
   /** 다음에 낼 문제 또는 null */
@@ -263,14 +315,14 @@
       const untested = paths.filter(p => entriesOfPath(pathLog, p).length === 0).length;
       const numP = paths[0];
       const numEnt = entriesOfPath(pathLog, numP);
-      const numSt = analyzePath(numP.ids, numEnt, false, rem > untested);
+      const numSt = analyzePath(numP.ids, numEnt, false, rem > untested, CORE_VERIFY[numP.k]);
       const numLow = numSt.done && !!numSt.stop && NUM_LOW.has(numSt.stop);
 
       for (let i = 0; i < paths.length; i++) {
         const P = paths[i];
         const ent = entriesOfPath(pathLog, P);
         const canSpend = ent.length === 0 ? true : (rem > untested);
-        const st = analyzePath(P.ids, ent, i > 0 && numLow, canSpend);
+        const st = analyzePath(P.ids, ent, i > 0 && numLow, canSpend, CORE_VERIFY[P.k]);
         if (!st.done && st.nextIdx != null) {
           const tid = P.ids[st.nextIdx];
           return { phase: 'path', path: P.k, tid, lv: ASK_LV[tid] || 1, confirm: !!st.confirm };
@@ -278,9 +330,11 @@
       }
     }
 
-    if (factLog.length < FACT_N) {
+    const slots = factSlotsOf(pathLog);
+    if (factLog.length < slots.length) {
       const idx = factLog.length;
-      return { phase: 'fact', idx, tid: idx % 2 === 0 ? 'add' : 'facts', lv: idx % 2 === 0 ? 1 : 3 };
+      const s = slots[idx];
+      return { phase: 'fact', idx, total: slots.length, tid: s.tid, lv: s.lv, k: s.k };
     }
     return null;
   }
@@ -313,7 +367,7 @@
     const factLog = log.filter(e => e.phase === 'fact');
 
     const numP = paths[0];
-    const numSt = numP ? analyzePath(numP.ids, entriesOfPath(pathLog, numP), false, false) : { done: false, stop: null };
+    const numSt = numP ? analyzePath(numP.ids, entriesOfPath(pathLog, numP), false, false, CORE_VERIFY[numP.k]) : { done: false, stop: null };
     const numLow = !!numSt.stop && NUM_LOW.has(numSt.stop);
 
     /** @type {Record<string, boolean>} */
@@ -342,7 +396,7 @@
     paths.forEach((P, pi) => {
       const ent = entriesOfPath(pathLog, P);
       if (!ent.length) { stops[P.k] = null; return; }
-      const st = analyzePath(P.ids, ent, pi > 0 && numLow, false);
+      const st = analyzePath(P.ids, ent, pi > 0 && numLow, false, CORE_VERIFY[P.k]);
       stops[P.k] = st.stop;
       P.ids.forEach((id, idx) => {
         const es = ent.filter(e => e.tid === id);
@@ -350,11 +404,15 @@
           const ok = es.some(e => e.ok);
           res[id] = ok;
           flu[id] = ok ? 'ok' : 'bad';
-        } else if (idx <= st.passMax) {
+        } else if (idx <= st.estLimit) {
           res[id] = true;
           flu[id] = 'est';
         }
       });
+      if (P.k === 'fig' && flu.pi === 'ok' && flu.pow == null) {
+        res.pow = true;
+        flu.pow = 'est';
+      }
       if (st.stop) { res[st.stop] = false; flu[st.stop] = 'bad'; }
     });
 
@@ -366,6 +424,11 @@
       if (f.state === 'bad') {
         res[fid] = false;
         flu[fid] = 'bad';
+        if (numP && numP.k === 'num') {
+          const curIdx = stops.num ? numP.ids.indexOf(stops.num) : numP.ids.length;
+          const fIdx = numP.ids.indexOf(fid);
+          if (fIdx >= 0 && fIdx < curIdx) stops.num = fid;
+        }
       } else if (f.state === 'slow') {
         if (flu[fid] !== 'bad') {
           res[fid] = true;
@@ -419,6 +482,98 @@
         s.due = dayAfter(2);
       }
     });
+  }
+
+  /* ── 다음 날 학습 연결: '빠르게 다지기'(add·facts slow) → 집중할 칸 · 오늘의 계산 ── */
+  const dbRef = () => /** @type {any} */ (typeof DB === 'object' && DB ? DB : {});
+  const dayNow = () => (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10));
+
+  /** @param {string} id @param {any} [D] */
+  function isSlowNeed(id, D = dbRef()) {
+    if (id !== 'add' && id !== 'facts') return false;
+    const dg = OBJ(D && D._calcDiag);
+    const slow = Array.isArray(dg.slow) ? dg.slow : [];
+    if (!slow.includes(id)) return false;
+    const cs = OBJ(OBJ(D._calc)[id]);
+    const lvN = typeof calcLvN === 'function' ? calcLvN(id) : 3;
+    if (NUM(cs.stars) >= lvN && typeof cs.last === 'string' && (!dg.d || cs.last >= dg.d)) return false;
+    const qb = cs.fastBest && cs.fastBest['0'] != null ? NUM(cs.fastBest['0']) : null;
+    if (qb != null && qb >= 7) return false;
+    if (id === 'facts') {
+      const known = Object.values(OBJ(D._facts)).filter(v => NUM(OBJ(v).lv) >= 3).length;
+      if (known >= 30) return false;
+    }
+    if (id === 'add' && typeof HG_ADDF === 'object' && HG_ADDF && HG_ADDF.known && HG_ADDF.known(D) >= 16) return false;
+    return true;
+  }
+
+  /** @param {string} id @param {any} [D] @param {string} [t] */
+  function isSlowDue(id, D = dbRef(), t = dayNow()) {
+    if (!isSlowNeed(id, D)) return false;
+    const s = OBJ(OBJ(D._calc)[id]);
+    return typeof s.due === 'string' && s.due !== '' && s.due <= t;
+  }
+
+  /** @param {any} [D] */
+  function slowBaseIds(D = dbRef()) {
+    return ['add', 'facts'].filter(id => isSlowNeed(id, D));
+  }
+
+  /** @param {any[]} out @param {() => number} r @param {number} count @param {number} [nf] @param {any[]} [due] @param {any} [focus] @param {any} [D] */
+  function mixSlow(out, r, count, nf = 0, due = [], focus = null, D = dbRef()) {
+    if (!Array.isArray(out) || typeof CALC === 'undefined') return out;
+    const targets = ['add', 'facts'].filter(id => isSlowDue(id, D) && (!focus || focus.id !== id) && !due.some(t => t && t.id === id));
+    if (!targets.length) return out;
+    let slotIdx = Math.max(0, nf + due.length);
+    targets.forEach(id => {
+      const T = CALC.find(c => c.id === id);
+      if (!T || (typeof calcVisible === 'function' && !calcVisible(T))) return;
+      let q = null;
+      if (id === 'add') {
+        if (typeof HG_ADDF === 'object' && HG_ADDF && HG_ADDF.pickSet && HG_ADDF.item) {
+          const p = HG_ADDF.pickSet(r, 1, D)[0] || [5, 8];
+          q = HG_ADDF.item(p, r);
+        } else if (typeof calcQ === 'function') {
+          q = calcQ(T, 2, r);
+        }
+      } else {
+        if (typeof FACTS !== 'undefined' && typeof pickFact === 'function' && typeof factItem === 'function') {
+          q = Object.assign({ type: 'num' }, factItem(pickFact(r, FACTS, false), r), { lv: 3 });
+        } else if (typeof calcQ === 'function') {
+          q = calcQ(T, 3, r);
+        }
+      }
+      if (!q) return;
+      if (out.length < count) {
+        out.push(q);
+        due.push(T);
+        slotIdx++;
+      } else if (slotIdx < out.length) {
+        out[slotIdx] = q;
+        due.push(T);
+        slotIdx++;
+      }
+    });
+    return out;
+  }
+
+  /** @param {any} resMap @param {any} [D] */
+  function onDrillDone(resMap, D = dbRef()) {
+    if (!resMap || !isSlowDue('facts', D)) return;
+    const r = resMap.facts;
+    if (r !== 'ok' && r !== 'bad') return;
+    const s = (D === dbRef() && typeof calcState === 'function')
+      ? calcState('facts')
+      : ((D._calc = OBJ(D._calc)), (D._calc.facts = OBJ(D._calc.facts)));
+    const days = typeof BOX_DAYS !== 'undefined' ? BOX_DAYS : [0, 1, 2, 4, 7, 14];
+    const addD = typeof addDays === 'function' ? addDays : (d => d);
+    if (r === 'ok') {
+      s.box = Math.min(5, Math.max(1, NUM(s.box)) + 1);
+      s.due = addD(dayNow(), days[s.box]);
+    } else {
+      s.box = Math.max(1, NUM(s.box) - 1);
+      s.due = addD(dayNow(), 1);
+    }
   }
 
   /* ── 교사 화면 모으기 · 표 · 학생 서랍 ── */
@@ -624,14 +779,14 @@
       if (!nx) { done(); return; }
 
       const q = nx.phase === 'fact'
-        ? (factsQ[nx.idx] || makeItem(nx.tid, nx.lv, r, usedQs))
+        ? (factsQ.filter(x => x.tid === nx.tid)[nx.k] || makeItem(nx.tid, nx.lv, r, usedQs))
         : makeItem(nx.tid, nx.lv, r, usedQs);
       if (!q) { done(); return; }
       W.__cq = q;
 
       const P = nx.phase === 'path' ? paths.find(p => p.k === nx.path) : null;
       qEl('.dNo').textContent = nx.phase === 'fact'
-        ? `⚡ 기본 계산 빠르기 ${nx.idx + 1} / ${FACT_N}`
+        ? `🔢 기본 계산 마무리 ${nx.idx + 1} / ${nx.total || FACT_N}`
         : `${P ? `${P.ic} ${P.nm}` : ''} · ${log.length + 1}번째`;
       qEl('.dflash').textContent = '';
       qEl('.dq').innerHTML = q.q;
@@ -666,7 +821,7 @@
         if (errMsg) e.err = errMsg;
         if (q.fact) {
           e.fact = q.fact;
-          if (typeof factRecord === 'function') factRecord(q.fact, !!ok, skip ? null : ms);
+          if (typeof factRecord === 'function') factRecord(q.fact, !!ok, (skip || away) ? null : ms);
         }
         log.push(e);
         const f = qEl('.dflash');
@@ -719,18 +874,19 @@
         </div>`;
       }).join('');
 
-      const planRows = R.plan.map(id => {
+      const topPlan = R.plan.slice(0, 2);
+      const planRows = topPlan.map(id => {
         const isSlowFact = (id === 'add' || id === 'facts') && R.flu[id] === 'slow';
         const why = isSlowFact
-          ? '정확해요! 3초 안에 바로 떠오르게 빠르게 다져 봐요.'
+          ? '정확해요! 망설이지 않고 바로 떠오르게 다져 봐요.'
           : (WHY[id] || (typeof CALC !== 'undefined' && (CALC.find(t => t.id === id) || {}).use) || '');
         return `<li><a href="#calc-${id}"><b>${esc(nm(id))}</b><span>${esc(why)}</span></a></li>`;
       }).join('');
 
       app.innerHTML = head('시작점을 찾았어요', '잘하는 것은 지키고, 흔들리는 것부터 다져요.') +
-        `<div class="card panel"><h2 style="margin-top:0">${R.plan.length ? '여기부터 해요' : '기초가 튼튼해요!'}</h2>
-          ${R.plan.length
-            ? `<ol class="dg-plan">${planRows}</ol><p style="margin:0"><a class="btn primary" href="#calc-${R.plan[0]}">${esc(nm(R.plan[0]))} 시작하기</a></p>`
+        `<div class="card panel"><h2 style="margin-top:0">${topPlan.length ? '여기부터 해요' : '기초가 튼튼해요!'}</h2>
+          ${topPlan.length
+            ? `<ol class="dg-plan">${planRows}</ol>${R.plan.length > 2 ? '<p class="muted" style="margin:0 0 12px">나머지 칸은 아래 갈래 막대에 표시해 뒀어요. 지금 칸부터 차근차근 해요.</p>' : ''}<p style="margin:0"><a class="btn primary" href="#calc-${topPlan[0]}">${esc(nm(topPlan[0]))} 시작하기</a></p>`
             : `<p>이번 시험 핵심 연산(원과 부채꼴, 입체도형)으로 바로 넘어가요.</p><p style="margin:0"><a class="btn primary" href="#calc-pi">π가 있는 계산 시작하기</a></p>`}
         </div>
         <div class="card panel"><h2 style="margin-top:0">갈래별 한눈에</h2>
@@ -742,8 +898,10 @@
   }
 
   W.HG_DIAG = {
-    SKIP, DEC_IDS, ASK_LV, FACT_N, MAX_Q, PATH_MAX, FACT_LIMIT,
+    SKIP, DEC_IDS, CORE_VERIFY, ASK_LV, FACT_N, MAX_Q, PATH_MAX, FACT_LIMIT,
     diagPaths, keyMs, presses, think, makeItem, factPool, analyzePath, next, factEval, result, apply,
+    isSlowNeed, isSlowDue, slowBaseIds, mixSlow, onDrillDone,
     collect, teacher, stuHTML, view,
   };
 })();
+
