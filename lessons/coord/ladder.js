@@ -12,7 +12,7 @@
 const G=window.HG_LES._graph,Q=window.HG_LES._coordQ;
 if(!G||!Q)return;
 const {INK,GY,gB,neg,owlPlane,pairTxt}=G,{wStep,pStep,plotTitle,box,mkEl}=Q;
-const ASK=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.ask)||INK,HI=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.hi)||'#ffe680';
+const OK=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.ok)||'#2e7d4f',ASK=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.ask)||INK,HI=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.hi)||'#ffe680';
 const R_=seed=>mulberry((seed>>>0)+911);
 const TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요.';
 const bare=st=>{delete st.tag;return st};
@@ -46,14 +46,16 @@ const c2Mix=seed=>{const P=GEN.coordRW(seed);P.steps.forEach(bare);return P};
 const FL={W:320,H:104,cx:160,y0:56,u:62};
 const fx=v=>Math.round((FL.cx+v*FL.u)*10)/10;
 const frac=(n,d)=>`<span class="frs"><span>${n}</span><span>${d}</span></span>`;
-/** 수직선 그림. o.pts=[[값, 이름]] 잉크 점 · o.sel 지금 찍은 자리(주황) · o.minor 눈금 한 칸을 나눈 수(옅은 작은 눈금) · o.band 아래에 펴 보인 칸(노랑) */
+/** 수직선 그림. o.pts=[[값, 이름]] 잉크 점 · o.sel 지금 찍은 자리(주황) · o.minor 눈금 한 칸을 나눈 수(옅은 작은 눈금) · o.band 아래에 펴 보인 칸(노랑) · o.right 틀린 뒤 보여 주는 바른 자리(초록) */
 function fline(o){o=o||{};const {W,H,y0}=FL;
   let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/>`+(o.band!=null?`<rect x="${fx(o.band)}" y="${y0-11}" width="${FL.u}" height="22" rx="4" fill="${HI}"/>`:'')+`<line x1="${fx(-2)-20}" y1="${y0}" x2="${fx(2)+16}" y2="${y0}" stroke="${INK}" stroke-width="2"/>`+
     `<polygon points="${fx(2)+22},${y0} ${fx(2)+12},${y0-5} ${fx(2)+12},${y0+5}" fill="${INK}"/>`;
   if(o.minor)for(let k=-2*o.minor+1;k<2*o.minor;k++)if(k%o.minor)s+=`<line x1="${fx(k/o.minor)}" y1="${y0-4}" x2="${fx(k/o.minor)}" y2="${y0+4}" stroke="${GY}" stroke-width="1.2"/>`;
   for(let v=-2;v<=2;v++)s+=`<line x1="${fx(v)}" y1="${y0-7}" x2="${fx(v)}" y2="${y0+7}" stroke="${INK}" stroke-width="${v?1.4:2.2}"/><text x="${fx(v)}" y="${y0+27}" text-anchor="middle" font-size="${v?14:16}" font-weight="${v?400:700}" fill="${INK}">${neg(v)}</text>`;
   (o.pts||[]).forEach(([v,lab])=>{s+=`<circle cx="${fx(v)}" cy="${y0}" r="6" fill="${INK}"/><text x="${fx(v)}" y="${y0-14}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="${INK}">${lab}</text>`});
-  if(o.sel!=null)s+=`<circle cx="${fx(o.sel)}" cy="${y0}" r="7" fill="${ASK}"/><text x="${fx(o.sel)}" y="${y0-14}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="${ASK}">A</text>`;
+  if(o.right!=null)s+=`<circle cx="${fx(o.right)}" cy="${y0}" r="7" fill="${OK}"/><text x="${fx(o.right)}" y="${y0-14}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="${OK}">A</text>`;
+  if(o.sel!=null&&o.right!=null&&o.sel!==o.right)s+=`<circle cx="${fx(o.sel)}" cy="${y0}" r="7" fill="${ASK}"/>`;
+  else if(o.sel!=null)s+=`<circle cx="${fx(o.sel)}" cy="${y0}" r="7" fill="${ASK}"/><text x="${fx(o.sel)}" y="${y0-14}" text-anchor="middle" font-size="15" font-weight="700" font-style="italic" fill="${ASK}">A</text>`;
   return gB(W,H,s,'수직선')}
 /** 값 고르기: 4등분 자리 k/4(정수 아님, −2 ~ 2 사이). 절반 자리는 분수 또는 소수, 4등분 자리는 분수로 보여 줘요 */
 const KS=[1,2,3,5,6,7];
@@ -88,7 +90,7 @@ function nlMiss(F,sel,div){return Math.abs(sel+F.v)<1e-9?'방향을 다시 봐�
     :!div?'한 칸을 몇 칸으로 나눌지 먼저 골라 봐요.'
     :Math.abs(F.v*div-Math.round(F.v*div))>1e-9?`분모가 ${F.d}예요. 한 칸을 몇 칸으로 나눠야 A 자리에 눈금이 생길까요?`
     :F.dec?'0.5는 눈금 한 칸의 절반이에요. 두 눈금의 한가운데를 찍어요.':`분모가 ${F.d}예요. 작은 칸을 몇 칸 가야 할까요?`}
-function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍어요.',type:'sn',ans:F.v,ansText:`A(${F.txt})`,hint:hint||TRY_HINT,ok:nlWhy(F),chk:v=>Math.abs(Number(v)-F.v)<1e-9};
+function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍어요.',type:'sn',ans:F.v,ansText:`A(${F.txt})`,hint:hint||TRY_HINT,ok:nlWhy(F),chk:v=>Math.abs(Number(v)-F.v)<1e-9,once:true};
   const mixOf=div=>nlMix(F,div),why=(sel,div)=>nlMiss(F,sel,div);
   st.ui=onTry=>{const w=mkEl(`<div class="cd-plot"><div class="cd-plot-f figbox"></div><div class="cd-div"><span>한 칸 나누기</span>${DIVS.map(d=>`<button type="button" class="cd-dv" data-d="${d}">${d}</button>`).join('')}</div><div class="cd-zoom" hidden></div><button type="button" class="btn primary" disabled>확인</button></div>`);
     const f=/** @type {any} */(w.querySelector('.cd-plot-f')),z=/** @type {any} */(w.querySelector('.cd-zoom')),ok=/** @type {any} */(w.lastChild);if(!f||!z||!ok)return w;   /* 화면 없는 검사 환경 */
@@ -106,6 +108,8 @@ function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍
     w.querySelectorAll('.cd-dv').forEach(b=>{/** @type {any} */(b).onclick=()=>{const d=Number(/** @type {any} */(b).dataset.d);div=div===d?0:d;
       if(sel!=null&&Math.abs(sel*grid()-Math.round(sel*grid()))>1e-9){sel=null;ok.disabled=true}
       if(div&&lo==null&&sel!=null)lo=Math.max(-2,Math.min(1,Math.floor(sel)));paint()}});
+    /* 상담 스레드 2026-12-14: 찍기는 자리가 몇 개뿐이라 고르기와 같아요 → 틀리면 다시 찍지 않고 바른 자리(초록) + 까닭 한 줄 → 다음 */
+    st.reveal=()=>{f.innerHTML=fline({sel,minor:F.d,right:F.v});z.hidden=true;z.innerHTML='';ok.style.display='none';w.querySelectorAll('.cd-dv').forEach(b=>{/** @type {any} */(b).disabled=true})};
     ok.onclick=()=>{if(sel==null)return;const good=st.chk(sel);nlRec(div,F,!good&&mixOf(div));if(!good)st.hint=why(sel,div);onTry(String(sel))};
     paint();return w};
   return st}

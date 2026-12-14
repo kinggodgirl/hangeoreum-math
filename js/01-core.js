@@ -532,6 +532,7 @@ function renderProblem(host,prob,opt={}){
           const r=check(s,v);livePing(true);if(r===true){tries=0;cur++;draw();if(cur>=S.length)finish();return true}
           tries++;wrongs++;sw[i]=(sw[i]||0)+1;hm.hidden=false;
           /* [T159] 고르기 문제는 틀리면 다시 고르지 않아요(설계 총정리 1-4: 남은 보기를 찍게 돼요). 바른 답 + 까닭 한 줄 → 다음. 정답을 본 단계라 숙달로 세지 않고, 끝나면 비슷한 새 문제로 */
+          if(s.once&&typeof s.reveal==='function'){s.reveal();s.type='choice'}   /* [T227] once: 찍기처럼 자리가 몇 개뿐인 칸도 고르기처럼 한 번만(바른 자리는 s.reveal이 그리고, 아래 고르기 길로) */
           if(s.type==='choice'){const bs=[...sb.querySelectorAll('.choices button')];bs.forEach(x=>{x.disabled=true;if(x.textContent===String(s.ans))x.classList.add('pf-right')});
             s._shown=true;revealed=true;rv[i]=1;tries=0;
             hm.innerHTML=`<b>바른 답: ${fmtAns(s)}</b>${s.hint?` ${s.hint}`:''}`;
