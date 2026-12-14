@@ -677,3 +677,9 @@ html.hg-one-open #app .ct-tabs.ct-tabs{cursor:pointer}
 html.hg-one-open #app .ct-tabs::after{content:'⌃';flex:none;width:40px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);color:var(--ink-soft)}
 html.hg-one-open #app .ct-tabs .ct-tab{flex:1 1 auto;min-width:0;padding:6px 2px}
 html.hg-one-open #app .ct-tabs .ct-tab .ct-tab-lbl b{font-size:var(--fs-14)}
+/* [T227] 선생님 2026-12-14: 🌿 유형 1 수직선 '한 칸 나누기' 고르는 줄 · 누른 칸 펴 보기 */
+.cd-div{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:var(--fs-14);color:var(--ink-soft)}
+.cd-div span{flex:none;margin-right:2px}
+.cd-div .cd-dv{flex:1 1 0;min-width:40px;min-height:40px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font-family:var(--math);font-size:var(--fs-17)}
+.cd-div .cd-dv.on{background:var(--hi);border-color:var(--ink);font-weight:700}
+.cd-zoom svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 6px}
