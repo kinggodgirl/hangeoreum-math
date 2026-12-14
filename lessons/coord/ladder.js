@@ -18,6 +18,9 @@ const TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요
 const bare=st=>{delete st.tag;return st};
 /* [T227] 칸마다 쓰는 연산 · 뜻 꼬리표(선생님 2026-12-14, HG_STUCK): 막히면 그 칸 연산을 한 줄 권해요. 순서쌍 약속(앞이 x좌표)은 연산이 아니라 꼬리표 없음(🌱 구별하기로) */
 const OP={sgn:{topic:'signed',nm:'정수와 부호'},frac:{topic:'fracbase',nm:'분수의 뜻'},dec:{topic:'fdconv',nm:'소수와 분수'}};
+/* [T227] 선생님 2026-12-14: 빈칸 예제 맨 위에 그 유형의 '약속 한 줄'(주어진 줄, 답하는 줄 아님). 목표 문제 · 혼자 · 마지막 칸에는 없어요 */
+const PROM1=[['📌','점의 좌표는 점 이름 뒤 괄호 안에 써요. A(−2)'],['📌','0의 오른쪽은 양수, 왼쪽은 음수예요.']];
+const PROM2=[['📌','순서쌍 (x, y)는 앞이 가로(x좌표), 뒤가 세로(y좌표)예요.']];
 const tag=(steps,ops)=>{ops.forEach((o,i)=>{if(o&&steps[i])steps[i].op=o});return steps};
 
 /* ───── 유형 2 · 좌표평면 위의 점: 목표 = (x, y) 쓰기, 마지막 칸 = 점 찍기 ───── */
@@ -37,7 +40,7 @@ const c2S2=how=>seed=>{const [x,y]=pt(seed+5,how),st=sgnWrong(wStep(x,y));
   return{ptype:'coord:read',screenOnly:1,title:W_TITLE,fig:figP(x,y),calc:{topic:'signed',explain:rdWhy(x,y)},steps:[st]}};
 function c2Ex(seed){const [x,y]=pt(seed+2);
   return{ptype:'coord:read',exForm:true,title:W_TITLE,fig:figP(x,y),calc:{topic:'signed',explain:rdWhy(x,y)},steps:HG_LADDER.exParts(seed,[
-    {ask:['①','순서쌍 P(□, □)에서 <b>앞</b>에 쓰는 것은?'],right:'x좌표',wrong:['y좌표','더 큰 수'],
+    {rows:PROM2,ask:['①','순서쌍 P(□, □)에서 <b>앞</b>에 쓰는 것은?'],right:'x좌표',wrong:['y좌표','더 큰 수'],
       hint:'순서쌍은 가로 먼저, 세로 나중이에요.',ok:'앞이 x좌표, 뒤가 y좌표예요.'},
     {rows:[['②','x좌표는 P에서 <b>x축</b>으로 똑바로 내려다본 눈금']],ask:['③','점 P의 x좌표는?'],right:neg(x),wrong:[neg(y),neg(-x)],
       hint:'P에서 가로선(x축)까지 똑바로 가서 닿은 눈금을 읽어요.',ok:`P(<b>${neg(x)}</b>, □)`}],
@@ -127,7 +130,7 @@ const c1S2=sign=>seed=>{const F=fv(seed+4,sign);
 function c1Ex(seed){const F=fv(seed+2,0,true),far=F.v>0?(F.lo>=1?-1:1):(F.hi<=-1?1:-1);
   const rng=(a,b)=>`${neg(a)}, ${neg(b)} 사이`;
   return{ptype:'coord:numline',exForm:true,title:nlTitle(F),fig:{step:true,svg:(vis,cur)=>box(fline(cur>=2?{minor:F.d}:{}))},calc:nlCalc(F),steps:tag(HG_LADDER.exParts(seed,[
-    {ask:['①','점 A는 어느 두 눈금 사이에 있을까요?'],right:rng(F.lo,F.hi),wrong:[rng(-F.hi,-F.lo),rng(F.lo+far,F.hi+far)],
+    {rows:PROM1,ask:['①','점 A는 어느 두 눈금 사이에 있을까요?'],right:rng(F.lo,F.hi),wrong:[rng(-F.hi,-F.lo),rng(F.lo+far,F.hi+far)],
       hint:F.v<0?'−가 붙은 수는 0의 왼쪽에 있어요. 0에서 얼마나 떨어졌는지 봐요.':'양수는 0의 오른쪽에 있어요. 0에서 얼마나 떨어졌는지 봐요.'},
     {rows:[['②',`분모가 <b>${F.d}</b>`]],ask:['③','눈금 한 칸을 똑같이 몇 칸으로 나눌까요?'],right:`${F.d}칸`,wrong:[`${F.n}칸`,'3칸',F.d===4?'2칸':'4칸'],
       hint:'분모는 1을 몇으로 똑같이 나눴는지 알려 줘요.',ok:`한 칸을 ${F.d}칸으로 나눈 작은 눈금을 그렸어요.`}],
@@ -139,7 +142,7 @@ function c1Rev(seed){const r=R_(seed+7),lo=pick(r,[-2,-1,0,1]),v=lo+0.5,sg=v<0?'
 
 window.HG_LES._coordNL={fv,nlMix,nlMiss,nlOp,DIVS,OP};   /* 검사용(tests/checks/T227-coord-div.mjs) */
 window.HG_LES._coordLadder={
-  1:{goal:c1Goal,ex:c1Ex,s2:[c1S2(1),c1S2(-1)],rev:c1Rev,revName:'좌표 쓰기',revShort:'쓰기',stuck:1},
-  2:{goal:c2Goal,ex:c2Ex,s2:[c2S2(''),c2S2('zero')],rev:c2Rev,mix:c2Mix,revName:'점 찍기',revShort:'찍기',stuck:1}
+  1:{goal:c1Goal,ex:c1Ex,s2:[c1S2(1),c1S2(-1)],rev:c1Rev,revName:'좌표 쓰기',revShort:'쓰기',stuck:1,scene:0},
+  2:{goal:c2Goal,ex:c2Ex,s2:[c2S2(''),c2S2('zero')],rev:c2Rev,mix:c2Mix,revName:'점 찍기',revShort:'찍기',stuck:1,scene:1}
 };
 })();
