@@ -106,7 +106,7 @@ function teacherHTML(students,nm){
   const ul=rows=>`<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${rows.slice(0,30).join('')}${rows.length>30?`<li class="muted">… 그 밖에 ${rows.length-30}건</li>`:''}</ul>`;
   return`<div style="margin-top:14px"><b>🌿 유형 익히기 계단</b><div class="muted" style="font-size:14px">목표 문제를 한 번에 풀어 끝낸 유형 ${C.direct}건 · 계단을 밟아 거꾸로 구하기까지 끝낸 유형 ${C.ladder}건</div>
     ${C.help.length?`<div style="margin-top:8px"><b>🤔 '계산이 어렵나요?'를 누른 학생 <span class="muted">${C.help.length}</span></b>${ul(C.help.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${r.h}번${r.done?'':' <span class="muted">· 아직 푸는 중</span>'}</li>`))}</div>`:''}
-    ${C.stuck.length?`<div style="margin-top:8px"><b>🧱 계단 칸에서 막힌 곳 <span class="muted">${C.stuck.length}</span></b> <span class="muted" style="font-size:14px">틀림 = 그 칸 답을 틀림 · 멈춤 = 40초 넘게 안 누름이나 중간에 나감</span>${ul(C.stuck.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${esc(cellNm(r.l,r.no,r.cell))} · 틀림 ${r.w} · 멈춤 ${r.i}</li>`))}</div>`:''}
+    ${C.stuck.length?`<div style="margin-top:8px"><b>🧱 계단 칸에서 막힌 곳 <span class="muted">${C.stuck.length}</span></b> <span class="muted" style="font-size:14px">틀림 = 그 칸 답을 틀림 · 멈춤 = 40초 넘게 안 누름 · 🙋 · 중간에 나감</span>${ul(C.stuck.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${esc(cellNm(r.l,r.no,r.cell))} · 틀림 ${r.w} · 멈춤 ${r.i}</li>`))}</div>`:''}
     ${C.mid.length?`<div style="margin-top:8px"><b>계단을 밟는 중 <span class="muted">${C.mid.length}</span></b>${ul(C.mid.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · 지금 ${esc(stNm(r.l,r.no,r.st))}</li>`))}</div>`:''}</div>`;
 }
 
