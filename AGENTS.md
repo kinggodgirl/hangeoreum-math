@@ -87,6 +87,7 @@
 - `DB._base[칸id]`: 의미 바탕 다지기 기록(T90, `js/02b-base.js`). `{d 마지막으로 한 날, ok 한 번에 맞힌 수, n 문항 수, t 시도 횟수, pass 통과한 날}`. 교사 화면은 `HG_BASE.summary(data)`
 - `DB[lid].place`: 처음 배치(T99, `js/09p-place.js`). `{d 날짜, tr 정한 걸음, pre [한 번에 맞힌 수, 선수 문항 수], std [맞힌 수, 기본 문항 수], weak 흔들린 바탕 id}` 또는 건너뛰면 `{d, skip:1}`. 결과는 `DB[lid].track`에도 넣어요
 - `DB._deep[차시]`: 📖 개념 자세히 배우기 기록(T140, `js/09k-deep.js`). `{s:{마디번호:{d 마친 날, ok 확인 질문을 처음에 맞힌 수, n 확인 질문 수}}, done 모든 마디를 처음 마친 날}`
+- `DB[lid].t3c[꼴]`: 🌳 복합 문제 꼴별 기록(T240) `{s 처음 푼 날, n 푼 수, f 단계 없이 한 번에, h 도움 받음}`. `s`가 있으면 그 꼴은 답 하나 + '쪼개서 풀기'(`HG_TRACKS.t3Rec` · `t3Seen`)
 - `DB.coord.nlDiv`: 🌿 좌표 유형 1 '한 칸 나누기' 고른 기록 `{n 확인 수, mix 분자 · 분모 혼동 수, last:[고른 수, 분모]}`(T227) · `DB._me.once.ldok`: 계단 '틀려도 괜찮아요' 한마디를 본 표시
 - `DB._rt`: 하루 루틴 그날 표시(T92, `js/09d-routine.js`). `{d 날짜, wb 오늘 안내한 바탕 id}`. 날이 바뀌면 새로 써요
 - `DB._mis`: 오늘의 길잡이를 다 한 날 연속(`streak`, `last`). 길잡이 줄 +3은 `_me.once['mis:날짜:les|drill']`, 다 하면 +10은 `'misall:날짜'`(T38, 옛 오늘의 미션 카드 대신)
