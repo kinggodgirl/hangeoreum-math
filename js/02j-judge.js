@@ -94,12 +94,15 @@ function startChallenge(host,lid){
   const open=()=>{openChallenge(p,day());keep();go(lid,'steps')};
   if(!host||!t||typeof renderProblem!=='function'){open();return true}
   host.innerHTML=`<div class="ct-chk-bar"><b>🌳 두걸음 맛보기</b><span>한 문제만 먼저 풀어 봐요</span></div><div class="ct-card" id="jdHost"></div>`;
-  renderProblem($('#jdHost',host),t.prob,{mode:'final',visual:(L.unit||'solid')!=='solid',rep:{lesson:lid,gen:t.gen,seed:t.seed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
-    const ok=good&&wrongs===0;
+  const TK=/** @type {any} */(window).HG_TRACKS;
+  renderProblem($('#jdHost',host),t.prob,{mode:'final',split:TK&&TK.T3_SPLIT,visual:(L.unit||'solid')!=='solid',rep:{lesson:lid,gen:t.gen,seed:t.seed},onDone:({good,wrongs,usedSteps,mode,stepWrongs,revealed,box})=>{
+    const ok=good&&wrongs===0&&!usedSteps;   /* [T240] 쪼개서 풀어 맞히면 '도움 받음' — 문은 열어 주되 한 번에 푼 것과 나눠 기록 */
+    const help=good&&wrongs===0&&!!usedSteps;
+    if(TK&&typeof TK.t3Rec==='function')TK.t3Rec(lid,t.cid,{good,wrongs,usedSteps});
     if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'practice',good,wrongs,mode,gen:t.gen,seed:t.seed,ptype:t.prob&&t.prob.ptype,stepWrongs,revealed,mixed:true});
     const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=txt;b.onclick=fn;box.appendChild(b)};
-    if(ok){
-      box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">맞혔어요! 두걸음 문이 열렸어요.</span>');
+    if(ok||help){
+      box.insertAdjacentHTML('afterbegin',`<span style="flex-basis:100%;font-size:15px">${ok?'맞혔어요! 두걸음 문이 열렸어요.':'쪼개서 풀어 맞혔어요. 두걸음에서 혼자 푸는 힘을 길러요.'}</span>`);
       mk('🌳 두걸음 시작하기 →','primary',open);
     }else{
       box.insertAdjacentHTML('afterbegin','<span style="flex-basis:100%;font-size:15px">두걸음은 이런 문제예요. 지금 막혀도 괜찮아요.</span>');

@@ -686,3 +686,5 @@ html.hg-one-open #app .ct-tabs .ct-tab .ct-tab-lbl b{font-size:var(--fs-14)}
 .ld-okline{margin-top:8px;font-size:var(--fs-14);color:var(--ink-soft)}
 .ld-scene{margin-top:6px}
 .ld-scene .ld-scene-b{min-height:40px;padding:0 4px;border:0;background:none;color:var(--ink-soft);font-size:var(--fs-14);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* [T240] 🌳 복합 문제 '쪼개서 풀기' 작은 보조 단추(누르는 곳 40px) */
+.pf-split{display:inline-flex;align-items:center;min-height:40px;margin-top:10px}

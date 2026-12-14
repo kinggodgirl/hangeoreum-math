@@ -541,7 +541,7 @@ function renderProblem(host,prob,opt={}){
           setTimeout(()=>{try{(li.querySelector('.reveal')||hm).scrollIntoView({block:'nearest'})}catch(e){}},50);  /* [T188] 키패드 밑 힌트가 첫 화면 밖이면 보이게 */
           return false});
         sb.append(ui,hm);
-        if(mode==='final'){const swb=el('<button type="button" class="btn ghost" style="margin-top:10px">단계로 나누어 풀기</button>');swb.onclick=()=>{mode='steps';usedSteps=true;cur=0;tries=0;sw=[];rv=[];draw()};sb.appendChild(swb)}
+        if(mode==='final'){const swb=el(opt.split?`<button type="button" class="t-mini pf-split">${opt.split}</button>`:'<button type="button" class="btn ghost" style="margin-top:10px">단계로 나누어 풀기</button>');   /* [T240] opt.split: 🌳 복합 문제는 작은 보조 단추 '쪼개서 풀기' */swb.onclick=()=>{mode='steps';usedSteps=true;cur=0;tries=0;sw=[];rv=[];draw()};sb.appendChild(swb)}
       }
       ol.appendChild(li)});
     if(!gate&&S.length>cur+2)ol.appendChild(el(`<li class="step more">남은 단계 ${S.length-cur-2}개 더 있어요</li>`));

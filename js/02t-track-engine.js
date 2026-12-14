@@ -1215,14 +1215,15 @@ function renderAdaptivePractice(body,lid,cfg){
       <div class="ct-card" id="chkHost"></div>`;
 
     if(typeof renderProblem!=='function')return;
-    renderProblem($('#chkHost',body),prob,{mode:'final',visual:cfg.visual!==undefined?!!cfg.visual:true,rep:{lesson:lid,gen:cur.genKey,seed:cur.seed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
-      const ok=good&&wrongs===0;
+    renderProblem($('#chkHost',body),prob,{mode:'final',split:cur.split,visual:cfg.visual!==undefined?!!cfg.visual:true,rep:{lesson:lid,gen:cur.genKey,seed:cur.seed},onDone:({good,wrongs,usedSteps,mode,stepWrongs,revealed,box})=>{
+      const ok=good&&wrongs===0,help=!!(cur.cid&&usedSteps);   /* [T240] 🌳 복합 문제는 쪼개서 풀면 '도움 받음'으로 따로 */
+      if(cur.cid)t3Rec(lid,cur.cid,{good,wrongs,usedSteps});
       recordMetric(Date.now()-shownAt,ok?null:'prac_'+cur.key);
       if(typeof logAttempt==='function')logAttempt({lesson:lid,kind:'practice',good,wrongs,mode,gen:cur.genKey,seed:cur.seed,ptype:prob.ptype,stepWrongs,revealed,mixed:true});
       if(ok){
         consecWrongKey=null;
         if(window.HG_JUDGE)HG_JUDGE.slip(null,lid,{free:true,ok:true});   /* [T211] 연달아 틀린 수를 새로 세요 */
-        results.push({key:cur.key,tyNo:cur.tyNo,label:cur.label,status:cur.recheck?'recovered':'first'});
+        results.push({key:cur.key,tyNo:cur.tyNo,label:cur.label,status:cur.recheck?'recovered':help?'help':'first'});
         const nb=document.createElement('button');nb.type='button';nb.className='btn primary';
         nb.textContent=idx+1<queue.length?'다음 문제 →':'마무리 결과 보기 →';
         nb.onclick=()=>{idx++;draw()};
@@ -1291,6 +1292,22 @@ function renderT2Practice(body,lid,spec){
 }
 
 /* ── 6. 🌳 두걸음 렌더러 ── */
+/* [T240] 복합 꼴마다 처음 푸는 문제만 단계 쪼개기, 둘째부터는 답 하나 + 작은 '쪼개서 풀기'(선생님 결정 2026-12-14).
+   기록 DB[차시].t3c[꼴] = { s 처음 푼 날, n 푼 수, f 단계 없이 한 번에, h 도움 받음(쪼개서 풀기 · 단계로 푼 문제) } — 날을 넘겨도 남아요 */
+const T3_SPLIT='쪼개서 풀기';
+function t3Seen(lid,cid){const c=lesProg(lid).t3c;return!!(c&&typeof c==='object'&&c[cid]&&c[cid].s)}
+/** 돌려주는 값: 'first' 단계 없이 한 번에 · 'help' 도움 받아 맞힘 · 'miss' */
+function t3Rec(lid,cid,r){
+  const lp=lesProg(lid);lp.t3c=lp.t3c&&typeof lp.t3c==='object'&&!Array.isArray(lp.t3c)?lp.t3c:{};
+  const c=lp.t3c[cid]=lp.t3c[cid]&&typeof lp.t3c[cid]==='object'?lp.t3c[cid]:{};
+  const d=typeof today==='function'?today():'';if(!c.s)c.s=d;
+  c.n=(Number(c.n)||0)+1;
+  const help=!!(r&&r.usedSteps),ok=!!(r&&r.good)&&!(Number(r.wrongs)>0);
+  const k=ok&&!help?'first':r&&r.good&&help?'help':'miss';
+  if(k==='first')c.f=(Number(c.f)||0)+1;if(help)c.h=(Number(c.h)||0)+1;
+  if(typeof save==='function')save();
+  return k;
+}
 function renderT3Concept(body,lid,spec){
   const list=spec.compoundList||[];
   body.innerHTML=`
@@ -1324,10 +1341,10 @@ function renderT3Steps(body,lid,spec,initialCid){
   const draw=()=>{
     const gen=spec.genCompound&&spec.genCompound[cid];
     if(!gen){body.innerHTML='';return}
-    const prob=gen(seed),wantSet=new Set(prob.combo);shownAt=Date.now();
+    const prob=gen(seed),wantSet=new Set(prob.combo),seen=t3Seen(lid,cid);shownAt=Date.now();
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:3,tab:'steps',subtab:'복합 유형 도전',section:'',file:'js/02t-track-engine.js',fn:'renderT3Steps',cid,unlocked,rapidSeed:seed,prob:unlocked?null:{lesson:lid,gen:'compound_'+cid,seed,ptype:prob.ptype,mode:'preview',step:0,totalSteps:prob.steps.length,title:prob.title}});
     body.innerHTML=`<div class="ct-card">
-      <div class="ct-card-h"><h2>복합 문제 쪼개서 풀기</h2>
+      <div class="ct-card-h"><h2>${seen?'복합 문제':'복합 문제 쪼개서 풀기'}</h2>
         <div class="ct-hit-row" style="margin:0">${list.map(x=>`<button type="button" class="chip${x.id===cid?' on':''}" data-cid="${x.id}">${x.nm}</button>`).join('')}</div>
       </div>
       ${keyTypesHTML()}
@@ -1367,9 +1384,10 @@ function renderT3Steps(body,lid,spec,initialCid){
       $('#cProbHost',body).innerHTML=`<div class="${figRes?'ct-stage':''}">${figRes?'<div class="ct-fig" id="cPreFig"></div>':''}<div><p style="margin-top:0">${prob.title}</p><p class="muted">먼저 위에서 이 문제에 합쳐진 유형 2개를 고르면 풀이 칸이 열려요.</p></div></div>`;
       if(figRes)mountTrackFig($('#cPreFig',body),figRes,{interactive:true});
     }else if(typeof renderProblem==='function'){
-      renderProblem($('#cProbHost',body),prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:prob.ptype,seed},onDone:({good,box})=>{
+      renderProblem($('#cProbHost',body),prob,{mode:seen?'final':'steps',split:T3_SPLIT,visual:true,rep:{lesson:lid,gen:prob.ptype,seed},onDone:({good,wrongs,usedSteps,box})=>{
+        const k=t3Rec(lid,cid,{good,wrongs,usedSteps});
         if(good){const lp=lesProg(lid);lp.t3Steps=(Number(lp.t3Steps)||0)+1;lp.tday=typeof today==='function'?today():'';if(typeof save==='function')save()}
-        if(good&&typeof award==='function')award(8,null,'복합 문제를 단계별로 쪼개서 풀었어요');
+        if(good&&typeof award==='function')award(8,null,k==='first'&&seen?'복합 문제를 쪼개지 않고 풀었어요':'복합 문제를 단계별로 쪼개서 풀었어요');
         const row=document.createElement('div');row.className='next-row';row.style.justifyContent='flex-start';
         row.innerHTML=`<button type="button" class="btn primary" id="cMore">새 숫자로 한 번 더</button><a class="btn ghost" href="#${lid}-practice">실전 차시 마무리 →</a>`;
         box.appendChild(row);
@@ -1392,7 +1410,7 @@ function renderT3Practice(body,lid,spec){
       rescueDesc:`기본 <b>유형 ${no} (${t.nm})</b>을 두 번 연속 틀렸어요. 대표 예제를 보고 기본 틀을 다시 잡고 가요.`,rescueBtn:`유형 ${no} 대표 예제 보기 →`};
   }).concat(cids.map((cid,k)=>{
     const cInfo=(spec.compoundList||[]).find(x=>x.id===cid)||{nm:cid};
-    return{key:cid,cid,label:cInfo.nm,genKey:`${lid}:${cid.toLowerCase()}`,seed:baseSd+51+k*23,makeProb:sd=>spec.genCompound[cid](sd),
+    return{key:cid,cid,split:T3_SPLIT,label:cInfo.nm,genKey:`${lid}:${cid.toLowerCase()}`,seed:baseSd+51+k*23,makeProb:sd=>spec.genCompound[cid](sd),
       rescueDesc:`<b>${cInfo.nm}</b>을 두 번 연속 틀렸어요. 복합 문제 쪼개서 풀기에서 단계를 먼저 나눠 보아요.`,rescueBtn:`${cInfo.nm} 쪼개서 연습하기 →`};
   }));
 
@@ -1415,7 +1433,7 @@ function renderT3Practice(body,lid,spec){
 
       const metaOpts=spec.t3MetaOpts||['풀이 순서 잡기','조건 파악·식 세우기','계산 실수','없음'];
       host.innerHTML=`<div class="ct-card"><div class="feedback ok"><b>🌳 두걸음 실전 차시 마무리 통과!</b><br>기본 유형과 복합 유형 ${cids.length}가지를 모두 해결했어요.</div>
-        <ul style="margin:12px 0;padding-left:20px;line-height:1.8">${results.map(x=>`<li>${x.status==='first'?'⭐ <b>한 번에 통과</b>':'✓ <b>재확인 통과</b>'} · ${x.label}</li>`).join('')}</ul>
+        <ul style="margin:12px 0;padding-left:20px;line-height:1.8">${results.map(x=>`<li>${x.status==='first'?'⭐ <b>한 번에 통과</b>':x.status==='help'?'🧩 <b>쪼개서 풀어 통과</b>':'✓ <b>재확인 통과</b>'} · ${x.label}</li>`).join('')}</ul>
         <div class="ct-meta"><b>1초 체크 · 오늘 풀면서 가장 헷갈렸던 부분은?</b>
           <div class="ct-meta-row" id="t3Meta">${metaOpts.map(m=>`<button type="button" class="chip" data-m="${m}">${m}</button>`).join('')}</div>
           <small class="muted" id="t3MetaDone">기록해 두면 다음에 꼭 맞는 연습을 고르는 데 도움이 돼요.</small>
@@ -1472,7 +1490,7 @@ function viewTrackLesson(id,tab){
       :[T1C,T1S,T1G,T1P]).filter(Boolean)
     :[
       {id:'concept',t:'개념 보기',s:tr===3?'선택 · 헷갈리기 쉬운 점 정리':'선택 · 부엉 쌤 그림극 & 표'},
-      {id:'steps',t:'유형 익히기',s:tr===3?'복합 문제 쪼개서 풀기':'대표 예제 + 비슷한 문제'},
+      {id:'steps',t:'유형 익히기',s:tr===3?'복합 문제 풀기':'대표 예제 + 비슷한 문제'},
       {id:'practice',t:'차시 마무리',s:tr===3?'기본 + 복합 문제 섞어 풀기':'유형 섞어 풀기'}
     ];
 
@@ -1921,7 +1939,8 @@ if(typeof document==='object'&&document&&typeof document.addEventListener==='fun
 
 window.HG_TRACKS={
   specs:SPECS,
-  owlShow:mountOwlShow,   /* [T227] 🌿 계단 '🦉 이 장면 배우기'가 장면 하나만 열어요(opt.only) */
+  owlShow:mountOwlShow,
+  t3Rec,t3Seen,T3_SPLIT,   /* [T240] 🌳 복합 꼴 기록(02j 맛보기도 같이 써요) */   /* [T227] 🌿 계단 '🦉 이 장면 배우기'가 장면 하나만 열어요(opt.only) */
   /** 칸 뜻은 types/hg.d.ts (T75) @param {string} lid @param {HGTrackSpec} spec */
   register(lid,spec){if(spec&&Array.isArray(spec.compoundList))spec.compoundList.forEach((c,i)=>{if(c&&typeof c.nm==='string')c.nm=c.nm.replace(/^복합\s*[①-⑳0-9]+/,'복합 '+(i+1))});SPECS[lid]=spec},   /* [T157] '복합 ②'가 ①보다 먼저 나오지 않게 놓인 차례대로 번호 */
   viewTrackLesson,
