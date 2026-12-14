@@ -16,7 +16,7 @@
   const DEC_IDS = new Set(['fdconv', 'dec', 'ratio']);
   const NUM_LOW = new Set(['add', 'add2', 'facts']);
   /** @type {Record<string, string>} */
-  const CORE_VERIFY = { num: 'div', dec: 'dec', fig: 'area' };
+  const CORE_VERIFY = { num: 'div', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
 
   const FACT_N = 6;
   const MAX_Q = 20;
@@ -262,7 +262,7 @@
       return { done: false, stop: null, passMax: passBelow, failMin: m, estLimit: passBelow, nextIdx, confirm: false };
     }
 
-    if (topPassed && vIdx === failMin && vIdx === 1) {
+    if (topPassed && vIdx === failMin && vIdx === 1 && verifyId === 'area') {
       if (tent.has(failMin) && canSpendExtra) {
         return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx: failMin, confirm: true };
       }

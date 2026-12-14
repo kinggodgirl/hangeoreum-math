@@ -55,7 +55,7 @@ CALC.push(
    if(r()<0.35)return s2();
    const tp=pick(r,['prism','pyramid','frustum']),Ty=TYPE[tp],pp=pick(r,['F','E','V']),f=String(Ty['f'+pp]).replace('+',' + ');const m=f.match(/^(\d*)n(?:\s*\+\s*(\d+))?$/),a=m&&m[1]?+m[1]:1,b=m&&m[2]?+m[2]:0;
    const errs=['F','E','V'].filter(x=>x!==pp&&Ty[x](n)!==Ty[pp](n)).map(x=>E_(Ty[x](n),`${PART[x]}의 개수를 구했어요. ${josa(PART[pp],'은','는')} ${M_(f)}개예요.`));
-   return{q:`${kn(n)}${Ty.nm}의 ${PART[pp]}의 개수`,ans:Ty[pp](n),suffix:'개',steps:[S_(`${PART[pp]}의 개수 식 ${M_(f)}에서 ${N_}은?`,'',n),...(a>1?[S_('곱하기 먼저',M_(`${a} × ${n}`),a*n)]:[]),...(b?[S_('더하기',M_(`${a*n} + ${b}`),a*n+b)]:[])],errs}}},
+    return{q:`${kn(n)}${Ty.nm}의 ${PART[pp]}의 개수 <small>(${M_(f)}개)</small>`,ans:Ty[pp](n),suffix:'개',steps:[S_(`${PART[pp]}의 개수 식 ${M_(f)}에서 ${N_}은?`,'',n),...(a>1?[S_('곱하기 먼저',M_(`${a} × ${n}`),a*n)]:[]),...(b?[S_('더하기',M_(`${a*n} + ${b}`),a*n+b)]:[])],errs}}},
  {id:'eq',grp:'solid',nm:'거꾸로 풀기',use:'정비례·반비례에서 x·a 구하기, 몇 각기둥인지 찾기',lv:['별 1 · 한 번 되돌리기','별 2 · 두 번 되돌리기','별 3 · 개수에서 n 찾기'],
   ways:[{t:'곱했으면 나눠요',idea:`${M_('3')}${N_}${M_(' = 24')}는 "3에 무엇을 곱하면 24?"예요. <b>곱하기를 거꾸로</b> 하면 나누기예요.`,
      ex(r){const a=ri(r,2,5),n=ri(r,3,9);return{q:`${M_(a)}${N_}${M_(` = ${a*n}`)}일 때, ${N_}의 값`,ans:n,steps:[S_('거꾸로 나눠요',M_(`${a*n} ÷ ${a}`),n),S_('맞는지 확인: 넣어 보기',M_(`${a} × ${n}`),a*n)]}},
@@ -70,7 +70,7 @@ CALC.push(
      return{q:`${M_(a)}${N_}${M_(` + ${b} = ${c}`)}일 때, ${N_}의 값`,ans:n,steps:[S_('먼저 빼요',M_(`${c} − ${b}`),a*n),S_('그다음 나눠요',M_(`${a*n} ÷ ${a}`),n)],errs}}
    const tp=pick(r,['prism','pyramid']),Ty=TYPE[tp],pp=pick(r,['E','F']),f=String(Ty['f'+pp]).replace('+',' + '),v=Ty[pp](n);const m=f.match(/^(\d*)n(?:\s*\+\s*(\d+))?$/),a=m&&m[1]?+m[1]:1,b=m&&m[2]?+m[2]:0;
    const errs=[];if(a>1&&b)errs.push(E_(v-b,'빼기만 하고 나누지 않았어요.'));if(b&&v%a===0&&a>1)errs.push(E_(v/a,'빼기를 먼저 해야 해요.'));if(b)errs.push(E_(v+b,'더했어요. 더하기를 거꾸로 하면 빼기예요.'));if(a>1)errs.push(E_(v*a,'곱했어요. 거꾸로 하려면 나눠요.'));
-   return{q:`${josa(PART[pp],'이','가')} ${M_(v)}개인 ${Ty.nm}은 몇 ${Ty.nm}인가요? <small>(${N_}의 값)</small>`,ans:n,steps:[...(b?[S_(`${M_(f)} = ${v}, 먼저 빼요`,M_(`${v} − ${b}`),v-b)]:[]),...(a>1?[S_('나눠요',M_(`${v-b} ÷ ${a}`),n)]:[])],errs}}},
+   return{q:`${josa(PART[pp],'이','가')} ${M_(v)}개인 ${Ty.nm}은 몇 ${Ty.nm}인가요? <small>(${M_(f)} = ${M_(v)}, ${N_}의 값)</small>`,ans:n,steps:[...(b?[S_(`${M_(f)} = ${v}, 먼저 빼요`,M_(`${v} − ${b}`),v-b)]:[]),...(a>1?[S_('나눠요',M_(`${v-b} ÷ ${a}`),n)]:[])],errs}}},
  {id:'area',grp:'solid',nm:'넓이 공식',use:'겉넓이를 구할 때 면마다',lv:['별 1 · 직사각형, 정사각형','별 2 · 삼각형, 평행사변형','별 3 · 사다리꼴과 도형 넓이 섞어서'],
   ways:[{t:'직사각형은 칸 세기',idea:'가로 5 cm, 세로 3 cm인 직사각형에는 1 cm² 칸이 <b>한 줄에 5개씩 3줄</b> 있어요. 그래서 넓이는 가로 × 세로.',
      ex(r){const a=ri(r,3,8),b=ri(r,2,5);return{q:`가로 ${M_(a+' cm')}, 세로 ${M_(b+' cm')}인 직사각형의 넓이`,fig:svgGridRect(a,b),ans:a*b,suffix:'cm²',steps:[S_('한 줄에 몇 칸?','',a),S_('몇 줄?','',b),S_('모두 몇 칸?',M_(`${a} × ${b}`),a*b)]}},
@@ -102,19 +102,28 @@ CALC.push(
    if(L===3)return piCirc(r,true);
    if(L===4)return piArea(r,false);
    return r()<0.35?piCirc(r,true):piArea(r,true)}},
- {id:'frac',grp:'solid',nm:'분수 곱하기',use:'부채꼴(중심각/360°), 뿔의 부피 ⅓, 구의 부피 4/3',lv:['별 1 · ½ ×, ⅓ ×','별 2 · 셋을 곱할 때','별 3 · 뿔과 구의 부피'],
+ {id:'frac',grp:'solid',nm:'분수 곱하기',use:'부채꼴(중심각/360°), 뿔의 부피 ⅓, 유리수의 곱셈·나눗셈',lv:['별 1 · ½ ×, ⅓ ×','별 2 · 셋을 곱할 때','별 3 · 분수 × 분수와 뿔의 부피 섞어서'],
   ways:[{t:'⅓ ×는 ÷ 3',idea:`${M_('⅓ × 12')}는 12를 <b>셋으로 똑같이 나눈 하나</b>예요. 그래서 ${M_('12 ÷ 3')}.`,
      ex(r){const a=ri(r,2,9)*3;return{q:M_(`⅓ × ${a}`),fig:svgGroups(a,3,1),ans:a/3,steps:[S_('3으로 나눠요',M_(`${a} ÷ 3`),a/3)]}},
      why:{q:`${M_('⅓ × 12')}가 36이 아닌 까닭은?`,choices:['⅓은 셋으로 나눈 것 중 하나라서','12가 짝수라서','⅓은 3과 같아서'],ans:0,ok:'⅓ × 12 = 12 ÷ 3 = 4예요.'}},
    {t:'나누어떨어지는 수부터',idea:`${M_('⅓ × 5 × 9')}는 곱하는 순서를 바꿔도 돼요. <b>9를 먼저 3으로</b> 나누면 쉬워요.`,
      ex(r){const a=pick(r,[2,4,5,7,8]),b=ri(r,2,5)*3;return{q:M_(`⅓ × ${a} × ${b}`),ans:a*b/3,steps:[S_('3으로 나누어떨어지는 수는?','',b),S_('그 수를 3으로 나눠요',M_(`${b} ÷ 3`),b/3),S_('남은 수와 곱해요',M_(`${a} × ${b/3}`),a*b/3)]}},
-     why:{q:`${M_('⅓ × 5 × 9')}에서 9를 먼저 3으로 나누는 까닭은?`,choices:['나누어떨어져서 계산이 쉬워서','9가 가장 커서','5는 곱할 수 없어서'],ans:0,ok:'곱셈은 순서를 바꿔도 되니까 쉬운 것부터 해요.'}}],
+     why:{q:`${M_('⅓ × 5 × 9')}에서 9를 먼저 3으로 나누는 까닭은?`,choices:['나누어떨어져서 계산이 쉬워서','9가 가장 커서','5는 곱할 수 없어서'],ans:0,ok:'곱셈은 순서를 바꿔도 되니까 쉬운 것부터 해요.'}},
+   {t:'분수 × 분수는 위끼리, 아래끼리',idea:`${FR(2,3)} × ${FR(3,5)}은 <b>분자는 분자끼리, 분모는 분모끼리</b> 곱해요. ${FR(6,15)} = ${FR(2,5)}처럼 약분할 수 있으면 나누어 기약분수로 써요.`,
+     ex(r){let a,b,c,d;do{a=ri(r,1,4);b=pick(r,[2,3,4,5]);c=ri(r,1,4);d=pick(r,[2,3,4,5])}while(a>=b||c>=d||gcd_(a,b)>1||gcd_(c,d)>1);
+       const num=a*c,den=b*d,g=gcd_(num,den),p=num/g,q=den/g;
+       return{q:`${FR(a,b)} ${M_('×')} ${FR(c,d)}`,ans:p/q,type:'sn',ansText:q===1?String(p):`${p}/${q}`,
+         steps:[S_('분자끼리 곱해요',M_(`${a} × ${c}`),num),S_('분모끼리 곱해요',M_(`${b} × ${d}`),den),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')]}},
+     why:{q:`${FR(2,3)} ${M_('×')} ${FR(4,5)}를 바르게 계산한 것은?`,choices:['(2 × 4)/(3 × 5) = 8/15','(2 + 4)/(3 + 5) = 6/8','(2 × 5)/(3 × 4) = 10/12'],ans:0,ok:'분수 × 분수는 분자는 분자끼리, 분모는 분모끼리 곱해요.'}}],
   gen(L,r){if(L===1){if(r()<0.5){const a=ri(r,2,12)*2;return{q:M_(`½ × ${a}`),ans:a/2,steps:[S_('2로 나눠요',M_(`${a} ÷ 2`),a/2)],errs:[E_(2*a,'2를 곱했어요. ½ ×는 2로 나누기예요.')]}}
      const a=ri(r,2,9)*3;return{q:M_(`⅓ × ${a}`),ans:a/3,steps:[S_('3으로 나눠요',M_(`${a} ÷ 3`),a/3)],errs:[E_(3*a,'3을 곱했어요. ⅓ ×는 3으로 나누기예요.'),E_(a-3,'3을 뺐어요. 3으로 나눠요.')]}}
    if(L===2){if(r()<0.4){const a=ri(r,2,9),b=ri(r,2,6)*2;return{q:M_(`½ × ${a} × ${b}`),ans:a*b/2,steps:[S_('짝수를 2로 나눠요',M_(`${b} ÷ 2`),b/2),S_('남은 수와 곱해요',M_(`${a} × ${b/2}`),a*b/2)],errs:[E_(a*b,'½을 빠뜨렸어요. 2로 나눠요.')]}}
      const a=pick(r,[2,4,5,7,8]),b=ri(r,1,4)*3;const[x,y]=r()<0.5?[a,b]:[b,a];return{q:M_(`⅓ × ${x} × ${y}`),ans:a*b/3,steps:[S_('3으로 나누어떨어지는 수를 3으로',M_(`${b} ÷ 3`),b/3),S_('남은 수와 곱해요',M_(`${a} × ${b/3}`),a*b/3)],errs:[E_(a*b,'⅓을 빠뜨렸어요. 3으로 나눠요.')]}}
-   if(r()<0.6){const a=ri(r,2,5),b=ri(r,2,5),h=ri(r,1,3)*3;return{q:`각뿔의 부피<br>${M_(`⅓ × ${a} × ${b} × ${h}`)}`,ans:a*b*h/3,suffix:'cm³',steps:[S_('3으로 나누어떨어지는 수를 3으로',M_(`${h} ÷ 3`),h/3),S_('나머지를 곱해요',M_(`${a} × ${b} × ${h/3}`),a*b*h/3)],errs:[E_(a*b*h,'⅓을 빠뜨렸어요. 뿔은 기둥의 ⅓이에요.')]}}
-    const rr=pick(r,[3,6]),cu=rr**3,dv=cu/3,ans=dv*4;return{q:`구의 부피<br>${M_(`<span class="fr"><sup>4</sup>⁄<sub>3</sub></span> × π × ${rr}³`)}`,ans,type:'pi',suffix:'cm³',steps:[S_('세제곱 먼저',M_(`${rr} × ${rr} × ${rr}`),cu),S_('3으로 나눠요',M_(`${cu} ÷ 3`),dv),S_('4를 곱해요',M_(`${dv} × 4`),ans),S_('π를 붙여요',M_(`${ans} × π`),ans,'pi')],errs:[E_(cu,'4/3을 곱하지 않았어요.',true),E_(cu*4,'4를 곱하고 3으로 나누지 않았어요.',true),E_(rr*3*4/3,'세제곱 대신 3을 곱했어요.',true)]}}},
+   if(r()<0.55){let a,b,c,d;do{a=ri(r,1,4);b=pick(r,[2,3,4,5,6]);c=ri(r,1,4);d=pick(r,[2,3,4,5,6])}while(a>=b||c>=d||gcd_(a,b)>1||gcd_(c,d)>1);
+     const num=a*c,den=b*d,g=gcd_(num,den),p=num/g,q=den/g,at=q===1?String(p):`${p}/${q}`;
+     return{q:`${FR(a,b)} ${M_('×')} ${FR(c,d)}`,ans:p/q,type:'sn',ansText:at,steps:[S_('분자끼리 곱해요',M_(`${a} × ${c}`),num),S_('분모끼리 곱해요',M_(`${b} × ${d}`),den),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
+       errs:[E_((a+c)/(b+d),'분자끼리·분모끼리 더했어요. 곱하기는 위끼리, 아래끼리 곱해요.'),E_((a*d)/(b*c),'뒤 분수를 뒤집어 곱했어요. 곱셈은 그대로 위끼리·아래끼리 곱해요.')]}}
+   const a=ri(r,2,5),b=ri(r,2,5),h=ri(r,1,3)*3;return{q:`각뿔의 부피<br>${M_(`⅓ × ${a} × ${b} × ${h}`)}`,ans:a*b*h/3,suffix:'cm³',steps:[S_('3으로 나누어떨어지는 수를 3으로',M_(`${h} ÷ 3`),h/3),S_('나머지를 곱해요',M_(`${a} × ${b} × ${h/3}`),a*b*h/3)],errs:[E_(a*b*h,'⅓을 빠뜨렸어요. 뿔은 기둥의 ⅓이에요.')]}}},
  {id:'surf',grp:'solid',nm:'겉넓이 더하기',use:'기둥의 겉넓이 = 밑넓이 × 2 + 옆넓이',lv:['별 1 · 2 × a + b, 2 × (a + b + c)','별 2 · 직육면체 겉넓이와 식 섞어서'],
   ways:[{t:'곱하기와 괄호 먼저',idea:`${M_('2 × 6 + 9')}는 곱하기 먼저, ${M_('2 × (3 + 4)')}는 괄호 먼저 해요.`,
      ex(r){const a=ri(r,2,8),b=ri(r,2,8),c=ri(r,2,8);return{q:M_(`2 × (${a} + ${b} + ${c})`),ans:2*(a+b+c),steps:[S_('괄호 안 먼저',M_(`${a} + ${b} + ${c}`),a+b+c),S_('2를 곱해요',M_(`2 × ${a+b+c}`),2*(a+b+c))]}},

@@ -27,6 +27,12 @@ export default function ({ sandbox, MANIFEST, read, T }) {
   if (!B.mean.includes('mult')) E.push("baseOf('prop')에 의미 바탕 'mult'(곱셈적 추론)가 있어야 해요");
   if (!M.baseOf('cent').les.includes('prop')) E.push("baseOf('cent')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
   if (!M.baseOf('inv').les.includes('prop')) E.push("baseOf('inv')에 차시 'prop'(정비례)가 있어야 해요 — 선생님 확정 연결");
+  if (!['fracdiv', 'signed', 'signsub', 'signmul'].every(id => N[id] && N[id].calc === id)) {
+    E.push('중1 핵심 기초 연산(fracdiv·signed·signsub·signmul)이 개념 지도에 C로 있어야 해요');
+  }
+  if (!M.baseOf('propg').calc.includes('signmul') || !M.baseOf('invg').calc.includes('fracdiv') || !M.baseOf('invg').calc.includes('signmul')) {
+    E.push('정비례·반비례 그래프(propg·invg)의 바탕 연산(signmul·fracdiv)이 개념 지도에 연결돼야 해요');
+  }
   const all = {}; B.calc.forEach(c => { all[c] = { stars: 1 }; });
   const done = { _base: { mult: { pass: '2026-12-03' }, boxvar: { pass: '2026-12-04' } } };   // [T98] 뜻 바탕을 모두 통과한 기록
   const w0 = M.weakBase('prop', done);

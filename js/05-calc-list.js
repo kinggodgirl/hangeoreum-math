@@ -118,12 +118,12 @@ const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=n
   if(calcPlan().includes(t.id)&&!calcDone(t.id)&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
-/* ── 기초 연산 사다리: 4갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
+/* ── 기초 연산 사다리: 5갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
 const CALC_PATHS=[
  {k:'num',nm:'수 감각',ic:'🔢',d:'더하고 빼고, 곱하고 나누는 힘이에요. 모든 계산의 바탕이에요.',ids:['place','add','add2','facts','div','divr','mul','est']},
- {k:'expr',nm:'식 다루기',ic:'🧩',d:'계산 순서를 지키고, 식에 수를 넣고, 거꾸로 풀어요.',ids:['order','sub','eq','surf']},
- {k:'frac',nm:'분수 · 소수 · 비',ic:'🍕',d:'분수의 뜻에서 시작해 약분·통분, 소수, 비까지 이어져요.',ids:['fracbase','mixed','gcd','frac','fracop','fracdiv','fdconv','dec','ratio']},
- {k:'fig',nm:'도형 계산',ic:'📐',d:'제곱, 넓이 공식, π, 단위 바꾸기로 원과 입체도형을 계산해요.',ids:['pow','area','pi','unit']},
+ {k:'expr',nm:'식 다루기',ic:'🧩',d:'계산 순서를 지키고, 식에 수를 넣고, 거꾸로 풀어요.',ids:['order','sub','eq']},
+ {k:'frac',nm:'분수 · 소수 · 비',ic:'🍕',d:'분수의 뜻에서 시작해 약분·통분, 소수, 비까지 이어져요.',ids:['fracbase','mixed','gcd','frac','fracop','fracdiv','dec','fdconv','ratio']},
+ {k:'fig',nm:'도형 계산',ic:'📐',d:'제곱, 넓이 공식, 겉넓이, π, 단위 바꾸기로 원과 입체도형을 계산해요.',ids:['pow','area','surf','pi','unit']},
  {k:'sign',nm:'정수와 부호',ic:'➕',d:'부호가 있는 수를 더하고, 빼고, 곱하고, 나눠요. 중1 정수와 유리수의 바탕이에요.',ids:['signed','signsub','signmul']}];
 const calcPath=id=>{const P=CALC_PATHS.find(p=>p.ids.includes(id));if(!P)return null;const ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)}),i=ids.indexOf(id);return i<0?null:{P,ids,i,prev:ids[i-1]||null,next:ids[i+1]||null}};
 const calcNm=id=>(CALC.find(t=>t.id===id)||{}).nm||'';
@@ -139,11 +139,11 @@ function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
      return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span><span class="lad-r">${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</span></a></li>`}).join('')}${typeof HG_MIX==='object'?HG_MIX.ladderRow(P.k):''}</ol></details>`}
 /* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
-const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts'],divr:['div'],mul:['facts','place'],est:['place','mul'],
+const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts','place'],divr:['div'],mul:['facts','place'],est:['place','mul'],
  order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],
- fracbase:['div'],mixed:['fracbase','divr'],gcd:['divr'],frac:['fracbase'],fracop:['gcd','mixed'],fracdiv:['frac'],fdconv:['fracbase','place'],dec:['fdconv','add2'],ratio:['gcd','fdconv'],
- pow:['facts'],area:['mul','frac'],pi:['pow','mul'],unit:['place','mul'],
- signed:['add2'],signsub:['signed'],signmul:['signed','facts']};
+ fracbase:['div'],mixed:['fracbase','divr'],gcd:['divr'],frac:['fracbase'],fracop:['fracbase','gcd'],fracdiv:['frac'],fdconv:['fracbase','place','gcd'],dec:['place','add2'],ratio:['gcd','dec','frac'],
+ pow:['facts','mul'],area:['mul','div'],pi:['pow','mul'],unit:['place','mul'],
+ signed:['add2'],signsub:['signed'],signmul:['signed','facts','div']};
 const CALC_SH={place:'자릿값',add:'10 만들기',add2:'두 자리 ±',facts:'구구단',div:'나눗셈',divr:'나머지',mul:'곱셈 감각',est:'어림',order:'계산 순서',sub:'식에 넣기',eq:'거꾸로',surf:'겉넓이',
  fracbase:'분수의 뜻',mixed:'대·가분수',gcd:'약수·배수',frac:'분수 ×',fracop:'분수 ±',fracdiv:'분수 ÷',fdconv:'분수↔소수',dec:'소수 계산',ratio:'비',pow:'제곱',area:'넓이',pi:'π 계산',unit:'단위',signed:'부호 +',signsub:'부호 −',signmul:'부호 ×÷'};
 const PATH_COL={num:'#3b6fd8',expr:'#8a4bd1',frac:'#d9822b',fig:'#2b9a6a',sign:'#d1495b'};

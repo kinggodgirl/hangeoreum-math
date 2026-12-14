@@ -18,6 +18,10 @@ export default function ({ sandbox, vm, read }) {
   if (!fracP || fracP.ids.indexOf('gcd') < 0 || fracP.ids.indexOf('gcd') > fracP.ids.indexOf('fracop')) {
     E.push('분수 갈래에서 gcd가 fracop 앞에 있어야 해요');
   }
+  const decP = paths.find(p => p.k === 'dec');
+  if (!decP || decP.ids.join(',') !== 'dec,fdconv,ratio') {
+    E.push(`소수와 비 갈래 순서는 dec,fdconv,ratio여야 해요(${decP && decP.ids.join(',')})`);
+  }
 
   // 2. 24칸 × 20 seed 문제 생성 + 사실 빠르기 6문제 생성
   for (const id of allIds) {
@@ -53,9 +57,9 @@ export default function ({ sandbox, vm, read }) {
     return log;
   };
 
-  // 3-a. 전부 빠르고 정확히 맞히면 15문제(갈래 6 + 교차확인 3 + 사실 6), 아래 칸 est 추정
+  // 3-a. 전부 빠르고 정확히 맞히면 17문제(갈래 6 + 교차확인 5 + 사실 6), 아래 칸 est 추정
   const allOk = sim(nx => e(nx, true, 1200));
-  if (allOk.length !== 15) E.push(`전부 맞히면 15문제여야 해요(${allOk.length})`);
+  if (allOk.length !== 17) E.push(`전부 맞히면 17문제여야 해요(${allOk.length})`);
   const R_ok = D.result(allOk, 600, '2026-12-14', paths);
   if (R_ok.v !== 3 || R_ok.plan.length !== 0 || R_ok.slow.length !== 0) E.push('전부 빠르고 정확하면 plan·slow 비어야 해요');
   if (Object.values(R_ok.stops).some(v => v !== null)) E.push('전부 맞히면 모든 갈래 stop이 null이어야 해요');
@@ -76,6 +80,24 @@ export default function ({ sandbox, vm, read }) {
   const R_divFail = D.result(divFailLog, 600, '2026-12-14', paths);
   if (R_divFail.stops.num !== 'add' || !divFailLog.some(x => x.tid === 'div') || !divFailLog.some(x => x.tid === 'facts')) {
     E.push('mul을 맞혀도 div에서 틀리면 아래 칸(facts·add)까지 탐색해야 해요');
+  }
+
+  const fracOpFailLog = sim(nx => e(nx, !(nx.path === 'frac' && nx.tid === 'fracop'), 1200));
+  const R_fracOpFail = D.result(fracOpFailLog, 600, '2026-12-14', paths);
+  if (R_fracOpFail.stops.frac !== 'fracop' || R_fracOpFail.res.fracop !== false || R_fracOpFail.res.fracdiv !== true) {
+    E.push(`fracdiv를 맞혀도 fracop(통분)에서 틀리면 fracop가 멈춘 칸이어야 해요(${R_fracOpFail.stops.frac})`);
+  }
+
+  const signSubOnlyFailLog = sim(nx => e(nx, !(nx.path === 'sign' && nx.tid === 'signsub'), 1200));
+  const R_signSubFail = D.result(signSubOnlyFailLog, 600, '2026-12-14', paths);
+  if (R_signSubFail.stops.sign !== 'signsub' || R_signSubFail.res.signed !== true || R_signSubFail.res.signsub !== false) {
+    E.push(`signmul을 맞히고 signsub만 틀리면 signed 확인 후 signsub에서 멈춰야 해요(${R_signSubFail.stops.sign})`);
+  }
+
+  const signBothFailLog = sim(nx => e(nx, !(nx.path === 'sign' && ['signsub', 'signed'].includes(nx.tid)), 1200));
+  const R_signBothFail = D.result(signBothFailLog, 600, '2026-12-14', paths);
+  if (R_signBothFail.stops.sign !== 'signed' || R_signBothFail.res.signed !== false) {
+    E.push(`signmul을 맞혀도 signsub·signed가 틀리면 signed에서 멈춰야 해요(${R_signBothFail.stops.sign})`);
   }
 
   // 3-b. 전부 '모르겠어요'면 20문제 이하, 6갈래 모두 검사, numLow로 expr 첫 문제가 맨 아래(order), 1부 실패 사실은 2부 생략
@@ -136,11 +158,13 @@ export default function ({ sandbox, vm, read }) {
     { phase: 'path', path: 'num', tid: 'div', lv: 2, ok: false, t: null },
     { phase: 'path', path: 'expr', tid: 'eq', lv: 2, ok: true, t: 18000 },
     { phase: 'path', path: 'frac', tid: 'fracdiv', lv: 3, ok: true, t: 19000 },
+    { phase: 'path', path: 'frac', tid: 'fracop', lv: 2, ok: true, t: 16000 },
     { phase: 'path', path: 'dec', tid: 'ratio', lv: 2, ok: true, t: 17000 },
     { phase: 'path', path: 'dec', tid: 'dec', lv: 2, ok: true, t: 16000 },
     { phase: 'path', path: 'fig', tid: 'pi', lv: 5, ok: true, t: 18000 },
     { phase: 'path', path: 'fig', tid: 'area', lv: 2, ok: true, t: 15000 },
     { phase: 'path', path: 'sign', tid: 'signmul', lv: 1, ok: true, t: 16000 },
+    { phase: 'path', path: 'sign', tid: 'signsub', lv: 1, ok: true, t: 15000 },
     { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 6000 },
     { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 6200 },
     { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 5500 },
@@ -151,7 +175,7 @@ export default function ({ sandbox, vm, read }) {
   const R_slow = D.result(slowLog, 600, '2026-12-14', paths);
   if (R_slow.res.add !== true || R_slow.res.facts !== true) E.push('느리게 맞힌 기본 사실도 res는 true여야 해요(하위권 보호)');
   if (R_slow.flu.add !== 'slow' || R_slow.flu.facts !== 'slow') E.push('기본 사실 절반 이상 3초 초과면 slow');
-  if (R_slow.flu.eq !== 'ok' || R_slow.slow.includes('eq') || R_slow.slow.includes('fracdiv')) {
+  if (R_slow.flu.eq !== 'ok' || R_slow.slow.includes('eq') || R_slow.slow.includes('fracdiv') || R_slow.slow.includes('fracop') || R_slow.slow.includes('signsub')) {
     E.push('절차 칸의 느림은 slow나 추천에 넣지 않아요');
   }
   if (R_slow.plan[0] !== 'div' || R_slow.plan[1] !== 'add' || R_slow.plan[2] !== 'facts') {
@@ -237,6 +261,37 @@ export default function ({ sandbox, vm, read }) {
   if (!/tDiag/.test(tc) || !/HG_DIAG\.teacher/.test(tc) || !/HG_DIAG\.stuHTML/.test(tc)) {
     E.push('03-teacher.js에 갈래별 멈춘 칸 · 학생 서랍 훅이 없어요');
   }
+
+  // 7. 연결맵(CALC_PRE) · 사다리(CALC_PATHS) · 문항 공백/공식 안내 정비
+  const CP = T.CALC_PRE || {};
+  const hasAll = (id, xs) => xs.every(x => (CP[id] || []).includes(x));
+  if (!hasAll('area', ['mul', 'div']) || (CP.area || []).includes('frac')) E.push(`CALC_PRE.area 오류(${CP.area})`);
+  if (!hasAll('fracop', ['fracbase', 'gcd']) || (CP.fracop || []).includes('mixed')) E.push(`CALC_PRE.fracop 오류(${CP.fracop})`);
+  if (!hasAll('dec', ['place', 'add2']) || (CP.dec || []).includes('fdconv')) E.push(`CALC_PRE.dec 오류(${CP.dec})`);
+  if (!hasAll('fdconv', ['fracbase', 'place', 'gcd'])) E.push(`CALC_PRE.fdconv에 gcd가 필요해요(${CP.fdconv})`);
+  if (!hasAll('ratio', ['gcd', 'dec', 'frac']) || (CP.ratio || []).includes('fdconv')) E.push(`CALC_PRE.ratio 오류(${CP.ratio})`);
+  if (!hasAll('div', ['facts', 'place']) || !hasAll('pow', ['facts', 'mul']) || !hasAll('signmul', ['signed', 'facts', 'div'])) {
+    E.push('CALC_PRE div/pow/signmul 바탕 연결 누락');
+  }
+  const cPaths = JSON.parse(vm.runInContext('JSON.stringify(CALC_PATHS)', sandbox));
+  const cExpr = cPaths.find(p => p.k === 'expr'), cFig = cPaths.find(p => p.k === 'fig'), cFrac = cPaths.find(p => p.k === 'frac');
+  if (!cFig || !cFig.ids.includes('surf') || (cExpr && cExpr.ids.includes('surf'))) E.push('겉넓이(surf)는 fig 갈래에 있어야 해요');
+  if (!cFrac || cFrac.ids.indexOf('dec') > cFrac.ids.indexOf('fdconv')) E.push('CALC_PATHS에서 dec는 fdconv 앞이어야 해요');
+
+  const fracT = CALC.find(t => t.id === 'frac'), subT = CALC.find(t => t.id === 'sub'), eqT = CALC.find(t => t.id === 'eq');
+  let sawFracMul = false;
+  for (let s = 1; s <= 40; s++) {
+    const fq = fracT.gen(3, T.mulberry(s * 17));
+    if (/구의 부피/.test(String(fq.q))) { E.push('frac 3단계에서 구의 부피가 나오면 안 돼요'); break; }
+    if (fq.type === 'sn') sawFracMul = true;
+    const sq = subT.gen(2, T.mulberry(s * 19));
+    const sp = String(sq.q).replace(/<[^>]+>/g, '');
+    if (/각기둥|각뿔|각뿔대/.test(sp) && !/\d*n/.test(sp)) { E.push('sub 2단계 다면체 문항에 개수 식 안내가 빠졌어요'); break; }
+    const eqq = eqT.gen(3, T.mulberry(s * 23));
+    const ep = String(eqq.q).replace(/<[^>]+>/g, '');
+    if (/각기둥|각뿔/.test(ep) && !/=\s*\d+/.test(ep)) { E.push('eq 3단계 다면체 문항에 개수 식 안내가 빠졌어요'); break; }
+  }
+  if (!sawFracMul) E.push('frac 3단계에서 분수 × 분수 문항이 나와야 해요');
 
   // sandbox 전역 오염 방지
   vm.runInContext('if(DB&&DB._calcErrs)for(const k of Object.keys(DB._calcErrs))delete DB._calcErrs[k]', sandbox);
