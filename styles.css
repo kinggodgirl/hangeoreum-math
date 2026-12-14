@@ -1382,3 +1382,20 @@ body.has-help main,body.has-help #app{padding-bottom:108px}
 .mix-res>div{padding:10px;border-radius:var(--r-md);background:var(--paper);border:1px solid var(--line);text-align:center}
 .mix-res small{display:block;font-size:var(--fs-13);color:var(--ink-soft)}
 .mix-res b{font-size:var(--fs-18)}
+
+/* [T205] 시작점 찾기 3판: 갈래별 한눈에 막대 */
+.dg-bars{display:flex;flex-direction:column;gap:10px}
+.dg-brow{display:flex;flex-direction:column;gap:4px}
+.dg-bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-15);color:var(--ink)}
+.dg-bstat{font-size:var(--fs-13);font-weight:700;padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.dg-bstat.ok{background:var(--ok-soft);color:var(--ok)}
+.dg-bstat.stop{background:var(--ask-soft);color:var(--ask)}
+.dg-btrack{display:flex;gap:3px;height:10px;width:100%}
+.dg-bseg{flex:1;min-width:0;border-radius:var(--r-xs);background:var(--line);display:block}
+.dg-bseg.ok{background:var(--ok)}
+.dg-bseg.est{background:var(--accent)}
+.dg-bseg.slow{background:var(--hi);border:1px solid var(--ask)}
+.dg-bseg.stop,.dg-bseg.bad{background:var(--ask)}
+.dg-bseg.up{background:var(--paper);border:1px solid var(--line)}
+.dg-slow-note{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-md);background:var(--hi-soft);border:1px solid var(--hi);font-size:var(--fs-14);line-height:1.55;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+

@@ -42,3 +42,15 @@
 .t-sty i{position:absolute;left:0;bottom:0;height:3px;background:#2f8f5b}
 .t-dst>div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:4px 0}
 .t-dst>div>span:first-child{min-width:110px;font-size:var(--fs-14)}
+/* [T205] 교사 화면 시작점 찾기 3판: 갈래별 멈춘 칸 표 · 빠르게 다지기 */
+.t-diag-wrap{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.tdg-sum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.t-diag th,.t-diag td{white-space:nowrap;padding:7px 8px;vertical-align:middle}
+.t-diag th small{font-weight:400;color:var(--ink-soft);font-size:var(--fs-12)}
+.tdg-ok{display:inline-block;padding:2px 8px;border-radius:var(--r-pill);background:var(--ok-soft);color:var(--ok);font-size:var(--fs-13);font-weight:700}
+.tdg-stop{display:inline-block;padding:2px 8px;border-radius:var(--r-pill);background:var(--ask-soft);color:var(--ask);font-size:var(--fs-13);font-weight:700}
+.tdg-slow{background:var(--hi-soft);color:var(--ink);border:1px solid var(--ask)}
+.tdg-stu-row{margin-top:6px;line-height:1.6}
+.tdg-ref{margin-top:8px;font-size:var(--fs-13)}
+.tdg-ref summary{cursor:pointer;color:var(--ink-soft);font-weight:600}
+

@@ -1,0 +1,178 @@
+// [T205] 시작점 찾기 3판: 6갈래 적응형 진단 · 사실 빠르기 6문제 · 하위권 보호 · 교사 갈래별 표
+export default function ({ sandbox, vm, read }) {
+  const E = [], D = sandbox.HG_DIAG;
+  if (!D) return ['HG_DIAG가 없어요 — js/05d-calc-diag.js'];
+  const T = sandbox.__T || {};
+  const CALC = T.CALC || [];
+
+  // 1. CALC_PATHS 단일 원본에서 6갈래·24칸 구성 (도형 포함, gcd가 fracop 앞, 보조 4칸 제외)
+  const paths = D.diagPaths();
+  const ks = paths.map(p => p.k);
+  if (ks.join(',') !== 'num,expr,frac,dec,fig,sign') E.push(`진단 갈래 순서가 달라요: ${ks.join(',')}`);
+  const allIds = paths.flatMap(p => p.ids);
+  if (allIds.length !== 24) E.push(`진단 대상은 24칸이어야 해요(${allIds.length})`);
+  for (const sk of ['place', 'est', 'surf', 'unit']) {
+    if (allIds.includes(sk)) E.push(`건너뛸 칸 ${sk}가 진단에 들어갔어요`);
+  }
+  const fracP = paths.find(p => p.k === 'frac');
+  if (!fracP || fracP.ids.indexOf('gcd') < 0 || fracP.ids.indexOf('gcd') > fracP.ids.indexOf('fracop')) {
+    E.push('분수 갈래에서 gcd가 fracop 앞에 있어야 해요');
+  }
+
+  // 2. 24칸 × 20 seed 문제 생성 + 사실 빠르기 6문제 생성
+  for (const id of allIds) {
+    const Tp = CALC.find(t => t.id === id);
+    if (!Tp) { E.push(`${id}: 기초 연산 주제가 없어요`); continue; }
+    const lv = D.ASK_LV[id];
+    if (!(lv >= 1 && lv <= Tp.lv.length)) { E.push(`${id}: ASK_LV(${lv}) 범위 오류`); continue; }
+    for (let s = 1; s <= 20; s++) {
+      const q = D.makeItem(id, lv, T.mulberry(s * 37 + lv));
+      if (!q || !q.q || q.ans == null || /undefined|NaN/.test(String(q.q))) {
+        E.push(`${id} ${lv}단계 seed ${s}: 문제 생성 오류`);
+        break;
+      }
+    }
+  }
+  const fPool = D.factPool(T.mulberry(77));
+  if (fPool.length !== 6 || fPool.filter(q => q.tid === 'add').length !== 3 || fPool.filter(q => q.tid === 'facts').length !== 3) {
+    E.push(`사실 빠르기 풀은 add 3 + facts 3 = 6문제여야 해요(${fPool.length})`);
+  }
+  if (fPool.some(q => !q.fact)) E.push('사실 빠르기 문제마다 q.fact 꼬리표가 있어야 해요');
+
+  // 3. 적응형 탐색 · 상한 20문제 · numLow 시 아래부터 시작
+  const e = (nx, ok, t = 1000, skip = false, err = '') => Object.assign(
+    { phase: nx.phase, path: nx.path, tid: nx.tid, lv: nx.lv, ok, t: ok ? t : null },
+    skip ? { skip: 1 } : {},
+    nx.confirm ? { confirm: 1 } : {},
+    err ? { err } : {},
+  );
+  const sim = fn => {
+    const log = [];
+    let nx, guard = 0;
+    while ((nx = D.next(log, paths)) && guard++ < 30) log.push(fn(nx, log));
+    return log;
+  };
+
+  // 3-a. 전부 빠르고 정확히 맞히면 12문제(갈래 6 + 사실 6), 아래 칸 est 추정
+  const allOk = sim(nx => e(nx, true, 1200));
+  if (allOk.length !== 12) E.push(`전부 맞히면 12문제여야 해요(${allOk.length})`);
+  const R_ok = D.result(allOk, 600, '2026-12-14', paths);
+  if (R_ok.v !== 3 || R_ok.plan.length !== 0 || R_ok.slow.length !== 0) E.push('전부 빠르고 정확하면 plan·slow 비어야 해요');
+  if (Object.values(R_ok.stops).some(v => v !== null)) E.push('전부 맞히면 모든 갈래 stop이 null이어야 해요');
+  if (R_ok.flu.div !== 'est' || R_ok.res.div !== true) E.push('위 칸을 맞히면 아래 미검사 칸은 est(탄탄 추정)여야 해요');
+
+  // 3-b. 전부 '모르겠어요'면 20문제 이하, 6갈래 모두 검사, numLow로 expr 첫 문제가 맨 아래(order)
+  const allSkip = sim(nx => e(nx, false, 0, true));
+  if (allSkip.length > D.MAX_Q) E.push(`전부 모르겠어요도 ${D.MAX_Q}문제를 넘지 않아야 해요(${allSkip.length})`);
+  const firstExpr = allSkip.find(x => x.path === 'expr');
+  if (!firstExpr || firstExpr.tid !== 'order') E.push(`수 감각 하단이 무너지면 식 갈래는 맨 아래(order)부터 시작해야 해요(${firstExpr && firstExpr.tid})`);
+  for (const P of paths) {
+    if (!allSkip.some(x => x.path === P.k)) E.push(`모두 모르겠어요에서도 ${P.k} 갈래를 최소 1문제 묻고 넘어가야 해요`);
+  }
+
+  // 3-c. 전부 오답이면 20문제 이하, 6갈래 모두 1문제 이상, 멈춘 칸 확인
+  const allWrong = sim(nx => e(nx, false, 0, false));
+  if (allWrong.length > D.MAX_Q) E.push(`전부 틀려도 ${D.MAX_Q}문제를 넘지 않아야 해요(${allWrong.length})`);
+  for (const P of paths) {
+    if (!allWrong.some(x => x.path === P.k)) E.push(`전부 틀려도 ${P.k} 갈래를 최소 1문제 물어야 해요`);
+  }
+  if (allWrong.filter(x => x.path === 'num' && x.tid === 'add').length !== 2) E.push('수 감각 멈춘 칸(add)은 한 번 더 확인해야 해요');
+
+  // 3-d. 실수 복구: mul 1회 오답 → 아래(facts, divr) 통과 → mul 확인 정답 → 탄탄
+  const slipLog = sim((nx, log) => {
+    if (nx.phase === 'path' && nx.path === 'num' && nx.tid === 'mul' && !log.some(x => x.tid === 'mul')) return e(nx, false);
+    return e(nx, true, 1200);
+  });
+  const R_slip = D.result(slipLog, 600, '2026-12-14', paths);
+  if (R_slip.stops.num !== null || R_slip.flu.mul !== 'ok') E.push('멈춘 칸 확인에서 다시 맞히면 탄탄으로 올라와야 해요');
+
+  // 4. 시간 계산 · 기본 사실 3초 기준 · 하위권 보호(절차 칸 빠르기는 추천·slow 제외)
+  const qAdd = { tid: 'add', lv: 1, ans: 13, type: 'num', phase: 'fact' };
+  if (D.think(3000, qAdd, 600, false) !== 3000 - 3 * 600) E.push('생각 시간 = 걸린 시간 − (자릿수 + 확인) × 한 번 누르는 시간');
+  if (D.think(3000, qAdd, 600, true) !== null || D.think(999999, qAdd, 600, false) !== null) E.push('화면 떠남·초장기 지연은 시간 모름(null)');
+  if (D.keyMs([]) !== 700 || D.keyMs([{ ms: 100, presses: 3 }]) !== 250 || D.keyMs([{ ms: 99999, presses: 3 }]) !== 2500) E.push('손풀기 기본 700 · 250~2500 클램프');
+
+  // 4-a. 절차 칸이 느리고(18초), 사실 칸도 정확하지만 느릴 때(6초 > 3초), num은 div에서 멈춤
+  const slowLog = [
+    { phase: 'path', path: 'num', tid: 'mul', lv: 2, ok: false, t: null },
+    { phase: 'path', path: 'num', tid: 'facts', lv: 3, ok: true, t: 15000 },
+    { phase: 'path', path: 'num', tid: 'divr', lv: 1, ok: false, t: null },
+    { phase: 'path', path: 'num', tid: 'div', lv: 2, ok: false, t: null },
+    { phase: 'path', path: 'num', tid: 'div', lv: 2, ok: false, t: null },
+    { phase: 'path', path: 'expr', tid: 'eq', lv: 2, ok: true, t: 18000 },
+    { phase: 'path', path: 'frac', tid: 'fracdiv', lv: 3, ok: true, t: 19000 },
+    { phase: 'path', path: 'dec', tid: 'ratio', lv: 2, ok: true, t: 17000 },
+    { phase: 'path', path: 'fig', tid: 'pi', lv: 5, ok: true, t: 18000 },
+    { phase: 'path', path: 'sign', tid: 'signmul', lv: 1, ok: true, t: 16000 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 6000 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 6200 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 5500 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 5800 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 2500 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 2700 },
+  ];
+  const R_slow = D.result(slowLog, 600, '2026-12-14', paths);
+  if (R_slow.res.add !== true || R_slow.res.facts !== true) E.push('느리게 맞힌 기본 사실도 res는 true여야 해요(하위권 보호)');
+  if (R_slow.flu.add !== 'slow' || R_slow.flu.facts !== 'slow') E.push('기본 사실 절반 이상 3초 초과면 slow');
+  if (R_slow.flu.eq !== 'ok' || R_slow.slow.includes('eq') || R_slow.slow.includes('fracdiv')) {
+    E.push('절차 칸의 느림은 slow나 추천에 넣지 않아요');
+  }
+  if (R_slow.plan[0] !== 'div' || R_slow.plan[1] !== 'add' || R_slow.plan[2] !== 'facts') {
+    E.push(`추천 순서에서 느린 기본 사실은 수 감각 멈춘 칸(div) 바로 다음이어야 해요(${R_slow.plan.join(',')})`);
+  }
+  const st = {}, lvN = () => 3, after = n => `+${n}`;
+  D.apply(R_slow, id => (st[id] = st[id] || { unlock: 1, box: 0, due: '' }), lvN, after);
+  if (st.facts.unlock !== 3 || st.facts.due !== '+1') E.push('느리게 맞힌 사실 칸은 잠금 모두 열고 내일(+1) 복습');
+  if (st.eq.unlock !== 3 || st.eq.due !== '+2') E.push('느리게 맞힌 절차 칸(eq)은 이틀 뒤(+2) 복습');
+
+  // 4-b. 시간 모름(null)은 느림으로 보지 않음
+  const awayFacts = [
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: null },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: null },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1500 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1500 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1500 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1500 },
+  ];
+  const feAway = D.factEval(awayFacts);
+  if (feAway.add.state !== 'ok' || feAway.facts.state !== 'ok') E.push('시간을 모르면(null) 느림으로 보지 않아요');
+
+  // 5. 오개념 기록 + 교사 collect/teacher/stuHTML(v2/v3 호환)
+  const errLog = [{ phase: 'path', path: 'expr', tid: 'order', lv: 1, ok: false, t: null, err: '앞에서부터 차례로 계산했어요.' }];
+  const R_err = D.result(errLog, 600, '2026-12-14', paths);
+  if (!R_err.errs || R_err.errs.length !== 1 || R_err.errs[0].tid !== 'order') E.push('오답 오개념이 result.errs에 모여야 해요');
+
+  const stus = [
+    { sid: 's1', data: { _calcDiag: R_slow } },
+    { sid: 's2', data: { _calcDiag: { d: '2026-12-12', v: 2, res: { add: true, facts: false }, plan: ['facts'] } } },
+    { sid: 's3', data: {} },
+  ];
+  const col = D.collect(stus, paths);
+  if (col.tested !== 2 || col.byPath.num.stopCounts.div !== 1 || col.byPath.num.stopCounts.facts !== 1 || col.slowStudents.length !== 1) {
+    E.push('교사 collect 집계(v3 + v2 호환)가 맞지 않아요');
+  }
+  const box = { innerHTML: '', querySelectorAll: () => [] };
+  D.teacher(box, stus, s => s.sid);
+  if (!/t-diag/.test(box.innerHTML) || !/빠르게 다지기/.test(box.innerHTML) || !/✓ 탄탄/.test(box.innerHTML)) {
+    E.push('교사 화면 갈래별 멈춘 칸 표 HTML이 빠졌어요');
+  }
+  const sHtml = D.stuHTML({ _calcDiag: R_slow });
+  if (!/빠르게 다지기/.test(sHtml) || !/갈래별 멈춘 칸/.test(sHtml) || !/절차 칸 참고 시간/.test(sHtml)) {
+    E.push('교사 학생 서랍 stuHTML 항목이 빠졌어요');
+  }
+
+  // 6. 문구 · 훅 검사
+  const src = read('js/05d-calc-diag.js');
+  if (/시간은 재지 않아요/.test(src)) E.push("시간을 재면서 '시간은 재지 않아요'라고 하면 안 돼요");
+  if (/11문제|\$\{DIAG\.length\}문제/.test(read('js/05-calc-list.js'))) E.push("05-calc-list.js의 '11문제' 안내를 정리해야 해요");
+  if (/11문제/.test(read('js/09g-goalmap.js'))) E.push("09g-goalmap.js의 '11문제' 안내를 정리해야 해요");
+  if (!/HG_DIAG\.view\(\)/.test(read('js/05-calc-drill.js'))) E.push('viewCalcStart 첫 줄 훅이 없어요');
+  const tc = read('js/03-teacher.js');
+  if (!/tDiag/.test(tc) || !/HG_DIAG\.teacher/.test(tc) || !/HG_DIAG\.stuHTML/.test(tc)) {
+    E.push('03-teacher.js에 갈래별 멈춘 칸 · 학생 서랍 훅이 없어요');
+  }
+
+  // sandbox 전역 오염 방지
+  vm.runInContext('if(DB&&DB._calcErrs)for(const k of Object.keys(DB._calcErrs))delete DB._calcErrs[k]', sandbox);
+  return E;
+}

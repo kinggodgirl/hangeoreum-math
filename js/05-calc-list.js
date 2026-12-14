@@ -206,7 +206,7 @@ function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 �
   const vis=CALC.filter(t=>calcVisible(t)&&inExam(t)),stars=vis.reduce((n,t)=>n+Math.min(calcLvN(t.id),NUM(calcPeek(t.id).stars)),0),starAll=vis.reduce((n,t)=>n+calcLvN(t.id),0),fk=factsKnown();
   const dueN=Math.min(2,dueIds.length);
   app.innerHTML=`${calcBackBar()}<div class="unit-head"><div><h1>기초 연산</h1><p class="calc-sum">⭐ 모은 별 <b>${stars}</b>/${starAll}${fk?` · 구구단 <b>${fk}</b>/36`:''}</p></div></div>
-   ${fresh?`<a class="card calc-hero start-card" href="#calc-start"><span class="ch-b"><b>처음이라면 시작점 찾기</b><small>${DIAG.length}문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="ch-go">시작하기 →</span></a>`
+   ${fresh?`<a class="card calc-hero start-card" href="#calc-start"><span class="ch-b"><b>처음이라면 시작점 찾기</b><small>최대 20문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="ch-go">시작하기 →</span></a>`
      :`<div class="card calc-hero"><span class="ch-b"><b>오늘의 계산</b><small>${calcLenPref()}문제${focus?` · 집중할 칸 <b>${focus.nm}</b>`:''}${dueN?` · 복습 ${dueN}개`:''}</small></span><a class="btn primary" href="#drill">시작하기 →</a></div>`}
    ${dueIds.length>2?`<p class="calc-due">밀린 복습 ${dueIds.length}개 가운데 오늘은 <b>2개만</b> 해요.</p>`:''}
    <p class="calc-more">${fresh?'<a href="#drill">바로 오늘의 계산</a>':!dg.d?'<a class="start-card" href="#calc-start">시작점 찾기</a>':'<a href="#calc-start">시작점 다시 찾기</a>'}<a class="map-link" href="#calc-map">🗺 연결맵</a><a class="mix-link" href="#calc-mix">🔀 헷갈리는 계산 구별</a></p>
