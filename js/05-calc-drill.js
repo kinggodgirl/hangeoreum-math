@@ -89,7 +89,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
             <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">한 번 더</button></div>`;
           $('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>run(true);return}
         const st=calcState(id),rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
-        const need=rule.need,star=first>=need&&L>st.stars;if(star)st.stars=L;calcSchedule(id,Math.round(first*10/n));const autoHtml=isAuto?HG_AUTO.summaryHTML(info.fast,n,info.fastFixed,HG_AUTO.recordFast(id,L,info.fast,n)):'';save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
+        const need=rule.need,star=first>=need&&L>st.stars;if(star)st.stars=L;if(first<need&&typeof HG_DIAG==='object'&&HG_DIAG.onEstMiss)HG_DIAG.onEstMiss(id);calcSchedule(id,Math.round(first*10/n));const autoHtml=isAuto?HG_AUTO.summaryHTML(info.fast,n,info.fastFixed,HG_AUTO.recordFast(id,L,info.fast,n)):'';save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
         const fx=Math.min(NUM(info.fixed),FIX_MAX),vsMe=prev==null?'':pct>prev?`<br>내 최고 기록 ${prev}% → 오늘 ${pct}%. 지난번의 나를 넘었어요!`:`<br>내 최고 기록 ${prev}% · 오늘 ${pct}%`;
         $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`별 ${L}을 받았어요!${L<LV.length?' 다음 별이 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
           ${autoHtml}
@@ -141,7 +141,7 @@ function preCandidate(focus){const P=OBJ(DB._calcPre),t0=today();if(P.day===t0)r
   const lad=CALC_PATHS.flatMap(p=>p.ids).map(id=>CALC.find(c=>c.id===id)).filter(Boolean),base=lessonBaseIds();
   return lad.find(t=>base.includes(t.id)&&ready(t))||lad.find(t=>inExam(t)&&ready(t))||lad.find(ready)||null}
 function preResult(id,ok){const P=OBJ(DB._calcPre),t0=today();let msg='';
-  if(!ok)DB._calcPre={id,miss:t0,day:t0};
+  if(!ok){DB._calcPre={id,miss:t0,day:t0};if(typeof HG_DIAG==='object'&&HG_DIAG.onEstMiss)HG_DIAG.onEstMiss(id)}
   else if(P.id===id&&!P.miss&&NUM(P.n)===1&&P.d===addDays(t0,-1)){DB._calcSkip=OBJ(DB._calcSkip);DB._calcSkip[id]=t0;DB._calcPre={day:t0};msg='이틀 연속 맞혔어요! 이 칸은 건너뛰어도 돼요.'}
   else{DB._calcPre={id,n:1,d:t0,day:t0};msg='내일 미리 도전에서 한 번 더 확인해요.'}
   save();return msg}

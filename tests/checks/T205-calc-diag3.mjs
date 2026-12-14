@@ -63,7 +63,7 @@ export default function ({ sandbox, vm, read }) {
   const R_ok = D.result(allOk, 600, '2026-12-14', paths);
   if (R_ok.v !== 3 || R_ok.plan.length !== 0 || R_ok.slow.length !== 0) E.push('전부 빠르고 정확하면 plan·slow 비어야 해요');
   if (Object.values(R_ok.stops).some(v => v !== null)) E.push('전부 맞히면 모든 갈래 stop이 null이어야 해요');
-  if (R_ok.flu.divr !== 'est' || R_ok.res.divr !== true || R_ok.flu.pow !== 'est') E.push('위 칸·교차 확인을 맞히면 아래 미검사 칸은 est(탄탄 추정)여야 해요');
+  if (R_ok.flu.div !== 'est' || R_ok.flu.divr !== 'ok' || R_ok.res.div !== true || R_ok.flu.pow !== 'est') E.push('위 칸·교차 확인을 맞히면 아래 미검사 칸은 est(탄탄 추정)여야 해요');
 
   // 3-a2. 위양성 방지 교차 확인
   const decFailLog = sim(nx => e(nx, !(nx.path === 'dec' && nx.tid === 'dec'), 1200));
@@ -76,10 +76,11 @@ export default function ({ sandbox, vm, read }) {
     E.push('pi를 맞혀도 area(삼각형 ÷ 2)에서 틀리면 area가 멈춘 칸, pow는 est여야 해요');
   }
 
-  const divFailLog = sim(nx => e(nx, !(nx.path === 'num' && ['div', 'facts', 'add2', 'add'].includes(nx.tid)), 1200));
-  const R_divFail = D.result(divFailLog, 600, '2026-12-14', paths);
-  if (R_divFail.stops.num !== 'add' || !divFailLog.some(x => x.tid === 'div') || !divFailLog.some(x => x.tid === 'facts')) {
-    E.push('mul을 맞혀도 div에서 틀리면 아래 칸(facts·add)까지 탐색해야 해요');
+  const divrFailLog = sim(nx => e(nx, !(nx.path === 'num' && nx.tid === 'divr'), 1200));
+  const R_divrFailP1 = D.result(divrFailLog.filter(x => x.phase !== 'fact'), 600, '2026-12-14', paths);
+  const R_divrFail = D.result(divrFailLog, 600, '2026-12-14', paths);
+  if (R_divrFailP1.flu.facts !== 'est' || R_divrFail.stops.num !== 'divr' || R_divrFail.res.divr !== false || R_divrFail.flu.div != null || R_divrFail.flu.facts !== 'ok') {
+    E.push(`mul을 맞혀도 divr에서 틀리면 divr에서 멈추고 div는 미검사·1부 facts는 est여야 해요(${R_divrFail.stops.num}/${R_divrFail.flu.div}/${R_divrFailP1.flu.facts})`);
   }
 
   const fracOpFailLog = sim(nx => e(nx, !(nx.path === 'frac' && nx.tid === 'fracop'), 1200));
@@ -117,6 +118,8 @@ export default function ({ sandbox, vm, read }) {
   });
   const exprSeq = gentleLog.filter(x => x.path === 'expr').map(x => x.tid);
   if (exprSeq[0] !== 'order' || exprSeq[1] !== 'sub') E.push(`numLow 상승 시 expr은 order → sub 순으로 완만히 올라야 해요(${exprSeq.join(',')})`);
+  const fracSeq = gentleLog.filter(x => x.path === 'frac').map(x => x.tid);
+  if (fracSeq[0] !== 'fracbase' || fracSeq[1] !== 'mixed') E.push(`numLow 상승 시 frac은 fracbase → mixed 순으로 1칸씩 올라야 해요(${fracSeq.join(',')})`);
   const gentleFacts = gentleLog.filter(x => x.phase === 'fact');
   if (gentleFacts.length !== 3 || gentleFacts.some(x => x.tid !== 'add')) E.push('1부에서 facts만 실패하고 add는 통과했으면 2부는 add 3문제만 물어야 해요');
 
@@ -292,6 +295,124 @@ export default function ({ sandbox, vm, read }) {
     if (/각기둥|각뿔/.test(ep) && !/=\s*\d+/.test(ep)) { E.push('eq 3단계 다면체 문항에 개수 식 안내가 빠졌어요'); break; }
   }
   if (!sawFracMul) E.push('frac 3단계에서 분수 × 분수 문항이 나와야 해요');
+
+  // 8. [T246] 1오답 확인 문항 · 'est' 되돌리기(onEstMiss) · 4주 재진단 안내 · 흉내 학생 시뮬레이션
+  const basePathsLog = allOk.filter(x => x.phase === 'path'); // 11문제 (여유 9)
+  const addTieLog = [
+    ...basePathsLog,
+    { phase: 'fact', tid: 'add', lv: 1, ok: false, t: null },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+  ];
+  const nxTie = D.next(addTieLog, paths);
+  if (!nxTie || nxTie.phase !== 'fact' || nxTie.tid !== 'add' || !nxTie.confirm || nxTie.k !== 3) {
+    E.push(`기본 사실 3문제 중 1오답(20문제 미만)이면 4번째 확인 문항을 내야 해요(${JSON.stringify(nxTie)})`);
+  }
+  const addSlowTieLog = [
+    ...basePathsLog,
+    { phase: 'fact', tid: 'add', lv: 1, ok: false, t: null },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 4500 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1200 },
+    { phase: 'fact', tid: 'facts', lv: 3, ok: true, t: 1200 },
+  ];
+  const tieOk = D.factEval([...addTieLog, { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 1200, confirm: 1 }]);
+  const tieSlow = D.factEval([...addSlowTieLog, { phase: 'fact', tid: 'add', lv: 1, ok: true, t: 4500, confirm: 1 }]);
+  const tieBad = D.factEval([...addTieLog, { phase: 'fact', tid: 'add', lv: 1, ok: false, t: null, confirm: 1 }]);
+  if (tieOk.add.state !== 'ok' || tieSlow.add.state !== 'slow' || tieBad.add.state !== 'bad') {
+    E.push(`4번째 확인 문항 후 판정이 맞지 않아요(${tieOk.add.state}/${tieSlow.add.state}/${tieBad.add.state})`);
+  }
+  const tieAtCap = [
+    ...basePathsLog,
+    { phase: 'path', path: 'sign', tid: 'signed', lv: 2, ok: true, t: 1200 },
+    { phase: 'path', path: 'frac', tid: 'gcd', lv: 2, ok: true, t: 1200 },
+    { phase: 'path', path: 'frac', tid: 'frac', lv: 2, ok: true, t: 1200 }, // path 14 + fact 6 = 20
+    ...addTieLog.slice(basePathsLog.length),
+  ];
+  if (D.next(tieAtCap, paths) !== null) E.push('20문제 상한에 도달했으면 4번째 사실 확인 문항을 더 내지 않아야 해요');
+
+  const estRes = JSON.parse(vm.runInContext(`(() => {
+    const keep = JSON.stringify(DB);
+    try {
+      for (const k of Object.keys(DB)) delete DB[k];
+      const td = today();
+      DB._calcDiag = { v: 3, d: td, res: { fracbase: true }, flu: { fracbase: 'est' }, plan: [] };
+      const r1 = HG_DIAG.onEstMiss('fracbase');
+      const midOk = DB._calcDiag.res.fracbase === true;
+      HG_DIAG.onDrillDone({ fracbase: 'bad' });
+      const r2 = DB._calcDiag.res.fracbase === false && DB._calcDiag.flu.fracbase === 'bad' && DB._calcDiag.plan.includes('fracbase');
+      const nowId = calcNowT() && calcNowT().id;
+      return JSON.stringify({ r1, midOk, r2, nowId });
+    } finally {
+      for (const k of Object.keys(DB)) delete DB[k];
+      Object.assign(DB, JSON.parse(keep));
+    }
+  })()`, sandbox));
+  if (estRes.r1 !== false || !estRes.midOk || !estRes.r2 || estRes.nowId !== 'fracbase') {
+    E.push(`추정(est) 칸 2회 오답 되돌리기 동작이 맞지 않아요(${JSON.stringify(estRes)})`);
+  }
+  if (!D.retestDue({ _calcDiag: { d: '2026-11-10' } }, '2026-12-14') || D.retestDue({ _calcDiag: { d: '2026-11-20' } }, '2026-12-14')) {
+    E.push('4주(28일) 뒤 재진단 안내 조건(retestDue)이 맞지 않아요');
+  }
+  if (!read('js/05-calc-list.js').includes('retestDue') || !read('js/05-calc-drill.js').includes('onEstMiss')) {
+    E.push('05-calc-list.js(retestDue) 또는 05-calc-drill.js(onEstMiss) 훅이 빠졌어요');
+  }
+
+  // 흉내 학생 고정 시드 검사 (완료 조건 검증)
+  const simPop = (knowSet, slip, guess, N) => {
+    let sd = 12345;
+    const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+    let maxQ = 0, maxWrong = 0, maxRun = 0, badEst = 0, numHit = 0, fracHit = 0;
+    for (let i = 0; i < N; i++) {
+      const log = [];
+      let nx, g = 0, wr = 0, run = 0, bestRun = 0;
+      while ((nx = D.next(log, paths)) && g++ < 30) {
+        const ok = knowSet.has(nx.tid) ? (rnd() >= slip) : (rnd() < guess);
+        log.push(Object.assign(
+          { phase: nx.phase, path: nx.path, tid: nx.tid, lv: nx.lv, ok, t: ok ? 1200 : null },
+          nx.confirm ? { confirm: 1 } : {},
+          nx.interleaved ? { interleaved: 1 } : {},
+        ));
+        if (!ok) { wr++; run++; if (run > bestRun) bestRun = run; } else run = 0;
+      }
+      const R = D.result(log, 600, '2026-12-14', paths);
+      if (log.length > maxQ) maxQ = log.length;
+      if (wr > maxWrong) maxWrong = wr;
+      if (bestRun > maxRun) maxRun = bestRun;
+      for (const id of allIds) if (!knowSet.has(id) && R.flu[id] === 'est') badEst++;
+      if (R.res.divr === false) numHit++;
+      if (R.stops.frac === 'fracop') fracHit++;
+    }
+    return { maxQ, maxWrong, maxRun, badEst, numHit, fracHit };
+  };
+  const lowOnly = new Set(['add', 'add2']);
+  const lowRes = simPop(lowOnly, 0, 0, 1);
+  if (lowRes.maxWrong > 8 || lowRes.maxRun > 4) {
+    E.push(`하위(add·add2, 실수 0) 학생 오답·연속 오답 초과(${JSON.stringify(lowRes)})`);
+  }
+  const nonPreOnly = new Set(allIds.filter(x => !['divr', 'fracop', 'signsub'].includes(x)));
+  const nonPreDet = D.result(sim(nx => e(nx, nonPreOnly.has(nx.tid), 1200)), 600, '2026-12-14', paths);
+  if (nonPreDet.stops.num !== 'divr' || nonPreDet.stops.frac !== 'fracop' || nonPreDet.stops.sign !== 'signsub') {
+    E.push(`비선수 약점(실수 0) 학생 세 갈래 멈춘 칸 오류(${JSON.stringify(nonPreDet.stops)})`);
+  }
+  const nonPreRes = simPop(nonPreOnly, 0.1, 0.08, 200);
+  if (nonPreRes.numHit < 160 || nonPreRes.fracHit < 160 || nonPreRes.badEst !== 0) {
+    E.push(`비선수 약점 200명 검사 실패(${JSON.stringify(nonPreRes)})`);
+  }
+  const nonPreSignBoth = new Set(allIds.filter(x => !['divr', 'fracop', 'signed', 'signsub'].includes(x)));
+  const bothLog = sim(nx => e(nx, nonPreSignBoth.has(nx.tid), 1200));
+  const R_both = D.result(bothLog, 600, '2026-12-14', paths);
+  let bothBadEst = 0;
+  for (const id of allIds) if (!nonPreSignBoth.has(id) && R_both.flu[id] === 'est') bothBadEst++;
+  if (R_both.stops.num !== 'divr' || R_both.stops.frac !== 'fracop' || R_both.stops.sign !== 'signed' || bothBadEst !== 0) {
+    E.push(`비선수+signed 약점 학생 멈춘 칸/추정 오류(${JSON.stringify(R_both.stops)}/badEst=${bothBadEst})`);
+  }
+  const topRes = simPop(new Set(allIds), 0.1, 0.08, 200);
+  if (topRes.maxQ > D.MAX_Q) E.push(`상위 학생도 ${D.MAX_Q}문제를 넘기면 안 돼요(${topRes.maxQ})`);
 
   // sandbox 전역 오염 방지
   vm.runInContext('if(DB&&DB._calcErrs)for(const k of Object.keys(DB._calcErrs))delete DB._calcErrs[k]', sandbox);

@@ -211,6 +211,7 @@ function viewCalc(){crumbs.innerHTML=`<span class="sep">›</span><span>기초 �
    ${fresh?`<a class="card calc-hero start-card" href="#calc-start"><span class="ch-b"><b>처음이라면 시작점 찾기</b><small>최대 20문제로 어디서부터 하면 좋을지 찾아 줘요. 시험이 아니에요.</small></span><span class="ch-go">시작하기 →</span></a>`
      :`<div class="card calc-hero"><span class="ch-b"><b>오늘의 계산</b><small>${calcLenPref()}문제${focus?` · 집중할 칸 <b>${focus.nm}</b>`:''}${dueN?` · 복습 ${dueN}개`:''}</small></span><a class="btn primary" href="#drill">시작하기 →</a></div>`}
    ${dueIds.length>2?`<p class="calc-due">밀린 복습 ${dueIds.length}개 가운데 오늘은 <b>2개만</b> 해요.</p>`:''}
+   ${!fresh&&typeof HG_DIAG==='object'&&HG_DIAG.retestDue&&HG_DIAG.retestDue()?'<p class="calc-due">시작점 찾기를 한 지 4주가 지났어요. <a href="#calc-start">시작점 다시 찾기 →</a></p>':''}
    <p class="calc-more">${fresh?'<a href="#drill">바로 오늘의 계산</a>':!dg.d?'<a class="start-card" href="#calc-start">시작점 찾기</a>':'<a href="#calc-start">시작점 다시 찾기</a>'}<a class="map-link" href="#calc-map">🗺 연결맵</a><a class="mix-link" href="#calc-mix">🔀 헷갈리는 계산 구별</a></p>
    <div class="lad-top"><h2>계산 갈래</h2>${EXAM_FOCUS.length?`<div class="seg seg-thin exam-mode" role="tablist" aria-label="보기 방식"><button type="button" data-m="1" class="${calcExamMode()?'on':''}" title="${EXAM_NM}">🎯 시험 범위</button><button type="button" data-m="0" class="${calcExamMode()?'':'on'}">전체</button></div>`:''}</div>
    <div class="ladders">${CALC_PATHS.map(P=>ladderHTML(P,dueIds,now,B)).join('')}</div>`;

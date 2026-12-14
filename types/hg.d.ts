@@ -285,6 +285,8 @@ declare var HG_DIAG: {
   slowBaseIds(D?: any): string[];
   mixSlow(out: any[], r: () => number, count: number, nf?: number, due?: any[], focus?: any, D?: any): any[];
   onDrillDone(resMap: any, D?: any): void;
+  onEstMiss(id: string, D?: any): boolean;
+  retestDue(D?: any, t?: string): boolean;
   collect(students: any[], paths?: any[]): any;
   teacher(box: Element | null, students: any[], nameFn?: (s: any) => string, onOpenStu?: (sid: string) => void): void;
   stuHTML(data: any): string;

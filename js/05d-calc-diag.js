@@ -16,7 +16,7 @@
   const DEC_IDS = new Set(['fdconv', 'dec', 'ratio']);
   const NUM_LOW = new Set(['add', 'add2', 'facts']);
   /** @type {Record<string, string>} */
-  const CORE_VERIFY = { num: 'div', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
+  const CORE_VERIFY = { num: 'divr', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
 
   const FACT_N = 6;
   const MAX_Q = 20;
@@ -216,6 +216,9 @@
     return t > cap ? null : t;
   }
 
+  const safeEstFor = (verifyId, below) =>
+    verifyId === 'area' ? Math.max(below, 0) : verifyId === 'divr' ? Math.max(below, 2) : below;
+
   /** 갈래 하나 분석: 이진 탐색 + 멈춘 칸 1회 확인 + 위양성 교차 확인 */
   function analyzePath(ids, entries, bottomUp, canSpendExtra, verifyId) {
     const m = ids.length;
@@ -248,8 +251,16 @@
 
     if (failMin === m) {
       if (topPassed) {
-        if (vIdx >= 0 && vIdx < m - 1 && !passed.has(vIdx) && !failed.has(vIdx) && canSpendExtra) {
-          return { done: false, stop: null, passMax: m - 1, failMin: m, estLimit: m - 1, nextIdx: vIdx, confirm: false };
+        if (vIdx >= 0 && vIdx < m - 1 && !passed.has(vIdx) && !failed.has(vIdx)) {
+          let passBelowV = -1;
+          for (let i = vIdx - 1; i >= 0; i--) {
+            if (passed.has(i)) { passBelowV = i; break; }
+          }
+          const se = safeEstFor(verifyId, passBelowV);
+          if (canSpendExtra) {
+            return { done: false, stop: null, passMax: m - 1, failMin: m, estLimit: se, nextIdx: vIdx, confirm: false };
+          }
+          return { done: true, stop: null, passMax: m - 1, failMin: m, estLimit: se, nextIdx: null, confirm: false };
         }
         return { done: true, stop: null, passMax: m - 1, failMin: m, estLimit: m - 1, nextIdx: null, confirm: false };
       }
@@ -257,20 +268,21 @@
         return { done: true, stop: null, passMax: passBelow, failMin: m, estLimit: passBelow, nextIdx: null, confirm: false };
       }
       const nextIdx = bottomUp
-        ? Math.min(m - 1, passBelow + (m >= 6 ? 2 : 1))
+        ? Math.min(m - 1, passBelow + 1)
         : Math.ceil((passBelow + failMin) / 2);
       return { done: false, stop: null, passMax: passBelow, failMin: m, estLimit: passBelow, nextIdx, confirm: false };
     }
 
-    if (topPassed && vIdx === failMin && vIdx === 1 && verifyId === 'area') {
-      if (tent.has(failMin) && canSpendExtra) {
-        return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx: failMin, confirm: true };
+    if (topPassed && vIdx >= 0 && vIdx === failMin && verifyId !== 'signsub') {
+      const se = safeEstFor(verifyId, passBelow);
+      if (tent.has(failMin) && canSpendExtra && !bottomUp) {
+        return { done: false, stop: null, passMax: passBelow, failMin, estLimit: se, nextIdx: failMin, confirm: true };
       }
-      return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: passBelow, nextIdx: null, confirm: false };
+      return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: se, nextIdx: null, confirm: false };
     }
 
     if (failMin === passBelow + 1) {
-      if (tent.has(failMin) && canSpendExtra) {
+      if (tent.has(failMin) && canSpendExtra && !bottomUp) {
         return { done: false, stop: null, passMax: passBelow, failMin, estLimit: passBelow, nextIdx: failMin, confirm: true };
       }
       return { done: true, stop: ids[failMin], passMax: passBelow, failMin, estLimit: passBelow, nextIdx: null, confirm: false };
@@ -292,32 +304,22 @@
     return es.length > 0 && !es.some(e => e.ok);
   }
 
-  /** 1부에서 이미 막힌 사실 축(add · facts)은 2부 중복 출제를 생략해요 */
-  function factSlotsOf(pathLog) {
-    const needAdd = !phase1Failed(pathLog, 'add');
-    const needFacts = !phase1Failed(pathLog, 'facts');
-    const slots = [];
-    for (let i = 0; i < 3; i++) {
-      if (needAdd) slots.push({ tid: 'add', lv: 1, k: i });
-      if (needFacts) slots.push({ tid: 'facts', lv: 3, k: i });
-    }
-    return slots;
-  }
-
   /** 다음에 낼 문제 또는 null */
   function next(log, paths = diagPaths()) {
     log = log || [];
     const pathLog = log.filter(e => e.phase !== 'fact');
     const factLog = log.filter(e => e.phase === 'fact');
 
-    if (pathLog.length < PATH_MAX && paths.length) {
-      const rem = PATH_MAX - pathLog.length;
-      const untested = paths.filter(p => entriesOfPath(pathLog, p).length === 0).length;
-      const numP = paths[0];
-      const numEnt = entriesOfPath(pathLog, numP);
-      const numSt = analyzePath(numP.ids, numEnt, false, rem > untested, CORE_VERIFY[numP.k]);
-      const numLow = numSt.done && !!numSt.stop && NUM_LOW.has(numSt.stop);
+    const numP = paths[0];
+    const rem = PATH_MAX - pathLog.length;
+    const untested = paths.filter(p => entriesOfPath(pathLog, p).length === 0).length;
+    const numSt = numP
+      ? analyzePath(numP.ids, entriesOfPath(pathLog, numP), false, rem > untested, CORE_VERIFY[numP.k])
+      : { done: false, stop: null };
+    const numLow = numSt.done && !!numSt.stop && NUM_LOW.has(numSt.stop);
 
+    let nextPathQ = null;
+    if (pathLog.length < PATH_MAX && paths.length) {
       for (let i = 0; i < paths.length; i++) {
         const P = paths[i];
         const ent = entriesOfPath(pathLog, P);
@@ -325,16 +327,45 @@
         const st = analyzePath(P.ids, ent, i > 0 && numLow, canSpend, CORE_VERIFY[P.k]);
         if (!st.done && st.nextIdx != null) {
           const tid = P.ids[st.nextIdx];
-          return { phase: 'path', path: P.k, tid, lv: ASK_LV[tid] || 1, confirm: !!st.confirm };
+          nextPathQ = { phase: 'path', path: P.k, tid, lv: ASK_LV[tid] || 1, confirm: !!st.confirm };
+          break;
         }
       }
     }
 
-    const slots = factSlotsOf(pathLog);
-    if (factLog.length < slots.length) {
-      const idx = factLog.length;
-      const s = slots[idx];
-      return { phase: 'fact', idx, total: slots.length, tid: s.tid, lv: s.lv, k: s.k };
+    if (nextPathQ && numLow && !phase1Failed(pathLog, 'add')) {
+      const addEs = factLog.filter(e => e.tid === 'add');
+      const addWrong = addEs.filter(e => !e.ok).length;
+      let wrongStreak = 0;
+      for (let i = log.length - 1; i >= 0; i--) { if (log[i].ok) break; wrongStreak++; }
+      if (wrongStreak >= 2 && log.length && log[log.length - 1].phase !== 'fact' && addEs.length < 3 && addWrong === 0) {
+        return { phase: 'fact', idx: addEs.length, total: 3, tid: 'add', lv: 1, k: addEs.length, interleaved: true };
+      }
+    }
+    if (nextPathQ) return nextPathQ;
+
+    const needAdd = !phase1Failed(pathLog, 'add');
+    const needFacts = !phase1Failed(pathLog, 'facts');
+    const addDone = factLog.filter(e => e.tid === 'add').length;
+    const factsDone = factLog.filter(e => e.tid === 'facts').length;
+    const remSlots = [];
+    for (let i = 0; i < 3; i++) {
+      if (needAdd && i >= addDone) remSlots.push({ tid: 'add', lv: 1, k: i });
+      if (needFacts && i >= factsDone) remSlots.push({ tid: 'facts', lv: 3, k: i });
+    }
+    const p2Done = factLog.filter(e => !e.interleaved).length;
+    if (remSlots.length) {
+      const s = remSlots[0];
+      return { phase: 'fact', idx: p2Done, total: p2Done + remSlots.length, tid: s.tid, lv: s.lv, k: s.k };
+    }
+    if (log.length < MAX_Q) {
+      for (const fid of ['add', 'facts']) {
+        if ((fid === 'add' && !needAdd) || (fid === 'facts' && !needFacts)) continue;
+        const es = factLog.filter(e => e.tid === fid);
+        if (es.length === 3 && es.filter(e => !e.ok).length === 1 && !es.some(e => e.skip)) {
+          return { phase: 'fact', idx: p2Done, total: p2Done + 1, tid: fid, lv: fid === 'add' ? 1 : 3, k: 3, confirm: true };
+        }
+      }
     }
     return null;
   }
@@ -354,7 +385,7 @@
       const avg = timedOk.length ? Math.round(timedOk.reduce((a, b) => a + b.t, 0) / timedOk.length) : null;
       let state = /** @type {'ok'|'slow'|'bad'} */ ('ok');
       if (es.some(e => e.skip) || wrong >= 2) state = 'bad';
-      else if (wrong === 1 || (timedOk.length && slowN * 2 >= timedOk.length)) state = 'slow';
+      else if (timedOk.length && slowN * 2 >= timedOk.length) state = 'slow';
       out[fid] = { state, ok: okN, n: es.length, fast: fastN, avg };
     }
     return out;
@@ -557,9 +588,41 @@
     return out;
   }
 
+  /** 추정('est') 칸을 이후 연습/오늘의 계산/미리 도전에서 2번 틀리면 다시 '여기부터(bad)'로 되돌려요
+   * @param {string} id @param {any} [D] */
+  function onEstMiss(id, D = dbRef()) {
+    if (!id || !D || typeof D !== 'object') return false;
+    const dg = OBJ(D._calcDiag);
+    if (!dg.d || OBJ(dg.flu)[id] !== 'est' || OBJ(dg.res)[id] !== true) return false;
+    if (NUM(OBJ(OBJ(D._calc)[id]).stars) >= 1) return false;
+    dg.estMiss = OBJ(dg.estMiss);
+    dg.estMiss[id] = NUM(dg.estMiss[id]) + 1;
+    if (dg.estMiss[id] < 2) return false;
+    dg.res = OBJ(dg.res);
+    dg.flu = OBJ(dg.flu);
+    dg.res[id] = false;
+    dg.flu[id] = 'bad';
+    if (!Array.isArray(dg.plan)) dg.plan = [];
+    if (!dg.plan.includes(id)) dg.plan.push(id);
+    return true;
+  }
+
+  /** 시작점 찾기를 한 지 4주(28일)가 지났는지
+   * @param {any} [D] @param {string} [t] */
+  function retestDue(D = dbRef(), t = dayNow()) {
+    const dg = OBJ(D && D._calcDiag);
+    if (!dg.d || typeof dg.d !== 'string') return false;
+    const ms = Date.parse(t) - Date.parse(dg.d);
+    return isFinite(ms) && ms >= 28 * 864e5;
+  }
+
   /** @param {any} resMap @param {any} [D] */
   function onDrillDone(resMap, D = dbRef()) {
-    if (!resMap || !isSlowDue('facts', D)) return;
+    if (!resMap || typeof resMap !== 'object') return;
+    Object.keys(resMap).forEach(tid => {
+      if (resMap[tid] === 'bad') onEstMiss(tid, D);
+    });
+    if (!isSlowDue('facts', D)) return;
     const r = resMap.facts;
     if (r !== 'ok' && r !== 'bad') return;
     const s = (D === dbRef() && typeof calcState === 'function')
@@ -739,6 +802,13 @@
     const log = [];
     const usedQs = new Set();
     const factsQ = factPool(r);
+    const makeFactExtra = tid => {
+      for (let t = 0; t < 5; t++) {
+        const cand = factPool(r).find(x => x.tid === tid && !usedQs.has(plainOf(x.q)));
+        if (cand) return cand;
+      }
+      return makeItem(tid, tid === 'add' ? 1 : 3, r, usedQs);
+    };
     let k = K_DEF;
 
     const W2 = [String(ri(r, 21, 98)), String(ri(r, 102, 987))];
@@ -779,14 +849,15 @@
       if (!nx) { done(); return; }
 
       const q = nx.phase === 'fact'
-        ? (factsQ.filter(x => x.tid === nx.tid)[nx.k] || makeItem(nx.tid, nx.lv, r, usedQs))
+        ? (nx.k < 3 ? factsQ.filter(x => x.tid === nx.tid)[nx.k] : makeFactExtra(nx.tid)) || makeItem(nx.tid, nx.lv, r, usedQs)
         : makeItem(nx.tid, nx.lv, r, usedQs);
       if (!q) { done(); return; }
+      usedQs.add(plainOf(q.q));
       W.__cq = q;
 
       const P = nx.phase === 'path' ? paths.find(p => p.k === nx.path) : null;
       qEl('.dNo').textContent = nx.phase === 'fact'
-        ? `🔢 기본 계산 마무리 ${nx.idx + 1} / ${nx.total || FACT_N}`
+        ? (nx.interleaved ? `🔢 기본 계산 · ${log.length + 1}번째` : `🔢 기본 계산 마무리 ${nx.idx + 1} / ${nx.total || FACT_N}`)
         : `${P ? `${P.ic} ${P.nm}` : ''} · ${log.length + 1}번째`;
       qEl('.dflash').textContent = '';
       qEl('.dq').innerHTML = q.q;
@@ -808,6 +879,7 @@
           if (errMsg && typeof recordCalcErr === 'function') recordCalcErr(q.tid, errMsg);
         }
         const qForThink = Object.assign({}, q, { phase: nx.phase });
+        /** @type {any} */
         const e = {
           phase: nx.phase,
           path: nx.path,
@@ -818,6 +890,7 @@
         };
         if (skip) e.skip = 1;
         if (nx.confirm) e.confirm = 1;
+        if (nx.interleaved) e.interleaved = 1;
         if (errMsg) e.err = errMsg;
         if (q.fact) {
           e.fact = q.fact;
@@ -900,7 +973,7 @@
   W.HG_DIAG = {
     SKIP, DEC_IDS, CORE_VERIFY, ASK_LV, FACT_N, MAX_Q, PATH_MAX, FACT_LIMIT,
     diagPaths, keyMs, presses, think, makeItem, factPool, analyzePath, next, factEval, result, apply,
-    isSlowNeed, isSlowDue, slowBaseIds, mixSlow, onDrillDone,
+    isSlowNeed, isSlowDue, slowBaseIds, mixSlow, onDrillDone, onEstMiss, retestDue,
     collect, teacher, stuHTML, view,
   };
 })();
