@@ -16,6 +16,9 @@ const OK=(window.HG_UI&&window.HG_UI.C&&window.HG_UI.C.ok)||'#2e7d4f',ASK=(windo
 const R_=seed=>mulberry((seed>>>0)+911);
 const TRY_HINT='어렵다면 아래 [단계로 배우기]를 눌러도 좋아요.';
 const bare=st=>{delete st.tag;return st};
+/* [T227] 칸마다 쓰는 연산 · 뜻 꼬리표(선생님 2026-12-14, HG_STUCK): 막히면 그 칸 연산을 한 줄 권해요. 순서쌍 약속(앞이 x좌표)은 연산이 아니라 꼬리표 없음(🌱 구별하기로) */
+const OP={sgn:{topic:'signed',nm:'정수와 부호'},frac:{topic:'fracbase',nm:'분수의 뜻'},dec:{topic:'fdconv',nm:'소수와 분수'}};
+const tag=(steps,ops)=>{ops.forEach((o,i)=>{if(o&&steps[i])steps[i].op=o});return steps};
 
 /* ───── 유형 2 · 좌표평면 위의 점: 목표 = (x, y) 쓰기, 마지막 칸 = 점 찍기 ───── */
 const nz=r=>(1+Math.floor(r()*3))*(r()<0.5?-1:1);
@@ -27,9 +30,10 @@ function pt(seed,how){const r=R_(seed);let x=nz(r),y=nz(r);while(Math.abs(x)===M
 const figP=(x,y)=>({svg:()=>box(owlPlane({nums:1,pts:[{x,y,lab:'P'}]}))});
 const W_TITLE='좌표평면 위의 점 P의 좌표를 구하시오.';
 const rdWhy=(x,y)=>`P에서 x축(가로선)으로 똑바로 내려다본 눈금이 x좌표 <b>${neg(x)}</b>, y축(세로선)으로 똑바로 옆을 본 눈금이 y좌표 <b>${neg(y)}</b>예요.`;
-const c2Goal=seed=>{const [x,y]=pt(seed),st=bare(wStep(x,y));st.hint=TRY_HINT;
+const c2Goal=seed=>{const [x,y]=pt(seed),st=sgnWrong(bare(wStep(x,y)));st.hint=TRY_HINT;
   return{ptype:'coord:read',screenOnly:1,title:W_TITLE,fig:figP(x,y),steps:[st]}};
-const c2S2=how=>seed=>{const [x,y]=pt(seed+5,how),st=wStep(x,y);
+const sgnWrong=st=>{st.op=OP.sgn;st.wop=s=>s.wsign?OP.sgn:null;return st};   /* 부호만 틀렸을 때만 연산 탓(x · y를 바꿔 쓴 것은 순서쌍 약속) */
+const c2S2=how=>seed=>{const [x,y]=pt(seed+5,how),st=sgnWrong(wStep(x,y));
   return{ptype:'coord:read',screenOnly:1,title:W_TITLE,fig:figP(x,y),calc:{topic:'signed',explain:rdWhy(x,y)},steps:[st]}};
 function c2Ex(seed){const [x,y]=pt(seed+2);
   return{ptype:'coord:read',exForm:true,title:W_TITLE,fig:figP(x,y),calc:{topic:'signed',explain:rdWhy(x,y)},steps:HG_LADDER.exParts(seed,[
@@ -37,7 +41,7 @@ function c2Ex(seed){const [x,y]=pt(seed+2);
       hint:'순서쌍은 가로 먼저, 세로 나중이에요.',ok:'앞이 x좌표, 뒤가 y좌표예요.'},
     {rows:[['②','x좌표는 P에서 <b>x축</b>으로 똑바로 내려다본 눈금']],ask:['③','점 P의 x좌표는?'],right:neg(x),wrong:[neg(y),neg(-x)],
       hint:'P에서 가로선(x축)까지 똑바로 가서 닿은 눈금을 읽어요.',ok:`P(<b>${neg(x)}</b>, □)`}],
-    {rows:[['④',`P(<b>${neg(x)}</b>, □)`]],ask:['⑤','□에 알맞은 y좌표는?'],type:'sn',ans:y,ansText:neg(y),hint:'P에서 세로선(y축)까지 똑바로 옆으로 가서 닿은 눈금을 읽어요.',ok:`점 P의 좌표는 P${pairTxt(x,y)}`})}}
+    {rows:[['④',`P(<b>${neg(x)}</b>, □)`]],ask:['⑤','□에 알맞은 y좌표는?'],type:'sn',ans:y,ansText:neg(y),hint:'P에서 세로선(y축)까지 똑바로 옆으로 가서 닿은 눈금을 읽어요.',ok:`점 P의 좌표는 P${pairTxt(x,y)}`}).map((st,i)=>i?Object.assign(st,{op:OP.sgn}):st)}}
 const c2Rev=seed=>{const [x,y]=pt(seed+9,'mixed'),st=bare(pStep(x,y));
   return{ptype:'coord:read',screenOnly:1,title:plotTitle(x,y),fig:null,steps:[st]}};
 const c2Mix=seed=>{const P=GEN.coordRW(seed);P.steps.forEach(bare);return P};
@@ -90,7 +94,9 @@ function nlMiss(F,sel,div){return Math.abs(sel+F.v)<1e-9?'방향을 다시 봐�
     :!div?'한 칸을 몇 칸으로 나눌지 먼저 골라 봐요.'
     :Math.abs(F.v*div-Math.round(F.v*div))>1e-9?`분모가 ${F.d}예요. 한 칸을 몇 칸으로 나눠야 A 자리에 눈금이 생길까요?`
     :F.dec?'0.5는 눈금 한 칸의 절반이에요. 두 눈금의 한가운데를 찍어요.':`분모가 ${F.d}예요. 작은 칸을 몇 칸 가야 할까요?`}
-function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍어요.',type:'sn',ans:F.v,ansText:`A(${F.txt})`,hint:hint||TRY_HINT,ok:nlWhy(F),chk:v=>Math.abs(Number(v)-F.v)<1e-9,once:true};
+/** 틀린 자리가 어떤 연산 탓인지(HG_STUCK): 방향 · 두 눈금 사이 = 수직선의 음수, 그 밖 = 분수의 뜻(소수 문제는 소수와 분수) */
+function nlOp(F,sel,div){return Math.abs(sel+F.v)<1e-9||!(sel>F.lo&&sel<F.hi)?OP.sgn:F.dec?OP.dec:OP.frac}
+function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍어요.',type:'sn',ans:F.v,ansText:`A(${F.txt})`,hint:hint||TRY_HINT,ok:nlWhy(F),chk:v=>Math.abs(Number(v)-F.v)<1e-9,once:true,op:F.dec?OP.dec:OP.frac};
   const mixOf=div=>nlMix(F,div),why=(sel,div)=>nlMiss(F,sel,div);
   st.ui=onTry=>{const w=mkEl(`<div class="cd-plot"><div class="cd-plot-f figbox"></div><div class="cd-div"><span>한 칸 나누기</span>${DIVS.map(d=>`<button type="button" class="cd-dv" data-d="${d}">${d}</button>`).join('')}</div><div class="cd-zoom" hidden></div><button type="button" class="btn primary" disabled>확인</button></div>`);
     const f=/** @type {any} */(w.querySelector('.cd-plot-f')),z=/** @type {any} */(w.querySelector('.cd-zoom')),ok=/** @type {any} */(w.lastChild);if(!f||!z||!ok)return w;   /* 화면 없는 검사 환경 */
@@ -110,7 +116,7 @@ function nlStep(F,hint){const st={q:'몇 칸으로 나눌지 고르고, A를 찍
       if(div&&lo==null&&sel!=null)lo=Math.max(-2,Math.min(1,Math.floor(sel)));paint()}});
     /* 상담 스레드 2026-12-14: 찍기는 자리가 몇 개뿐이라 고르기와 같아요 → 틀리면 다시 찍지 않고 바른 자리(초록) + 까닭 한 줄 → 다음 */
     st.reveal=()=>{f.innerHTML=fline({sel,minor:F.d,right:F.v});z.hidden=true;z.innerHTML='';ok.style.display='none';w.querySelectorAll('.cd-dv').forEach(b=>{/** @type {any} */(b).disabled=true})};
-    ok.onclick=()=>{if(sel==null)return;const good=st.chk(sel);nlRec(div,F,!good&&mixOf(div));if(!good)st.hint=why(sel,div);onTry(String(sel))};
+    ok.onclick=()=>{if(sel==null)return;const good=st.chk(sel);nlRec(div,F,!good&&mixOf(div));if(!good){st.hint=why(sel,div);st.wop=()=>nlOp(F,sel,div)}onTry(String(sel))};
     paint();return w};
   return st}
 const nlTitle=F=>`다음 점을 수직선 위에 나타내시오. &nbsp; <b>A(${F.html})</b>`;
@@ -120,20 +126,20 @@ const c1S2=sign=>seed=>{const F=fv(seed+4,sign);
   return{ptype:'coord:numline',screenOnly:1,title:nlTitle(F),fig:null,calc:nlCalc(F),steps:[nlStep(F,sign<0?'−가 붙었으니 0의 왼쪽이에요. 어느 두 눈금 사이인지 먼저 찾아요.':'어느 두 눈금 사이인지 먼저 찾고, 그 한 칸을 똑같이 나눠요.')]}};
 function c1Ex(seed){const F=fv(seed+2,0,true),far=F.v>0?(F.lo>=1?-1:1):(F.hi<=-1?1:-1);
   const rng=(a,b)=>`${neg(a)}, ${neg(b)} 사이`;
-  return{ptype:'coord:numline',exForm:true,title:nlTitle(F),fig:{step:true,svg:(vis,cur)=>box(fline(cur>=2?{minor:F.d}:{}))},calc:nlCalc(F),steps:HG_LADDER.exParts(seed,[
+  return{ptype:'coord:numline',exForm:true,title:nlTitle(F),fig:{step:true,svg:(vis,cur)=>box(fline(cur>=2?{minor:F.d}:{}))},calc:nlCalc(F),steps:tag(HG_LADDER.exParts(seed,[
     {ask:['①','점 A는 어느 두 눈금 사이에 있을까요?'],right:rng(F.lo,F.hi),wrong:[rng(-F.hi,-F.lo),rng(F.lo+far,F.hi+far)],
       hint:F.v<0?'−가 붙은 수는 0의 왼쪽에 있어요. 0에서 얼마나 떨어졌는지 봐요.':'양수는 0의 오른쪽에 있어요. 0에서 얼마나 떨어졌는지 봐요.'},
     {rows:[['②',`분모가 <b>${F.d}</b>`]],ask:['③','눈금 한 칸을 똑같이 몇 칸으로 나눌까요?'],right:`${F.d}칸`,wrong:[`${F.n}칸`,'3칸',F.d===4?'2칸':'4칸'],
       hint:'분모는 1을 몇으로 똑같이 나눴는지 알려 줘요.',ok:`한 칸을 ${F.d}칸으로 나눈 작은 눈금을 그렸어요.`}],
-    {ask:['④',`0에서 ${F.dir}으로 작은 칸 □칸 가면 점 A예요.`],ans:F.n,hint:'분자가 몇 칸을 가는지 알려 줘요.',ok:`0에서 ${F.dir}으로 작은 칸 ${F.n}칸 간 곳이 A(${F.txt})`})}}
+    {ask:['④',`0에서 ${F.dir}으로 작은 칸 □칸 가면 점 A예요.`],ans:F.n,hint:'분자가 몇 칸을 가는지 알려 줘요.',ok:`0에서 ${F.dir}으로 작은 칸 ${F.n}칸 간 곳이 A(${F.txt})`}),[OP.sgn,OP.frac,OP.frac])}}
 /* 마지막 칸: 그림만 보고 두 눈금 한가운데 점의 좌표를 써요(소수 · 분수 모두 맞아요) */
 function c1Rev(seed){const r=R_(seed+7),lo=pick(r,[-2,-1,0,1]),v=lo+0.5,sg=v<0?'−':'',a=Math.abs(v);
   return{ptype:'coord:numline',title:'수직선 위의 점 A는 두 눈금의 <b>한가운데</b>에 있어요. 점 A의 좌표를 구하시오.',fig:{svg:()=>box(fline({pts:[[v,'A']]}))},finalQ:'점 A의 좌표는?',steps:[
     {q:'점 A의 좌표는 얼마인가요?',type:'sn',ans:v,ansText:sg+String(a),hint:'A는 어느 두 눈금 사이에 있나요? 한가운데는 한 칸의 절반(0.5)만큼 더 간 곳이에요.',ok:`${neg(lo)}, ${neg(lo+1)} 두 눈금의 한가운데라서 ${sg}${a}예요. 분수로는 ${sg}${a*2}/2`}]}}
 
-window.HG_LES._coordNL={fv,nlMix,nlMiss,DIVS};   /* 검사용(tests/checks/T227-coord-div.mjs) */
+window.HG_LES._coordNL={fv,nlMix,nlMiss,nlOp,DIVS,OP};   /* 검사용(tests/checks/T227-coord-div.mjs) */
 window.HG_LES._coordLadder={
-  1:{goal:c1Goal,ex:c1Ex,s2:[c1S2(1),c1S2(-1)],rev:c1Rev,revName:'좌표 쓰기',revShort:'쓰기'},
-  2:{goal:c2Goal,ex:c2Ex,s2:[c2S2(''),c2S2('zero')],rev:c2Rev,mix:c2Mix,revName:'점 찍기',revShort:'찍기'}
+  1:{goal:c1Goal,ex:c1Ex,s2:[c1S2(1),c1S2(-1)],rev:c1Rev,revName:'좌표 쓰기',revShort:'쓰기',stuck:1},
+  2:{goal:c2Goal,ex:c2Ex,s2:[c2S2(''),c2S2('zero')],rev:c2Rev,mix:c2Mix,revName:'점 찍기',revShort:'찍기',stuck:1}
 };
 })();

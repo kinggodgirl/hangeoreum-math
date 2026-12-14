@@ -78,7 +78,7 @@ function revKey(lid,no){
 }
 /** [T102] 교사 화면용: 학생들 기록에서 계단 기록 모으기(화면 없음). students: [{sid, data}] */
 function collectAll(students){
-  const out={direct:0,ladder:0,help:[],mid:[]};
+  const out={direct:0,ladder:0,help:[],mid:[],stuck:[]};
   (students||[]).forEach(s=>{
     const d=isObj(s&&s.data)?s.data:{};
     Object.keys(d).forEach(l=>{
@@ -88,6 +88,7 @@ function collectAll(students){
         if(R.done==='d')out.direct++;else if(R.done==='l')out.ladder++;
         if(Number(R.h)>0)out.help.push({s,l,no,h:Number(R.h),done:R.done||''});
         if(!R.done&&Number(R.st)>=1)out.mid.push({s,l,no,st:Number(R.st)});
+        if(isObj(R.sk))Object.keys(R.sk).forEach(cell=>{const c=R.sk[cell];if(isObj(c)&&(Number(c.w)>0||Number(c.i)>0))out.stuck.push({s,l,no,cell,w:Number(c.w)||0,i:Number(c.i)||0})});   /* [T227] 칸별 틀림 · 멈춤(HG_STUCK) */
       });
     });
   });
@@ -96,14 +97,16 @@ function collectAll(students){
 }
 /** [T102] 교사 화면 '걸음 판정' 상자에 덧붙일 글(없으면 '') */
 function teacherHTML(students,nm){
-  const C=collectAll(students);if(!(C.direct+C.ladder+C.help.length+C.mid.length))return'';
+  const C=collectAll(students);if(!(C.direct+C.ladder+C.help.length+C.mid.length+C.stuck.length))return'';
   nm=fn(nm)?nm:(s=>s.sid);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lesNm=l=>{const L=typeof LESSONS!=='undefined'&&Array.isArray(LESSONS)&&LESSONS.find(x=>x.id===l);return L?`${L.no}차시 ${L.title}`:l};
   const stNm=(l,no,st)=>{const sp=window.HG_TRACKS&&HG_TRACKS.specs[l],L=ladderOf(sp,no);return L?labOf(L,stages(L)[Math.min(st,stages(L).length-1)]):''};
+  const cellNm=(l,no,cell)=>{const sp=window.HG_TRACKS&&HG_TRACKS.specs[l],L=ladderOf(sp,no);return L?labOf(L,cell):cell};
   const ul=rows=>`<ul style="margin:6px 0 0;padding-left:20px;line-height:1.7">${rows.slice(0,30).join('')}${rows.length>30?`<li class="muted">… 그 밖에 ${rows.length-30}건</li>`:''}</ul>`;
   return`<div style="margin-top:14px"><b>🌿 유형 익히기 계단</b><div class="muted" style="font-size:14px">목표 문제를 한 번에 풀어 끝낸 유형 ${C.direct}건 · 계단을 밟아 거꾸로 구하기까지 끝낸 유형 ${C.ladder}건</div>
     ${C.help.length?`<div style="margin-top:8px"><b>🤔 '계산이 어렵나요?'를 누른 학생 <span class="muted">${C.help.length}</span></b>${ul(C.help.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${r.h}번${r.done?'':' <span class="muted">· 아직 푸는 중</span>'}</li>`))}</div>`:''}
+    ${C.stuck.length?`<div style="margin-top:8px"><b>🧱 계단 칸에서 막힌 곳 <span class="muted">${C.stuck.length}</span></b> <span class="muted" style="font-size:14px">틀림 = 그 칸 답을 틀림 · 멈춤 = 40초 넘게 안 누름이나 중간에 나감</span>${ul(C.stuck.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · ${esc(cellNm(r.l,r.no,r.cell))} · 틀림 ${r.w} · 멈춤 ${r.i}</li>`))}</div>`:''}
     ${C.mid.length?`<div style="margin-top:8px"><b>계단을 밟는 중 <span class="muted">${C.mid.length}</span></b>${ul(C.mid.map(r=>`<li><b>${esc(nm(r.s))}</b> · ${esc(lesNm(r.l))} 유형 ${esc(r.no)} · 지금 ${esc(stNm(r.l,r.no,r.st))}</li>`))}</div>`:''}</div>`;
 }
 
@@ -178,6 +181,7 @@ function mount(host,lid,spec,no,ctx){
   if(!fn(GEN[key(lid,no,'goal')]))sync();
   const p=ctx.p,R=recOf(p,no),S=stages(L);   /* p: 엔진이 넘겨 주는 이 차시 기록(DB[차시]) */
   let seed=(Number(ctx.seed)||1)%99999+1,trying=false,more=false,hadWrongs=false,peek=false,justDone=false;
+  let sk=null;   /* [T227] 계단 글에 stuck:1이면 막힘 지켜보기(js/02s-ladder-stuck.js) */
   if(!R.gs){R.gs=seed;if(typeof save==='function')save()}
   const TL=Array.isArray(ctx.TL)?ctx.TL:[],pos=TL.findIndex(t=>t.no===no),nx=pos>=0?TL[pos+1]:null;
   const bump=()=>{seed=(seed*17+31)%99999+1};
@@ -239,8 +243,9 @@ function mount(host,lid,spec,no,ctx){
 
     const k=key(lid,no,st),useSeed=st==='goal'?R.gs:seed,prob=GEN[k](useSeed);
     main.classList.toggle('ldx',!!prob.exForm);main.classList.toggle('ld-sm',/:table$/.test(prob.ptype||''));
-    renderProblem(main,prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:k,seed:useSeed},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
-      help.innerHTML='';
+    if(sk)sk.end();sk=null;
+    renderProblem(main,prob,{mode:'steps',visual:true,rep:{lesson:lid,gen:k,seed:useSeed},onWrong:s=>{if(sk)sk.wrong(s)},onStep:i=>{if(sk)sk.step(i)},onDone:({good,wrongs,mode,stepWrongs,revealed,box})=>{
+      if(sk)sk.end();sk=null;help.innerHTML='';
       const btn=(txt,go,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'primary');b.textContent=txt;b.onclick=go;box.appendChild(b)};
       if(st==='goal'){                                   /* 직행: 한 번에 맞혀야 해요. 틀린 것은 기록에 넣지 않아요 */
         trying=false;
@@ -278,21 +283,25 @@ function mount(host,lid,spec,no,ctx){
       const b=document.createElement('button');b.type='button';b.className='btn ghost';b.style.marginTop='10px';b.textContent='단계로 배우기 →';
       b.onclick=()=>{trying=false;toLadder(R);if(typeof save==='function')save();draw()};help.appendChild(b);
     }
-    /* 계산이 어렵나요? — 예제 채우기와 혼자 풀기에만. 거꾸로 구하기·목표 문제·차시 마무리에는 두지 않아요 */
-    const c=prob.calc;
-    if((st==='ex'||/^s2/.test(st))&&isObj(c)&&c.explain){
-      help.innerHTML=`<div class="ct-calchelp"><button type="button" class="ct-calchelp-toggle" id="ldCalc">🤔 계산이 어렵나요? (선생님이 대신 계산해 줘요)</button><div id="ldCalcBox"></div></div>`;
+    /* 계산이 어렵나요? — 예제 채우기와 혼자 풀기에만. 거꾸로 구하기·목표 문제·차시 마무리에는 두지 않아요.
+       [T227] 계단 글에 stuck:1이면 늘 보이지 않고, 막힘 신호가 올 때 그 칸 연산으로 한 줄 권해요(HG_STUCK) */
+    const c=prob.calc,canCalc=(st==='ex'||/^s2/.test(st))&&isObj(c)&&c.explain;
+    const calcUI=(cc,label)=>{
+      help.innerHTML=`<div class="ct-calchelp"><button type="button" class="ct-calchelp-toggle" id="ldCalc">${label}</button><div id="ldCalcBox"></div></div>`;
       help.querySelector('#ldCalc').onclick=()=>{
         R.h=(Number(R.h)||0)+1;
-        if(c.topic&&typeof DB==='object'&&DB)/** @type {any} */(DB)._needCalc={id:c.topic,from:lid,at:Date.now()};
+        if(cc.topic&&typeof DB==='object'&&DB)/** @type {any} */(DB)._needCalc={id:cc.topic,from:lid,at:Date.now()};
         if(typeof save==='function')save();
-        const href=c.base?'#base-'+c.base:'#calc-'+c.topic;
-        help.querySelector('#ldCalcBox').innerHTML=`<div class="ct-calchelp-box"><div><b>선생님이 대신 계산했어요:</b> ${c.explain}</div>
-          <div style="margin-top:6px">이 계산은 <b>${calcName(c)}</b>에서 연습할 수 있어요. 어떻게 할까요?</div>
+        const href=cc.base?'#base-'+cc.base:'#calc-'+cc.topic;
+        help.querySelector('#ldCalcBox').innerHTML=`<div class="ct-calchelp-box"><div><b>선생님이 대신 계산했어요:</b> ${cc.explain}</div>
+          <div style="margin-top:6px">이 계산은 <b>${calcName(cc)}</b>에서 연습할 수 있어요. 어떻게 할까요?</div>
           <div class="ct-calchelp-act"><a class="btn primary" href="${href}">지금 연습하러 가기 →</a><button type="button" class="btn ghost" id="ldStay">이 문제 먼저 풀기</button></div></div>`;
         const s=help.querySelector('#ldStay');if(s)s.onclick=()=>{help.querySelector('#ldCalcBox').innerHTML='<small>좋아요! 이 문제를 먼저 풀어요.</small>'};
       };
-    }
+    };
+    const STK=/** @type {any} */(window).HG_STUCK;
+    if(L.stuck&&STK)sk=STK.watch({main,prob,cell:st,R,lid,show:canCalc?(op,label)=>calcUI(Object.assign({},c,{topic:op.topic,base:null}),label):null});
+    else if(canCalc)calcUI(c,'🤔 계산이 어렵나요? (선생님이 대신 계산해 줘요)');
   }
   draw();
   return true;

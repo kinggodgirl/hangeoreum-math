@@ -239,8 +239,8 @@ if(typeof GEN==='object'&&typeof PTYPES==='object'&&PTYPES.coord){
     st.ui=onTry=>{const w=mkEl('<div class="cd-pair"><div class="cd-pair-h"></div><div class="cd-pair-k"></div></div>');let got=null;const hd=/** @type {any} */(w.firstChild),kb=/** @type {any} */(w.lastChild);if(!hd||!kb)return w;   /* 화면 없는 검사 환경 */
       const draw=()=>{hd.innerHTML=`P( <b class="${got==null?'cur':''}">${got==null?'?':ng(got)}</b> , <b class="${got==null?'':'cur'}">?</b> ) <small>${got==null?'x좌표부터':'이제 y좌표'}</small>`;kb.innerHTML=[-3,-2,-1,0,1,2,3].map(v=>`<button type="button" class="btn cd-nb" data-v="${v}">${ng(v)}</button>`).join('');
         /* [T227] 좌표는 −3 ~ 3인 정수라 키패드 대신 눈금 줄에서 골라요(그림과 답 넣는 곳이 휴대폰 한 화면에 들어가게) */
-        Array.prototype.forEach.call(kb.children,b=>{b.onclick=()=>{const v=+b.dataset.v,want=got==null?x:y;if(v===want){if(got==null){got=x;draw();return}onTry(String(A));return}
-          st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';onTry('x')}})};
+        Array.prototype.forEach.call(kb.children,b=>{b.onclick=()=>{const v=+b.dataset.v,want=got==null?x:y;if(v===want){st.wsign=false;if(got==null){got=x;draw();return}onTry(String(A));return}
+          st.wsign=v===-want&&v!==0;st.hint=got==null?'x좌표는 P에서 x축(가로선)으로 똑바로 내려다본 눈금이에요.':'y좌표는 P에서 y축(세로선)으로 똑바로 옆으로 본 눈금이에요.';onTry('x')}})};
       draw();return w};
     return st};
   const write=(seed,r)=>{const [x,y]=xy(r),st=wStep(x,y);
