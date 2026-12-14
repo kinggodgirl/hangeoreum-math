@@ -109,6 +109,7 @@ window.HG_MANIFEST = {
     'lessons/_geo/content.js',   // Ⅴ 기본 도형 · Ⅵ 다각형 임시판 8차시 글 + 등록 (T133)
     'lessons/_stat/content.js',  // Ⅷ 자료의 정리와 해석 임시판 4차시 글 + 등록 (T133)
     'js/02l-ladder.js',         // 🌿 유형 익히기: 목표 문제 → 직행 또는 계단 (T101, 차시 글 뒤에 불러요)
+    'js/02s-ladder-stuck.js',   // 🌿 계단: 막히면 그 칸 연산 잇기 HG_STUCK (T227, 좌표 계단부터)
     'js/09-debug-loc.js',       // 📍 위치 복사(테스트 계정)
     'js/09j-jump.js',           // 🧭 바로 가기(테스트 계정): #go=차시.걸음.탭.유형.칸 (T105)
     'js/09t-test-tools.js',     // 🧪 테스트 도구(테스트 계정): 되돌리기 · 바로 가기 고르기(T118)
