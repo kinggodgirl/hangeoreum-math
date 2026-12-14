@@ -1474,8 +1474,9 @@ function viewTrackLesson(id,tab){
     ];
 
   const doneMap=window.lessonProgressInfo(id).tabs;
-  /* [T227] 선생님 위치 보고 2026-12-14: 🌿 · 🌳에서 #차시로 들어왔을 때 개념 보기를 이미 했으면 '지금 할 일' 탭을 열어요(그림극이 다시 뜨지 않게) */
-  if(!explicitTab&&tr>=2&&activeTab==='concept'&&doneMap.concept&&window.HG_LHOME){const n=HG_LHOME.next({tr,tabDefs,doneMap,TL,p});if(n&&!n.done&&n.tab&&n.tab!=='concept')activeTab=n.tab}
+  /* [T227] 선생님 위치 보고 2026-12-14: 🌿 · 🌳에서 #차시로 들어오면 첫 화면은 그림극이 아니라 '지금 할 일' 탭(개념 보기는 '선택'이라 탭을 눌러서만). 지금 할 일 상자도 개념 보기를 권하지 않아요 */
+  const lhDone=tr>=2?Object.assign({},doneMap,{concept:true}):doneMap;
+  if(!explicitTab&&tr>=2&&activeTab==='concept'){const n=window.HG_LHOME?HG_LHOME.next({tr,tabDefs,doneMap:lhDone,TL,p}):null;activeTab=n&&!n.done&&n.tab?n.tab:'steps'}
 
   const stampRow=TL.length&&activeTab!=='steps'&&TL.some(t=>typeStampState(id,t.no).cls)?`<div class="ct-stamps" aria-label="유형 오래 기억 도장판"><span class="ct-stamp-lbl">도장판</span>${TL.map(t=>{
     const st=typeStampState(id,t.no);
@@ -1493,7 +1494,7 @@ function viewTrackLesson(id,tab){
       <div class="ct-title-row"><h1>${L.title}</h1></div>
       ${stampRow}
     </div>
-    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap,TL,p,explicitTab,activeTab}):''}
+    ${window.HG_LHOME?HG_LHOME.card({id,L,tr,tabDefs,doneMap:lhDone,TL,p,explicitTab,activeTab}):''}
     <div class="ct-tabs" role="tablist">
       ${tabDefs.map((t,i)=>{const dn=t.sub==='schema'?!!p.t1SchemaDone:t.sub==='guide'?t1GuideAllDone(id,spec):doneMap[t.id],on=t.id===activeTab&&!t.sub;return`<button type="button" role="tab" class="ct-tab${on?' on':''}${dn?' done':''}" data-tab="${t.id}"${t.sub?` data-sub="${t.sub}"`:''} aria-selected="${on}"><span class="ct-tab-num">${dn&&!on?'✓':i+1}</span><span class="ct-tab-lbl"><b>${t.t}</b><small>${t.s}</small></span>${t.rec?`<span class="ct-rec-badge">${t.rec}</span>`:''}</button>`}).join('')}
     </div>
