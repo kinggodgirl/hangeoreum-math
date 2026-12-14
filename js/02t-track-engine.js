@@ -517,6 +517,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     const nb=$('#owlNext',host);
     if(nb){nb.className='btn owl-next '+((needTask||needAsk)?'ghost wait':'primary');
       nb.textContent=finished?(one&&opt.backLabel?opt.backLabel:'다음 활동으로 →'):needTask?'✋ 그림에서 해 봐요':needAsk?'✋ 질문에 답해요':isLast&&atEnd?'핵심 정리 보기 →':'다음 ▶'}
+    if(nb)nb.hidden=finished&&!one&&Array.from(document.querySelectorAll('.ct-owl-cta-btn, .next-row a.btn.primary')).some(e=>!host.contains(e));   /* 다 보면 다음 할 일은 바로 아래 상자 단추 하나(주 단추 둘 · 휴대폰에서 줄 넘침 없게) */
     const rp=$('#owlReplay',host);if(rp)rp.hidden=!finished;
     const br=$('.owl-bar',host);if(br)br.classList.toggle('fin',finished);
   };
@@ -834,6 +835,7 @@ function renderT1Guide(host,lid,spec){
           ${gIdx+1<GUIDE.length?`<button type="button" class="btn primary" id="fgSoloNext">다음 유형 따라하기 →</button>`:`<a class="btn primary" href="#${lid}-practice">첫걸음 차시 마무리 →</a>`}
           ${allSolo&&!helped?`<button type="button" class="btn ghost" id="fgGoT2">🌿 한걸음 올라가기 →</button>`:''}
         </div>`);
+        {const fn=$('#fgNext');const r=fn&&fn.closest?fn.closest('.next-row'):null;if(r)r.remove()}   /* [T227] 같은 곳으로 가는 단추는 하나만(아래 혼자 확인 끝 단추) */
         const sn=$('#fgSoloNext',box);if(sn)sn.onclick=()=>{gIdx++;step=0;foundGiven=new Set();helped=false;twinDone=false;draw()};
         const g2=$('#fgGoT2',box);if(g2)g2.onclick=()=>{setTrack(lid,2);viewTrackLesson(lid,'steps')};
       }else{
@@ -997,8 +999,11 @@ function renderT1Practice(body,lid,spec){
   const draw=()=>{
     bothPick=new Set();
     if(rescued){
-      body.innerHTML=`<div class="ct-rescue"><h3>잠깐! 방금 유형을 한 번 더 정리하고 올까요?</h3><p>같은 종류의 판단을 두 번 연속 헷갈렸어요. <b>유형 익히기</b>에서 그림과 안내를 따라 다시 확인하고 와요.</p>
-        <div class="next-row" style="justify-content:flex-start"><a class="btn primary" href="#${lid}-steps">유형 익히기로 돌아가기 →</a><button type="button" class="btn ghost" id="t1RetryAll">차시 마무리 다시 풀기</button></div></div>`;
+      /* [T227] 🌱에는 '유형 익히기' 탭이 없어요. 헷갈린 것이 구별 문제면 구별하기로, 아니면 따라 풀기로 */
+      const toSub=(spec.schemaQs||[]).length&&!(spec.t1Check&&spec.t1Check.length)?'schema':'guide',subNm=toSub==='schema'?'구별하기':'따라 풀기';
+      body.innerHTML=`<div class="ct-rescue"><h3>잠깐! 한 번 더 정리하고 올까요?</h3><p>같은 종류의 판단을 두 번 연속 헷갈렸어요. <b>${subNm}</b>에서 그림을 보며 다시 확인하고 와요.</p>
+        <div class="next-row" style="justify-content:flex-start"><a class="btn primary" id="t1Back" href="#${lid}-steps">${subNm}로 돌아가기 →</a><button type="button" class="btn ghost" id="t1RetryAll">차시 마무리 다시 풀기</button></div></div>`;
+      const bk=$('#t1Back',body);if(bk)bk.onclick=()=>{t1Want=toSub};
       const rb=$('#t1RetryAll',body);if(rb)rb.onclick=()=>{qQueue=pool.slice();idx=0;recheckKind=null;consecKind=null;rescued=false;doneSet=new Set();draw()};
       return;
     }
@@ -1525,7 +1530,10 @@ function viewTrackLesson(id,tab){
   $$('.ct-tr-pill',app).forEach(b=>b.onclick=()=>{if(window.HG_JUDGE&&HG_JUDGE.pill(id,+b.dataset.track,$('#ctBody',app)))return;setTrack(id,+b.dataset.track);viewTrackLesson(id,activeTab)});   /* [T88] 🌳는 문이 열린 학생만 */
   $$('.ct-tab',app).forEach(b=>b.onclick=()=>{
     const nxt=b.dataset.tab;
-    if(b.dataset.sub){t1Want=b.dataset.sub;if(typeof location==='object'&&location.hash==='#'+id+'-steps'){viewTrackLesson(id,'steps');return}}
+    if(b.dataset.sub){t1Want=b.dataset.sub;if(typeof location==='object'&&location.hash==='#'+id+'-steps'){
+      const W=/** @type {any} */(window),cur=$('.ct-tab[data-sub].on',app),prev=cur&&cur.dataset.sub;   /* 구별하기 ↔ 따라 풀기는 주소가 같아요 → 휴대폰 뒤로 가기는 앞 칸으로(홈으로 나가지 않게) */
+      if(prev&&prev!==b.dataset.sub&&typeof W.subEnter==='function')W.subEnter(()=>{t1Want=prev;viewTrackLesson(id,'steps')});
+      viewTrackLesson(id,'steps');return}}
     if(typeof location==='object'&&typeof window!=='undefined'&&window.location)location.hash=`${id}-${nxt}`;
     else viewTrackLesson(id,nxt);
   });

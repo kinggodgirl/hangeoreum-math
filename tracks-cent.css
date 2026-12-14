@@ -688,3 +688,4 @@ html.hg-one-open #app .ct-tabs .ct-tab .ct-tab-lbl b{font-size:var(--fs-14)}
 .ld-scene .ld-scene-b{min-height:40px;padding:0 4px;border:0;background:none;color:var(--ink-soft);font-size:var(--fs-14);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* [T240] 🌳 복합 문제 '쪼개서 풀기' 작은 보조 단추(누르는 곳 40px) */
 .pf-split{display:inline-flex;align-items:center;min-height:40px;margin-top:10px}
+@media (max-width:600px){.owl-bar.fin .owl-dots{display:none}}   /* 그림극 끝 막대가 휴대폰 폭을 넘지 않게(T227) */
