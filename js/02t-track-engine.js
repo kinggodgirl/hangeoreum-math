@@ -406,12 +406,14 @@ function mountOwlShow(host,lid,spec,opt={}){
   const tr=(opt.track===1||opt.track===2||opt.track===3)?opt.track:curTrack(lid);
   let maxLv=tr;if(!ALL.some(sc=>lvOf(sc)<=maxLv))maxLv=3;
   let scenes=[],B=[];
-  const pick=()=>{scenes=ALL.filter(sc=>lvOf(sc)<=maxLv);B=scenes.map(owlBeats)};
+  /* [T227] 선생님 2026-12-14: opt.only = 장면 하나만(🌿 계단 '🦉 이 장면 배우기'). 끝 단추는 opt.backLabel → opt.onBack, 기록 · 포인트는 그 장면 처음 한 번만 */
+  const one=Number.isInteger(opt.only)&&ALL[opt.only]?ALL[opt.only]:null;
+  const pick=()=>{scenes=one?[one]:ALL.filter(sc=>lvOf(sc)<=maxLv);B=scenes.map(owlBeats)};
   const partsOf=bt=>bt&&Array.isArray(bt.parts)&&bt.parts.length?bt.parts:[bt?bt.say:''];   /* [T97] 박자 안 말 토막 */
   const lastSub=()=>partsOf(B[idx]&&B[idx][beat]).length-1;
   const lineCount=bs=>bs.reduce((a,x)=>a+partsOf(x).length,0);
   pick();
-  const moreLv=()=>{const l=ALL.map(lvOf).filter(v=>v>maxLv);return l.length?Math.min(...l):0};
+  const moreLv=()=>{if(one)return 0;const l=ALL.map(lvOf).filter(v=>v>maxLv);return l.length?Math.min(...l):0};
   let idx=0,beat=0,sub=0,finished=false,doneOnce=false,extra=false;const askedDone=new Set(),seenS=new Set();
   /* [T49] 직접 해 보기: 장면에 play(slot, ctl)가 있으면 그림 자리에 조작 그림을 올려요(점 끌기·찍기 → 바로 반응).
      박자에 task:'키'가 있으면 ctl.done('키')가 불릴 때까지 다음으로 안 넘어가요. ctl.log(키, 맞음, 틀린 까닭)은
@@ -514,7 +516,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     h.innerHTML=needTask?'✋ 그림에서 직접 해 보면 다음으로 넘어가요.':needAsk?'✋ 질문에 답하면 다음으로 넘어가요.':'';
     const nb=$('#owlNext',host);
     if(nb){nb.className='btn owl-next '+((needTask||needAsk)?'ghost wait':'primary');
-      nb.textContent=finished?'다음 활동으로 →':needTask?'✋ 그림에서 해 봐요':needAsk?'✋ 질문에 답해요':isLast&&atEnd?'핵심 정리 보기 →':'다음 ▶'}
+      nb.textContent=finished?(one&&opt.backLabel?opt.backLabel:'다음 활동으로 →'):needTask?'✋ 그림에서 해 봐요':needAsk?'✋ 질문에 답해요':isLast&&atEnd?'핵심 정리 보기 →':'다음 ▶'}
     const rp=$('#owlReplay',host);if(rp)rp.hidden=!finished;
     const br=$('.owl-bar',host);if(br)br.classList.toggle('fin',finished);
   };
@@ -572,7 +574,7 @@ function mountOwlShow(host,lid,spec,opt={}){
     if(g&&g.scrollIntoView)try{g.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
   };
   const next=()=>{
-    if(finished){goNudge();return}
+    if(finished){if(one&&opt.onBack){opt.onBack();return}goNudge();return}
     const sc=scenes[idx];
     if(sub<lastSub()){sub++;paint(false);return}   /* [T97] 같은 박자의 다음 말 토막(그림은 그대로) */
     if(needTaskNow()){const a=$('.owl-play',host);if(a){a.classList.remove('owl-shake');void a.offsetWidth;a.classList.add('owl-shake')}return}
@@ -584,7 +586,8 @@ function mountOwlShow(host,lid,spec,opt={}){
     /* 처음부터·장면 점으로 다시 볼 때는 finished를 풀어요. 기록·포인트·onFinish는 처음 한 번만 */
     if(doneOnce){paint(false);return}
     doneOnce=true;
-    const p=lesProg(lid);p.concept=true;p.tday=today();
+    const p=lesProg(lid);if(one){p.owlOne=p.owlOne&&typeof p.owlOne==='object'?p.owlOne:{};const fst=!p.owlOne[opt.only];p.owlOne[opt.only]=today();p.tday=today();if(typeof save==='function')save();if(fst&&typeof award==='function')award(2,lid+':owl'+opt.only,'부엉 쌤 장면 하나를 끝까지 봤어요');paint(false);return}
+    p.concept=true;p.tday=today();
     if(typeof save==='function')save();
     if(typeof award==='function')award(5,lid+':owl','부엉 쌤 개념 그림극을 끝까지 봤어요');
     if(opt.onFinish)opt.onFinish();
@@ -1918,6 +1921,7 @@ if(typeof document==='object'&&document&&typeof document.addEventListener==='fun
 
 window.HG_TRACKS={
   specs:SPECS,
+  owlShow:mountOwlShow,   /* [T227] 🌿 계단 '🦉 이 장면 배우기'가 장면 하나만 열어요(opt.only) */
   /** 칸 뜻은 types/hg.d.ts (T75) @param {string} lid @param {HGTrackSpec} spec */
   register(lid,spec){if(spec&&Array.isArray(spec.compoundList))spec.compoundList.forEach((c,i)=>{if(c&&typeof c.nm==='string')c.nm=c.nm.replace(/^복합\s*[①-⑳0-9]+/,'복합 '+(i+1))});SPECS[lid]=spec},   /* [T157] '복합 ②'가 ①보다 먼저 나오지 않게 놓인 차례대로 번호 */
   viewTrackLesson,

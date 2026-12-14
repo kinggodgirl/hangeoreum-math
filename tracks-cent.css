@@ -684,3 +684,5 @@ html.hg-one-open #app .ct-tabs .ct-tab .ct-tab-lbl b{font-size:var(--fs-14)}
 .cd-div .cd-dv.on{background:var(--hi);border-color:var(--ink);font-weight:700}
 .cd-zoom svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto 6px}
 .ld-okline{margin-top:8px;font-size:var(--fs-14);color:var(--ink-soft)}
+.ld-scene{margin-top:6px}
+.ld-scene .ld-scene-b{min-height:40px;padding:0 4px;border:0;background:none;color:var(--ink-soft);font-size:var(--fs-14);text-decoration:underline;text-underline-offset:3px;cursor:pointer}

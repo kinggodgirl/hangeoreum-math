@@ -302,6 +302,13 @@ function mount(host,lid,spec,no,ctx){
     const STK=/** @type {any} */(window).HG_STUCK;
     if(L.stuck&&STK)sk=STK.watch({main,prob,cell:st,R,lid,show:canCalc?(op,label)=>calcUI(Object.assign({},c,{topic:op.topic,base:null}),label):null});
     else if(canCalc)calcUI(c,'🤔 계산이 어렵나요? (선생님이 대신 계산해 줘요)');
+    /* [T227] 선생님 2026-12-14: 그림극을 안 본 학생에게만 빈칸 예제 아래 작은 한 줄 '🦉 이 장면 배우기' → 그 유형 장면 하나(L.scene)만, 끝 단추 '계단으로 돌아가기'로 같은 칸에. 계단 진행(st)은 그대로 */
+    const pg=/** @type {any} */(p);
+    if(st==='ex'&&Number.isInteger(L.scene)&&!pg.concept&&!(isObj(pg.owlOne)&&pg.owlOne[L.scene])&&window.HG_TRACKS&&typeof /** @type {any} */(HG_TRACKS).owlShow==='function'){
+      const ln=document.createElement('div');ln.className='ld-scene';ln.innerHTML='<button type="button" class="ld-scene-b">🦉 이 장면 배우기</button>';main.appendChild(ln);
+      /** @type {any} */(ln.firstChild).onclick=()=>{if(sk)sk.end();sk=null;help.innerHTML='';main.innerHTML='';
+        /** @type {any} */(HG_TRACKS).owlShow(main,lid,spec,{only:L.scene,track:1,backLabel:'계단으로 돌아가기 →',onBack:()=>draw()})};
+    }
   }
   draw();
   return true;
