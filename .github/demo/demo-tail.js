@@ -1,7 +1,8 @@
 /* [T247] 체험 사이트 전용. 앱 스크립트를 다 불러온 뒤에 불러요.
  * 1) 맨 위 얇은 줄: '체험' 표시 + '처음부터' 단추(다음 손님이 새로 시작하게, 두 번 눌러야 지워요).
  * 2) 체험에서 못 쓰는 '놀이'(친구와 하는 게임) 칸을 숨겨요.
- * 3) 아래 안내 글을 체험에 맞게. */
+ * 3) 아래 안내 글을 체험에 맞게.
+ * 4) 홈 맨 위에 '내 계산 시작점 찾기' 칸(앱의 시작점 찾기 #calc-start 그대로). 아직 안 했으면 이 칸이 '지금 할 것'. */
 (function () {
   var P = 'hgdemo:';
   function wipe() {
@@ -38,6 +39,21 @@
     var f = document.getElementById('foot');
     if (f) f.textContent = '체험판이에요 · 푼 기록은 이 휴대폰에만 잠깐 남고, 학생 기록에는 남지 않아요.';
   }
+  function diagCard() {
+    var g = document.querySelector('.h2-hub .h2-grid') || (document.querySelector('.h2-card') || {}).parentNode;
+    if (!g || g.querySelector('.demo-diag')) return;
+    var done = false;
+    try { done = !!(window.DB && DB._calcDiag && DB._calcDiag.d); } catch (e) {} // eslint-disable-line no-undef
+    var a = document.createElement('a');
+    a.className = 'h2-card demo-diag' + (done ? '' : ' on');
+    a.href = '#calc-start';
+    a.innerHTML = '<span><b>내 계산 시작점 찾기</b><small>' + (done ? '결과 다시 보기' : '20문제 안쪽 · 어디서부터 하면 좋을지 찾아 줘요') + '</small></span><i>›</i>';
+    if (!done) [].forEach.call(g.querySelectorAll('.h2-card.on'), function (c) { c.classList.remove('on'); });
+    g.insertBefore(a, g.firstChild);
+  }
+  function tick() { setTimeout(diagCard, 0); setTimeout(diagCard, 300); setTimeout(diagCard, 1200); }
+  addEventListener('hashchange', tick);
+  if (document.readyState === 'complete') tick(); else addEventListener('load', tick);
   if (document.body) bar(); else document.addEventListener('DOMContentLoaded', bar);
   try { document.title = '체험 · 한 걸음 수학'; } catch (e) {}
 })();
