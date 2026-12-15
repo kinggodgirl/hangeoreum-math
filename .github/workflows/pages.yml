@@ -77,7 +77,7 @@ jobs:
           rm -rf out/demo && mkdir -p out/demo
           cp -a site/. out/demo/ && rm -rf out/demo/.git out/demo/.github out/demo/test out/demo/demo
           printf '\n/* [T247] 체험 부스 사이트: 진짜 서버에 연결하지 않고 로그인 없이 이 기기에만 저장해요 */\nwindow.HG_CONFIG=window.HG_CONFIG||{};window.HG_CONFIG.supabaseUrl="";window.HG_CONFIG.supabaseAnonKey="";window.HG_CONFIG.standalone=true;window.HG_CONFIG.units=["circle"];\n' >> out/demo/config.js
-          cp site/.github/demo/demo-head.js site/.github/demo/demo-mid.js site/.github/demo/demo-units.js site/.github/demo/demo-tail.js out/demo/
+          cp site/.github/demo/demo-*.js out/demo/
           f=out/demo/index.html
           perl -0pi -e 's#<script src="config.js"></script>#<script src="demo-head.js"></script>\n<script src="config.js"></script>#' "$f"
           perl -0pi -e 's#<script src="js/00-manifest.js"></script>#<script src="js/00-manifest.js"></script>\n<script src="demo-mid.js"></script>#' "$f"

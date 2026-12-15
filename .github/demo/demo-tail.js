@@ -50,6 +50,12 @@
     a.innerHTML = '<span><b>내 계산 시작점 찾기</b><small>' + (done ? '결과 다시 보기' : '20문제 안쪽 · 어디서부터 하면 좋을지 찾아 줘요') + '</small></span><i>›</i>';
     if (!done) [].forEach.call(g.querySelectorAll('.h2-card.on'), function (c) { c.classList.remove('on'); });
     g.insertBefore(a, g.firstChild);
+    /* 중학교 계산 확인(중1~중3, 임시) */
+    var m = document.createElement('a'), md = false;
+    try { md = !!(window.DB && DB._mschk && DB._mschk.d); } catch (e) {} // eslint-disable-line no-undef
+    m.className = 'h2-card demo-diag'; m.href = '#calc-midchk';
+    m.innerHTML = '<span><b>중학교 계산 확인</b><small>' + (md ? '결과 다시 보기' : '중1~중3 · 10문제 안쪽') + '</small></span><i>›</i>';
+    a.after(m);
   }
   function tick() { setTimeout(diagCard, 0); setTimeout(diagCard, 300); setTimeout(diagCard, 1200); }
   addEventListener('hashchange', tick);
