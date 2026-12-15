@@ -1,7 +1,8 @@
 # [T232] 사이트 올리기: 본 사이트(main) + 시범 사이트(test → /test/)
+# [T247] + 체험 부스 사이트(main → /demo/): 로그인 없이 · 서버 저장 없음 · 좌표평면 단원 + 기초 연산. 자세히 .github/demo/README.md
 # GitHub 설정 → Pages → Source를 'GitHub Actions'로 바꿔야 이 파일이 사이트를 올려요.
 # 시범 사이트는 체험 모드(진짜 서버 연결 없음) · 저장 칸 따로(hgtest:) · 아래 띠. 자세히 .github/staging/README.md
-name: Deploy site (main + test)
+name: Deploy site (main + test + demo)
 
 on:
   push:
@@ -72,8 +73,18 @@ jobs:
           perl -0pi -e 's#(<script>\(function\(\)\{var v=Date.parse\(document.lastModified\),q=[^\n]*HG_MANIFEST\.scripts[^\n]*</script>)#$1\n<script src="staging-tail.js"></script>#' "$f"
           grep -q 'staging-head.js' "$f" || { echo "::error::시범 사이트에 staging-head.js를 넣지 못했어요"; exit 1; }
           grep -q 'staging-tail.js' "$f" || { echo "::error::시범 사이트에 staging-tail.js를 넣지 못했어요"; exit 1; }
+          # [T247] 체험 부스 사이트(/demo/): main 그대로 + 서버 연결 없음 · 로그인 없음(standalone) · 저장 칸 앞 hgdemo:
+          rm -rf out/demo && mkdir -p out/demo
+          cp -a site/. out/demo/ && rm -rf out/demo/.git out/demo/.github out/demo/test out/demo/demo
+          printf '\n/* [T247] 체험 부스 사이트: 진짜 서버에 연결하지 않고 로그인 없이 이 기기에만 저장해요 */\nwindow.HG_CONFIG=window.HG_CONFIG||{};window.HG_CONFIG.supabaseUrl="";window.HG_CONFIG.supabaseAnonKey="";window.HG_CONFIG.standalone=true;window.HG_CONFIG.units=["circle"];\n' >> out/demo/config.js
+          cp site/.github/demo/demo-head.js site/.github/demo/demo-mid.js site/.github/demo/demo-units.js site/.github/demo/demo-tail.js out/demo/
+          f=out/demo/index.html
+          perl -0pi -e 's#<script src="config.js"></script>#<script src="demo-head.js"></script>\n<script src="config.js"></script>#' "$f"
+          perl -0pi -e 's#<script src="js/00-manifest.js"></script>#<script src="js/00-manifest.js"></script>\n<script src="demo-mid.js"></script>#' "$f"
+          perl -0pi -e 's#(<script>\(function\(\)\{var v=Date.parse\(document.lastModified\),q=[^\n]*HG_MANIFEST\.scripts[^\n]*</script>)#$1\n<script src="demo-tail.js"></script>#' "$f"
+          for x in demo-head.js demo-mid.js demo-tail.js; do grep -q "$x" "$f" || { echo "::error::체험 사이트에 $x를 넣지 못했어요"; exit 1; }; done
           touch out/.nojekyll
-          echo "main $(git -C site rev-parse --short main) / test $(git -C stg rev-parse --short HEAD)"
+          echo "main $(git -C site rev-parse --short main) / test $(git -C stg rev-parse --short HEAD) / demo = main"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
