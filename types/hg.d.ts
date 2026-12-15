@@ -293,5 +293,29 @@ declare var HG_DIAG: {
   view(): void;
   [k: string]: any;
 };
+/** [T249] 기초 연산 연결 지도 단일 원본(js/05-calc-map.js) */
+declare var HG_CALCMAP: {
+  STRANDS: { k: string; nm: string; ic: string; col: string; d: string }[];
+  GRADES: { k: string; nm: string }[];
+  LAYER_NM: Record<'fact' | 'proc' | 'struct', string>;
+  NODES: Record<string, { id: string; strand: string; diagPath: string; sh: string; grade: string; gLabel: string; layer: 'fact' | 'proc' | 'struct'; roots: string[]; parents: string[]; siblings: string[]; verify: boolean; mix: string | null; bugs: { k: string; msg: string; to: string }[] }>;
+  ORDER: string[];
+  get(id: string): any;
+  paths(): { k: string; nm: string; ic: string; d: string; ids: string[] }[];
+  pathCol(): Record<string, string>;
+  preTable(): Record<string, string[]>;
+  shortTable(): Record<string, string>;
+  parents(id: string): string[];
+  children(id: string): string[];
+  ancestors(id: string): Set<string>;
+  siblings(id: string): string[];
+  siblingPairs(): [string, string][];
+  roots(id: string): string[];
+  inGrade(id: string, g: string): boolean;
+  mixTopics(packId: string): string[];
+  mixPackOf(id: string): string | null;
+  coreVerify(pathList?: { k: string; ids: string[] }[]): Record<string, string>;
+  bugsOf(id: string): { k: string; msg: string; to: string }[];
+};
 
 

@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   const topic = id => CALC.find(t => t.id === id);
+  const mixIds = (k, fb) => (typeof HG_CALCMAP === 'object' && HG_CALCMAP && HG_CALCMAP.mixTopics) ? HG_CALCMAP.mixTopics(k) : fb;
 
   function genAreaHalf(r) {
     if (r() < 0.65) {
@@ -59,7 +60,7 @@
     {
       id: 'sign', nm: '부호 계산 구별', ic: '➕', exam: true,
       sub: '+ · − · × · ÷ 부호 규칙 고르기',
-      topics: ['signed', 'signsub', 'signmul'],
+      topics: mixIds('sign', ['signed', 'signsub', 'signmul']),
       methods: [
         { k: 'add', lbl: '같은 부호는 합치고, 다른 부호는 차이', cue: '괄호 사이가 +인 덧셈이에요.', make: r => calcQ(topic('signed'), 3, r) },
         { k: 'sub', lbl: '빼기는 부호 바꿔 더하기', cue: '괄호 사이가 −인 뺄셈이에요.', make: r => calcQ(topic('signsub'), 2, r) },
@@ -69,7 +70,7 @@
     {
       id: 'frac', nm: '분수 계산 구별', ic: '🍕', exam: true,
       sub: '통분 · 곱셈 · 뒤집어 곱하기 구별',
-      topics: ['fracop', 'frac', 'fracdiv'],
+      topics: mixIds('frac', ['fracop', 'frac', 'fracdiv']),
       methods: [
         { k: 'addsub', lbl: '통분해서 분모 맞추기', cue: '분수의 +나 −는 조각 크기(분모)를 먼저 맞춰야 해요.', make: r => calcQ(topic('fracop'), 2, r) },
         { k: 'mul', lbl: '나누어떨어지는 수부터 곱하기', cue: '분수의 ×는 분모로 나누어떨어지는 수부터 계산해요.', make: r => calcQ(topic('frac'), r() < 0.5 ? 1 : 2, r) },
@@ -79,7 +80,7 @@
     {
       id: 'fig', nm: '원 둘레·넓이 · 도형 구별', ic: '📐', exam: true,
       sub: '지름×π vs 반지름²×π · ÷ 2 구별',
-      topics: ['pi', 'area'],
+      topics: mixIds('fig', ['pi', 'area']),
       methods: [
         { k: 'circ', lbl: '원의 둘레: 지름 × π', cue: '원의 둘레는 반지름이 아니라 지름에 π를 붙여요.', dist: ['carea', 'half'], make: r => Object.assign({ type: 'pi', tid: 'pi', lv: 3 }, piCirc(r, true)) },
         { k: 'carea', lbl: '원의 넓이: 반지름² × π', cue: '원의 넓이는 반지름을 두 번 곱하고 π를 붙여요.', dist: ['circ', 'full'], make: r => Object.assign({ type: 'pi', tid: 'pi', lv: 5 }, piArea(r, true)) },
@@ -90,7 +91,7 @@
     {
       id: 'expr', nm: '식 다루기 구별', ic: '🧩', exam: true,
       sub: '계산 순서 · 수 넣기 · 거꾸로 풀기',
-      topics: ['order', 'sub', 'eq'],
+      topics: mixIds('expr', ['order', 'sub', 'eq']),
       methods: [
         { k: 'order', lbl: '곱셈·괄호 순서 먼저 계산', cue: '수가 모두 나와 있는 식은 약속한 순서부터 계산해요.', make: r => calcQ(topic('order'), r() < 0.5 ? 1 : 2, r) },
         { k: 'sub', lbl: '문자 자리에 수 넣기', cue: 'n = 값이 주어지면 문자 자리에 수를 넣어 계산해요.', make: r => calcQ(topic('sub'), 1, r) },
@@ -100,7 +101,7 @@
     {
       id: 'num', nm: '사칙·나눗셈 방법 구별', ic: '🔢', exam: false,
       sub: '곱셈 거꾸로 · 쪼개기 · 나머지',
-      topics: ['div', 'divr', 'mul'],
+      topics: mixIds('num', ['div', 'divr', 'mul']),
       methods: [
         { k: 'rev', lbl: '곱셈 거꾸로 찾기 (구구단)', cue: '한 자리 나눗셈은 구구단에서 거꾸로 찾아요.', make: r => calcQ(topic('div'), 1, r) },
         { k: 'split', lbl: '몇십과 나머지로 쪼개기', cue: '두 자리 수는 몇십과 일의 자리로 쪼개면 쉬워져요.', make: r => r() < 0.5 ? calcQ(topic('div'), 2, r) : calcQ(topic('mul'), 2, r) },

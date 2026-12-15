@@ -29,6 +29,7 @@ window.HG_MANIFEST = {
     'js/05-calc-solid.js',      // 기초 연산 주제 ② 입체도형에서 쓰는 계산
     'js/05-calc-mid.js',        // 기초 연산 주제 ③ 중1 핵심 연산
     'js/05-calc-keys.js',       // 기초 연산: 핵심 낱말·생각하는 법
+    'js/05-calc-map.js',        // 기초 연산: 연결 지도 단일 원본 HG_CALCMAP (T249)
     'js/05-calc-list.js',       // 기초 연산: 문제 풀기·목록 화면·사다리·연결 지도
     'js/05-calc-drill.js',      // 기초 연산: 주제 화면·시작점 찾기·오늘의 계산·길잡이
     'js/05f-add-facts.js',      // 덧셈·뺄셈 사실 표 HG_ADDF (T134)

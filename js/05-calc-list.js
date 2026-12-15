@@ -118,13 +118,8 @@ const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=n
   if(calcPlan().includes(t.id)&&!calcDone(t.id)&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
   if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
-/* ── 기초 연산 사다리: 5갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요 ── */
-const CALC_PATHS=[
- {k:'num',nm:'수 감각',ic:'🔢',d:'더하고 빼고, 곱하고 나누는 힘이에요. 모든 계산의 바탕이에요.',ids:['place','add','add2','facts','div','divr','mul','est']},
- {k:'expr',nm:'식 다루기',ic:'🧩',d:'계산 순서를 지키고, 식에 수를 넣고, 거꾸로 풀어요.',ids:['order','sub','eq']},
- {k:'frac',nm:'분수 · 소수 · 비',ic:'🍕',d:'분수의 뜻에서 시작해 약분·통분, 소수, 비까지 이어져요.',ids:['fracbase','mixed','gcd','frac','fracop','fracdiv','dec','fdconv','ratio']},
- {k:'fig',nm:'도형 계산',ic:'📐',d:'제곱, 넓이 공식, 겉넓이, π, 단위 바꾸기로 원과 입체도형을 계산해요.',ids:['pow','area','surf','pi','unit']},
- {k:'sign',nm:'정수와 부호',ic:'➕',d:'부호가 있는 수를 더하고, 빼고, 곱하고, 나눠요. 중1 정수와 유리수의 바탕이에요.',ids:['signed','signsub','signmul']}];
+/* ── 기초 연산 사다리: 5갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요(단일 원본 HG_CALCMAP) ── */
+const CALC_PATHS=HG_CALCMAP.paths();
 const calcPath=id=>{const P=CALC_PATHS.find(p=>p.ids.includes(id));if(!P)return null;const ids=P.ids.filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)}),i=ids.indexOf(id);return i<0?null:{P,ids,i,prev:ids[i-1]||null,next:ids[i+1]||null}};
 const calcNm=id=>(CALC.find(t=>t.id===id)||{}).nm||'';
 /* 한 갈래에서 지금 할 칸: 별을 하나도 못 받은 첫 칸(없으면 다 익히지 않은 첫 칸). 시작점 찾기에서 맞힌 칸은 건너뛰어요 */
@@ -138,15 +133,10 @@ function ladderHTML(P,dueIds,now,base=examBase()){const exam=calcExamMode(),ids=
   return`<details class="ladder"${open?' open':''} aria-label="${P.nm} 갈래"><summary class="lad-h" title="${P.d}"><span class="lad-ic" aria-hidden="true">${P.ic}</span><b class="lad-nm">${P.nm}</b><small class="lad-cnt">${done} / ${ids.length}칸</small></summary>
    <ol class="lad">${ids.map((id,i)=>{const t=CALC.find(c=>c.id===id),st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,isNow=id===now,ex=EXAM_TAG[id],K=KEYS[id];
      return`<li class="${fin?'fin':isNow?'now':''}"><a href="#calc-${id}"${ex?` title="쓰이는 곳: ${ex}"`:''}><span class="lad-no" aria-hidden="true">${fin?CHECK:i+1}</span><span class="lad-b"><b>${t.nm}</b>${K?`<small class="kw">💡 ${K.w}</small>`:''}<span class="calc-tags">${isNow?'<i class="ctag now">지금 여기</i>':''}${dueIds.includes(id)?'<i class="ctag due">복습</i>':''}${base.has(id)?'<i class="ctag base">바탕 다지기</i>':''}</span></span><span class="lad-r">${starRow(n,N)}${typeof HG_FIRM==='object'?HG_FIRM.mark(id):''}</span></a></li>`}).join('')}${typeof HG_MIX==='object'?HG_MIX.ladderRow(P.k):''}</ol></details>`}
-/* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)'. 사다리와 달리 갈래를 넘나드는 연결까지 담아요 ── */
-const CALC_PRE={place:[],add:[],add2:['place','add'],facts:['add'],div:['facts','place'],divr:['div'],mul:['facts','place'],est:['place','mul'],
- order:['add2','facts'],sub:['order'],eq:['sub','div'],surf:['order','area'],
- fracbase:['div'],mixed:['fracbase','divr'],gcd:['divr'],frac:['fracbase'],fracop:['fracbase','gcd'],fracdiv:['frac'],fdconv:['fracbase','place','gcd'],dec:['place','add2'],ratio:['gcd','dec','frac'],
- pow:['facts','mul'],area:['mul','div'],pi:['pow','mul'],unit:['place','mul'],
- signed:['add2'],signsub:['signed'],signmul:['signed','facts','div']};
-const CALC_SH={place:'자릿값',add:'10 만들기',add2:'두 자리 ±',facts:'구구단',div:'나눗셈',divr:'나머지',mul:'곱셈 감각',est:'어림',order:'계산 순서',sub:'식에 넣기',eq:'거꾸로',surf:'겉넓이',
- fracbase:'분수의 뜻',mixed:'대·가분수',gcd:'약수·배수',frac:'분수 ×',fracop:'분수 ±',fracdiv:'분수 ÷',fdconv:'분수↔소수',dec:'소수 계산',ratio:'비',pow:'제곱',area:'넓이',pi:'π 계산',unit:'단위',signed:'부호 +',signsub:'부호 −',signmul:'부호 ×÷'};
-const PATH_COL={num:'#3b6fd8',expr:'#8a4bd1',frac:'#d9822b',fig:'#2b9a6a',sign:'#d1495b'};
+/* ── 기초 계산 연결맵: 칸마다 '먼저 알아야 하는 칸(바탕)' — 단일 원본 HG_CALCMAP에서 파생 ── */
+const CALC_PRE=HG_CALCMAP.preTable();
+const CALC_SH=HG_CALCMAP.shortTable();
+const PATH_COL=HG_CALCMAP.pathCol();
 const calcPre=id=>(CALC_PRE[id]||[]).filter(x=>{const t=CALC.find(c=>c.id===x);return t&&calcVisible(t)});
 const calcNext=id=>CALC.filter(t=>calcVisible(t)&&calcPre(t.id).includes(id)).map(t=>t.id);
 /* 아직 별이 없는 바탕 칸 (바로 앞 칸만) */
@@ -161,32 +151,57 @@ function calcMapLayout(){const ids=CALC.filter(calcVisible).map(t=>t.id),dep={};
   rows.forEach(row=>{const off=(vw-row.length*W)/2;row.forEach((id,k)=>{pos[id]={x:off+k*W+W/2,y:24+pos[id].y*H+20}})});
   return{ids,pos,vw,vh:24+rows.length*H+10,W,H}}
 function viewCalcMap(){stopSpeak();crumbs.innerHTML=`<span class="sep">›</span><a href="#calc">기초 연산</a><span class="sep">›</span><span>연결맵</span>`;
-  const{ids,pos,vw,vh}=calcMapLayout(),exam=calcExamMode(),B=examBase(),nw=84,nh=40;let sel=null;
+  const{ids,pos,vw,vh}=calcMapLayout(),exam=calcExamMode(),B=examBase(),nw=84,nh=40;let sel=null,mode=exam?'exam':'all';
+  const CM=typeof HG_CALCMAP==='object'&&HG_CALCMAP?HG_CALCMAP:null;
+  const HB=typeof HG_BASE==='object'&&HG_BASE?HG_BASE:null;
   const col=id=>PATH_COL[(CALC_PATHS.find(p=>p.ids.includes(id))||{}).k]||'#5a6377';
+  const nodeDim=(id,m)=>m==='exam'?!EXAM_FOCUS.includes(id)&&!B.has(id):m==='all'?false:!(CM&&CM.inGrade(id,m));
   const edges=[];ids.forEach(id=>calcPre(id).forEach(p=>edges.push([p,id])));
-  const edgeSvg=edges.map(([a,b])=>{const A=pos[a],B=pos[b],y1=A.y+nh/2,y2=B.y-nh/2,m=(y1+y2)/2;return`<path class="me" data-a="${a}" data-b="${b}" d="M${A.x} ${y1} C${A.x} ${m} ${B.x} ${m} ${B.x} ${y2}" marker-end="url(#mArr)"/>`}).join('');
-  const nodeSvg=ids.map(id=>{const P=pos[id],st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,ex=EXAM_FOCUS.includes(id),bs=B.has(id),dim=exam&&!ex&&!bs;
-    return`<g class="mn${fin?' fin':n?' part':''}${dim?' dim':''}${exam&&bs?' base':''}" data-id="${id}" tabindex="0" role="button" aria-label="${calcNm(id)}, 별 ${n}/${N}${ex?', 시험 범위':''}" transform="translate(${P.x-nw/2} ${P.y-nh/2})">
+  const edgeSvg=edges.map(([a,b])=>{const A=pos[a],B2=pos[b],y1=A.y+nh/2,y2=B2.y-nh/2,m=(y1+y2)/2;return`<path class="me" data-a="${a}" data-b="${b}" d="M${A.x} ${y1} C${A.x} ${m} ${B2.x} ${m} ${B2.x} ${y2}" marker-end="url(#mArr)"/>`}).join('');
+  const sibSvg=(CM?CM.siblingPairs():[]).filter(([a,b])=>pos[a]&&pos[b]).map(([a,b])=>{const A=pos[a],B2=pos[b];let cx,cy;
+    if(Math.abs(A.y-B2.y)<5){cx=(A.x+B2.x)/2;const arc=Math.min(34,18+Math.abs(A.x-B2.x)*.08);cy=A.y<60?A.y+arc:A.y-arc}
+    else{cx=Math.max(12,Math.min(vw-12,(A.x+B2.x)/2+(A.x<=B2.x?26:-26)));cy=(A.y+B2.y)/2}
+    return`<path class="msib" data-a="${a}" data-b="${b}" d="M${A.x} ${A.y} Q${cx} ${cy} ${B2.x} ${B2.y}"/>`}).join('');
+  const nodeSvg=ids.map(id=>{const P=pos[id],st=calcPeek(id),N=calcLvN(id),n=Math.min(N,NUM(st.stars)),fin=n>=N,ex=EXAM_FOCUS.includes(id),bs=B.has(id),dim=nodeDim(id,mode);
+    const meta=CM&&CM.get(id),rts=CM?CM.roots(id).filter(r=>HB&&HB.has(r)):[],rDone=rts.length>0&&rts.every(r=>HB.passed(DB,r));
+    const gTxt=meta&&meta.gLabel?`, ${meta.gLabel}`:'';
+    const rBadge=rts.length?`<g class="m-rt"><circle cx="4" cy="4" r="7" class="mr${rDone?'':' need'}"/><text x="4" y="7.5" text-anchor="middle" class="mrt">뜻</text></g>`:'';
+    const eBadge=ex?`<g class="m-ex"><circle cx="${nw-4}" cy="4" r="7" class="mx"/><text x="${nw-4}" y="7.5" text-anchor="middle" class="mxt">시</text></g>`:'';
+    return`<g class="mn${fin?' fin':n?' part':''}${dim?' dim':''}${mode==='exam'&&bs?' base':''}" data-id="${id}" tabindex="0" role="button" aria-label="${calcNm(id)}${gTxt}, 별 ${n}/${N}${ex?', 시험 범위':''}${rts.length?', 뜻부터 보기':''}" transform="translate(${P.x-nw/2} ${P.y-nh/2})">
       <rect width="${nw}" height="${nh}" rx="10" style="stroke:${col(id)}"/><rect width="${nw}" height="6" rx="3" style="fill:${col(id)}"/>
-      <text x="${nw/2}" y="${n?22:26}" text-anchor="middle" class="mt">${CALC_SH[id]||calcNm(id)}</text>${n?`<text x="${nw/2}" y="35" text-anchor="middle" class="ms">${'★'.repeat(n)}${'☆'.repeat(N-n)}</text>`:''}${exam&&ex?`<circle cx="${nw-4}" cy="4" r="7" class="mx"/><text x="${nw-4}" y="7.5" text-anchor="middle" class="mxt">시</text>`:''}</g>`}).join('');
+      <text x="${nw/2}" y="${n?22:26}" text-anchor="middle" class="mt">${CALC_SH[id]||calcNm(id)}</text>${n?`<text x="${nw/2}" y="35" text-anchor="middle" class="ms">${'★'.repeat(n)}${'☆'.repeat(N-n)}</text>`:''}${rBadge}${eBadge}</g>`}).join('');
+  const filters=EXAM_FOCUS.length?[{k:'exam',nm:'🎯 시험 범위'},{k:'elem',nm:'초등 기초'},{k:'mid1',nm:'중1'},{k:'all',nm:'전체'}]:[{k:'elem',nm:'초등 기초'},{k:'mid1',nm:'중1'},{k:'all',nm:'전체'}];
+  const filterHtml=`<div class="seg seg-thin map-filter" role="tablist" aria-label="연결맵 보기">${filters.map(f=>`<button type="button" role="tab" aria-selected="${f.k===mode}" data-f="${f.k}" class="${f.k===mode?'on':''}">${f.nm}</button>`).join('')}</div>`;
   app.innerHTML=`<div class="unit-head"><div><h1>연결맵</h1><p>위에 있는 칸이 아래 칸의 <b>바탕</b>이에요. 칸을 누르면 무엇을 먼저 알아야 하고, 다음에 어디로 이어지는지 보여요.</p></div></div>
-   <div class="card panel map-card"><p class="map-legend">${CALC_PATHS.map(p=>`<span><i style="background:${PATH_COL[p.k]}"></i>${p.nm}</span>`).join('')}${exam?`<span><i class="lg-ex">시</i>시험 범위</span>${B.size?'<span><i class="lg-base"></i>바탕 다지기(열림)</span>':''}`:''}<span><i class="lg-fin"></i>다 익힘</span></p>
-    <p class="map-swipe">옆으로 밀면 다른 칸도 보여요.</p><div class="map-scroll"><svg class="cmap" viewBox="0 0 ${vw} ${vh}" width="${vw}" role="group" aria-label="기초 계산 연결맵"><defs><marker id="mArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma"/></marker></defs>${edgeSvg}${nodeSvg}</svg></div>
+   <div class="card panel map-card">${filterHtml}<p class="map-legend">${CALC_PATHS.map(p=>`<span><i style="background:${PATH_COL[p.k]||'#5a6377'}"></i>${p.nm}</span>`).join('')}${EXAM_FOCUS.length?`<span class="lg-exam-only"${mode==='exam'?'':' hidden'}><i class="lg-ex">시</i>시험 범위</span>${B.size?`<span class="lg-exam-only"${mode==='exam'?'':' hidden'}><i class="lg-base"></i>바탕 다지기(열림)</span>`:''}`:''}<span><i class="lg-root">뜻</i>뜻부터 보기</span><span><i class="lg-sib" aria-hidden="true"></i>헷갈리기 쉬운 짝</span><span><i class="lg-fin"></i>다 익힘</span></p>
+    <p class="map-swipe">옆으로 밀면 다른 칸도 보여요.</p><div class="map-scroll"><svg class="cmap${mode==='exam'?' f-exam':''}" viewBox="0 0 ${vw} ${vh}" width="${vw}" role="group" aria-label="기초 계산 연결맵"><defs><marker id="mArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ma"/></marker></defs>${edgeSvg}${sibSvg}${nodeSvg}</svg></div>
     <div class="map-info" aria-live="polite"><p class="muted" style="margin:0">칸을 하나 눌러 보세요.</p></div></div>
    <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
   const svg=app.querySelector('.cmap'),info=app.querySelector('.map-info');
   const anc=id=>{const s=new Set(),go=x=>calcPre(x).forEach(p=>{if(!s.has(p)){s.add(p);go(p)}});go(id);return s};
   const chips=a=>a.length?a.map(x=>`<a class="chip" href="#calc-${x}">${calcNm(x)}${calcDone(x)?' ✓':NUM(calcPeek(x).stars)<1?' · 아직':''}</a>`).join(' '):'<span class="muted">없어요. 여기서 바로 시작해요.</span>';
-  function pick(id){sel=sel===id?null:id;const A=sel?anc(sel):new Set(),Nx=sel?calcNext(sel):[];
+  function pick(id){sel=sel===id?null:id;const A=sel?anc(sel):new Set(),Nx=sel?calcNext(sel):[],Sb=sel&&CM?CM.siblings(sel):[];
     svg.classList.toggle('focus',!!sel);
-    svg.querySelectorAll('.mn').forEach(g=>{const x=g.dataset.id;g.classList.toggle('on',x===sel);g.classList.toggle('up',A.has(x));g.classList.toggle('down',Nx.includes(x))});
+    svg.querySelectorAll('.mn').forEach(g=>{const x=g.dataset.id;g.classList.toggle('on',x===sel);g.classList.toggle('up',A.has(x));g.classList.toggle('down',Nx.includes(x));g.classList.toggle('sib',Sb.includes(x))});
     svg.querySelectorAll('.me').forEach(e=>{const a=e.dataset.a,b=e.dataset.b;e.classList.toggle('up',!!sel&&(b===sel||A.has(b))&&(A.has(a)));e.classList.toggle('down',a===sel&&Nx.includes(b))});
+    svg.querySelectorAll('.msib').forEach(e=>{const a=e.dataset.a,b=e.dataset.b;e.classList.toggle('sib',!!sel&&((a===sel&&Sb.includes(b))||(b===sel&&Sb.includes(a))))});
     if(!sel){info.innerHTML='<p class="muted" style="margin:0">칸을 하나 눌러 보세요.</p>';return}
-    const K=KEYS[sel],pre=calcPre(sel),wk=weakPre(sel);
-    info.innerHTML=`<h2 style="margin:0 0 4px">${calcNm(sel)} ${K?`<small class="kw">💡 ${K.w}</small>`:''}</h2>
+    const K=KEYS[sel],meta=CM&&CM.get(sel),pre=calcPre(sel),wk=weakPre(sel);
+    const rts=CM?CM.roots(sel).filter(r=>HB&&HB.has(r)):[];
+    const mixPack=CM?CM.mixPackOf(sel):null,hasMix=mixPack&&typeof HG_MIX==='object';
+    const sibChips=Sb.length?`${chips(Sb)}${hasMix?` <a class="chip mi-mix" href="#calc-mix-${mixPack}">🔀 구별 연습하기</a>`:''}`:'';
+    const rootChips=rts.map(r=>`<a class="chip mi-root" href="#base-${r}">🌱 ${HB.TOPICS[r].short}${HB.passed(DB,r)?' ✓':''}</a>`).join(' ');
+    info.innerHTML=`<h2 style="margin:0 0 4px">${calcNm(sel)}${meta?` <span class="mi-grade">${meta.gLabel}</span>`:''} ${K?`<small class="kw">💡 ${K.w}</small>`:''}</h2>
       <p class="mi-row"><b>먼저 알아야 해요</b> ${chips(pre)}</p><p class="mi-row"><b>다음으로 이어져요</b> ${chips(Nx)}</p>
+      ${Sb.length?`<p class="mi-row"><b>헷갈리기 쉬운 짝</b> ${sibChips}</p>`:hasMix?`<p class="mi-row"><b>헷갈리기 쉬운 계산 구별</b> <a class="chip mi-mix" href="#calc-mix-${mixPack}">🔀 구별 연습하기</a></p>`:''}
+      ${rts.length?`<p class="mi-row"><b>뜻부터 보기</b> ${rootChips}</p>`:''}
       ${wk.length?`<p class="lad-tip" style="margin:6px 0 0">아직 별이 없는 바탕이 있어요: <b>${wk.map(calcNm).join(', ')}</b>. 어려우면 그 칸부터 해도 좋아요.</p>`:''}
       <p style="margin:10px 0 0"><a class="btn primary" href="#calc-${sel}">${calcNm(sel)} 연습하기</a></p>`}
+  function applyFilter(m){mode=m;svg.classList.toggle('f-exam',mode==='exam');
+    app.querySelectorAll('.map-filter button').forEach(b=>{const on=b.dataset.f===mode;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+    app.querySelectorAll('.lg-exam-only').forEach(el2=>{el2.hidden=mode!=='exam'});
+    svg.querySelectorAll('.mn').forEach(g=>{const id=g.dataset.id;g.classList.toggle('dim',nodeDim(id,mode));g.classList.toggle('base',mode==='exam'&&B.has(id))})}
+  app.querySelectorAll('.map-filter button').forEach(b=>{b.onclick=()=>applyFilter(b.dataset.f)});
   svg.querySelectorAll('.mn').forEach(g=>{g.onclick=()=>pick(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id)}}});
   /* 좁은 화면: 조금 줄이고, 고른 칸(없으면 가운데)이 보이게 옆으로 밀어 둬요 */
   const box=app.querySelector('.map-scroll'),narrow=box.clientWidth<vw;if(narrow)svg.setAttribute('width',Math.round(Math.max(box.clientWidth,vw*.82)));

@@ -12,11 +12,12 @@
 (() => {
   'use strict';
   const W = /** @type {any} */ (window);
+  const CM = typeof HG_CALCMAP === 'object' && HG_CALCMAP ? HG_CALCMAP : null;
   const SKIP = new Set(['place', 'est', 'surf', 'unit']);
-  const DEC_IDS = new Set(['fdconv', 'dec', 'ratio']);
+  const DEC_IDS = new Set(CM ? CM.ORDER.filter(id => CM.NODES[id].diagPath === 'dec') : ['fdconv', 'dec', 'ratio']);
   const NUM_LOW = new Set(['add', 'add2', 'facts']);
   /** @type {Record<string, string>} */
-  const CORE_VERIFY = { num: 'divr', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
+  const CORE_VERIFY = CM && CM.coreVerify ? CM.coreVerify() : { num: 'divr', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
 
   const FACT_N = 6;
   const MAX_Q = 20;
