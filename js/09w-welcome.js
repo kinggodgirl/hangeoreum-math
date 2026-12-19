@@ -1,7 +1,7 @@
 /* ───────── 처음 온 학생 길 안내 (T50) ─────────
    ① 처음 화면 맨 위 '👋 처음 왔나요?' 카드: 로그인 → 나의 길 고르기 → 오늘의 길잡이 ①번 시작, 지금 할 단계 하나만 큰 버튼.
       차시를 하나라도 시작하면(또는 '다 알아요'를 누르면) 사라져요.
-   ② 화면마다 처음 들어오면 아래쪽에 말풍선: 이 화면이 무엇인지 한 줄 + '👉 다음에 할 일' + [어디예요?](그 버튼을 비춰요).
+   ② 화면마다 처음 들어오면 머리줄 아래 얇은 안내 한 줄(T251, 떠서 덮지 않아요): 이 화면이 무엇인지 한 줄 + '👉 다음에 할 일' + [어디예요?](그 버튼을 비춰요).
       화면 종류마다 이 기기에서 한 번만(localStorage 'hg-tips', 차시 화면은 걸음마다·계산 화면은 나의 길마다 따로), 차시를 4개 이상 시작한 학생에게는 안 보여요.
       설명은 나의 길(🌱 계산부터 · 🌿 기본 유형 · 🌳 복합 문제)과 그 차시 걸음에 맞춰 달라져요.
    ③ window.HG_NEXT.get(hash) → {t:'다음에 할 일(HTML)', el} | null : '? 어떻게 하나요?' 둘러보기(js/09h-howtour.js) 맨 위·맨 끝에도 써요.
@@ -208,14 +208,13 @@
     const n = get(h);
     markSeen(seenK);
     const tag = C ? ` <span class="hw-btag">${TG[C.tr]}</span>` : '';
-    bub = document.createElement('div'); bub.className = 'hw-bub'; bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-live', 'polite');
-    bub.innerHTML = `<div class="hw-bh"><span>🦉</span><b>처음 왔네요!</b><button type="button" class="hw-bx" aria-label="닫기">✕</button></div>
-      ${n ? `<p class="hw-bn">👉 ${n.t}${tag}</p>` : `<p class="hw-bw">${C ? fixNum(what) : what}${tag}</p>`}
-      <div class="hw-bb">${n ? '<button type="button" class="btn primary mini hw-bwhere">어디예요?</button>' : ''}<button type="button" class="btn ghost mini hw-btour">👆 둘러보기</button><button type="button" class="btn ghost mini hw-bok">알겠어요</button></div>`;
-    document.body.appendChild(bub);
-    q('.hw-bx', bub).onclick = closeBub; q('.hw-bok', bub).onclick = closeBub;
+    /* [T251] 말풍선이 맨 아래 주 버튼을 덮지 않게: 화면 위(머리줄 아래)에 얇은 한 줄로 끼워요. 떠 있지 않아요 */
+    bub = document.createElement('div'); bub.className = 'hw-bub'; bub.setAttribute('role', 'note'); bub.setAttribute('aria-live', 'polite');
+    bub.innerHTML = `<p class="${n ? 'hw-bn' : 'hw-bw'}">${n ? '👉 ' + n.t : (C ? fixNum(what) : what)}${tag}</p>${n ? '<button type="button" class="hw-bwhere">어디예요?</button>' : ''}<button type="button" class="hw-bx" aria-label="닫기">✕</button>`;
+    const host = q('#app'); if (!host || !host.parentNode) { bub = null; return }
+    host.parentNode.insertBefore(bub, host);
+    q('.hw-bx', bub).onclick = closeBub;
     const w = q('.hw-bwhere', bub); if (w) w.onclick = () => { closeBub(); show(get(h) || n) };
-    q('.hw-btour', bub).onclick = () => { closeBub(); if (window.HG_TOUR && HG_TOUR.start(h)) return; if (typeof howOpen === 'function') howOpen() };
   }
   let tm = 0;
   const later = () => { clearTimeout(tm); closeBub(); tm = setTimeout(() => { try { maybeBubble() } catch (e) { } }, 700) };
