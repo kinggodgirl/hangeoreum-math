@@ -96,37 +96,59 @@ const fracH=(n,d)=>`<span class="opl-fr"><span>${n}</span><span>${d}</span></spa
 const eqLine=a=>`y = ${a===1?'':a===-1?'−':neg(a)}x`;
 const eqInv=a=>`y = ${a<0?'−':''}${fracH(Math.abs(a),'x')}`;
 /* 표 그리기: xs 칸 중 seen(Set)만 y를 보여요. hi = 지금 칸, mark = 강조할 칸들 */
-function plTable(xs,f,seen,hi,mark,lab){
+/* [T260] tags = {top:{x:'2배'}, bot:{x:'2배'}, warn}: 표의 그 칸 바로 위 · 아래에 붙는 뜻 이름표(자리는 늘 잡아 두고 글만 나타나요). fresh = 방금 채운 칸 */
+function plTable(xs,f,seen,hi,mark,lab,tags,fresh){
   const td=(x,v,cls)=>`<td class="${cls}">${v}</td>`;
   const c=x=>(x===hi?'hi':'')+(mark&&mark.includes(x)?' mk':'');
-  return `<table class="opl-tbl"><tr><th>${lab[0]}</th>${xs.map(x=>td(x,neg(x),c(x))).join('')}</tr><tr><th>${lab[1]}</th>${xs.map(x=>td(x,seen.has(x)?neg(f(x)):'',c(x))).join('')}</tr></table>`;
+  const TG='border:0;background:none;height:24px;padding:0;font:700 var(--fs-16) var(--body)';
+  const tg=(row,o)=>tags?`<tr><th style="${TG}"></th>${xs.map(x=>`<td style="${TG};color:${row==='bot'&&tags.warn?'var(--bad)':'var(--accent)'}"><span class="opl-tg" data-tg="${row}${x}" style="opacity:0">${(o&&o[x])||''}</span></td>`).join('')}</tr>`:'';
+  return `<table class="opl-tbl">${tg('top',tags&&tags.top)}<tr><th>${lab[0]}</th>${xs.map(x=>td(x,neg(x),c(x))).join('')}</tr><tr><th>${lab[1]}</th>${xs.map(x=>td(x,seen.has(x)?(x===fresh?`<span class="opl-new">${neg(f(x))}</span>`:neg(f(x))):'',c(x))).join('')}</tr>${tg('bot',tags&&tags.bot)}</table>`;
 }
 const plFrameT=plFrame;
 
-/* 표 + 끌기 막대: 그림 줄(icon) · 막대 위 빨간 점 · 아래 표. cfg = {xs, f, icon(x), lab, rule:[x1,x2,문장], eq(x)} */
+/* 표 + 끌기 막대: 그림 줄(icon) · 막대 위 빨간 점 · 아래 표. cfg = {xs, f, icon(x), lab, rule:{cols, html, tags}, eq(x), H · ty(그림 높이 · 막대 자리)}
+   [T260] 새 그림극 기준(총정리 2-1 다 10번): 툭 바뀌지 않고 이어서 변해요. 점은 미끄러지고, 늘어난 그림은 하나씩 나타나고, 값은 숫자가 세어지고,
+   표의 새 칸은 스며들어요. 규칙 박자에는 '2배' 같은 뜻 이름표가 표의 그 칸 옆에 하나씩 붙은 다음 한 줄 정리가 나와요. 모두 학생이 끌거나 넘긴 뒤에만 움직여요 */
 function playTableSlide(slot,ctl,cfg){
-  const W=320,H=128,x0=40,x1=290,ty=104,xs=cfg.xs,n=xs.length,TX=i=>f1(x0+i*(x1-x0)/(n-1));
+  const W=320,H=cfg.H||128,x0=40,x1=290,ty=cfg.ty||104,xs=cfg.xs,n=xs.length,TX=i=>x0+i*(x1-x0)/(n-1),M=window.HG_MOVE;
   let s=`<rect width="${W}" height="${H}" fill="#fff" fill-opacity="0"/><g class="opl-ic"></g><line x1="${x0-10}" y1="${ty}" x2="${x1+10}" y2="${ty}" stroke="${INK}" stroke-width="2"/>`;
-  xs.forEach((x,i)=>{s+=`<line x1="${TX(i)}" y1="${ty-6}" x2="${TX(i)}" y2="${ty+6}" stroke="${INK}" stroke-width="1.4"/><text x="${TX(i)}" y="${ty+21}" text-anchor="middle" font-size="12.5" fill="${INK}">${x}</text>`});
+  xs.forEach((x,i)=>{s+=`<line x1="${f1(TX(i))}" y1="${ty-6}" x2="${f1(TX(i))}" y2="${ty+6}" stroke="${INK}" stroke-width="1.4"/><text x="${f1(TX(i))}" y="${ty+21}" text-anchor="middle" font-size="12.5" fill="${INK}">${x}</text>`});
   s+=`<g class="opl-pt"><circle r="9" fill="${RD}"/></g>`;
   const F=plFrameT(slot,gB(W,H+10,s,cfg.aria||'막대를 끌어 수를 바꿔 보세요'));
   const ic=F.svg.querySelector('.opl-ic'),pt=F.svg.querySelector('.opl-pt');
-  let b=0,i=0;const seen=new Set();
+  let b=0,i=0,gen=0,curX=TX(0),nIc=0,num=null;const seen=new Set();
   const live=()=>b===cfg.taskBeat;
-  const show=()=>{const x=xs[i];pt.setAttribute('transform',`translate(${TX(i)},${ty})`);ic.innerHTML=cfg.icon(x);
+  const dot=x=>{curX=x;pt.setAttribute('transform',`translate(${f1(x)},${ty})`)};
+  const fade=(el,delay,ms)=>{if(!el)return;if(!M){el.style.opacity=1;return}const g=gen;el.style.opacity=0;M.wait(delay).then(()=>{if(g===gen)M.tween(0,1,ms||260,v=>{el.style.opacity=v});else el.style.opacity=1})};
+  /* 규칙 박자: 이름표를 위 → 아래, 칸 차례로 하나씩 → 마지막에 한 줄 정리 */
+  const ruleSeq=(rule,anim)=>{const tags=rule.tags,els=[];
+    if(tags)rule.cols.forEach(x=>['top','bot'].forEach(r=>{const el=F.tbl.querySelector(`[data-tg="${r}${x}"]`);if(el&&el.textContent)els.push(el)}));
+    F.read.innerHTML=rule.html?`<span>${rule.html}</span>`:'';const line=F.read.firstChild;
+    if(!anim||!M){els.forEach(el=>{el.style.opacity=1});return}
+    els.forEach((el,k)=>fade(el,250+k*520,320));fade(line,250+els.length*520+150,360)};
+  const show=anim=>{const x=xs[i],g=++gen,fresh=b>=cfg.taskBeat&&!seen.has(x)?x:null;
+    if(anim&&M&&Math.abs(TX(i)-curX)>0.5)M.tween(curX,TX(i),200,v=>{if(g===gen)dot(v)});else dot(TX(i));
+    ic.innerHTML=cfg.icon(x);
+    if(anim)Array.from(ic.children).slice(nIc).forEach((el,k)=>fade(el,k*90,220));
+    nIc=ic.children.length;
     if(b>=cfg.taskBeat)seen.add(x);
-    const rule=b===cfg.ruleBeat&&cfg.rule?cfg.rule:null;
-    F.tbl.innerHTML=b>=1?plTable(xs,cfg.f,seen,rule?null:x,rule?rule.cols:null,cfg.lab):'';
-    F.read.innerHTML=b>=1?(rule?rule.html:cfg.eq(x,b)):'';
+    const rule=b===cfg.ruleBeat&&cfg.rule?cfg.rule:null,tags=cfg.rule&&cfg.rule.tags;
+    F.tbl.innerHTML=b>=1?plTable(xs,cfg.f,seen,rule?null:x,rule?rule.cols:null,cfg.lab,tags,anim?fresh:null):'';
+    if(anim)fade(F.tbl.querySelector('.opl-new'),120,320);
+    if(rule)ruleSeq(rule,anim);
+    else{F.read.innerHTML=b>=1?cfg.eq(x,b):'';
+      /* 값은 앞 숫자에서 새 숫자까지 세어져요 */
+      const big=F.read.querySelector('.opl-big'),m=big&&/^(-?\d+)(\D*)$/.exec(big.textContent);
+      if(m){const to=+m[1],from=num;num=to;if(anim&&M&&from!=null&&from!==to)M.tween(from,to,320,v=>{if(g===gen)big.textContent=Math.round(v)+m[2]})}else num=null}
     if(b===cfg.taskBeat&&!ctl.isDone(cfg.key)){
       if(seen.size>=cfg.need){ctl.log(cfg.key,true);ctl.done(cfg.key);plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',cfg.okMsg)}
       else F.msg.innerHTML=`<div class="opl-list">표 채우기: ${seen.size} / ${cfg.need}칸</div>`}};
-  plSlide(F.svg,live,x=>Math.max(0,Math.min(n-1,Math.round((x-x0)/((x1-x0)/(n-1))))),ni=>{i=ni;show()});
-  return{beat(nb){b=nb;plTouch(F.svg,live());
-    if(b<cfg.taskBeat){i=0;seen.clear()}
+  plSlide(F.svg,live,x=>Math.max(0,Math.min(n-1,Math.round((x-x0)/((x1-x0)/(n-1))))),ni=>{if(ni===i)return;i=ni;show(true)});
+  return{beat(nb){const fwd=nb===b+1;b=nb;plTouch(F.svg,live());
+    if(b<cfg.taskBeat){i=0;seen.clear();num=null}
     plSetGoal(F,b===cfg.taskBeat&&!ctl.isDone(cfg.key)?cfg.goal:'');
     if(b!==cfg.taskBeat)F.msg.innerHTML='';
-    show();}};
+    show(fwd&&b===cfg.ruleBeat);}};
 }
 
 /* 좌표평면(범위 R) 만들기 */

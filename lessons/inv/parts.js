@@ -10,7 +10,7 @@ function playCandy(slot,ctl){return playTableSlide(slot,ctl,{xs:[1,2,3,4,5,6],f:
   icon:candies,goal:'🎯 사탕 12개를 형과 동생이 나눠요. 형의 몫을 바꿔 보세요',
   okMsg:'형이 2배가 될 때 동생은 ½배가 되었나요? 1개와 2개를 비교해 봐요.',
   eq:x=>`x + y = ${x} + ${12-x} = <b class="opl-big">12</b>`,
-  rule:{cols:[1,2],html:'x가 1 → 2 (2배)인데 y는 11 → 10, <b class="opl-warn">½배가 아니에요</b>. 늘 같은 건 곱이 아니라 <b>합</b>이에요'}})}
+  rule:{cols:[1,2],tags:{top:{2:'2배'},bot:{2:'½배 ✕'},warn:1},html:''}})}
 
 /* 넓이 12인 직사각형: 가로 x를 끌면 세로 y = 12 ÷ x. 꼭짓점 자리에 점이 남아요 */
 const RC={W:300,H:206,ox:34,oy:186,u:13,xs:[1,2,3,4,6,12]};
