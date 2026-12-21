@@ -261,6 +261,12 @@ declare var HG_GROW: { first(id: string, L: number, pct: number): void; [k: stri
 declare var HG_HELP: { items(o: any): { k: string; t: string; s: string }[]; sync(): void; open(): any; close(): void };
 /** [T224] 공부법 칭찬 한마디(js/09v-habit.js): line('daily'|'again'|'fix', 연속 일수) · done(rep, good, wrongs) → 'fix' 한마디 또는 '' */
 declare var HG_HABIT: { line(kind: string, n?: number): string; done(rep: any, good: boolean, wrongs: number): string };
+/** window.HG_MOVE: 부드러운 움직임 도구(js/02w-move.js, T259) */
+declare var HG_MOVE: { reduce(): boolean; ease(p: number): number; mix(from: any, to: any, p: number): any; tween(from: any, to: any, ms: number, step: (v: any) => void): Promise<void>; wait(ms: number): Promise<void>; sector(cx: number, cy: number, r: number, a0: number, a1: number): string; roll(el: Element | null, text: string): void };
+/** window.HG_SEE: 🦉 그림으로 보기(js/09x-see.js, T259) */
+declare var HG_SEE: { SCENES: any; has(id: string): boolean; door(id: string): string; open(id: string, onDone?: () => void): void; close(): void; pieceAt(dx: number, dy: number, r: number, B: number[]): number; sayFor(n: number): string };
+/** window.HG_CLIP: 🎬 짧은 설명 영상(js/09y-clip.js, T259). 멈춰서 먼저 예상 → 이어 보기 → 연습 */
+declare var HG_CLIP: { CLIPS: any; has(id: string): boolean; stopAt(id: string, t: number, seen?: any): number; partOf(id: string, t: number): number; door(id: string): string; open(id: string, onDone?: () => void): void; close(): void };
 /** [T233] 기초 연산 별 규칙·작업기억 바로 떠올리기(js/05u-calc-auto.js) */
 declare var HG_AUTO: { FAST_MS: number; CORE: Record<string, number[]>; rule(id: string, L: number): { count: number; need: number; isLast: boolean }; isCore(id: string): boolean; isAuto(id: string, L: number): boolean; quickSet(id: string, r: () => number, count?: number): any[]; recordFast(id: string, L: number, fast: number, total: number): any; quickBest(id: string): number | null; summaryHTML(fast: number, total: number, fastFixed: number, rec: any): string; [k: string]: any };
 /** [T234] 기초 연산 헷갈리는 계산 구별하기(js/05v-calc-mix.js) */
