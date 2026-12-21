@@ -1134,6 +1134,7 @@ body.t-dopen{overflow:hidden}
 .drill-head{align-items:center}.drill-head p{margin-top:2px}
 .drill-hint{margin:0 0 8px;font-size:var(--fs-14);color:var(--ink-soft)}.drill-hint a{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
 .drill-way h2{font-size:var(--fs-20)}
+.card.drill-way{background:transparent;padding:0}   /* [T253] 상자 겹침 줄이기: 바깥 칸은 칠 없이, 안쪽 생각 상자만 */
 .drill-due span.chip{border:0;background:none;padding:0 4px;font-weight:600}
 .dcue .kchip,.dcue .kchip.ask{border:1.5px solid var(--line-strong);background:var(--card);min-height:40px}
 .lad-bar{padding:0;border:0;background:none;margin:0 0 12px}

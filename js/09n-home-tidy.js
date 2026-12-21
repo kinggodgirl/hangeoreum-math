@@ -194,7 +194,7 @@ function build(root) {
   const G = guideLes(root), nowRow = txt(root, '#guide .gsteps > li.cur .gt b'), allDone = !nowRow && !!root.querySelector('#guide .gsteps > li');
   const T = [
     ['guide', '오늘의 길잡이', rev + (nowRow ? `다음 · ${nowRow}` : (txt(root, '#guide .g-head .k') || '오늘 할 일')), '', !allDone],
-    ['units', '교과서 차시', G && G.t ? `다음 · ${G.t}` : open ? `${txt(open, '.uc-h b')} · ${txt(open, '.uc-stat')}` : '단원과 차시', ''],
+    ['units', '교과서 차시', G && G.t && G.t !== nowRow ? `다음 · ${G.t}` : open ? `${txt(open, '.uc-h b')} · ${txt(open, '.uc-stat')}` : '단원과 차시', ''],
     ['', '기초 연산', sub(/기초 연산/) || '계산 연습', '#calc'],
     ['play', '놀이', '보스 도전 · 숫자야구 · 좌표 해전', ''],
     ['', '내 기록', sub(/포인트와 게임/) || '배지 · 복습 노트 · 나의 길', '#me'],
