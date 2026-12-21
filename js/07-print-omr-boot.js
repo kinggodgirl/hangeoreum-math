@@ -356,7 +356,7 @@ function viewHowto(t){const T=t==='t';crumbs.innerHTML=T?`<span class="sep">›<
     ['기초 연산','계산 연습',['#calc','']],
     ['놀이','보스 · 숫자야구 · 좌표 해전',['#home','play']],
     ['내 기록','포인트 · 배지 · 나의 길',['#me','']],
-    ['막힐 때 ✋','오른쪽 아래 ✋ 도움',['help','']]
+    ['막힐 때 ✋','맨 위 ✋ 도움',['help','']]
   ];
   const B=[];app.innerHTML=T?`<div class="card panel hx hx-t"><h1>📖 수업에서 쓰는 법</h1>
     <p class="hx-lead">선생님이 수업에서 안내하고 확인할 것만 모았어요. <b>시연해 보기</b>는 그 화면에서 둘러보기를 바로 켜요.</p>
@@ -366,7 +366,7 @@ function viewHowto(t){const T=t==='t';crumbs.innerHTML=T?`<span class="sep">›<
     <div class="hx-rows">${S.map(([nm,body,b])=>{B.push(b);return `<button type="button" class="hx-row hx-go" data-k="${B.length-1}"><span><b>${nm}</b><small>${body}</small></span><i aria-hidden="true">›</i></button>`}).join('')}</div>
     <p class="hx-foot"><a href="#howto-t">선생님용 · 수업에서 쓰는 법</a></p></div>`;
   $$('.hx-go',app).forEach(x=>x.onclick=()=>{const b=B[+x.dataset.k];if(b[0]==='#teacher'||b[0]==='#print'){location.hash=b[0];return}
-    if(b[0]==='help'){const e=$('#helpBtn');if(e&&W.HG_NEXT)W.HG_NEXT.show({el:e});else toast('문제를 풀 때 오른쪽 아래에 <b>✋ 도움</b>이 있어요.');return}
+    if(b[0]==='help'){const e=$('#helpBtn');if(e&&W.HG_NEXT)W.HG_NEXT.show({el:e});else toast('막히면 맨 위 오른쪽 <b>✋ 도움</b>을 눌러요.');return}
     go(b[0]==='les'?'#'+les():b[0],b[1])})}
 function route(soft){SUB_BACK=null;
   document.body.classList.remove('pw-mode');hideTerm();stopSpeak();activeBox=null;pinKeyHandler=null;themePreview=null;applyTheme();if(!$('#labov').hidden)closeLab();

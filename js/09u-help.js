@@ -51,7 +51,12 @@ const CSS = `.hghelp-back{position:fixed;inset:0;z-index:85;background:rgba(29,3
 .hghelp-it.on{border-color:var(--bad)}
 .rep-row[hidden]{display:none!important}
 @media (max-width:760px){.hghelp-back{padding:10px;justify-content:center}.hghelp-pop{max-width:none;margin-bottom:60px}}
-html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{top:8px;bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;z-index:57}
+/* [T254] 선생님 결정 2026-12-21: ✋은 어느 화면에서나 머리줄 ⭐ 오른쪽. 떠서 글 · 단추를 가리지 않아요 */
+html body .helpbtn{top:8px;bottom:auto;right:max(12px,calc((100vw - 1120px)/2 + 20px));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;z-index:57}
+html body .helpbtn .ht{display:none}html body .helpbtn .hi{font-size:20px;margin:0}
+html body.has-help .top .wrap{padding-right:72px}html body.has-help main,html body.has-help #app{padding-bottom:0}html body.has-help main{padding-bottom:64px}
+html body .hghelp-back{align-items:flex-start}html body .hghelp-pop{margin:52px 0 0}
+html body:has(.pf-fs) .helpbtn,html body:has(.ld-fs) .helpbtn{right:12px;top:8px;bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none;z-index:57}
 html body:has(.pf-fs) .helpbtn .ht,html body:has(.ld-fs) .helpbtn .ht{display:none}
 html body:has(.pf-fs) .helpbtn .hi,html body:has(.ld-fs) .helpbtn .hi{font-size:20px;margin:0}
 body.has-help .pf-pts,body.has-help .ld-pts{margin-right:52px}
@@ -90,7 +95,7 @@ function open() {
   setTimeout(() => { try { /** @type {any} */ (back.querySelector('.hghelp-it')).focus(); } catch (e) { /* 없음 */ } }, 30);
   return back;
 }
-/* 떠 있는 ✋ 단추 그리기(화면을 옮기거나 손 든 상태가 바뀔 때마다) */
+/* ✋ 단추 그리기(T254부터 머리줄 자리)(화면을 옮기거나 손 든 상태가 바뀔 때마다) */
 function sync() {
   if (typeof document !== 'object' || !document.body) return;
   let b = /** @type {any} */ (document.getElementById('helpBtn'));
