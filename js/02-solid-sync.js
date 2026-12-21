@@ -73,7 +73,8 @@ function syncText(){if(!isStudent())return'';const d=localDirty();if(SYNC.err&&d
 function updateWho(){const c=$('#whoChip');if(!c)return;if(STANDALONE){c.style.display='none';return}
   if(isStudent()){const d=localDirty(),st=SYNC.err&&d?'bad':(d||SYNC.busy)?'wait':'ok';c.innerHTML=`<i class="dot ${st}"></i><span class="wl">${whoLabel(AUTH)}</span><span class="ws">${AUTH.klass}반 ${AUTH.num}번</span>`;c.href='#me';c.title=syncText()}
   else{c.innerHTML='로그인';c.href='#login';c.title=''}
-  const sb=$('.syncNow');if(sb)sb.textContent=syncText()}
+  const sb=$('.syncNow');if(sb)sb.textContent=syncText();
+  const ft=$('#foot');if(ft&&ft.firstChild&&ft.firstChild.nodeType===3)ft.firstChild.nodeValue=isStudent()?'':'로그인하면 기록이 학교 서버에, 아니면 이 기기에만 저장돼요. · '}   /* [T253] 로그인한 뒤에는 로그인 안내를 빼요 */
 document.addEventListener('visibilitychange',()=>{if(!isStudent())return;
   if(document.visibilityState==='hidden'){if(localDirty()&&Date.now()-SYNC.contact<STALE_MS){clearTimeout(SYNC.timer);pushDB(true)}}  /* 오래 연결이 없었으면 다음에 합쳐서 올린다 */
   else{maybeConfirmWho();if(Date.now()-SYNC.contact>30000)pullDB()}});
