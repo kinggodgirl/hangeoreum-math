@@ -6,7 +6,8 @@
  */
 :root{
   /* 바탕·잉크 */
-  --paper:#f6f7f3;
+  --paper:#ffffff;     /* [T252] 흰 바탕(선생님 결정 2026-12-21, 시안 C 또렷) */
+  --fill:#f3f5f8;      /* [T252] 칸 바탕: 테두리 대신 옅은 회색 칠로 묶어요 */
   --grid:transparent;   /* [T145] 모눈 배경은 글자 대비를 낮춰서 뺐어요(되살리려면 rgba(40,60,110,.075)) */
   --ink:#1d2640;        /* 기본 글자·도형 */
   --ink-soft:#5a6377;   /* 덜 중요한 글자 */
@@ -27,13 +28,13 @@
   /* [T197] 주 버튼(다음에 할 것) = 잉크로 채운 단추, 한 화면에 하나. 뜻 색과 겹치지 않게 새 색을 쓰지 않아요(선생님 결정 2026-12-12) */
   --go:var(--ink);
   /* 글꼴 */
-  --display:"Gowun Batang","Nanum Myeongjo",serif;
-  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --display:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;   /* [T252] 제목도 고딕 한 가지, 굵기로만 구분 */
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --math:"Times New Roman",Times,serif;
   /* 글자 크기 (숫자 = 지금 px. 바꾸면 이름과 값이 달라져도 괜찮아요) */
   --fs-12:13px; --fs-13:14px; --fs-14:14px; --fs-15:15px; --fs-16:16px;
   --fs-17:17px; --fs-18:18px; --fs-20:20px; --fs-22:22px; --fs-24:24px;
   /* 모서리 둥글기 */
-  --r-xs:6px; --r-sm:8px; --r-md:10px; --r:12px; --r-lg:14px; --r-xl:16px; --r-pill:999px;
+  --r-xs:6px; --r-sm:8px; --r-md:14px; --r:16px; --r-lg:20px; --r-xl:22px; --r-pill:999px;
   color-scheme:only light;   /* [T145] 휴대폰 '강제 어두운 화면'이 색을 뒤집지 않게 */
 }

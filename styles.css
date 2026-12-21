@@ -10,12 +10,12 @@ body{
 }
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.3;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.3;letter-spacing:-.015em;text-wrap:balance;margin:0}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .mark{background:linear-gradient(transparent 58%,var(--hi) 58%,var(--hi) 92%,transparent 92%);padding:0 .1em}
 
 /* 머리 */
-.top{position:sticky;top:0;z-index:20;background:rgba(246,247,243,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px)}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
 .brand{font-family:var(--display);font-weight:700;font-size:var(--fs-22);text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
 .brand svg{flex:none}
@@ -25,7 +25,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.3;text-wrap:ba
 .crumbs .sep{opacity:.5}
 
 main{padding:28px 0 64px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
+.card{background:var(--fill);border:0;border-radius:var(--r-lg)}   /* [T252] 칸은 테두리 없이 옅은 칠 */
 
 /* 홈 */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;margin-bottom:36px}
@@ -89,11 +89,11 @@ main{padding:28px 0 64px}
 .muted{color:var(--ink-soft)}
 .next-row{display:flex;justify-content:flex-end;margin-top:18px;gap:10px;flex-wrap:wrap}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:var(--card);border-radius:var(--r-md);padding:10px 18px;cursor:pointer;font-weight:500;min-height:46px;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line-strong);background:var(--card);border-radius:var(--r-md);padding:10px 18px;cursor:pointer;font-weight:700;min-height:46px;text-decoration:none;color:var(--ink)}
 .btn:hover{background:var(--hi-soft)}
-.btn.primary{background:var(--go);color:#fff}
+.btn.primary{background:var(--go);border-color:var(--go);color:#fff}
 .btn.primary:hover{background:#2c3860}
-.btn.ghost{border-color:var(--line)}
+.btn.ghost{border-color:var(--line-strong)}
 .btn:disabled{opacity:.4;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:var(--r-pill);padding:7px 14px;cursor:pointer;min-height:40px}
@@ -984,7 +984,7 @@ body.t-dopen{overflow:hidden}
 .hw-card{border:1.5px solid #cfd4e2;border-radius:var(--r);padding:8px 12px;background:#fff;min-width:120px}.hw-card.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--hi)}
 .hw-tabs{display:flex;gap:6px;flex-wrap:wrap}.hw-q{background:#fff;border-radius:var(--r-md);padding:10px;border:1px solid #dfe3ec}.hw-hint{margin-top:8px;color:#8a5a00;font-size:var(--fs-14)}
 .hw-b{display:inline-block;border:1.5px solid var(--ink);border-radius:9px;padding:2px 10px;background:#fff;font-weight:700;font-size:.92em;white-space:nowrap}
-.hw-b.dark{background:var(--ink);color:#fff}.hw-b.logo{border:0;background:none;font-family:'Gowun Batang',serif;font-size:1.05em}.hw-b.tab{border-radius:9px 9px 0 0}.hw-b.tab.on{background:var(--hi)}.hw-b.dim{opacity:.55}
+.hw-b.dark{background:var(--ink);color:#fff}.hw-b.logo{border:0;background:none;font-family:var(--display);font-size:1.05em}.hw-b.tab{border-radius:9px 9px 0 0}.hw-b.tab.on{background:var(--hi)}.hw-b.dim{opacity:.55}
 .hw-b.hot{border-width:2px;box-shadow:0 0 0 3px #ffe68099}.hw-b.rec{background:var(--hi);border-color:#e0b800;font-size:.8em}.hw-b.round{border-radius:50%;padding:2px 9px}.hw-b.red{border-color:var(--bad);color:var(--bad)}
 
 /* 유형 진행도: 별 · 연속 정답 */

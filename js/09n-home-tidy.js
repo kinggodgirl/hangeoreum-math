@@ -46,7 +46,8 @@ const CSS = `#guide .g-prog{height:6px;border-radius:3px;background:var(--line);
 @media (min-width:700px){.h2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-card.on{grid-column:1/-1}}
 /* [T146] 화면 규칙 11~15: 상자 한 겹 · 다음에 할 것 하나만 진하게 · 끝낸 것은 옅은 바탕 · 꾸밈 색과 아이콘 빼기 */
 .h2-card{border-color:var(--line-strong)}
-.h2-card.on{background:var(--card);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.h2-card{border:0;background:var(--fill);border-radius:var(--r-lg);padding:20px}.h2-card b{font-weight:800;font-size:var(--fs-20)}
+.h2-card.on{background:var(--go);color:var(--card)}.h2-card.on small,.h2-card.on i{color:var(--card)}   /* [T252] 다음에 할 칸 하나만 잉크로 채워요 */
 .h2-card small{color:var(--ink-soft)}
 .h2-hub~* .dx-h,.h2-hub~* .dx-g,.h2-hub~* .dx-corner{display:none}
 /* 오늘의 길잡이 칸: 바깥 상자 없이, 줄은 나눔 줄로, 지금 할 줄만 진한 테두리 */
