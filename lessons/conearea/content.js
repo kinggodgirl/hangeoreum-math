@@ -30,10 +30,10 @@ HG_TRACKS.register('conearea',{
     {id:'caq6',q:'옆면 삼각형 1개의 넓이는 (밑변) × (높이)에 무엇을 더 해야 하나요?',fig:()=>figPyr3D(4,4,null,5,{hl:'all'}),choices:['÷ 2','× 2'],ans:'÷ 2',hint:'밑변과 높이가 같은 직사각형과 넓이를 비교해 봐요.',why:'맞아요! 삼각형 넓이는 ÷ 2를 꼭 해요.'}
   ],
   firstGuide:[
-    {id:'cafg1',tyNo:1,title:'유형 1 · 정사각뿔 겉넓이',problem:'밑면이 한 변 <b>4 cm</b>인 정사각형, 옆면 삼각형 높이가 <b>5 cm</b>인 정사각뿔의 겉넓이는?',fig:hl=>figPyr3D(4,4,null,5,{hl:(hl&&hl.length)?hl:'all'}),
-      wantChips:['정사각뿔 겉넓이','밑넓이만','부피'],wantAns:'정사각뿔 겉넓이',wantHl:['all'],
-      givenChips:[{k:'a',t:'밑넓이 4×4 = 16',ok:true,hl:'base'},{k:'b',t:'삼각형 1개 4×5÷2 = 10',ok:true,hl:'side'},{k:'c',t:'옆면 4개 = 40',ok:true,hl:'side'},{k:'t',t:'밑넓이 × 2',ok:false}],
-      teacherEq:'16 + (10 × 4) = 16 + 40',pairQ:'삼각형 10에 왜 <b>4</b>를 곱하고, 밑넓이 16은 1번만 더하나요?',pairChoices:['사각뿔은 옆면 4개, 밑면 1개니까','정육면체라서'],pairAns:'사각뿔은 옆면 4개, 밑면 1개니까',
+    {id:'cafg1',tyNo:1,title:'정사각뿔 겉넓이',problem:'밑면이 한 변의 길이가 <b>4 cm</b>인 정사각형이고, 옆면인 삼각형의 높이가 <b>5 cm</b>인 정사각뿔의 겉넓이를 구하시오.',fig:hl=>figPyr3D(4,4,null,5,{hl:(hl&&hl.length)?hl:'all'}),
+      wantChips:['정사각뿔의 겉넓이','정사각뿔의 부피','밑넓이'],wantAns:'정사각뿔의 겉넓이',wantHl:['all'],
+      givenChips:[{k:'a',t:'밑면의 한 변 4 cm',mark:'한 변의 길이가 <b>4 cm</b>',ok:true,hl:'base'},{k:'b',t:'옆면 삼각형의 높이 5 cm',mark:'삼각형의 높이가 <b>5 cm</b>',ok:true,hl:'side'},{k:'t',t:'정사각뿔의 높이 5 cm',ok:false}],
+      teacherEq:'밑넓이 4 × 4 = 16, 옆면 삼각형 하나 4 × 5 ÷ 2 = 10<br>→ 16 + (10 × 4)',pairQ:'삼각형 10에 왜 <b>4</b>를 곱하고, 밑넓이 16은 1번만 더하나요?',pairChoices:['사각뿔은 옆면 4개, 밑면 1개니까','정육면체라서'],pairAns:'사각뿔은 옆면 4개, 밑면 1개니까',
       calcPrompt:'16 + 40 = ? (cm²)',calcAns:56,calcTopic:'surf',calcExplain:'16 + 40 = <b>56 cm²</b>예요.'},
   ],
   stratRows:[

@@ -37,15 +37,15 @@ HG_TRACKS.register('area',{
     {id:'arq5',q:'각기둥의 옆면을 한 장으로 펴면 직사각형의 <b>가로</b>는 무엇과 같나요?',fig:()=>figTriPrism3D(3,4,5,5,{hl:'all'}),choices:['밑면의 둘레','밑면의 넓이','높이'],ans:'밑면의 둘레',hint:'옆면이 밑면 테두리를 한 바퀴 감싸고 있어요.',why:'맞아요! 옆넓이 = (밑면의 둘레) × (높이)예요.'}
   ],
   firstGuide:[
-    {id:'afg1',tyNo:1,title:'유형 1 · 직육면체·삼각기둥 겉넓이',problem:'밑면이 가로 <b>4 cm</b>, 세로 <b>3 cm</b>이고 높이가 <b>5 cm</b>인 직육면체의 겉넓이를 구하시오.',fig:hl=>figBox3D(4,3,5,{hl:(hl&&hl.length)?hl:'all'}),
-      wantChips:['직육면체 전체 겉넓이','밑면 둘레만','부피'],wantAns:'직육면체 전체 겉넓이',wantHl:['all'],
-      givenChips:[{k:'a',t:'밑넓이 4×3 = 12',ok:true,hl:'base1'},{k:'b',t:'둘레 2×(4+3) = 14',ok:true,hl:'baseEdge'},{k:'c',t:'높이 5 cm',ok:true,hl:'side'},{k:'t',t:'반지름 4 cm',ok:false}],
-      teacherEq:'12 × 2 + 14 × 5 = 24 + 70',pairQ:'옆넓이 식 <b>14 × 5</b>에서 14는 무엇인가요?',pairChoices:['밑면의 둘레 (4+3+4+3)','밑면의 넓이'],pairAns:'밑면의 둘레 (4+3+4+3)',
+    {id:'afg1',tyNo:1,title:'직육면체의 겉넓이',problem:'밑면이 가로 <b>4 cm</b>, 세로 <b>3 cm</b>이고 높이가 <b>5 cm</b>인 직육면체의 겉넓이를 구하시오.',fig:hl=>figBox3D(4,3,5,{hl:(hl&&hl.length)?hl:'all'}),
+      wantChips:['직육면체의 겉넓이','직육면체의 부피','밑면의 둘레'],wantAns:'직육면체의 겉넓이',wantHl:['all'],
+      givenChips:[{k:'a',t:'가로 4 cm',mark:'가로 <b>4 cm</b>',ok:true,hl:'base1'},{k:'b',t:'세로 3 cm',mark:'세로 <b>3 cm</b>',ok:true,hl:'baseEdge'},{k:'c',t:'높이 5 cm',mark:'높이가 <b>5 cm</b>',ok:true,hl:'side'},{k:'t',t:'반지름 4 cm',ok:false}],
+      teacherEq:'밑넓이 4 × 3 = 12, 옆면은 한 장으로 펴면 가로 14(밑면 둘레) × 세로 5<br>→ 12 × 2 + 14 × 5',pairQ:'옆넓이 식 <b>14 × 5</b>에서 14는 무엇인가요?',pairChoices:['밑면의 둘레 (4+3+4+3)','밑면의 넓이'],pairAns:'밑면의 둘레 (4+3+4+3)',
       calcPrompt:'24 + 70 = ? (cm²)',calcAns:94,calcTopic:'surf',calcExplain:'24 + 70 = <b>94 cm²</b>예요.'},
-    {id:'afg3',tyNo:2,title:'유형 2 · L자 기둥 겉넓이',problem:'가로 6, 세로 5 직사각형 모서리에서 2×2를 잘라 낸 높이 4인 기둥 겉넓이는?',fig:()=>lPrismSVG(6,5,2,2,4),
-      wantChips:['잘린 기둥 전체 겉넓이','밑넓이만','부피'],wantAns:'잘린 기둥 전체 겉넓이',wantHl:[],
-      givenChips:[{k:'a',t:'남은 밑넓이 30−4 = 26',ok:true},{k:'b',t:'둘레 그대로 22, 높이 4',ok:true},{k:'t',t:'둘레에서 8 빼기',ok:false}],
-      teacherEq:'26 × 2 + 22 × 4 = 52 + 88',pairQ:'밑면 둘레가 왜 원래대로 <b>22</b>인가요?',pairChoices:['파인 변을 밖으로 밀면 원래 직사각형 변과 같아져서','잘린 넓이가 4라서'],pairAns:'파인 변을 밖으로 밀면 원래 직사각형 변과 같아져서',
+    {id:'afg3',tyNo:2,title:'L자 기둥 겉넓이',problem:'가로 <b>6 cm</b>, 세로 <b>5 cm</b>인 직사각형의 한 귀퉁이에서 한 변이 <b>2 cm</b>인 정사각형을 잘라 낸 모양이 밑면이고 높이가 <b>4 cm</b>인 기둥의 겉넓이를 구하시오.',fig:()=>lPrismSVG(6,5,2,2,4),
+      wantChips:['기둥의 겉넓이','기둥의 부피','밑넓이'],wantAns:'기둥의 겉넓이',wantHl:[],
+      givenChips:[{k:'a',t:'가로 6 cm, 세로 5 cm',mark:'가로 <b>6 cm</b>, 세로 <b>5 cm</b>',ok:true},{k:'b',t:'한 변이 2 cm인 정사각형을 잘라 냄',mark:'한 변이 <b>2 cm</b>인 정사각형',ok:true},{k:'c',t:'높이 4 cm',mark:'높이가 <b>4 cm</b>',ok:true},{k:'t',t:'반지름 2 cm',ok:false}],
+      teacherEq:'밑넓이 30 − 4 = 26, 밑면 둘레는 그대로 22<br>→ 26 × 2 + 22 × 4',pairQ:'밑면 둘레가 왜 원래대로 <b>22</b>인가요?',pairChoices:['파인 변을 밖으로 밀면 원래 직사각형 변과 같아져서','잘린 넓이가 4라서'],pairAns:'파인 변을 밖으로 밀면 원래 직사각형 변과 같아져서',
       calcPrompt:'52 + 88 = ? (cm²)',calcAns:140,calcTopic:'surf',calcExplain:'52 + 88 = <b>140 cm²</b>예요.'}
   ],
   stratRows:[

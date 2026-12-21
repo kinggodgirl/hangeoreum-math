@@ -28,10 +28,10 @@ HG_TRACKS.register('area2',{
     {id:'arq6',q:'원기둥의 옆넓이를 구할 때 직사각형의 <b>세로</b>는 무엇인가요?',fig:()=>figCyl3D(3,5,{hl:'all',noDims:true}),choices:['원기둥의 높이','밑면의 반지름','밑면의 둘레'],ans:'원기둥의 높이',hint:'옆면을 펴면 위아래 길이는 그대로예요.',why:'맞아요! 옆넓이 = (밑면의 둘레) × (높이)예요.'}
   ],
   firstGuide:[
-    {id:'afg2',tyNo:1,title:'유형 1 · 원기둥 겉넓이',problem:'반지름 <b>3 cm</b>, 높이 <b>5 cm</b>인 원기둥의 겉넓이(kπ cm²)에서 k를 구하시오.',fig:hl=>figCyl3D(3,5,{hl:(hl&&hl.length)?hl:'all'}),
-      wantChips:['원기둥 겉넓이 (π 앞 숫자)','원기둥 부피','모선'],wantAns:'원기둥 겉넓이 (π 앞 숫자)',wantHl:['all'],
-      givenChips:[{k:'a',t:'밑넓이 9π × 2 = 18π',ok:true,hl:'base1'},{k:'b',t:'옆넓이 6π × 5 = 30π',ok:true,hl:'side'},{k:'t',t:'삼각형 나누기 2',ok:false}],
-      teacherEq:'(9π × 2) + (6π × 5) = 18π + 30π',pairQ:'옆넓이 <b>6π × 5</b>에서 6π는 어떻게 나왔나요?',pairChoices:['지름(3×2) × π = 밑면 둘레','반지름 × 5'],pairAns:'지름(3×2) × π = 밑면 둘레',
+    {id:'afg2',tyNo:1,title:'원기둥 겉넓이',problem:'밑면의 반지름이 <b>3 cm</b>, 높이가 <b>5 cm</b>인 원기둥의 겉넓이를 구하시오.',fig:hl=>figCyl3D(3,5,{hl:(hl&&hl.length)?hl:'all'}),
+      wantChips:['원기둥의 겉넓이','원기둥의 부피','밑면의 둘레'],wantAns:'원기둥의 겉넓이',wantHl:['all'],
+      givenChips:[{k:'a',t:'반지름 3 cm',mark:'반지름이 <b>3 cm</b>',ok:true,hl:'base1'},{k:'b',t:'높이 5 cm',mark:'높이가 <b>5 cm</b>',ok:true,hl:'side'},{k:'t',t:'지름 3 cm',ok:false}],
+      teacherEq:'밑넓이 9π가 2개, 옆면은 한 장으로 펴면 가로 6π(밑면 둘레) × 세로 5<br>→ (9π × 2) + (6π × 5)',pairQ:'옆넓이 <b>6π × 5</b>에서 6π는 어떻게 나왔나요?',pairChoices:['지름(3×2) × π = 밑면 둘레','반지름 × 5'],pairAns:'지름(3×2) × π = 밑면 둘레',
       calcPrompt:'18 + 30 = ? (π 앞 숫자)',calcAns:48,calcTopic:'pi',calcExplain:'18π + 30π = <b>48π cm²</b>예요.'},
   ],
   stratRows:[

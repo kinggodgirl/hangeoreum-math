@@ -27,15 +27,15 @@ HG_TRACKS.register('conearea2',{
     {id:'caq3',q:'"원뿔 전개도에서 옆면은 삼각형이다." 맞나요?',fig:()=>figCone3D(4,null,8,{hl:'side',noDims:true}),choices:['아니요, 부채꼴이에요','맞아요, 삼각형이에요'],ans:'아니요, 부채꼴이에요',hint:'밑면 원을 감싸는 테두리가 굽은 호예요.',why:'아니에요! 원뿔의 옆면은 부채꼴, 각뿔의 옆면이 삼각형이에요.'}
   ],
   firstGuide:[
-    {id:'cafg2',tyNo:1,title:'유형 1 · 원뿔 겉넓이',problem:'밑면 반지름 <b>4 cm</b>, 모선 <b>6 cm</b>인 원뿔의 겉넓이(kπ cm²)에서 k를 구하시오.',fig:hl=>figCone3D(4,null,6,{hl:(hl&&hl.length)?hl:'all'}),
-      wantChips:['원뿔 겉넓이 (π 앞 숫자)','부채꼴 중심각','원뿔 부피'],wantAns:'원뿔 겉넓이 (π 앞 숫자)',wantHl:['all'],
-      givenChips:[{k:'a',t:'밑넓이 16π',ok:true,hl:'base'},{k:'b',t:'옆넓이 4π × 6 = 24π',ok:true,hl:'side'},{k:'t',t:'밑넓이 16π × 2',ok:false}],
-      teacherEq:'16π + (4π × 6) = 16π + 24π',pairQ:'옆넓이 <b>4π × 6</b>에서 4π는 무엇인가요?',pairChoices:['밑면 둘레(8π)의 반(=호의 반)','지름'],pairAns:'밑면 둘레(8π)의 반(=호의 반)',
+    {id:'cafg2',tyNo:1,title:'원뿔 겉넓이',problem:'밑면의 반지름이 <b>4 cm</b>, 모선의 길이가 <b>6 cm</b>인 원뿔의 겉넓이를 구하시오.',fig:hl=>figCone3D(4,null,6,{hl:(hl&&hl.length)?hl:'all'}),
+      wantChips:['원뿔의 겉넓이','원뿔의 부피','부채꼴의 중심각'],wantAns:'원뿔의 겉넓이',wantHl:['all'],
+      givenChips:[{k:'a',t:'반지름 4 cm',mark:'반지름이 <b>4 cm</b>',ok:true,hl:'base'},{k:'b',t:'모선 6 cm',mark:'모선의 길이가 <b>6 cm</b>',ok:true,hl:'side'},{k:'t',t:'높이 6 cm',ok:false}],
+      teacherEq:'밑넓이 16π, 옆면 부채꼴은 가로(호의 반 4π) × 세로(모선 6)<br>→ 16π + (4π × 6)',pairQ:'옆넓이 <b>4π × 6</b>에서 4π는 무엇인가요?',pairChoices:['밑면 둘레(8π)의 반(=호의 반)','지름'],pairAns:'밑면 둘레(8π)의 반(=호의 반)',
       calcPrompt:'16 + 24 = ? (π 앞 숫자)',calcAns:40,calcTopic:'pi',calcExplain:'16π + 24π = <b>40π cm²</b>예요.'},
-    {id:'cafg3',tyNo:2,title:'유형 2 · 원뿔 전개도 부채꼴 중심각',problem:'밑면 반지름 <b>3 cm</b>, 모선 <b>9 cm</b>인 원뿔의 옆면 부채꼴 중심각은?',fig:()=>coneNetSVG(3,9,{askAng:true}),
-      wantChips:['옆면 부채꼴 중심각 (°)','겉넓이','부피'],wantAns:'옆면 부채꼴 중심각 (°)',wantHl:[],
-      givenChips:[{k:'a',t:'밑면 둘레 6π cm',ok:true},{k:'b',t:'큰 원 둘레 18π cm',ok:true},{k:'t',t:'삼각형 넓이',ok:false}],
-      teacherEq:'360° × (6π / 18π) = 360° × (1/3)',pairQ:'비율 <b>6π / 18π</b>를 약분하면 몇 분의 몇인가요?',pairChoices:['1/3','1/2'],pairAns:'1/3',
+    {id:'cafg3',tyNo:2,title:'원뿔 전개도 부채꼴 중심각',problem:'밑면의 반지름이 <b>3 cm</b>, 모선의 길이가 <b>9 cm</b>인 원뿔의 전개도에서 옆면인 부채꼴의 중심각의 크기를 구하시오.',fig:()=>coneNetSVG(3,9,{askAng:true}),
+      wantChips:['부채꼴의 중심각의 크기','원뿔의 겉넓이','원뿔의 부피'],wantAns:'부채꼴의 중심각의 크기',wantHl:[],
+      givenChips:[{k:'a',t:'반지름 3 cm',mark:'반지름이 <b>3 cm</b>',ok:true},{k:'b',t:'모선 9 cm',mark:'모선의 길이가 <b>9 cm</b>',ok:true},{k:'t',t:'높이 9 cm',ok:false}],
+      teacherEq:'부채꼴 호 = 밑면 둘레 6π, 큰 원 둘레 18π<br>→ 360° × (6π / 18π) = 360° × (1/3)',pairQ:'비율 <b>6π / 18π</b>를 약분하면 몇 분의 몇인가요?',pairChoices:['1/3','1/2'],pairAns:'1/3',
       calcPrompt:'360 ÷ 3 = ? (°)',calcAns:120,calcTopic:'frac',calcExplain:'360° × 1/3 = <b>120°</b>예요.'}
   ],
   stratRows:[
