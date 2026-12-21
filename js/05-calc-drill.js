@@ -18,9 +18,11 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
        <ol class="croad">${steps.map((s,idx)=>{const isNow=s.k===nowStep&&!s.done;
          return`<li class="cr-item${isNow?' now':s.done?' done':''}"><span class="cr-no" aria-hidden="true">${s.done?CHECK:idx+1}</span><div class="cr-b"><div class="cr-t"><b>${s.nm}</b>${isNow?'<i class="ctag now">지금 할 일</i>':''}${s.badge?`<small class="cr-bg">${s.badge}</small>`:''}</div><p class="cr-sub">${s.sub}</p></div>${isNow?`<button type="button" class="btn primary cr-go" data-open="${s.k}">${s.go}</button>`:`<button type="button" class="btn ghost cr-open" data-open="${s.k}">${s.done?s.re:'열기'}</button>`}</li>`}).join('')}</ol>
        ${wk.length&&NUM(calcPeek(id).stars)<1?`<p class="croad-pre">막히면 먼저: ${wk.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}</p>`:''}
+       ${typeof HG_SEE==='object'?HG_SEE.door(id):''}
        <details class="cmeta-fold"><summary>어디에 쓰여요? · 다른 칸 보기</summary><div class="cmeta-body"><p class="cmeta-use">어디에 쓰여요? <b>${T.use}</b></p>${ladMeta}</div></details>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
       $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;wayIdx=-1;stopSpeak();draw()});
+      {const sg=$('.seeGo',app);if(sg)sg.onclick=()=>HG_SEE.open(id,()=>{mode='prac';wayIdx=-1;draw()})}
       return;
     }
     const curIdx=steps.findIndex(s=>s.k===mode),curStep=steps[curIdx]||steps[0];
