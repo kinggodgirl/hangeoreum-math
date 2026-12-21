@@ -47,15 +47,15 @@ HG_TRACKS.register('gcflcm',{
     {id:'gq3',q:'최소공배수를 소인수분해로 구할 때, 지수는 어느 쪽을 고를까요?',fig:()=>alignSVG([4,6]),choices:['큰 쪽','작은 쪽','두 지수를 더한 값'],ans:'큰 쪽',hint:'두 수의 배수가 되려면 두 수가 모두 들어 있어야 해요.',why:'두 수가 모두 들어가려면 많이 들어 있는 쪽만큼 있어야 해요. 그래서 큰 쪽이에요.'}
   ],
   firstGuide:[
-    {id:'gfg1',tyNo:1,title:'유형 1 · 최대공약수 구하기',problem:'<b>18</b>과 <b>24</b>의 최대공약수를 구하시오.',fig:()=>alignSVG([18,24]),
+    {id:'gfg1',tyNo:1,title:'최대공약수 구하기',problem:'<b>18</b>과 <b>24</b>의 최대공약수를 구하시오.',fig:()=>alignSVG([18,24]),
       wantChips:['최대공약수','최소공배수','두 수의 곱'],wantAns:'최대공약수',wantHl:[],
-      givenChips:[{k:'a',t:'18 = 2 × 3²',ok:true},{k:'b',t:'24 = 2³ × 3',ok:true},{k:'t',t:'18 × 24',ok:false}],
-      teacherEq:'공통인 소인수 2, 3 → 지수는 작은 쪽 → <b>2 × 3</b>',pairQ:'2³과 2 중에서 2를 고른 까닭은?',pairChoices:['지수가 작은 쪽이라서','지수가 큰 쪽이라서','18에 있어서'],pairAns:'지수가 작은 쪽이라서',
+      givenChips:[{k:'a',t:'18',mark:'<b>18</b>',ok:true},{k:'b',t:'24',mark:'<b>24</b>',ok:true},{k:'t',t:'18 × 24',ok:false}],
+      teacherEq:'18 = 2 × 3², 24 = 2³ × 3 → 공통인 소인수 2, 3 → 지수는 <b>작은 쪽</b>',pairQ:'2³과 2 중에서 2를 고른 까닭은?',pairChoices:['지수가 작은 쪽이라서','지수가 큰 쪽이라서','18에 있어서'],pairAns:'지수가 작은 쪽이라서',
       calcPrompt:'2 × 3 = ?',calcAns:6,calcTopic:'gcd',calcExplain:'2 × 3 = <b>6</b>이에요. 18과 24를 모두 나누어떨어지게 하는 가장 큰 수예요.'},
-    {id:'gfg2',tyNo:2,title:'유형 2 · 최소공배수 구하기',problem:'<b>18</b>과 <b>24</b>의 최소공배수를 구하시오.',fig:()=>alignSVG([18,24]),
+    {id:'gfg2',tyNo:2,title:'최소공배수 구하기',problem:'<b>18</b>과 <b>24</b>의 최소공배수를 구하시오.',fig:()=>alignSVG([18,24]),
       wantChips:['최소공배수','최대공약수','두 수의 합'],wantAns:'최소공배수',wantHl:[],
-      givenChips:[{k:'a',t:'18 = 2 × 3²',ok:true},{k:'b',t:'24 = 2³ × 3',ok:true},{k:'t',t:'18 + 24',ok:false}],
-      teacherEq:'소인수 2, 3을 모두 → 지수는 큰 쪽 → <b>2³ × 3²</b>',pairQ:'2와 2³ 중에서 2³을 고른 까닭은?',pairChoices:['지수가 큰 쪽이라서','지수가 작은 쪽이라서','24에 있어서'],pairAns:'지수가 큰 쪽이라서',
+      givenChips:[{k:'a',t:'18',mark:'<b>18</b>',ok:true},{k:'b',t:'24',mark:'<b>24</b>',ok:true},{k:'t',t:'18 + 24',ok:false}],
+      teacherEq:'18 = 2 × 3², 24 = 2³ × 3 → 소인수 2, 3을 모두 → 지수는 <b>큰 쪽</b>',pairQ:'2와 2³ 중에서 2³을 고른 까닭은?',pairChoices:['지수가 큰 쪽이라서','지수가 작은 쪽이라서','24에 있어서'],pairAns:'지수가 큰 쪽이라서',
       calcPrompt:'2³ × 3² = 8 × 9 = ?',calcAns:72,calcTopic:'mul',calcExplain:'8 × 9 = <b>72</b>예요. 18 × 4 = 72, 24 × 3 = 72로 두 수의 배수예요.'}
   ],
   stratRows:[
