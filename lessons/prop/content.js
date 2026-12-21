@@ -7,7 +7,7 @@ const {INV_A,PROP_AN,PROP_AP,R_EQ,ax_,big,neg,owlPlane,pick_,rEqSVG,rPick,rRnd,r
 const {playApple,playBag,LADDER,LADDER_ODD}=window.HG_LES.prop;
 
 /* prop: 식·표가 정비례인지 (사례 6 : 비사례 4) */
-const propRapid={n:10,kinds:10,title:'정비례일까요? 생김새로 구별해요',q:'주황색 관계에서 y는 x에 정비례할까요?',choices:R_EQ,check:[2,5,7],
+const propRapid={n:10,kinds:10,q:'y가 x에 정비례하는지 고르시오.',choices:R_EQ,check:[2,5,7],
   make(k,seed){const r=rRnd(seed),xs=[1,2,3,4];
     if(k===0){const a=rPick(r,PROP_AP);return{fig:rEqSVG([`y = ${ax_(a)}`]),ans:R_EQ[0],why:`y = (수) × x 꼴이에요. a = ${a}인 정비례예요.`}}
     if(k===1){const a=rPick(r,PROP_AN);return{fig:rEqSVG([`y = ${ax_(a)}`]),ans:R_EQ[0],why:`a가 음수(${neg(a)})여도 y = ax 꼴이면 정비례예요.`}}
@@ -38,22 +38,24 @@ HG_TRACKS.register('prop',{
   ],
   owlSummary:['정비례: x가 2배, 3배 → y도 2배, 3배 · 식 y = ax (a ≠ 0)','x = 1일 때의 y 값이 바로 a · y = ax + b처럼 수가 더해지면 정비례가 아니에요'],
   schemaQs:[
-    {id:'prq1',q:'관계식 <b>y = x + 5</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({a:1}),choices:['아니요, +5 때문에 비례가 아니에요','네, 정비례예요'],ans:'아니요, +5 때문에 비례가 아니에요',hint:'x=1이면 y=6, x=2이면 y=7로 2배가 안 돼요.',why:'아니에요! y = ax처럼 상수항 없이 x에 수를 곱한 꼴이어야 해요.'},
-    {id:'prq4',q:'관계식 <b>y = 4x</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({a:2}),choices:['네, 정비례예요','아니요, 정비례가 아니에요'],ans:'네, 정비례예요',hint:'x = 1, 2, 3을 넣으면 y = 4, 8, 12예요.',why:'맞아요! y = ax 꼴(a = 4)이라 x가 2배면 y도 2배예요.'},
-    {id:'prq5',q:'관계식 <b>y = 3/x</b>에서 y는 x에 정비례할까요?',fig:()=>owlPlane({inv:3}),choices:['아니요, 정비례가 아니에요','네, 정비례예요'],ans:'아니요, 정비례가 아니에요',hint:'x가 1에서 3으로 3배가 되면 y는 3에서 1로 줄어들어요.',why:'아니에요! x로 나눈 꼴은 x가 커질수록 y가 작아져요. 정비례는 y = ax 꼴이에요.'}
+    /* [T256] 기준 차시(순서쌍과 좌표)처럼: 문제 글은 교과서 문체, 보기는 늘 같은 순서 · 까닭 없이, 그림은 문제와 같은 식(그래프는 다음 차시) */
+    {id:'prq1',q:'y가 x에 정비례하는지 고르시오.',fig:()=>rEqSVG(['y = x + 5']),choices:R_EQ,ans:R_EQ[1],hint:'x = 1이면 y = 6, x = 2이면 y = 7이에요. x가 2배일 때 y는 2배가 아니에요.',why:'맞아요! + 5가 붙으면 x가 2배가 되어도 y는 2배가 안 돼요.'},
+    {id:'prq4',q:'y가 x에 정비례하는지 고르시오.',fig:()=>rEqSVG(['y = 4x']),choices:R_EQ,ans:R_EQ[0],hint:'x = 1, 2, 3을 넣으면 y = 4, 8, 12예요. x가 2배, 3배일 때 y도 2배, 3배예요.',why:'맞아요! y = ax 꼴이라 x가 2배가 되면 y도 2배가 돼요.'},
+    {id:'prq5',q:'y가 x에 정비례하는지 고르시오.',fig:()=>rEqSVG(['y = ',{fr:['3','x']}]),choices:R_EQ,ans:R_EQ[1],hint:'x가 1에서 3으로 3배가 되면 y는 3에서 1로 줄어들어요.',why:'맞아요! x로 나누는 꼴은 x가 커질수록 y가 작아져요.'}
   ],
   firstGuide:[
     /* [T58] 선생님 보고: 🌱에서는 y = ax 대입보다 '몇 배' 비교가 쉬워요 → x가 몇 배 → y도 그만큼 */
-    {id:'prfg1',tyNo:1,title:'유형 1 · 정비례 표 채우기',problem:'y가 x에 정비례하고, x = 2일 때 y = 10이에요. x = 6일 때 y의 값은?',fig:()=>timesTabSVG(2,6,10),
-      wantChips:['x=6일 때 y 값','a의 부호','x절편'],wantAns:'x=6일 때 y 값',wantHl:[],
-      givenChips:[{k:'a',t:'x = 2일 때 y = 10',ok:true},{k:'b',t:'새 x = 6',ok:true},{k:'t',t:'합 2 + 10',ok:false}],
-      teacherEq:'x가 2 → 6, <b>3배</b>가 됐어요 → 정비례니까 y도 <b>3배</b> → y = 10 × 3',pairQ:'x가 2에서 6이 되면 몇 배가 된 건가요?',pairChoices:['6 − 2 = 4배','6 ÷ 2 = 3배','6 × 2 = 12배'],pairAns:'6 ÷ 2 = 3배',
-      calcPrompt:'y = 10 × 3 = ?',calcAns:30,calcTopic:'mul',calcExplain:'x가 3배가 되면 y도 3배, 10 × 3 = <b>30</b>이에요.'},
-    {id:'prfg2',tyNo:2,title:'유형 2 · 정비례 식 y=ax 값 구하기',problem:'1시간에 <b>8 km</b> 가는 자전거가 x시간 간 거리를 y km라 할 때, <b>7시간</b> 간 거리는?',fig:()=>owlPlane({a:2}),
-      wantChips:['7시간 이동 거리 y','분속','원점'],wantAns:'7시간 이동 거리 y',wantHl:[],
-      givenChips:[{k:'a',t:'식 y = 8x (1시간당 8 km)',ok:true},{k:'b',t:'x = 7',ok:true},{k:'t',t:'반비례 y=8/x',ok:false}],
-      teacherEq:'y = 8 × 7',pairQ:'관계식 y = 8x에서 숫자 <b>8</b>의 뜻은 무엇인가요?',pairChoices:['1시간당 이동하는 거리','전체 시간'],pairAns:'1시간당 이동하는 거리',
-      calcPrompt:'8 × 7 = ? (km)',calcAns:56,calcTopic:'sub',calcExplain:'y = 8 × 7 = <b>56 km</b>예요.'},
+    /* [T256] 기준 차시처럼: 제목은 이름만 · 문제 글은 교과서 문체 · 보기는 이 차시까지 배운 말만 · 고른 것은 문제 글에 색(wantMark · mark) · 풀이 줄은 까닭까지만(답은 넷째 줄에서 학생이) */
+    {id:'prfg1',tyNo:1,title:'정비례 표 채우기',problem:'y가 x에 <b>정비례</b>하고 x = 2일 때 y = 10이다. x = 6일 때 y의 값을 구하시오.',fig:()=>timesTabSVG(2,6,10),
+      wantChips:['x = 6일 때 y의 값','x = 2일 때 y의 값','a의 값'],wantAns:'x = 6일 때 y의 값',wantHl:[],
+      givenChips:[{k:'a',t:'y가 x에 정비례',mark:'y가 x에 <b>정비례</b>',ok:true},{k:'b',t:'x = 2일 때 y = 10',ok:true},{k:'t',t:'x = 10일 때 y = 2',ok:false}],
+      teacherEq:'정비례 → x가 몇 배가 되면 y도 그만큼 몇 배가 돼요',pairQ:'x가 2에서 6이 되면 몇 배가 된 건가요?',pairChoices:['6 − 2 = 4배','6 ÷ 2 = 3배','6 × 2 = 12배'],pairAns:'6 ÷ 2 = 3배',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'x = 6일 때 y의 값은?',calcAns:30,calcTopic:'mul',calcExplain:'x가 3배가 되면 y도 3배, 10 × 3 = <b>30</b>이에요.'},
+    {id:'prfg2',tyNo:2,title:'정비례 식으로 값 구하기',problem:'자전거가 1시간에 <b>8 km</b>씩 갈 때, x시간 동안 간 거리를 y km라 하자. <b>7시간</b> 동안 간 거리를 구하시오.',fig:()=>window.HG_LES.prop.ldTab([1,7],[8,'?']),
+      wantChips:['7시간 동안 간 거리','1시간에 가는 거리','걸린 시간'],wantAns:'7시간 동안 간 거리',wantMark:'<b>7시간</b> 동안 간 거리',wantHl:[],
+      givenChips:[{k:'a',t:'1시간에 8 km',mark:'1시간에 <b>8 km</b>',ok:true},{k:'b',t:'7시간',mark:'<b>7시간</b>',ok:true},{k:'t',t:'1시간에 7 km',ok:false}],
+      teacherEq:'1시간에 8 km씩 → x시간에 8 × x km → y = 8x',pairQ:'y = 8x에서 x 자리에 넣을 수는 무엇인가요?',pairChoices:['7','8'],pairAns:'7',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'7시간 동안 간 거리는 몇 km인가요?',calcAns:56,calcTopic:'sub',calcExplain:'y = 8x에 x = 7을 넣으면 y = 8 × 7 = <b>56</b>, 56 km예요.'},
   ],
   stratRows:[
     ['정비례 식 판별','y = ax (상수항 0)','y=x+2(✕), y=3/x(✕), y=ax(○)'],
@@ -96,5 +98,5 @@ HG_TRACKS.register('prop',{
   ladderOdd:LADDER_ODD
 });
 HG_TRACKS.specs.prop.schemaRapid=propRapid;
-HG_TRACKS.specs.prop.t1Check=t1FromSchema(HG_TRACKS.specs.prop.schemaQs).concat([big('t1prbig','y가 x에 정비례하고 x = <b>12</b>일 때 y = <b>36</b>이에요. y = ax의 a는?',()=>rTabSVG([12],[36]),['3','24','48','1/3'],'3','y = ax에 x, y를 넣어요 → 36 = a × 12','y = ax에 넣으면 36 = a × 12, 그래서 a = 3이에요. 숫자가 커도 넣는 방법은 똑같아요.')]);
+HG_TRACKS.specs.prop.t1Check=t1FromSchema(HG_TRACKS.specs.prop.schemaQs).concat([big('t1prbig','y가 x에 정비례하고 x = <b>12</b>일 때 y = <b>36</b>이다. y = ax에서 a의 값을 고르시오.',()=>rTabSVG([12],[36]),['3','24','48','1/3'],'3','y = ax에 x, y를 넣어요 → 36 = a × 12','y = ax에 넣으면 36 = a × 12, 그래서 a = 3이에요. 숫자가 커도 넣는 방법은 똑같아요.')]);
 })();
