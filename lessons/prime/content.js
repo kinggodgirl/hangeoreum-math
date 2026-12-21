@@ -62,10 +62,10 @@ HG_TRACKS.register('prime',{
     {id:'pq4',q:'<b>2⁴</b>의 값은 얼마일까요?',fig:()=>powChainSVG(2,4,{res:false}),choices:['8','16','6'],ans:'16',hint:'2를 몇 번 곱하는지 봐요.',why:'2⁴ = 2 × 2 × 2 × 2 = 16이에요. 2 × 4 = 8이 아니에요.'}
   ],
   firstGuide:[
-    {id:'pfg1',tyNo:2,title:'유형 2 · 거듭제곱으로 나타내기',problem:'<b>2 × 3 × 2 × 2</b>를 거듭제곱을 써서 나타내고, 그 값을 구하시오.',fig:()=>prodSVG([2,3,2,2]),
-      wantChips:['거듭제곱으로 나타낸 식과 값','2와 3을 더한 값','수의 개수'],wantAns:'거듭제곱으로 나타낸 식과 값',wantHl:[],
-      givenChips:[{k:'a',t:'2를 3번 곱했어요',ok:true},{k:'b',t:'3을 1번 곱했어요',ok:true},{k:'t',t:'수가 모두 4개',ok:false}],
-      teacherEq:'2끼리 모아요 → 2를 <b>3번</b>, 3을 <b>1번</b> → 2³ × 3',pairQ:'2³에서 작게 쓴 3은 무엇인가요?',pairChoices:['2를 곱한 횟수','2에 곱하는 수','2에 더하는 수'],pairAns:'2를 곱한 횟수',
+    {id:'pfg1',tyNo:2,title:'거듭제곱으로 나타내기',problem:'<b>2 × 3 × 2 × 2</b>를 거듭제곱을 써서 나타내고, 그 값을 구하시오.',fig:()=>prodSVG([2,3,2,2]),
+      wantChips:['거듭제곱으로 나타낸 식과 그 값','2와 3을 더한 값','곱한 수의 개수'],wantAns:'거듭제곱으로 나타낸 식과 그 값',wantMark:'거듭제곱을 써서 나타내고, 그 값',wantHl:[],
+      givenChips:[{k:'a',t:'2 × 3 × 2 × 2',mark:'<b>2 × 3 × 2 × 2</b>',ok:true},{k:'t',t:'2 + 3 + 2 + 2',ok:false},{k:'u',t:'2 × 3',ok:false}],
+      teacherEq:'같은 수끼리 모아요 → 2를 <b>3번</b>, 3을 <b>1번</b> 곱했어요',pairHead:'선생님 풀이를 보고 답해 봐요',pairQ:'2를 3번 곱한 것은 거듭제곱으로 어떻게 쓰나요?',pairChoices:['2³','3²','2 × 3'],pairAns:'2³',
       calcPrompt:'2³ × 3 = 8 × 3 = ?',calcAns:24,calcTopic:'pow',calcExplain:'2³ = 2 × 2 × 2 = 8, 8 × 3 = <b>24</b>예요.'}
   ],
   stratRows:[
