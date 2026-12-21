@@ -691,7 +691,7 @@ function renderT1Rapid(host,lid,spec,onNextPart){
     if(typeof HG_LOC!=='undefined')HG_LOC.set({lesson:lid,track:1,tab:'steps',subtab:'빠른 구별',section:'',file:'js/02t-track-engine.js',fn:'renderT1Rapid',rapidKind:cur.k,rapidSeed:cur.seed,rapidIdx:idx+1,rapidTotal:queue.length,schemaId:'',guideId:'',inSolo:false,prob:null});
     let missed=false;const bothPick=new Set();
     host.innerHTML=`<div class="ct-card ct-schema ct-rapid">
-      <div class="ct-card-h"><h2>${R.title||'주황색은 무엇일까요?'}</h2><div class="ct-schema-prog">${queue.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${queue.length}</span></div></div>
+      <div class="ct-card-h">${R.title?`<h2>${R.title}</h2>`:R.q?'':'<h2>주황색은 무엇일까요?</h2>'/* [T253] 탭이 이미 '구별하기'라 제목 줄은 차시가 줄 때만(묻는 말 q가 있으면 없어도 돼요) */}<div class="ct-schema-prog">${queue.map((_,i)=>`<span class="ct-dot-step${i<idx?' done':i===idx?' on':''}">${i<idx?'✓':i+1}</span>`).join('')}<span>${idx+1} / ${queue.length}</span></div></div>
       <div class="ct-stage">
         <div class="ct-fig ct-rapid-fig"></div>
         <div>

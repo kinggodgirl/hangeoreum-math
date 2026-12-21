@@ -6,8 +6,8 @@
 const {big,neg,owlPlane,pick_,playA,playPlot,rPick,rPlaneSVG,rRnd,t1FromSchema}=window.HG_LES._graph;
 
 /* invg: 그래프 모양 → 사분면 */
-const R_IGC=['정비례 그래프','반비례 그래프','둘 다 아니에요'],R_IQ='주황색 반비례 그래프는 어느 사분면에 있을까요?',R_IQC=['제1·3사분면','제2·4사분면'];
-const invgRapid={n:8,kinds:8,title:'반비례 그래프일까요? 모양으로 구별해요',q:'주황색 그래프는 무엇일까요?',choices:R_IGC,check:[3,4,7],
+const R_IGC=['정비례 그래프','반비례 그래프','둘 다 아니에요'],R_IQ='반비례 관계의 그래프이다. 그래프가 지나는 사분면을 고르시오.',R_IQC=['제1·3사분면','제2·4사분면'];
+const invgRapid={n:8,kinds:8,q:'그래프가 나타내는 관계를 고르시오.',choices:R_IGC,check:[3,4,7],
   order(r){const g=[0,1,2,3,4,5];for(let i=g.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[g[i],g[j]]=[g[j],g[i]]}return g.concat(r()<0.5?[6,7]:[7,6])},
   make(k,seed){const r=rRnd(seed);
     if(k===0){const a=rPick(r,[2,3,4]);return{fig:rPlaneSVG({inv:a}),ans:R_IGC[1],why:'축에 닿지 않는 매끄러운 곡선 한 쌍이에요. 반비례 그래프예요.'}}
@@ -41,16 +41,18 @@ HG_TRACKS.register('invg',{
   ],
   owlSummary:['그래프: 원점 안 지나고 축에 닿지 않는 한 쌍의 매끄러운 곡선 (a>0 제1·3, a<0 제2·4)','지나는 점 (p, q)를 y = a/x에 넣기 → q = a ÷ p → a = p × q'],
   schemaQs:[
-    {id:'iq2',q:'반비례 그래프 y = 6/x는 원점 (0, 0)을 지나갈까요?',fig:()=>owlPlane({inv:4}),choices:['아니요, 원점을 지나지 않아요','네, 원점을 지나요'],ans:'아니요, 원점을 지나지 않아요',hint:'y = 6/x에서 x에 0을 넣을 수 있는지 생각해 봐요.',why:'아니에요! 정비례만 원점을 지나고 반비례는 지나지 않아요.'},
-    {id:'iq3',q:'반비례 그래프 <b>y = −8/x</b>는 몇 사분면에 그려질까요?',fig:()=>owlPlane({inv:-4}),choices:['제2사분면, 제4사분면','제1사분면, 제3사분면'],ans:'제2사분면, 제4사분면',hint:'a = −8 < 0이에요. 둘을 곱해 음수가 되려면 부호가 반대여야 해요.',why:'맞아요! 곱이 음수인 곳은 제2(−,+)와 제4(+,−)사분면이에요.'},
-    {id:'iq6',q:'반비례 그래프 <b>y = 4/x</b>는 몇 사분면에 그려질까요?',fig:()=>owlPlane({inv:4}),choices:['제1사분면, 제3사분면','제2사분면, 제4사분면'],ans:'제1사분면, 제3사분면',hint:'a = 4 > 0이에요.',why:'맞아요! a가 양수이면 제1·3사분면에 곡선이 그려져요.'}
+    /* [T253] 문제 글은 교과서 문체, 그림은 문제와 같은 그래프 */
+    {id:'iq2',q:'반비례 관계 <b>y = 4/x</b>의 그래프에 대한 설명으로 옳은 것을 고르시오.',fig:()=>rPlaneSVG({inv:4}),choices:['원점을 지나요','원점을 지나지 않아요'],ans:'원점을 지나지 않아요',hint:'y = 4/x에서 x 자리에 0을 넣을 수 있는지 생각해 봐요.',why:'맞아요! 0으로는 나눌 수 없어서 반비례 그래프는 원점을 지나지 않아요.'},
+    {id:'iq3',q:'반비례 관계 <b>y = −4/x</b>의 그래프가 지나는 사분면을 고르시오.',fig:()=>rPlaneSVG({inv:-4}),choices:['제1사분면, 제3사분면','제2사분면, 제4사분면'],ans:'제2사분면, 제4사분면',hint:'a = −4, 음수예요. x와 y를 곱해 음수가 되려면 부호가 서로 달라야 해요.',why:'맞아요! 곱이 음수인 곳은 제2사분면 (−, +)와 제4사분면 (+, −)예요.'},
+    {id:'iq6',q:'반비례 관계 <b>y = 4/x</b>의 그래프가 지나는 사분면을 고르시오.',fig:()=>rPlaneSVG({inv:4}),choices:['제1사분면, 제3사분면','제2사분면, 제4사분면'],ans:'제1사분면, 제3사분면',hint:'a = 4, 양수예요. x와 y를 곱해 양수가 되려면 부호가 같아야 해요.',why:'맞아요! a가 양수이면 제1사분면과 제3사분면을 지나요.'}
   ],
   firstGuide:[
-    {id:'ifg3',tyNo:2,title:'유형 2 · 지나는 점으로 a 구하기',problem:'y = a/x 그래프가 점 <b>(−3, 5)</b>를 지날 때 a의 값을 구하시오.',fig:()=>owlPlane({inv:-4,pts:[{x:-2,y:2,lab:'(-3,5)'}]}),
-      wantChips:['상수 a의 값','원의 반지름','y절편'],wantAns:'상수 a의 값',wantHl:[],
-      givenChips:[{k:'a',t:'x = −3, y = 5 넣기',ok:true},{k:'b',t:'5 = a ÷ (−3)',ok:true},{k:'t',t:'a = y ÷ x',ok:false}],
-      teacherEq:'y = a/x에 넣어요 → 5 = a ÷ (−3) → a = 5 × (−3)',pairQ:'5 = a ÷ (−3) 에서 a는 어떻게 구하나요?',pairChoices:['5 × (−3)으로 곱한다','5 ÷ (−3)으로 나눈다'],pairAns:'5 × (−3)으로 곱한다',
-      calcPrompt:'(−3) × 5 = ?',calcAns:-15,calcTopic:'signmul',calcExplain:'a = (−3) × 5 = <b>−15</b>예요.'}
+    /* [T253] 기준 차시처럼: 그림은 문제와 같은 그래프와 점(이름만) · 주어진 것은 문제에 적힌 조건만 · 풀이 줄은 까닭까지만 */
+    {id:'ifg3',tyNo:2,title:'지나는 점으로 a 구하기',problem:'반비례 관계 y = a/x의 그래프가 점 <b>P(−2, 2)</b>를 지날 때, a의 값을 구하시오.',fig:()=>owlPlane({nums:1,inv:-4,pts:[{x:-2,y:2,lab:'P'}]}),
+      wantChips:['a의 값','점 P의 x좌표','점 P의 y좌표'],wantAns:'a의 값',wantHl:[],
+      givenChips:[{k:'a',t:'y = a/x의 그래프',ok:true},{k:'b',t:'점 P(−2, 2)를 지난다',mark:'점 <b>P(−2, 2)</b>를 지날',ok:true},{k:'t',t:'원점을 지난다',ok:false}],
+      teacherEq:'그래프가 점을 지나요 → y = a/x에 그 점의 x, y를 넣어요 → 2 = a ÷ (−2)',pairQ:'2 = a ÷ (−2)에서 a는 어떻게 구하나요?',pairChoices:['2 × (−2)','2 ÷ (−2)'],pairAns:'2 × (−2)',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'a의 값은?',calcAns:-4,calcTopic:'signmul',calcExplain:'a = 2 × (−2) = <b>−4</b>예요.'}
   ],
   stratRows:[
     ['그래프 사분면','a의 부호 확인','a>0 제1·3사분면 / a<0 제2·4사분면'],
@@ -91,5 +93,5 @@ HG_TRACKS.register('invg',{
   ladder:window.HG_LES._graphLadder.invg
 });
 HG_TRACKS.specs.invg.schemaRapid=invgRapid;
-HG_TRACKS.specs.invg.t1Check=t1FromSchema(HG_TRACKS.specs.invg.schemaQs).concat([big('t1igbig','y = a/x의 그래프가 점 <b>(10, 6)</b>을 지나요. a는?',()=>rPlaneSVG({inv:4}),['60','16','4','0.6'],'60','y = a/x에 x = 10, y = 6을 넣어요 → 6 = a ÷ 10','6 = a ÷ 10, 그래서 a = 6 × 10 = 60이에요.')]);
+HG_TRACKS.specs.invg.t1Check=t1FromSchema(HG_TRACKS.specs.invg.schemaQs).concat([big('t1igbig','반비례 관계 y = a/x의 그래프가 점 <b>(10, 6)</b>을 지날 때, a의 값을 고르시오.',()=>rPlaneSVG({inv:4}),['60','16','4','0.6'],'60','y = a/x에 x = 10, y = 6을 넣어요 → 6 = a ÷ 10','6 = a ÷ 10, 그래서 a = 6 × 10 = 60이에요.')]);
 })();

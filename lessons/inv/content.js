@@ -8,7 +8,7 @@ const {playCandy,playRect}=window.HG_LES.inv;
 const LD=window.HG_LES._graphLadder;
 
 /* inv: 정비례 / 반비례 / 둘 다 아님 */
-const invRapid={n:10,kinds:10,title:'정비례? 반비례? 생김새로 구별해요',q:'주황색 관계는 무엇일까요?',choices:R_PI,check:[2,7,8],
+const invRapid={n:10,kinds:10,q:'x와 y 사이의 관계를 고르시오.',choices:R_PI,check:[2,7,8],
   make(k,seed){const r=rRnd(seed),a=rPick(r,INV_A),xs=[1,2,3,4];
     if(k===0)return{fig:rEqSVG(['y = ',{fr:[String(a),'x']}]),ans:R_PI[1],why:`x가 아래(분모)에 있는 y = a/x 꼴이에요. 반비례예요.`};
     if(k===1)return{fig:rEqSVG(['y = −',{fr:[String(a),'x']}]),ans:R_PI[1],why:`a가 음수(−${a})여도 y = a/x 꼴이면 반비례예요.`};
@@ -39,22 +39,24 @@ HG_TRACKS.register('inv',{
   ],
   owlSummary:['반비례: x가 2배, 3배 → y는 ½배, ⅓배 · 식 y = a/x','곱 x × y가 늘 a로 같아요 · 합 x + y가 같은 건 반비례가 아니에요'],
   schemaQs:[
-    {id:'iq1',q:'x + y = 12처럼 두 수의 <b>합</b>이 일정하면 반비례일까요?',fig:()=>owlPlane({inv:4}),choices:['아니요, 곱(xy)이 일정해야 반비례예요','네, x가 커지면 y가 작아지니 반비례예요'],ans:'아니요, 곱(xy)이 일정해야 반비례예요',hint:'x가 2배 될 때 y가 ½배가 되는지 확인해 봐요.',why:'아니에요! 반비례는 합이 아니라 x × y = a(곱)이 일정해야 해요.'},
-    {id:'iq4',q:'<b>x × y = 18</b>이면 y는 x에 반비례할까요?',fig:()=>owlPlane({inv:4}),choices:['네, 반비례예요','아니요, 반비례가 아니에요'],ans:'네, 반비례예요',hint:'두 수의 곱이 늘 18로 같아요.',why:'맞아요! 곱이 일정하면 y = 18/x로 반비례예요.'},
-    {id:'iq5',q:'관계식 <b>y = 5x</b>에서 y는 x에 반비례할까요?',fig:()=>owlPlane({a:2}),choices:['아니요, 정비례예요','네, 반비례예요'],ans:'아니요, 정비례예요',hint:'x가 2배가 되면 y는 어떻게 되나요?',why:'아니에요! x가 2배면 y도 2배라 정비례예요.'}
+    /* [T253] 문제 글은 교과서 문체, 보기는 늘 같은 순서 · 까닭 없이, 그림은 문제와 같은 식 */
+    {id:'iq1',q:'x와 y 사이의 관계를 고르시오.',fig:()=>rEqSVG(['x + y = 12']),choices:R_PI,ans:R_PI[2],hint:'반비례는 두 수의 곱이 늘 같아요. 이 식은 무엇이 늘 같은가요?',why:'맞아요! 합이 같을 뿐 곱은 같지 않아요. 정비례도 반비례도 아니에요.'},
+    {id:'iq4',q:'x와 y 사이의 관계를 고르시오.',fig:()=>rEqSVG(['xy = 18']),choices:R_PI,ans:R_PI[1],hint:'두 수의 곱이 늘 18로 같아요.',why:'맞아요! 곱이 늘 같으면 y = 18/x, 반비례예요.'},
+    {id:'iq5',q:'x와 y 사이의 관계를 고르시오.',fig:()=>rEqSVG(['y = 5x']),choices:R_PI,ans:R_PI[0],hint:'x가 2배가 되면 y는 어떻게 되나요?',why:'맞아요! x가 2배가 되면 y도 2배가 되는 정비례예요.'}
   ],
   firstGuide:[
     /* [T60] 정비례(T58)처럼 🌱은 '몇 배 비교': x가 2배 → 반비례니까 y는 2로 나눠요(½배) */
-    {id:'ifg1',tyNo:1,title:'유형 1 · 반비례 표 빈칸 구하기',problem:'y가 x에 <b>반비례</b>하고 x = 3일 때 y = 8이에요. x = 6일 때 y는?',fig:()=>timesTabSVG(3,6,8,'÷'),
-      wantChips:['x=6일 때 y 값','두 수의 합','x축 교점'],wantAns:'x=6일 때 y 값',wantHl:[],
-      givenChips:[{k:'a',t:'x = 3일 때 y = 8',ok:true},{k:'b',t:'새 x = 6',ok:true},{k:'t',t:'합 3 + 8 = 11',ok:false}],
-      teacherEq:'x가 3 → 6, <b>2배</b>가 됐어요 → 반비례니까 y는 <b>2로 나눠요</b> → y = 8 ÷ 2',pairQ:'x가 2배가 되면 반비례하는 y는 어떻게 되나요?',pairChoices:['y도 2배가 돼요 (8 × 2)','y는 2로 나눠요 (8 ÷ 2)','y에서 2를 빼요 (8 − 2)'],pairAns:'y는 2로 나눠요 (8 ÷ 2)',
-      calcPrompt:'y = 8 ÷ 2 = ?',calcAns:4,calcTopic:'div',calcExplain:'x가 2배가 되면 y는 2로 나눠서 8 ÷ 2 = <b>4</b>예요. 확인: 3 × 8 = 6 × 4 = 24로 곱이 같아요.'},
-    {id:'ifg2',tyNo:2,title:'유형 2 · 반비례 활용 문제',problem:'사탕 <b>36개</b>를 x명에게 똑같이 나누어 줄 때 한 사람 몫을 y개라 해요. <b>9명</b>이면 몇 개씩 받나요?',fig:()=>owlPlane({inv:4}),
-      wantChips:['9명일 때 한 사람 몫 y','남은 사탕','전체 합'],wantAns:'9명일 때 한 사람 몫 y',wantHl:[],
-      givenChips:[{k:'a',t:'총 사탕 x × y = 36',ok:true},{k:'b',t:'사람 수 x = 9',ok:true},{k:'t',t:'y = 36x',ok:false}],
-      teacherEq:'y = 36 / x → y = 36 ÷ 9',pairQ:'사람 수(x)가 늘어나면 한 사람 몫(y)은 어떻게 되나요?',pairChoices:['나눠 받는 만큼 줄어든다 (반비례)','똑같이 늘어난다'],pairAns:'나눠 받는 만큼 줄어든다 (반비례)',
-      calcPrompt:'36 ÷ 9 = ? (개)',calcAns:4,calcTopic:'div',calcExplain:'36 ÷ 9 = <b>4개</b>씩 받아요.'},
+    /* [T253] 기준 차시처럼: 제목은 이름만 · 문제 글은 교과서 문체 · 보기는 이 차시까지 배운 말만 · 고른 것은 문제 글에 색 · 풀이 줄은 까닭까지만 */
+    {id:'ifg1',tyNo:1,title:'반비례 표 채우기',problem:'y가 x에 <b>반비례</b>하고 x = 3일 때 y = 8이다. x = 6일 때 y의 값을 구하시오.',fig:()=>timesTabSVG(3,6,8,'÷'),
+      wantChips:['x = 6일 때 y의 값','x = 3일 때 y의 값','a의 값'],wantAns:'x = 6일 때 y의 값',wantHl:[],
+      givenChips:[{k:'a',t:'y가 x에 반비례',mark:'y가 x에 <b>반비례</b>',ok:true},{k:'b',t:'x = 3일 때 y = 8',ok:true},{k:'t',t:'y가 x에 정비례',ok:false}],
+      teacherEq:'x가 3 → 6, <b>2배</b>가 됐어요',pairQ:'x가 2배가 되면 반비례하는 y는 어떻게 되나요?',pairChoices:['y도 2배가 돼요','y는 2로 나눠요','y에서 2를 빼요'],pairAns:'y는 2로 나눠요',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'x = 6일 때 y의 값은?',calcAns:4,calcTopic:'div',calcExplain:'x가 2배가 되면 y는 2로 나눠서 8 ÷ 2 = <b>4</b>예요. 확인: 3 × 8 = 6 × 4 = 24로 곱이 같아요.'},
+    {id:'ifg2',tyNo:2,title:'반비례 식으로 값 구하기',problem:'사탕 <b>36개</b>를 x명에게 똑같이 나누어 줄 때 한 사람이 받는 사탕을 y개라 하자. <b>9명</b>에게 나누어 줄 때 한 사람이 받는 사탕의 개수를 구하시오.',fig:()=>window.HG_LES.prop.ldTab([1,9],[36,'?']),
+      wantChips:['한 사람이 받는 사탕의 개수','전체 사탕의 개수','사람 수'],wantAns:'한 사람이 받는 사탕의 개수',wantHl:[],
+      givenChips:[{k:'a',t:'사탕 36개',mark:'사탕 <b>36개</b>',ok:true},{k:'b',t:'9명',mark:'<b>9명</b>',ok:true},{k:'t',t:'사탕 9개',ok:false}],
+      teacherEq:'36개를 x명이 똑같이 → 한 사람이 36 ÷ x개 → y = 36/x',pairQ:'y = 36/x에서 x 자리에 넣을 수는 무엇인가요?',pairChoices:['9','36'],pairAns:'9',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'한 사람이 받는 사탕은 몇 개인가요?',calcAns:4,calcTopic:'div',calcExplain:'y = 36/x에 x = 9를 넣으면 y = 36 ÷ 9 = <b>4</b>, 4개씩 받아요.'},
   ],
   stratRows:[
     ['반비례 판별','x × y = a 일정!','x+y=a (✕) · y=a/x (○) · x=0 축 안 만남'],
@@ -96,5 +98,5 @@ HG_TRACKS.register('inv',{
   ladderOdd:LD.invOdd
 });
 HG_TRACKS.specs.inv.schemaRapid=invRapid;
-HG_TRACKS.specs.inv.t1Check=t1FromSchema(HG_TRACKS.specs.inv.schemaQs).concat([big('t1ivbig','y가 x에 반비례하고 x = <b>12</b>일 때 y = <b>3</b>이에요. y = a/x의 a는?',()=>rTabSVG([12],[3]),['36','4','15','1/4'],'36','y = a/x에 넣어요 → 3 = a ÷ 12','y = a/x에 넣으면 3 = a ÷ 12, 그래서 a = 3 × 12 = 36이에요.')]);
+HG_TRACKS.specs.inv.t1Check=t1FromSchema(HG_TRACKS.specs.inv.schemaQs).concat([big('t1ivbig','y가 x에 반비례하고 x = <b>12</b>일 때 y = <b>3</b>이다. y = a/x에서 a의 값을 고르시오.',()=>rTabSVG([12],[3]),['36','4','15','1/4'],'36','y = a/x에 넣어요 → 3 = a ÷ 12','y = a/x에 넣으면 3 = a ÷ 12, 그래서 a = 3 × 12 = 36이에요.')]);
 })();

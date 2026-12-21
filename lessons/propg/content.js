@@ -6,8 +6,8 @@
 const {PROP_AN,PROP_AP,big,neg,owlPlane,pick_,playA,playPlot,rPick,rPlaneSVG,rRnd,t1FromSchema}=window.HG_LES._graph;
 
 /* propg: 그래프가 정비례 그래프인지 → a의 부호 */
-const R_GQ='주황색 그래프는 정비례 y = ax의 그래프일까요?',R_GC=['정비례 그래프예요','정비례 그래프가 아니에요'],R_SQ='주황색 정비례 그래프에서 a는 양수일까요, 음수일까요?',R_SC=['a > 0','a < 0'];
-const propgRapid={n:9,kinds:9,title:'정비례 그래프일까요? 모양으로 구별해요',q:R_GQ,choices:R_GC,check:[2,3,8],
+const R_GQ='그래프가 정비례 관계 y = ax의 그래프인지 고르시오.',R_GC=['정비례 그래프예요','정비례 그래프가 아니에요'],R_SQ='정비례 관계 y = ax의 그래프이다. a의 부호를 고르시오.',R_SC=['a > 0','a < 0'];
+const propgRapid={n:9,kinds:9,q:R_GQ,choices:R_GC,check:[2,3,8],
   order(r){const g=[0,1,2,3,4,5,6];for(let i=g.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[g[i],g[j]]=[g[j],g[i]]}return g.concat(r()<0.5?[7,8]:[8,7])},
   make(k,seed){const r=rRnd(seed);
     if(k===0){const a=rPick(r,[1,2]);return{fig:rPlaneSVG({line:[a,0]}),ans:R_GC[0],why:'원점 O를 지나는 곧은 직선이에요. 정비례 그래프예요.'}}
@@ -16,7 +16,7 @@ const propgRapid={n:9,kinds:9,title:'정비례 그래프일까요? 모양으로 
     if(k===3){const a=rPick(r,[2,3,-2,-3]);return{fig:rPlaneSVG({inv:a}),ans:R_GC[1],why:'곡선 두 개이고 원점을 지나지 않아요. 반비례 그래프예요.'}}
     if(k===4){const a=rPick(r,[0.5,-0.5,1]);return{fig:rPlaneSVG({para:a}),ans:R_GC[1],why:'원점을 지나지만 휘어진 곡선이에요. 정비례 그래프는 곧은 직선이에요.'}}
     if(k===5){const a=rPick(r,[3,4]);return{fig:rPlaneSVG({line:[a,0]}),ans:R_GC[0],why:'가파르지만 원점을 지나는 곧은 직선이에요. 정비례 그래프예요.'}}
-    if(k===6){const a=rPick(r,[-3,-0.5]);return{fig:rPlaneSVG({line:[a,0]}),ans:R_GC[0],why:'기울기와 상관없이 원점을 지나는 직선이면 정비례 그래프예요.'}}
+    if(k===6){const a=rPick(r,[-3,-0.5]);return{fig:rPlaneSVG({line:[a,0]}),ans:R_GC[0],why:'가파른 정도와 상관없이 원점을 지나는 직선이면 정비례 그래프예요.'}}
     if(k===7){const a=rPick(r,PROP_AP);return{q:R_SQ,choices:R_SC,fig:rPlaneSVG({line:[a,0]}),ans:R_SC[0],why:'오른쪽 위로 올라가요(제1·3사분면). a > 0이에요.'}}
     const a=rPick(r,PROP_AN);return{q:R_SQ,choices:R_SC,fig:rPlaneSVG({line:[a,0]}),ans:R_SC[1],why:'오른쪽 아래로 내려가요(제2·4사분면). a < 0이에요.'}}};
 
@@ -42,16 +42,18 @@ HG_TRACKS.register('propg',{
   ],
   owlSummary:['그래프: 원점 (0, 0)을 지나는 직선 (a>0 제1·3, a<0 제2·4)','지나는 점 (p, q)를 y = ax에 넣기 → q = a × p → a 구하기'],
   schemaQs:[
-    {id:'prq2',q:'정비례 그래프 <b>y = −3x</b>는 몇 사분면을 지나나요?',fig:()=>owlPlane({a:-1.5}),choices:['제2사분면, 제4사분면','제1사분면, 제3사분면'],ans:'제2사분면, 제4사분면',hint:'a = −3 < 0이므로 오른쪽 아래로 내려가요.',why:'맞아요! 음수 기울기는 제2·4사분면을 지나요.'},
-    {id:'prq3',q:'정비례 그래프가 원점 (0, 0)을 지나지 않을 수도 있을까요?',fig:()=>owlPlane({a:2}),choices:['항상 원점을 지나요','안 지날 수도 있어요'],ans:'항상 원점을 지나요',hint:'y = ax에 x = 0을 넣으면 y는 얼마인가요?',why:'아니에요! 모든 정비례 그래프는 반드시 원점 (0, 0)을 지나요.'},
-    {id:'prq6',q:'정비례 그래프 <b>y = 2x</b>는 x가 커질 때 어느 쪽으로 가나요?',fig:()=>owlPlane({a:2}),choices:['오른쪽 위로 올라가요','오른쪽 아래로 내려가요'],ans:'오른쪽 위로 올라가요',hint:'a = 2 > 0이에요.',why:'맞아요! a가 양수이면 오른쪽 위로 올라가는 직선이에요.'}
+    /* [T253] 문제 글은 교과서 문체, 그림은 문제와 같은 그래프. '기울기'는 중1에서 배우지 않는 말이라 쓰지 않아요 */
+    {id:'prq2',q:'정비례 관계 <b>y = −2x</b>의 그래프가 지나는 사분면을 고르시오.',fig:()=>rPlaneSVG({line:[-2,0]}),choices:['제1사분면, 제3사분면','제2사분면, 제4사분면'],ans:'제2사분면, 제4사분면',hint:'a = −2, 음수예요. 그래프가 오른쪽 아래로 내려가요.',why:'맞아요! a가 음수이면 제2사분면과 제4사분면을 지나요.'},
+    {id:'prq3',q:'정비례 관계 y = ax의 그래프에 대한 설명으로 옳은 것을 고르시오.',fig:()=>rPlaneSVG({line:[2,0]}),choices:['항상 원점을 지나요','원점을 지나지 않을 수도 있어요'],ans:'항상 원점을 지나요',hint:'y = ax에 x = 0을 넣으면 y는 얼마인가요?',why:'맞아요! x = 0이면 y = 0이라 정비례 그래프는 꼭 원점을 지나요.'},
+    {id:'prq6',q:'정비례 관계 <b>y = 2x</b>의 그래프의 모양을 고르시오.',fig:()=>rPlaneSVG({line:[2,0]}),choices:['오른쪽 위로 올라가요','오른쪽 아래로 내려가요'],ans:'오른쪽 위로 올라가요',hint:'a = 2, 양수예요.',why:'맞아요! a가 양수이면 오른쪽 위로 올라가는 직선이에요.'}
   ],
   firstGuide:[
-    {id:'prfg3',tyNo:2,title:'유형 2 · 지나는 점으로 a 구하기',problem:'y = ax의 그래프가 점 <b>(3, −9)</b>를 지날 때 a의 값을 구하시오.',fig:()=>owlPlane({a:-2,pts:[{x:2,y:-4,lab:'점 대입'}]}),
-      wantChips:['상수 a의 값','x좌표','넓이'],wantAns:'상수 a의 값',wantHl:[],
-      givenChips:[{k:'a',t:'x = 3, y = −9 넣기',ok:true},{k:'b',t:'−9 = a × 3',ok:true},{k:'t',t:'a = x × y',ok:false}],
-      teacherEq:'y = ax에 x, y를 넣어요 → −9 = a × 3 → a = (−9) ÷ 3',pairQ:'a를 구하려면 y를 x로 나누는 이유는?',pairChoices:['y = ax에서 양변을 x로 나누면 a = y/x니까','반비례라서'],pairAns:'y = ax에서 양변을 x로 나누면 a = y/x니까',
-      calcPrompt:'(−9) ÷ 3 = ?',calcAns:-3,calcTopic:'signmul',calcExplain:'a = (−9) ÷ 3 = <b>−3</b>예요.'}
+    /* [T253] 기준 차시처럼: 그림은 문제와 같은 그래프와 점(이름만) · 주어진 것은 문제에 적힌 조건만(풀이 식은 풀이 줄에서) · 풀이 줄은 까닭까지만 */
+    {id:'prfg3',tyNo:2,title:'지나는 점으로 a 구하기',problem:'정비례 관계 y = ax의 그래프가 점 <b>P(2, −4)</b>를 지날 때, a의 값을 구하시오.',fig:()=>owlPlane({nums:1,a:-2,pts:[{x:2,y:-4,lab:'P'}]}),
+      wantChips:['a의 값','점 P의 x좌표','점 P의 y좌표'],wantAns:'a의 값',wantHl:[],
+      givenChips:[{k:'a',t:'y = ax의 그래프',ok:true},{k:'b',t:'점 P(2, −4)를 지난다',mark:'점 <b>P(2, −4)</b>를 지날',ok:true},{k:'t',t:'점 P(−4, 2)를 지난다',ok:false}],
+      teacherEq:'그래프가 점을 지나요 → y = ax에 그 점의 x, y를 넣어요',pairQ:'y = ax에 x = 2, y = −4를 넣은 식을 고르세요.',pairChoices:['−4 = a × 2','2 = a × (−4)'],pairAns:'−4 = a × 2',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'−4 = a × 2에서 a의 값은?',calcAns:-2,calcTopic:'signmul',calcExplain:'−4 = a × 2이므로 a = (−4) ÷ 2 = <b>−2</b>예요.'}
   ],
   stratRows:[
     ['그래프 모양','원점 지나는 직선','a > 0 ↗ 제1·3사분면 / a < 0 ↘ 제2·4사분면'],
@@ -93,5 +95,5 @@ HG_TRACKS.register('propg',{
   ladder:window.HG_LES._graphLadder.propg
 });
 HG_TRACKS.specs.propg.schemaRapid=propgRapid;
-HG_TRACKS.specs.propg.t1Check=t1FromSchema(HG_TRACKS.specs.propg.schemaQs).concat([big('t1pgbig','y = ax의 그래프가 점 <b>(10, −30)</b>을 지나요. a는?',()=>rPlaneSVG({line:[-3,0]}),['−3','3','−20','−300'],'−3','y = ax에 x = 10, y = −30을 넣어요 → −30 = a × 10','−30 = a × 10, 그래서 a = −3이에요. 오른쪽 아래로 내려가는 그래프와도 맞아요.')]);
+HG_TRACKS.specs.propg.t1Check=t1FromSchema(HG_TRACKS.specs.propg.schemaQs).concat([big('t1pgbig','정비례 관계 y = ax의 그래프가 점 <b>(10, −30)</b>을 지날 때, a의 값을 고르시오.',()=>rPlaneSVG({line:[-3,0]}),['−3','3','−20','−300'],'−3','y = ax에 x = 10, y = −30을 넣어요 → −30 = a × 10','−30 = a × 10, 그래서 a = −3이에요. 오른쪽 아래로 내려가는 그래프와도 맞아요.')]);
 })();
