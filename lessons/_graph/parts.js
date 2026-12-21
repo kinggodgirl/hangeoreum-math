@@ -105,6 +105,12 @@ function plTable(xs,f,seen,hi,mark,lab,tags,fresh){
   return `<table class="opl-tbl">${tg('top',tags&&tags.top)}<tr><th>${lab[0]}</th>${xs.map(x=>td(x,neg(x),c(x))).join('')}</tr><tr><th>${lab[1]}</th>${xs.map(x=>td(x,seen.has(x)?(x===fresh?`<span class="opl-new">${neg(f(x))}</span>`:neg(f(x))):'',c(x))).join('')}</tr>${tg('bot',tags&&tags.bot)}</table>`;
 }
 const plFrameT=plFrame;
+/* [T260] 표의 뜻 이름표를 위 → 아래, 칸 차례로 하나씩 나타나게 하고 마지막에 line(한 줄 정리)을 보여 줘요. alive()가 거짓이 되면 멈춰요 */
+function plTagSeq(tbl,cols,line,anim,alive){const M=window.HG_MOVE,els=[];
+  cols.forEach(x=>['top','bot'].forEach(r=>{const el=tbl.querySelector(`[data-tg="${r}${x}"]`);if(el&&el.textContent)els.push(el)}));
+  if(line)els.push(line);
+  if(!anim||!M){els.forEach(el=>{el.style.opacity=1});return}
+  els.forEach((el,k)=>{el.style.opacity=0;M.wait(250+k*520).then(()=>{if(!alive||alive())M.tween(0,1,320,v=>{el.style.opacity=v});else el.style.opacity=1})})}
 
 /* 표 + 끌기 막대: 그림 줄(icon) · 막대 위 빨간 점 · 아래 표. cfg = {xs, f, icon(x), lab, rule:{cols, html, tags}, eq(x), H · ty(그림 높이 · 막대 자리)}
    [T260] 새 그림극 기준(총정리 2-1 다 10번): 툭 바뀌지 않고 이어서 변해요. 점은 미끄러지고, 늘어난 그림은 하나씩 나타나고, 값은 숫자가 세어지고,
@@ -121,11 +127,7 @@ function playTableSlide(slot,ctl,cfg){
   const dot=x=>{curX=x;pt.setAttribute('transform',`translate(${f1(x)},${ty})`)};
   const fade=(el,delay,ms)=>{if(!el)return;if(!M){el.style.opacity=1;return}const g=gen;el.style.opacity=0;M.wait(delay).then(()=>{if(g===gen)M.tween(0,1,ms||260,v=>{el.style.opacity=v});else el.style.opacity=1})};
   /* 규칙 박자: 이름표를 위 → 아래, 칸 차례로 하나씩 → 마지막에 한 줄 정리 */
-  const ruleSeq=(rule,anim)=>{const tags=rule.tags,els=[];
-    if(tags)rule.cols.forEach(x=>['top','bot'].forEach(r=>{const el=F.tbl.querySelector(`[data-tg="${r}${x}"]`);if(el&&el.textContent)els.push(el)}));
-    F.read.innerHTML=rule.html?`<span>${rule.html}</span>`:'';const line=F.read.firstChild;
-    if(!anim||!M){els.forEach(el=>{el.style.opacity=1});return}
-    els.forEach((el,k)=>fade(el,250+k*520,320));fade(line,250+els.length*520+150,360)};
+  const ruleSeq=(rule,anim)=>{const g=gen;F.read.innerHTML=rule.html?`<span>${rule.html}</span>`:'';plTagSeq(F.tbl,rule.tags?rule.cols:[],F.read.firstChild,anim,()=>g===gen)};
   const show=anim=>{const x=xs[i],g=++gen,fresh=b>=cfg.taskBeat&&!seen.has(x)?x:null;
     if(anim&&M&&Math.abs(TX(i)-curX)>0.5)M.tween(curX,TX(i),200,v=>{if(g===gen)dot(v)});else dot(TX(i));
     ic.innerHTML=cfg.icon(x);
@@ -177,14 +179,15 @@ function playPlot(slot,ctl,cfg){
   const ppM=(g,x,y,lab)=>{g.style.display='';g.setAttribute('transform',`translate(${P.X(x)},${P.Y(y)})`);const t=g.querySelector('.opl-lab');if(t)t.textContent=lab};
   let b=0,timers=[];const got=new Set();
   const live=()=>b===1;
-  const show=()=>{dd.innerHTML=[...got].map(i=>`<circle cx="${P.X(T[i][0])}" cy="${P.Y(T[i][1])}" r="6" fill="${RD}"/>`).join('');
+  const show=fresh=>{dd.innerHTML=[...got].map(i=>`<circle${i===fresh?' class="opl-new"':''} cx="${P.X(T[i][0])}" cy="${P.Y(T[i][1])}" r="6" fill="${RD}"/>`).join('');
+    {const nw=dd.querySelector('.opl-new'),M=window.HG_MOVE;if(nw&&M)M.tween(1,6,260,v=>nw.setAttribute('r',f1(v)))}
     F.tbl.innerHTML=b>=0?plTable(cfg.xs,f,new Set(cfg.xs),null,cfg.xs.filter((x,i)=>got.has(i)),['x','y']):'';};
   const tapAt=v=>{
     if(b!==1||ctl.isDone('plot'))return;
     const i=T.findIndex(([x,y])=>x===v.x&&y===v.y);
-    if(i>=0){if(!got.has(i)){got.add(i);ctl.log('plot',true)}gh.style.display='none';
+    if(i>=0){const nw=!got.has(i);if(nw){got.add(i);ctl.log('plot',true)}gh.style.display='none';
       if(got.size===T.length){ctl.done('plot');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok','표의 점을 다 찍었어요! 점들이 어떻게 놓여 있나요?')}
-      else F.msg.innerHTML=`<div class="opl-list">찍은 점: ${got.size} / ${T.length}개</div>`;show();return}
+      else F.msg.innerHTML=`<div class="opl-list">찍은 점: ${got.size} / ${T.length}개</div>`;show(nw?i:-1);return}
     let why,err;const sw=T.findIndex(([x,y])=>x===v.y&&y===v.x);
     if(sw>=0&&!got.has(sw)){err='swap';why=`x와 y를 바꿔 찍었어요. 앞의 수가 x(가로)예요.`}
     else{const j=cfg.xs.indexOf(v.x);if(j>=0){err='y';why=`x가 ${neg(v.x)}일 때 y는 표에서 ${neg(T[j][1])}이에요.`}else{err='x';why='표에 있는 x 값으로 찍어 봐요.'}}
@@ -210,11 +213,16 @@ function playA(slot,ctl,cfg){
   const F=plFrame(slot,gB(P.W,P.H,P.base+`<g class="opl-cv"></g>${tgt?`<g transform="translate(${P.X(tgt[0])},${P.Y(tgt[1])})"><circle r="7" fill="${RD}"/><text x="11" y="5" font-size="13" font-weight="700" fill="${RD}">${pairTxt(tgt[0],tgt[1])}</text></g>`:''}`,'a를 바꿔 그래프를 보세요'));
   const bar=F.bar;
   const cv=F.svg.querySelector('.opl-cv');
-  let b=0,a=cfg.start;const tried=new Set();
+  let b=0,a=cfg.start,va=cfg.start,gen=0;const tried=new Set();
   const live=()=>b===1;
+  const drawCv=v=>{va=v;cv.innerHTML=curveSVG(P,cfg.kind,v,BL,'',3.2)};
+  /* [T260] 같은 좌표평면은 그대로 두고 선만 옮겨 가요. 반비례에서 부호가 바뀌면 축 쪽으로 붙었다가 반대쪽에서 펴져요 */
+  const glide=(to,anim)=>{const g=++gen,M=window.HG_MOVE;if(!anim||!M||va===to){drawCv(to);return}
+    const run=(f,t,ms)=>M.tween(f,t,ms,v=>{if(g===gen)drawCv(v)});
+    if(cfg.kind!=='line'&&va*to<0){const e=0.4,sg=va>0?1:-1;run(va,sg*e,220).then(()=>{if(g===gen)run(-sg*e,to,260)})}else run(va,to,360)};
   const qsOf=a=>a>0?[1,3]:[2,4];
   const eq=a=>cfg.kind==='line'?eqLine(a):eqInv(a);
-  const show=()=>{cv.innerHTML=curveSVG(P,cfg.kind,a,BL,'',3.2);P.shade(F.svg,b>=1&&cfg.task==='sign'?qsOf(a):[]);
+  const show=anim=>{glide(a,anim);P.shade(F.svg,b>=1&&cfg.task==='sign'?qsOf(a):[]);
     bar.innerHTML=`<span class="opl-alab">a =</span>`+cfg.as.map(v=>`<button type="button" class="opl-ab${v===a?' on':''}" data-a="${v}"${live()?'':' disabled'}>${neg(v)}</button>`).join('');
     bar.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{a=+bt.dataset.a;pick()});
     F.read.innerHTML=`<b class="opl-big">${eq(a)}</b>`+(cfg.task==='sign'&&b>=1?` · 지나는 곳: <b>제${qsOf(a).join('·제')}사분면</b>`:'');};
@@ -226,9 +234,9 @@ function playA(slot,ctl,cfg){
       const yy=cfg.kind==='line'?a*tgt[0]:a/tgt[0];
       if(a===tgt[2]){ctl.log('hit',true);ctl.done('hit');plSetGoal(F,'');F.msg.innerHTML=PL_MSG('ok',`딱 지나가요! a = ${tgt[2]}일 때 그래프가 점 ${pairTxt(tgt[0],tgt[1])}${plJo(tgt[1],'을','를')} 지나요.`)}
       else{ctl.log('hit',false,yy>tgt[1]?'high':'low');F.msg.innerHTML=PL_MSG('bad',`💡 x = ${tgt[0]}일 때 그래프는 y = ${f1(yy)}${plJo(f1(yy),'을','를')} 지나요. 점(y = ${tgt[1]})보다 ${yy>tgt[1]?'<b>위</b>예요. a를 더 작게':'<b>아래</b>예요. a를 더 크게'} 해 봐요.`)}}
-    show()};
+    show(true)};
   return{beat(nb){b=nb;plTouch(F.svg,false);if(b===0){a=cfg.start;tried.clear()}if(b>=2&&cfg.task==='hit')a=tgt[2];
-    plSetGoal(F,b===1&&!ctl.isDone(cfg.task)?cfg.goal:'');if(b!==1)F.msg.innerHTML='';show();}};
+    plSetGoal(F,b===1&&!ctl.isDone(cfg.task)?cfg.goal:'');if(b!==1)F.msg.innerHTML='';show(b>=2);}};
 }
 
 if(typeof HG_TRACKS!=='object')return;
@@ -305,5 +313,5 @@ const big=(id,q,fig,choices,ans,hint,why)=>({id,kind:id,q,fig,choices,ans,hint,w
 function pick_(r,arr){return arr[r%arr.length]}
 
 window.HG_LES=window.HG_LES||{};
-window.HG_LES._graph={BL,GY,HL,HLs,INK,INV_A,OK,PL_MSG,PROP_A,PROP_AN,PROP_AP,RD,R_EQ,R_PI,SF,ax_,big,f1,gB,neg,owlPlane,pairTxt,plotQ,pick_,plFrame,plFrameT,plJo,plPointer,plSetGoal,plSlide,plTable,plTouch,playA,playPlot,playTableSlide,ppPt,rEqSVG,rPick,rPlaneSVG,rRnd,rTabSVG,t1FromSchema,timesTabSVG};
+window.HG_LES._graph={BL,GY,HL,HLs,INK,INV_A,OK,PL_MSG,PROP_A,PROP_AN,PROP_AP,RD,R_EQ,R_PI,SF,ax_,big,f1,gB,neg,owlPlane,pairTxt,plotQ,pick_,plFrame,plFrameT,plJo,plPointer,plSetGoal,plSlide,plTable,plTagSeq,plTouch,playA,playPlot,playTableSlide,ppPt,rEqSVG,rPick,rPlaneSVG,rRnd,rTabSVG,t1FromSchema,timesTabSVG};
 })();
