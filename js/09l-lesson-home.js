@@ -7,12 +7,12 @@
 (() => {
 const isObj = v => !!v && typeof v === 'object';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CSS = `.lh-now{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--hi-soft);max-width:520px}
+const CSS = `.lh-now{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:16px;border:0;border-radius:var(--r-lg);background:var(--hi-soft);max-width:520px}
 .lh-now small{font-size:var(--fs-13);font-weight:700;color:var(--ink-soft)}.lh-now b{font-size:var(--fs-18);line-height:1.4}
 .lh-now .btn{min-height:52px;justify-content:center;text-align:center;font-size:var(--fs-17)}
 .lh-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.lh-bar i{display:block;height:6px;border-radius:3px;background:var(--ink)}
 .lh-sub{font-size:var(--fs-13);color:var(--ink-soft)}
-.lh-now.fin{background:var(--ok-soft);border-color:var(--ok)}
+.lh-now.fin{background:var(--ok-soft)}
 .ct-tr-pill{width:auto;height:32px;min-height:32px;padding:0 9px;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-15);transform:none}
 .ct-tr-pill .ct-tr-nm{font-size:var(--fs-13);font-weight:700;color:var(--ink)}
 .ct-tr-pill:not(.on) .ct-tr-nm{color:var(--ink-soft);font-weight:400}

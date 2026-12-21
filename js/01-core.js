@@ -79,7 +79,7 @@ const BADGES=[
 function badgeOn(b){return(!b.unit||OPEN_UNITS.includes(b.unit))&&!(b.server&&STANDALONE)}
 function checkBadges(){const M=me();BADGES.forEach(b=>{if(!M.badges[b.k]&&b.ok(M)){M.badges[b.k]=today();save();setTimeout(()=>toast(`배지를 받았어요 · ${b.nm}`),400)}})}
 function badgeIcon(i,on){const n=3+(i%4),R=17,c=22;const pts=regPoly(n,R,-Math.PI/2).map(p=>`${(c+p[0]).toFixed(1)},${(c+p[1]).toFixed(1)}`).join(' ');
-  return`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><polygon points="${pts}" fill="${on?FC[i%5]:'#eef0f4'}" stroke="${on?'#1d2640':'#c3c8d2'}" stroke-width="2" stroke-linejoin="round"/>${on?`<text x="22" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2640" font-family="IBM Plex Sans KR,sans-serif">${n}</text>`:''}</svg>`}
+  return`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><polygon points="${pts}" fill="${on?FC[i%5]:'#eef0f4'}" stroke="${on?'#1d2640':'#c3c8d2'}" stroke-width="2" stroke-linejoin="round"/>${on?`<text x="22" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2640" font-family="Gothic A1,sans-serif">${n}</text>`:''}</svg>`}
 function updatePill(){applyTheme();const P=$('#mePts'),S=$('#meStreak');if(P)P.textContent=me().pts;if(S){const k=liveStreak();S.textContent=k>=2?`${k}일 연속`:`이번 주 ${weekDays()}일`}}
 function popPts(n,why){const pill=$('#mePill');if(!pill||n<=0)return;if(why&&$('.pf-fs, .ld, #plHost'))return;/* [T128] 문제 화면에서는 머리줄을 가리는 이유 쪽지를 띄우지 않아요(포인트 숫자는 그대로 올라가요) */const r=pill.getBoundingClientRect(),k=$$('.ptpop').length;const f=el(`<div class="ptpop${why?' why':''}">+${n}${why?` <small>${why}</small>`:''}</div>`);
   if(why)f.style.right=Math.max(8,innerWidth-r.right)+'px';else f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.bottom+4+k*34)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),why?2400:1100)}
@@ -244,16 +244,16 @@ function cssW(ctx){return ctx.canvas.clientWidth||ctx.canvas.width}
 function mtext(ctx,text,x,y,o={}){ctx.save();const size=o.size||21;ctx.font=`${o.italic?'italic ':''}${size}px "Times New Roman",Times,serif`;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';
   if(!o.align||o.align==='center'){const hw=ctx.measureText(text).width/2+4,W=cssW(ctx);x=Math.min(Math.max(x,hw),W-hw)}
   ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(text,x,y);ctx.fillStyle=o.color||'#111';ctx.fillText(text,x,y);ctx.restore()}
-function ktext(ctx,text,x,y,o={}){ctx.save();const size=o.size||16;ctx.font=`${o.bold?'700 ':''}${size}px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif`;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';
+function ktext(ctx,text,x,y,o={}){ctx.save();const size=o.size||16;ctx.font=`${o.bold?'700 ':''}${size}px "Gothic A1","Apple SD Gothic Neo",sans-serif`;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';
   if(o.halo!==false){ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(text,x,y)}ctx.fillStyle=o.color||'#1d2640';ctx.fillText(text,x,y);ctx.restore()}
 function chip(ctx,text,x,y,o={}){ctx.save();const it=!!o.italic,size=o.size||(it?22:17);
-  ctx.font=it?`italic ${size}px "Times New Roman",Times,serif`:`700 ${size}px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=it?`italic ${size}px "Times New Roman",Times,serif`:`700 ${size}px "Gothic A1","Apple SD Gothic Neo",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   const w=ctx.measureText(text).width,pw=w/2+8,ph=size/2+5;{const W=cssW(ctx);x=Math.min(Math.max(x,pw+2),W-pw-2)}ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-pw,y-ph,pw*2,ph*2,8);else ctx.rect(x-pw,y-ph,pw*2,ph*2);
   ctx.fillStyle=o.bg||'#fff';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=o.border||'#2a4d9e';ctx.stroke();ctx.fillStyle=o.color||'#1d2640';ctx.fillText(text,x,y+1);ctx.restore();return pw*2}
 const lab=(ctx,text,x,y,o={})=>o.chip?chip(ctx,text,x,y,o):mtext(ctx,text,x,y,o);
 function edgeLabel(ctx,v,a,b,text,o={}){const A=v.proj(a),B=v.proj(b);const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;let nx=-(B[1]-A[1]),ny=B[0]-A[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;
   const C=o.from?v.proj(o.from):v.proj(v.cen);if((mx-C[0])*nx+(my-C[1])*ny<0){nx=-nx;ny=-ny}if(o.flip){nx=-nx;ny=-ny}
-  ctx.font=o.chip?'700 17px "IBM Plex Sans KR",sans-serif':'21px "Times New Roman",serif';const tw=ctx.measureText(text).width+(o.chip?16:0);const off=(o.off??14)+Math.abs(nx)*tw/2+Math.abs(ny)*(o.chip?14:8);lab(ctx,text,mx+nx*off,my+ny*off,o)}
+  ctx.font=o.chip?'700 17px "Gothic A1",sans-serif':'21px "Times New Roman",serif';const tw=ctx.measureText(text).width+(o.chip?16:0);const off=(o.off??14)+Math.abs(nx)*tw/2+Math.abs(ny)*(o.chip?14:8);lab(ctx,text,mx+nx*off,my+ny*off,o)}
 
 /* 교과서 형식 정지 그림 */
 /* f.visual: 1~3단계용(색·회전·이름표), 아니면 4단계 연습용 교과서 형식 */

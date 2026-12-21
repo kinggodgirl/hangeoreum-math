@@ -5,7 +5,7 @@
 'use strict';
 
 const INK='#1d2640',INK_S='#5a6377',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',RD='#b42335',OK='#2b7a4b',GY='#94a3b8';
-const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
+const MF="'Times New Roman',Times,serif",SF="'Gothic A1',sans-serif";
 const f1=n=>Math.round(n*10)/10,neg=n=>n<0?'−'+(-n):String(n);
 const gB=(w,h,s,lab)=>`<svg viewBox="0 0 ${w} ${h}" class="ct-svg" role="img" aria-label="${lab||'좌표 그래프'}" style="font-family:${MF}">${s}</svg>`;
 

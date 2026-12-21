@@ -55,7 +55,7 @@ const uniq=a=>[...new Set(a)];
 
 /* ── 3. SVG 그림 ── */
 const INK='#1d2640',BL='#2a4d9e',BLs='#dbe5f7',HL='#bf5500',HLs='#fde3c3',GY='#94a3b8',LN='#d5dce8';
-const MF="'Times New Roman',Times,serif",SF="'IBM Plex Sans KR',sans-serif";
+const MF="'Times New Roman',Times,serif",SF="'Gothic A1',sans-serif";
 const box=(w,h,inner,lab,mw)=>`<svg viewBox="0 0 ${w} ${h}" class="cfig" role="img" aria-label="${lab||'그림'}" style="max-width:${mw||w}px;width:100%;font-family:${SF}">${inner}</svg>`;
 const T_=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||16}" font-weight="${o.w||400}" fill="${o.c||INK}"${o.f?` font-family="${o.f}"`:''}${o.i?' font-style="italic"':''}>${t}</text>`;
 /** 수 카드(구별하기): 수만 크게 */

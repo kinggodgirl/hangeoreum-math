@@ -9,7 +9,7 @@
 | :--- | :--- | :--- |
 | `js/00-manifest.js` | **파일 목록 한 곳**(T75): JS 불러오는 순서(`scripts`), 차시 → 걸음·생성기 파일(`lessons`). `index.html`·`tests/verify.mjs`·📍 버튼이 모두 이걸 읽어요 | 새 JS 파일 = `scripts`에 한 줄, 새 차시 = `lessons`에 한 줄. 순서 = 실행 순서 |
 | `index.html` | 화면 뼈대, CSS, 목록대로 JS 불러오기 | JS는 직접 적지 않아요(자동 검사가 막아요) |
-| `tokens.css` | **디자인 값 한 곳**(T80): 색(`--ink`·`--accent`=주어진 것·`--ask`=구할 것·`--hi`=지금 할 것 · `--line` 꾸밈 선 · `--line-strong` 누르는 곳 테두리(T145) …)·글자 크기(`--fs-12`~`--fs-24`)·모서리(`--r-xs`~`--r-pill`) | 다른 CSS는 `var(--이름)`만 써요. 이 색들을 CSS에 직접 적으면 자동 검사가 막아요(`tests/checks/08-tokens.mjs`) |
+| `tokens.css` | **디자인 값 한 곳**(T80): 색(`--ink`·`--accent`=주어진 것·`--ask`=구할 것·`--hi`=지금 할 것 · `--line` 꾸밈 선 · `--line-strong` 누르는 곳 테두리(T145) · `--fill` 묶는 칸 바탕(T252) …)·글자 크기(`--fs-12`~`--fs-24`)·모서리(`--r-xs`~`--r-pill`) | 다른 CSS는 `var(--이름)`만 써요. 이 색들을 CSS에 직접 적으면 자동 검사가 막아요(`tests/checks/08-tokens.mjs`) |
 | `styles.css` | 전체 스타일시트 | 색·글자 크기·둥글기는 `tokens.css`의 `var(--…)`로 |
 | `deco.css` | Fluent Emoji 3D 아이콘·축하 연출 보조 스타일 | `styles.css`와 충돌 없도록 분리 유지 |
 | `shop-3d.css` | 꾸미기 상점 3D 아바타·캡슐 뽑기 스타일 | `styles.css`, `deco.css`와 분리 유지 |

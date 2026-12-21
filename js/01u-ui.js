@@ -16,7 +16,7 @@
   const attrs = o => Object.entries(o || {}).map(([k, v]) => v === true ? ' ' + k : (v === false || v == null) ? '' : ` ${k}="${esc(v)}"`).join('');
   /* 색: tokens.css의 :root와 같은 값. SVG fill·stroke처럼 var()를 못 쓰는 곳에서 써요 */
   const C = Object.freeze({
-    ink: '#1d2640', inkSoft: '#5a6377', line: '#d8dce4', paper: '#f6f7f3',
+    ink: '#1d2640', inkSoft: '#5a6377', line: '#d8dce4', paper: '#ffffff',
     accent: '#2a4d9e', given: '#2a4d9e', ask: '#bf5500', hi: '#ffe680',
     ok: '#2b7a4b', bad: '#b42335',
   });
