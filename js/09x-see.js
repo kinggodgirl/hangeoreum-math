@@ -16,12 +16,24 @@
   function cancel(a, b) { const pairs = Math.min(a, b), left = a - b; return { pairs, left, txt: left === 0 ? '남은 것이 없어요' : `${left > 0 ? '오른쪽' : '왼쪽'}으로 ${Math.abs(left)}칸` }; }
 
   const SCENES = {
-    fracop: { nm: '통분', beats: 2, fig: '막대 그림', run: sceneLcd },
-    signed: { nm: '부호가 다른 덧셈', beats: 3, fig: '수직선', run: sceneNeg },
+    fracop: { nm: '통분', beats: 2, fig: '막대 그림', model: 'bar', run: sceneLcd,
+      why: { q: '왜 통분을 했을까요?', opts: ['조각 크기를 맞추려고', '분모끼리 더하려고'], ans: 0, ok: '조각 크기가 같아야 개수를 더할 수 있어요.' } },
+    signed: { nm: '부호가 다른 덧셈', beats: 3, fig: '수직선', model: 'line', run: sceneNeg,
+      why: { q: '(+3) + (−5)는 왜 −가 됐을까요?', opts: ['음수가 있으면 늘 −라서', '왼쪽으로 더 많이 가서'], ans: 1, ok: '왼쪽 5칸이 오른쪽 3칸보다 많아서 왼쪽이 남아요.' } },
   };
   function has(id) { return !!SCENES[id]; }
   /* 다른 파일(js/09x-see-more.js)이 장면을 더해요 */
   function add(id, sc) { if (id && sc && typeof sc.run === 'function') SCENES[id] = sc; }
+  /* 그림 약속(선생님 결정 2026-12-21): 같은 갈래는 늘 같은 그림. 분수 = 막대(bar) · 소수 = 100칸 모눈(grid) · 부호 = 수직선(line) · 자연수 = 구슬과 수 모형(count) */
+  const MODEL = { fracbase: 'bar', mixed: 'bar', fracop: 'bar', fracdiv: 'bar', frac: 'bar', fdconv: 'grid', dec: 'grid', signed: 'line', signsub: 'line', signmul: 'line', add: 'count', add2: 'count', div: 'count', divr: 'count', place: 'count' };
+  function modelOf(id) { return MODEL[id] || ''; }
+  /* 틀린 바로 그때: 그 칸에 장면이 있으면 '그림으로 다시 보기' 한 줄(기초 연산 문제 풀이 js/05-calc-list.js drillRun). 보고 나면 그 문제로 돌아와요 */
+  function wrongLine(q) { return q && SCENES[q.tid] && !q.pre ? '<p class="calc-more see-door see-again"><button type="button" class="seeAgain">🦉 그림으로 다시 보기</button></p>' : ''; }
+  function afterWrong(host, q) {
+    const h = wrongLine(q); if (!h || !host || typeof host.insertAdjacentHTML !== 'function') return;
+    css(); host.insertAdjacentHTML('beforeend', h);
+    const b = host.querySelector('.seeAgain'); if (b) b.onclick = () => open(q.tid, null, { back: 1 });
+  }
   function door(id) {
     if (!SCENES[id]) return '';
     if (typeof document === 'object' && document.head) css();
@@ -58,7 +70,8 @@ body:has(.see-fs){overflow:hidden}
 .see-foot{flex:none;height:64px;display:flex;gap:8px;align-items:center}
 .see-foot button{flex:1;min-height:48px;border-radius:var(--r-md);font:inherit;font-size:var(--fs-16);font-weight:700;cursor:pointer}
 .see-foot .go{background:var(--go);color:var(--paper);border:1.5px solid var(--go)}
-.see-foot .ch{background:var(--paper);color:var(--ink);border:1.5px solid var(--line-strong)}
+.see-foot .ch{background:var(--paper);color:var(--ink);border:1.5px solid var(--line-strong);padding:4px 8px;line-height:1.3;word-break:keep-all}
+.see-again{margin:8px 0 0}
 .see-foot .ch.on{background:var(--hi);border-color:var(--ink)}
 .see-foot .sm{flex:0 0 auto;min-height:40px;padding:0 8px;border:0;background:none;color:var(--accent);font-size:var(--fs-15);font-weight:600}
 .see-foot .wait{flex:1;text-align:center;font-size:var(--fs-14);color:var(--ink-soft)}
@@ -68,13 +81,13 @@ body:has(.see-fs){overflow:hidden}
   const fr = (k, n, d) => `<span class="see-fr"><span class="n" data-s="${k}n">${n}</span><hr><span class="d" data-s="${k}d">${d}</span></span>`;
 
   /* 장면 열기. onDone = 끝에서 '연습하러 가기'를 눌렀을 때 */
-  function open(id, onDone) {
+  function open(id, onDone, opt) {
     const SC = SCENES[id]; if (!SC || typeof HG_MOVE !== 'object') return;
     css(); close();
     const M = HG_MOVE, U = /** @type {any} */(window).HG_UI, K = U && U.C ? U.C : {};
     const el = document.createElement('div'); el.className = 'see-fs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${SC.nm} 그림으로 보기`);
     el.innerHTML = `<div class="see-in"><div class="see-h"><button type="button" class="see-x" aria-label="닫기">‹</button><b>${SC.nm}</b></div>
-<div class="see-bar" aria-hidden="true">${'<i></i>'.repeat(SC.beats)}</div>
+<div class="see-bar" aria-hidden="true">${'<i></i>'.repeat(SC.beats + (SC.why ? 1 : 0))}</div>
 <div class="see-say" aria-live="polite"><span aria-hidden="true">🦉</span><p></p></div>
 <div class="see-stage"><svg viewBox="0 0 340 210" role="img" aria-label="${SC.fig}"></svg><div class="see-mean"></div><p class="see-note hid"></p></div>
 <div class="see-foot"></div></div>`;
@@ -96,7 +109,12 @@ body:has(.see-fs){overflow:hidden}
       wait: t => { footEl.innerHTML = `<span class="wait">${t}</span>`; },
       next: fn => { footEl.innerHTML = '<button type="button" class="go">다음</button>'; q('.see-foot .go').onclick = fn; },
       ask: (a, b, fn) => { footEl.innerHTML = `<button type="button" class="ch" data-k="0">${a}</button><button type="button" class="ch" data-k="1">${b}</button>`; footEl.querySelectorAll('.ch').forEach(x => { x.onclick = () => fn(+x.dataset.k, x); }); },
-      end: again => { footEl.innerHTML = '<button type="button" class="go">연습하러 가기 →</button><button type="button" class="sm">다시 보기</button>'; q('.see-foot .go').onclick = () => { close(); if (typeof onDone === 'function') onDone(); }; q('.see-foot .sm').onclick = again; },
+      /* 장면 끝: '왜 그럴까요?'를 먼저 고르고(말로 해 보기) → 연습하러 가기(틀린 문제에서 왔으면 문제로 돌아가기) */
+      end: again => {
+        const fin = () => { footEl.innerHTML = `<button type="button" class="go">${opt && opt.back ? '문제로 돌아가기' : '연습하러 가기'} →</button><button type="button" class="sm">다시 보기</button>`; q('.see-foot .go').onclick = () => { close(); if (typeof onDone === 'function') onDone(); }; q('.see-foot .sm').onclick = again; };
+        const W = SC.why; if (!W) return fin();
+        ctl.next(() => { ctl.bar(SC.beats); ctl.say(W.q); ctl.ask(W.opts[0], W.opts[1], (k, btn) => { btn.classList.add('on'); ctl.say((k === W.ans ? '맞아요. ' : '') + W.ok); fin(); }); });
+      },
       onTap: null,
     };
     svg.addEventListener('click', e => { if (!ctl.onTap) return; const r = svg.getBoundingClientRect(); ctl.onTap((e.clientX - r.left) / r.width * 340, (e.clientY - r.top) / r.height * 210); });
@@ -234,5 +252,5 @@ body:has(.see-fs){overflow:hidden}
     start(0);
   }
 
-  window.HG_SEE = { SCENES, has, add, door, open, close, lcd, nextK, hopAct, cancel };
+  window.HG_SEE = { SCENES, MODEL, modelOf, wrongLine, afterWrong, has, add, door, open, close, lcd, nextK, hopAct, cancel };
 })();
