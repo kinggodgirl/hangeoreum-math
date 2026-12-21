@@ -4,7 +4,21 @@
 (()=>{
 'use strict';
 const {pick_}=window.HG_LES._graph;
-const {btStatic,owlWalkGraph,playBottle,playWalk,wkStatic}=window.HG_LES.graph;
+const {btStatic,owlWalkGraph,playBottle,playWalk,segGraph,wkStatic}=window.HG_LES.graph;
+const {t1FromSchema}=window.HG_LES._graph;
+
+/* [T256] 🌱 그래프 그림: 가로 시간(분), 세로 집에서 떨어진 거리(m) */
+const GX=[1,2,3,4,5,6,7,8],GY3=[100,200,300];
+const G_A={pts:[[0,0],[3,300],[5,300],[8,0]],T:8,D:300,xs:GX,ys:GY3},G_B={pts:[[0,0],[2,200],[6,200],[8,0]],T:8,D:300,xs:GX,ys:GY3},
+  G_C={pts:[[0,0],[3,300],[7,300],[10,0]],T:10,D:300,xs:[1,2,3,4,5,6,7,8,9,10],ys:GY3};
+/* 구별하기(능력 G1): 주황 구간에서 거리가 어떻게 변하는지. 함정 = 높은 곳의 수평(높으면 증가) · 높은 곳에서 시작하는 내리막 · 낮은 곳의 오르막 */
+const G_CH=['증가한다','감소한다','변하지 않는다'];
+const G_SH=[[[0,0],[3,300],[5,300],[8,0]],[[0,100],[2,100],[5,300],[8,300]],[[0,300],[3,100],[6,100],[8,200]],[[0,0],[2,200],[6,200],[8,100]]];
+const G_K=[[0,0,0,'왼쪽에서 오른쪽으로 갈 때 선이 위로 올라가요. 거리가 늘어나요.'],[0,1,2,'높은 곳에 있어도 선이 수평이면 거리는 그대로예요.'],[0,2,1,'선이 오른쪽 아래로 내려가요. 거리가 줄어들어요.'],
+  [1,0,2,'선이 수평이에요. 시간이 흘러도 거리는 그대로예요.'],[2,0,1,'높은 곳에서 시작해도 선이 아래로 내려가면 줄어드는 거예요.'],[2,2,0,'낮은 곳에 있어도 선이 위로 올라가면 늘어나는 거예요.'],
+  [3,1,2,'선이 수평이에요. 거리는 그대로예요.'],[3,2,1,'선이 오른쪽 아래로 내려가요. 거리가 줄어들어요.']];
+const graphRapid={n:6,kinds:8,q:'<b>주황색으로 표시한 부분</b>에서 거리는 어떻게 변하는지 고르시오.',choices:G_CH,check:[1,4,5],
+  make(k,seed){const [sh,sg,an,why]=G_K[k],m=seed%2?2:1;return{fig:segGraph({pts:G_SH[sh].map(([t,d])=>[t,d*m]),T:8,D:300*m,xs:GX,ys:GY3.map(v=>v*m),seg:sg}),ans:G_CH[an],why}}};
 
 /* ── 2차시 graph ── */
 HG_TRACKS.register('graph',{
@@ -33,27 +47,33 @@ HG_TRACKS.register('graph',{
         ok:'맞아요! 아래(좁은 곳)는 빠르게, 위(넓은 곳)로 갈수록 천천히 올라가요.'}}
   ],
   owlSummary:['가로 = 시간, 세로 = 양 · 그래프 위 점 하나 = 그 시각의 양','오른쪽 위(증가) · 수평(변화 없음/멈춤) · 오른쪽 아래(감소)','물병: 넓은 곳은 완만하게, 좁은 곳은 가파르게, 폭이 같으면 곧은 직선'],
+  /* [T256] 좌표 기준(총정리 2-1 라)대로 🌱 글을 새로 짰어요(선생님 검토 전 초안). 능력 코드 G1: 그림은 눈금이 있는 그래프, 문제 글만 읽고는 답할 수 없게, 보기는 늘 같은 순서.
+     마무리 고정 문항 = 값 읽기 · 멈춰 있던 시간(끝 시각만 읽는 생각) · 물병 */
   schemaQs:[
-    {id:'gq1',q:'시간-거리 그래프에서 <b>가로로 평평한(수평)</b> 구간은 어떤 상태인가요?',fig:owlWalkGraph,choices:['멈춰서 쉬는 상태','가장 빠르게 달리는 상태'],ans:'멈춰서 쉬는 상태',hint:'시간은 흐르는데 거리가 늘거나 줄지 않았어요.',why:'맞아요! 거리가 변하지 않으면 정지해 있는 상태예요.'},
-    {id:'gq2',q:'원기둥 모양 물병에 일정한 속도로 물을 넣으면 높이 그래프는 <b>곡선</b>일까요?',fig:owlWalkGraph,choices:['아니요, 곧은 직선이에요','위로 휘어진 곡선이에요'],ans:'아니요, 곧은 직선이에요',hint:'원기둥은 아래부터 위까지 폭이 똑같아요.',why:'아니에요! 폭이 변하지 않으므로 일정한 기울기의 직선이에요.'},
-    {id:'gq3',q:'아래가 넓고 위로 갈수록 <b>좁아지는</b> 병은 물 높이가 점점 어떻게 변하나요?',fig:owlWalkGraph,choices:['점점 빠르게(가파르게) 올라가요','점점 느리게 올라가요'],ans:'점점 빠르게(가파르게) 올라가요',hint:'좁아질수록 같은 물 양으로도 높이가 많이 올라가요.',why:'맞아요! 갈수록 가파른 곡선이 그려져요.'}
+    {id:'gq1',q:'그래프에서 출발한 지 <b>2분</b> 후 집에서 떨어진 거리를 고르시오.',fig:()=>segGraph(Object.assign({},G_A,{at:2})),figWhy:()=>segGraph(Object.assign({},G_A,{at:2,atShow:1})),choices:['100 m','200 m','300 m'],ans:'200 m',hint:'가로축 2에서 위로 올라가 그래프와 만나는 점을 찾고, 그 점에서 왼쪽으로 가서 세로축 눈금을 읽어요.',why:'맞아요! 가로축 2에서 올라가 만난 점의 높이가 200이에요.'},
+    {id:'gq2',q:'그래프에서 <b>멈춰 있던 시간</b>은 몇 분인지 고르시오.',fig:()=>segGraph(G_B),figWhy:()=>segGraph(Object.assign({},G_B,{hl:['s','e','rest']})),choices:['2분','4분','6분'],ans:'4분',hint:'수평인 구간이 멈춰 있던 때예요. 몇 분에 시작해서 몇 분에 끝났나요?',why:'맞아요! 2분에 멈춰서 6분에 다시 걸었으니 6 − 2 = 4분이에요.'},
+    {id:'gq3',q:'아래가 넓고 위가 좁은 병에 물을 일정하게 넣을 때, 물의 높이가 올라가는 빠르기를 고르시오.',fig:btStatic,choices:['점점 빨라진다','점점 느려진다','늘 같다'],ans:'점점 빨라진다',hint:'좁은 곳에서는 같은 양의 물로도 높이가 많이 올라가요.',why:'맞아요! 위로 갈수록 좁아져서 물의 높이가 점점 빠르게 올라가요.'}
   ],
   firstGuide:[
-    {id:'gfg1',tyNo:2,title:'유형 2 · 정지한 시간 읽기',problem:'출발 후 <b>3분부터 7분까지</b> 거리 200 m 그대로 수평이었어요. 몇 분 동안 멈춰 있었나요?',fig:owlWalkGraph,
-      wantChips:['멈춰 있던 시간 (분)','총 이동 거리','최고 속력'],wantAns:'멈춰 있던 시간 (분)',wantHl:[],
-      givenChips:[{k:'a',t:'멈추기 시작 3분',ok:true},{k:'b',t:'다시 움직임 7분',ok:true},{k:'t',t:'거리 200 m',ok:false}],
-      teacherEq:'7 − 3 = 4 (분)',pairQ:'왜 7에서 3을 뺐나요?',pairChoices:['시작 시각(3)부터 끝 시각(7)까지의 간격을 구하려고','거리 200을 나누려고'],pairAns:'시작 시각(3)부터 끝 시각(7)까지의 간격을 구하려고',
-      calcPrompt:'7 − 3 = ? (분)',calcAns:4,calcTopic:'sub',calcExplain:'7 − 3 = <b>4분</b> 동안 쉬었어요.'},
-    {id:'gfg2',tyNo:1,title:'유형 1 · 표로 변화 값 예측하기',problem:'1분마다 온도가 <b>4°C</b>씩 내려갈 때 <b>5분</b> 동안 총 몇 °C 내려가나요?',fig:owlWalkGraph,
-      wantChips:['총 내려간 온도 (°C)','처음 온도','최고 시각'],wantAns:'총 내려간 온도 (°C)',wantHl:[],
-      givenChips:[{k:'a',t:'1분당 4°C 변화',ok:true},{k:'b',t:'5분 동안',ok:true},{k:'t',t:'현재 20°C',ok:false}],
-      teacherEq:'4 × 5 = 20 (°C)',pairQ:'왜 곱셈(4 × 5)을 했나요?',pairChoices:['매분 같은 양 4°C가 5번 쌓이니까','4분과 5분을 더해서'],pairAns:'매분 같은 양 4°C가 5번 쌓이니까',
-      calcPrompt:'4 × 5 = ? (°C)',calcAns:20,calcTopic:'mul',calcExplain:'4 × 5 = <b>20°C</b>만큼 변해요.'},
-    {id:'gfg3',tyNo:4,title:'유형 4 · 두 사람 추월 시각 구하기',problem:'30 m 앞선 동생(초속 3 m)을 형(초속 5 m)이 따라갈 때 몇 초 뒤에 따라잡나요?',fig:owlWalkGraph,
-      wantChips:['따라잡는 시각 (초)','형 속력','동생 처음 위치'],wantAns:'따라잡는 시각 (초)',wantHl:[],
-      givenChips:[{k:'a',t:'처음 거리 차 30 m',ok:true},{k:'b',t:'1초당 5−3 = 2 m 좁혀짐',ok:true},{k:'t',t:'5+3 = 8',ok:false}],
-      teacherEq:'30 ÷ (5 − 3) = 30 ÷ 2',pairQ:'왜 속력 차이 <b>(5 − 3)</b>으로 나누었나요?',pairChoices:['매초 2 m씩 거리가 줄어드니까','둘의 거리를 더하려고'],pairAns:'매초 2 m씩 거리가 줄어드니까',
-      calcPrompt:'30 ÷ 2 = ? (초)',calcAns:15,calcTopic:'div',calcExplain:'30 ÷ 2 = <b>15초</b> 뒤에 만나요.'}
+    /* [T256] 기준 차시처럼: 제목은 이름만 · 교과서 문체 · 그림은 문제와 같은 그래프(눈금) · 풀이 줄은 까닭까지만. 두 사람이 만나는 때(능력 G5)는 🌳 능력이라 🌱 따라 풀기에서 뺐어요 */
+    {id:'gfg3',tyNo:2,soloKey:'2v',title:'그래프에서 값 읽기',problem:'그래프는 민지가 집에서 출발한 뒤 시간에 따라 집에서 떨어진 거리를 나타낸 것이다. 출발한 지 <b>2분</b> 후 <b>집에서 떨어진 거리</b>는 몇 m인지 구하시오.',fig:()=>segGraph(Object.assign({},G_A,{at:2})),
+      wantChips:['집에서 떨어진 거리','걸린 시간','멈춰 있던 시간'],wantAns:'집에서 떨어진 거리',wantMark:'<b>집에서 떨어진 거리</b>',wantHl:[],
+      givenChips:[{k:'a',t:'출발한 지 2분 후',mark:'출발한 지 <b>2분</b> 후',ok:true},{k:'t',t:'출발한 지 3분 후',ok:false},{k:'u',t:'집에서 2 m',ok:false}],
+      teacherEq:'가로축 2에서 위로 → 그래프와 만난 점 → 왼쪽으로 가서 세로축 눈금',pairQ:'시간은 어느 축에서 찾나요?',pairChoices:['가로축','세로축'],pairAns:'가로축',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcHead:'답을 넣어 보세요',calcPrompt:'집에서 떨어진 거리는 몇 m인가요?',calcAns:200,calcTopic:'sub',calcExplain:'가로축 2에서 올라가 만난 점의 높이는 <b>200</b>, 200 m예요.',
+      solo:seed=>{const [t,d]=[[1,100],[7,100],[4,200],[5,200]][seed%4];
+        return{ptype:'graph:read',title:`그래프에서 출발한 지 <b>${t}분</b> 후 집에서 떨어진 거리는 몇 m인지 구하시오.`,fig:{svg:()=>`<div class="figbox">${segGraph(Object.assign({},G_B,{at:t}))}</div>`},
+          steps:[{q:'집에서 떨어진 거리는 몇 m인가요?',type:'num',ans:d,suffix:'m',hint:`가로축 ${t}에서 위로 올라가 그래프와 만나는 점을 찾고, 그 점의 높이를 세로축에서 읽어요.`,ok:`가로축 ${t}에서 올라가 만난 점의 높이는 ${d} m예요.`}]}}},
+    {id:'gfg1',tyNo:2,title:'멈춰 있던 시간 구하기',problem:'그래프는 민지가 집에서 출발한 뒤 시간에 따라 집에서 떨어진 거리를 나타낸 것이다. 민지가 <b>멈춰 있던 시간</b>은 몇 분인지 구하시오.',fig:hl=>segGraph(Object.assign({},G_C,{hl})),
+      wantChips:['멈춰 있던 시간','집에서 떨어진 거리','집에 돌아온 때'],wantAns:'멈춰 있던 시간',wantMark:'<b>멈춰 있던 시간</b>',wantHl:[],doneHl:['s','e','rest'],
+      givenChips:[{k:'a',t:'3분에 멈췄다',ok:true,hl:'s'},{k:'b',t:'7분에 다시 걸었다',ok:true,hl:'e'},{k:'t',t:'0분에 멈췄다',ok:false}],
+      teacherEq:'멈춰 있던 시간 → (다시 걸은 때) − (멈춘 때)',pairQ:'알맞은 식을 고르세요.',pairChoices:['7 − 3','7 + 3','7'],pairAns:'7 − 3',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'멈춰 있던 시간은 몇 분인가요?',calcAns:4,calcTopic:'sub',calcExplain:'7 − 3 = <b>4</b>, 4분 동안 멈춰 있었어요.'},
+    {id:'gfg2',tyNo:1,title:'일정하게 변하는 양 구하기',problem:'물통에 물을 넣으면 물의 높이가 1분에 <b>4 cm</b>씩 올라간다. <b>5분</b> 후 물의 높이를 구하시오.',fig:()=>window.HG_LES.prop.ldTab([1,5],[4,'?']),
+      wantChips:['5분 후 물의 높이','1분 후 물의 높이','물을 넣은 시간'],wantAns:'5분 후 물의 높이',wantMark:'<b>5분</b> 후 물의 높이',wantHl:[],
+      givenChips:[{k:'a',t:'1분에 4 cm',mark:'1분에 <b>4 cm</b>',ok:true},{k:'b',t:'5분',mark:'<b>5분</b>',ok:true},{k:'t',t:'1분에 5 cm',ok:false}],
+      teacherEq:'1분에 4 cm씩 → 5분이면 4 cm가 5번',pairQ:'알맞은 식을 고르세요.',pairChoices:['4 × 5','4 + 5'],pairAns:'4 × 5',
+      pairHead:'선생님 풀이를 보고 답해 봐요',calcPrompt:'5분 후 물의 높이는 몇 cm인가요?',calcAns:20,calcTopic:'mul',calcExplain:'4 × 5 = <b>20</b>, 20 cm예요.'}
   ],
   stratRows:[
     ['구간 읽기','기울기(방향)','↗ 증가 / → 수평(변화 0) / ↘ 감소'],
@@ -96,4 +116,6 @@ HG_TRACKS.register('graph',{
   },
   t3PracticeCids:['C1','C2']
 });
+HG_TRACKS.specs.graph.schemaRapid=graphRapid;
+HG_TRACKS.specs.graph.t1Check=t1FromSchema(HG_TRACKS.specs.graph.schemaQs).map((q,i)=>Object.assign(q,{figWhy:HG_TRACKS.specs.graph.schemaQs[i].figWhy}));
 })();

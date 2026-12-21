@@ -10,6 +10,27 @@ function owlWalkGraph(){
     `<polyline points="36,140 96,60 156,60 220,140" fill="none" stroke="${BL}" stroke-width="3"/>`+
     `<text x="236" y="158" text-anchor="end" font-size="11" font-family="${SF}" fill="${INK}">시간(분)</text><text x="36" y="16" font-size="11" font-family="${SF}" fill="${INK}">거리(m)</text>`);
 }
+/* [T256] 눈금이 있는 꺾은선 그래프(구별하기 · 따라 풀기 · 마무리 공용). o = {pts:[[x, y], …], T 가로 끝, D 세로 끝, xs 가로 눈금들, ys 세로 눈금들, xl · yl 축 이름, seg 주황으로 칠할 구간 번호, at 값을 읽을 가로 값(점선 + 점), hl:['s','e','rest'] 따라 풀기 표시(구간 pts[1]~pts[2]의 시작 · 끝 · 구간)} */
+function segGraph(o){
+  const W=310,H=226,x0=50,x1=286,y0=186,y1=40,X=t=>f1(x0+t/o.T*(x1-x0)),Y=d=>f1(y0-d/o.D*(y0-y1)),hl=o.hl||[],P=o.pts;
+  let s='';
+  (o.ys||[]).forEach(d=>{s+=`<line x1="${x0}" y1="${Y(d)}" x2="${x1}" y2="${Y(d)}" stroke="#e3e8f1" stroke-width="0.9"/><text x="${x0-6}" y="${Y(d)+4.5}" text-anchor="end" font-size="13" fill="${INK}">${d}</text>`});
+  (o.xs||[]).forEach(t=>{s+=`<line x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y1}" stroke="#eef1f6" stroke-width="0.8"/><text x="${X(t)}" y="${y0+16}" text-anchor="middle" font-size="13" fill="${INK}">${t}</text>`});
+  s+=`<text x="${x0-6}" y="${y0+16}" text-anchor="end" font-size="13" font-style="italic" fill="${INK}">O</text>`+
+    `<line x1="${x0}" y1="${y0}" x2="${x1+10}" y2="${y0}" stroke="${INK}" stroke-width="1.8"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1-14}" stroke="${INK}" stroke-width="1.8"/>`+
+    `<text x="${x1+10}" y="${y0+34}" text-anchor="end" font-size="13" font-family="${SF}" font-weight="700" fill="${INK}">${o.xl||'시간(분)'}</text><text x="${x0-4}" y="${y1-20}" font-size="13" font-family="${SF}" font-weight="700" fill="${INK}">${o.yl||'거리(m)'}</text>`;
+  s+=`<polyline points="${P.map(([t,d])=>X(t)+','+Y(d)).join(' ')}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const seg=(i,c)=>`<line x1="${X(P[i][0])}" y1="${Y(P[i][1])}" x2="${X(P[i+1][0])}" y2="${Y(P[i+1][1])}" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/>`;
+  if(o.seg!=null)s+=seg(o.seg,HL);
+  if(hl.includes('rest'))s+=seg(1,BL);
+  const drop=(t,d)=>`<line x1="${X(t)}" y1="${Y(d)}" x2="${X(t)}" y2="${y0}" stroke="${BL}" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="${X(t)}" cy="${y0}" r="4" fill="${BL}"/>`;
+  if(hl.includes('s'))s+=drop(P[1][0],P[1][1]);
+  if(hl.includes('e'))s+=drop(P[2][0],P[2][1]);
+  if(o.at!=null){const i=P.findIndex((q,k)=>k<P.length-1&&o.at>=q[0]&&o.at<=P[k+1][0]),a=P[i],b=P[i+1],d=a[1]+(b[1]-a[1])*(o.at-a[0])/(b[0]-a[0]);
+    s+=`<line x1="${X(o.at)}" y1="${y0}" x2="${X(o.at)}" y2="${Y(d)}" stroke="${GY}" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="${X(o.at)}" cy="${Y(d)}" r="5" fill="${INK}"/>`+
+      (o.atShow?`<line x1="${x0}" y1="${Y(d)}" x2="${X(o.at)}" y2="${Y(d)}" stroke="${HL}" stroke-width="1.6" stroke-dasharray="4 3"/>`:'')}
+  return gB(W,H,s,'시간에 따라 변하는 양의 그래프');
+}
 /* 걷기 그래프: 0→3분 300 m, 3→5분 그대로, 5→8분 집으로 */
 const WK={W:310,H:268,x0:46,x1:286,y0:234,y1:112,T:8,D:300,road:40};
 const wkX=t=>f1(WK.x0+t/WK.T*(WK.x1-WK.x0)),wkY=d=>f1(WK.y0-d/WK.D*(WK.y0-WK.y1));
@@ -98,5 +119,5 @@ function playBottle(slot,ctl){
 }
 
 window.HG_LES=window.HG_LES||{};
-window.HG_LES.graph={btStatic,owlWalkGraph,playBottle,playWalk,wkStatic};
+window.HG_LES.graph={btStatic,owlWalkGraph,playBottle,playWalk,segGraph,wkStatic};
 })();
