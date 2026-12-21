@@ -1106,14 +1106,18 @@ function renderT2Steps(body,lid,spec,initialTypeNo,openWorked){
       /* [T145] 화면 규칙: 상자 안 상자 없이 · 다음에 할 유형 하나만 강조 · 끝낸 유형은 옅게 */
       const tyDone=no=>!!(p.tyS[no]>0||(p.ld&&p.ld[no]&&p.ld[no].done));
       const nextTy=TL.find(t=>!tyDone(t.no));
+      /* [T236] 선생님 2026-12-21: 위에 '지금 할 일' 상자(큰 시작 단추)가 있으면 유형 카드에는 시작 단추를 또 두지 않아요(주 버튼 하나) */
+      const lhOn=typeof document==='object'&&!!document.querySelector('.lh-now #lhGo');
+      /* [T236] 선생님 2026-12-21: 계단이 있는 유형은 풀이 열쇠(key)를 그 유형을 끝낸 뒤에만(목표 문제를 풀기 전에 푸는 법을 먼저 말하지 않게, 좌표 keyLate를 넓힘) */
+      const LDR=/** @type {any} */(window).HG_LADDER,late=t=>!!(t.keyLate||(LDR&&typeof LDR.ladderOf==='function'&&LDR.ladderOf(spec,t.no)));
       body.innerHTML=`<div class="ct-pick">
         <h2 class="ct-pick-h">유형 고르기</h2>
         <div class="tpick">${TL.map(t=>{
           const st=typeStampState(lid,t.no);
           const isBridge=spec.compoundBridgeNo===t.no;
-          const isNext=!!nextTy&&nextTy.no===t.no,going=isNext&&!!(p.ld&&p.ld[t.no]&&p.ld[t.no].st>0);
+          const isNext=!lhOn&&!!nextTy&&nextTy.no===t.no,going=isNext&&!!(p.ld&&p.ld[t.no]&&p.ld[t.no].st>0);
           const state=isNext?`<span class="tpgo">${going?'이어서 하기':'시작하기'} →</span>`:`<span>${st.tag?st.tag+' · ':''}${p.tyS[t.no]?`✓ ${p.tyS[t.no]}번 풀었어요`:tyDone(t.no)?'✓ 끝냈어요':'아직 안 풀었어요'}</span>`;
-          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${tbTxt(t.tb)}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b>${t.keyLate&&!tyDone(t.no)?'':`<div class="d">${t.key}</div>`}<div class="s">${state}</div></button>`;
+          return`<button type="button" class="tpc${isNext?' next':''}${tyDone(t.no)?' done':''}" data-no="${t.no}" title="${tbTxt(t.tb)}"><span class="tpn">유형 ${t.no}</span>${isBridge?'<span class="ct-comp-badge">🔗 자주 나오는 복합</span>':''}<b>${t.nm}</b>${late(t)&&!tyDone(t.no)?'':`<div class="d">${t.key}</div>`}<div class="s">${state}</div></button>`;
         }).join('')}</div>
       </div>`;
       $$('.tpc',body).forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;wxOpen=false;wxStep=0;probSeed=typeof newSeed==='function'?newSeed():1;draw()});
