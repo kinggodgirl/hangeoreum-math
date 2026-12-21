@@ -1,7 +1,8 @@
 /* ───────── 🦉 그림으로 먼저 보기 — 장면 여덟 개 더 (T263, 선생님 2026-12-21 "1순위들 다 넣어줘") ─────────
    기초 연산 칸: 분수 나누기 · 분수 곱하기 · 분수와 소수 바꾸기 · 대분수와 가분수 · 부호가 있는 뺄셈 · 나머지가 있는 나눗셈 · 10 만들기 · 받아올림.
    틀과 도구(ctl)는 js/09x-see.js. 장면마다: 학생이 눌러 그림을 바꾸고 → 먼저 예상하고 → 그림이 까닭을 보여 주고 → 그림 아래 큰 식.
-   말은 AI 추측 · 선생님 말투 검토 전. 기록(DB)은 쓰지 않아요. */
+   말은 AI 추측 · 선생님 말투 검토 전. 기록(DB)은 쓰지 않아요.
+   그림 약속(T264): 분수 = 막대 · 소수 = 100칸 모눈 · 부호 = 수직선 · 자연수 = 구슬과 수 모형. 장면마다 model과 why(끝에서 '왜 그럴까요?' 고르기)를 줘요. */
 (() => {
   if (typeof HG_SEE !== 'object' || typeof HG_SEE.add !== 'function') return;
   /* ── 화면 없는 함수 ── */
@@ -19,7 +20,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   /* ───── 분수 나누기: 2분의 1 ÷ 8분의 1 ───── */
-  HG_SEE.add('fracdiv', { nm: '분수 나누기', beats: 2, fig: '막대 그림', run(c) {
+  HG_SEE.add('fracdiv', { nm: '분수 나누기', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '왜 2분의 1보다 큰 수가 나왔을까요?', opts: ['작은 조각이 여러 번 들어가서', '나누면 늘 커져서'], ans: 0, ok: '1보다 작은 조각으로 나누면 여러 번 들어가요.' }, run(c) {
     const { M, C } = c, X = 30, W = 280, H = 60, Y = 60;
     const S = { cut: 0, n: 0 }; let beat = 0, busy = false, done = false;
     const draw = () => {
@@ -56,14 +57,17 @@
     start(0);
   } });
 
-  /* ───── 분수 곱하기: 3분의 1 × 12 ───── */
-  HG_SEE.add('frac', { nm: '분수 곱하기', beats: 2, fig: '구슬 그림', run(c) {
-    const { M, C } = c, S = { t: 0, on: 0 }; let beat = 0, busy = false, done = false;
-    const from = i => [74 + (i % 6) * 38, 80 + Math.floor(i / 6) * 44], to = i => { const g = Math.floor(i / 4), j = i % 4; return [56 + g * 108 + (j % 2) * 34, 78 + Math.floor(j / 2) * 40]; };
+  /* ───── 분수 곱하기: 3분의 1 × 12 (12칸 막대를 셋으로) ───── */
+HG_SEE.add('frac', { nm: '분수 곱하기', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '3분의 1 × 12는 왜 12보다 작을까요?', opts: ['곱하면 늘 작아져서', '셋으로 나눈 한 도막이라서'], ans: 1, ok: '3분의 1 × 는 셋으로 나눈 것 중 하나예요.' }, run(c) {
+    const { M, C } = c, CW = 22, H = 56, Y = 62, GAP = 16, X0 = (340 - 12 * CW) / 2, S = { t: 0, on: 0 }; let beat = 0, busy = false, done = false;
     const draw = () => {
       if (!c.live()) return; let h = '';
-      if (S.t >= 1) for (let g = 0; g < 3; g++) h += `<rect x="${34 + g * 108}" y="56" width="78" height="84" rx="14" fill="none" stroke="${g === 0 && S.on ? C.ask : C.ink}" stroke-width="${g === 0 && S.on ? 4 : 2}"/>`;
-      for (let i = 0; i < 12; i++) { const a = from(i), b = to(i); h += dot(lerp(a[0], b[0], S.t), lerp(a[1], b[1], S.t), S.on && i < 4 ? C.ask : C.given, C, 11); }
+      for (let g = 0; g < 3; g++) {
+        const x = X0 + g * 4 * CW + (g - 1) * GAP * S.t, col = g === 0 && S.on ? C.ask : C.given;
+        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="${col}"/>`;
+        for (let k = 1; k < 4; k++) h += `<line x1="${(x + k * CW).toFixed(2)}" y1="${Y}" x2="${(x + k * CW).toFixed(2)}" y2="${Y + H}" stroke="#fff" stroke-width="1.5"/>`;
+        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${g === 0 && S.on ? 4 : 2.5}"/>`;
+      }
       c.fig(h);
     };
     function start(b) {
@@ -71,28 +75,28 @@
       if (b === 0) {
         S.t = 0; S.on = 0; draw(); c.note('');
         c.mean(sp('a', 'given', '⅓ × 12') + sp('b', '', '= 12 ÷ 3', 1) + sp('eq', '', '=', 1) + sp('ans', 'ans', '4', 1));
-        c.say('3분의 1 × 12를 그림으로 볼게요. 구슬을 눌러 셋으로 똑같이 나눠 보세요.');
-        c.wait('구슬을 누르면 나뉘어요');
+        c.say('12칸짜리 막대예요. 막대를 눌러 셋으로 똑같이 나눠 보세요.');
+        c.wait('막대를 누르면 나뉘어요');
       } else { c.say('3분의 1 × 12는 얼마일까요?'); c.ask('4', '36', pick); }
     }
     async function pick(k, btn) {
       if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 0 ? '맞아요. 세 묶음 중 한 묶음이에요.' : '3을 곱한 게 아니에요. 세 묶음 중 한 묶음만 봐요.');
+      c.say(k === 0 ? '맞아요. 세 도막 중 한 도막이에요.' : '3을 곱한 게 아니에요. 세 도막 중 한 도막만 봐요.');
       await M.wait(900); if (!c.live()) return;
       S.on = 1; draw(); showAll(c, ['eq', 'ans']); c.note('⅓ × 는 ÷ 3과 같아요');
-      c.say('3분의 1 × 12는 세 묶음 중 한 묶음, 4예요.');
+      c.say('3분의 1 × 12는 세 도막 중 한 도막, 4칸이에요.');
       done = true; busy = false; c.end(() => start(0));
     }
     c.onTap = async () => {
       if (busy || done || beat !== 0) return; busy = true;
       await M.tween(0, 1, 800, v => { S.t = v; draw(); }); if (!c.live()) return;
-      showAll(c, ['b']); c.say('똑같이 세 묶음이 됐어요. 12 ÷ 3과 같아요.'); done = true; busy = false; c.next(() => start(1));
+      showAll(c, ['b']); c.say('똑같이 세 도막이 됐어요. 한 도막은 4칸이에요.'); done = true; busy = false; c.next(() => start(1));
     };
     start(0);
   } });
 
   /* ───── 분수와 소수 바꾸기: 4분의 1 = 0.25 ───── */
-  HG_SEE.add('fdconv', { nm: '분수와 소수 바꾸기', beats: 2, fig: '모눈 그림', run(c) {
+  HG_SEE.add('fdconv', { nm: '분수와 소수 바꾸기', beats: 2, fig: '모눈 그림', model: 'grid', why: { q: '4분의 1은 왜 0.4가 아닐까요?', opts: ['100칸 중 25칸이라서', '분모가 4라서'], ans: 0, ok: '0.4는 100칸 중 40칸이에요. 4분의 1은 25칸이에요.' }, run(c) {
     const { M, C } = c, X = 90, Y = 20, W = 160, S = { cut: 0, fill: 0, grid: 0 }; let beat = 0, busy = false, done = false;
     const draw = () => {
       if (!c.live()) return;
@@ -132,16 +136,16 @@
   } });
 
   /* ───── 대분수와 가분수: 3분의 7 = 2와 3분의 1 ───── */
-  HG_SEE.add('mixed', { nm: '대분수와 가분수', beats: 2, fig: '원 그림', run(c) {
-    const { M, C } = c, CX = [62, 170, 278], CY = 100, R = 46, S = { f: [0, 0, 0, 0, 0, 0, 0], n: 0, whole: 0 }; let beat = 0, busy = false, done = false;
+  HG_SEE.add('mixed', { nm: '대분수와 가분수', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '통째가 왜 2개일까요?', opts: ['7이 2보다 커서', '3조각이 통째 하나라서'], ans: 1, ok: '3조각씩 모으면 통째 2개, 1조각이 남아요.' }, run(c) {
+    const { M, C } = c, X = 40, W = 260, H = 38, YS = [18, 76, 134], S = { f: [0, 0, 0, 0, 0, 0, 0], n: 0, whole: 0 }; let beat = 0, busy = false, done = false;
     const draw = () => {
       if (!c.live()) return; let h = '';
-      CX.forEach((cx, k) => {
-        h += `<circle cx="${cx}" cy="${CY}" r="${R}" fill="#fff"/>`;
-        for (let j = 0; j < 3; j++) { const f = S.f[k * 3 + j] || 0, d = M.sector(cx, CY, R, j * 120, j * 120 + 120 * f); if (d) h += `<path d="${d}" fill="${C.ask}"/>`; }
-        for (let j = 0; j < 3; j++) { const a = (j * 120 - 90) * Math.PI / 180; h += `<line x1="${cx}" y1="${CY}" x2="${(cx + R * Math.cos(a)).toFixed(2)}" y2="${(CY + R * Math.sin(a)).toFixed(2)}" stroke="${C.ink}" stroke-width="2.5"/>`; }
-        h += `<circle cx="${cx}" cy="${CY}" r="${R}" fill="none" stroke="${C.ink}" stroke-width="${S.whole && k < 2 ? 5 : 3}"/>`;
-        if (S.whole && k < 2) h += `<text x="${cx}" y="${CY + R + 30}" text-anchor="middle" font-size="18" font-weight="800" fill="${C.ink}">통째 1</text>`;
+      YS.forEach((y, k) => {
+        h += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="#fff"/>`;
+        for (let j = 0; j < 3; j++) { const f = S.f[k * 3 + j] || 0; if (f > 0) h += `<rect x="${(X + W / 3 * j).toFixed(2)}" y="${y}" width="${(W / 3 * f).toFixed(2)}" height="${H}" fill="${C.ask}"/>`; }
+        for (let j = 1; j < 3; j++) h += `<line x1="${(X + W / 3 * j).toFixed(2)}" y1="${y}" x2="${(X + W / 3 * j).toFixed(2)}" y2="${y + H}" stroke="${C.ink}" stroke-width="2.5"/>`;
+        h += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${S.whole && k < 2 ? 5 : 3}"/>`;
+        if (S.whole && k < 2) h += `<rect x="${X + W / 2 - 38}" y="${y + 6}" width="76" height="${H - 12}" rx="13" fill="#fff"/><text x="${X + W / 2}" y="${y + H / 2 + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${C.ink}">통째 1</text>`;
       });
       c.fig(h);
     };
@@ -174,7 +178,7 @@
   } });
 
   /* ───── 나머지가 있는 나눗셈: 14 ÷ 4 ───── */
-  HG_SEE.add('divr', { nm: '나머지가 있는 나눗셈', beats: 2, fig: '구슬 그림', run(c) {
+  HG_SEE.add('divr', { nm: '나머지가 있는 나눗셈', beats: 2, fig: '구슬 그림', model: 'count', why: { q: '나머지는 왜 4보다 작을까요?', opts: ['4개면 한 묶음을 더 만들어서', '나머지는 늘 2라서'], ans: 0, ok: '4개가 남으면 한 묶음을 더 만들 수 있어요.' }, run(c) {
     const { M, C } = c, N = 14, D = 4, G = groups(N, D), S = { t: [0, 0, 0], g: 0, rest: 0 }; let beat = 0, busy = false, done = false;
     const from = i => [27 + i * 22, 50], to = i => { const g = Math.floor(i / D), j = i % D; return [45 + g * 104 + j * 22, 140]; };
     const draw = () => {
@@ -212,7 +216,7 @@
   } });
 
   /* ───── 덧셈 (10 만들기): 8 + 5 ───── */
-  HG_SEE.add('add', { nm: '10 만들어 더하기', beats: 2, fig: '10칸 틀', run(c) {
+  HG_SEE.add('add', { nm: '10 만들어 더하기', beats: 2, fig: '10칸 틀', model: 'count', why: { q: '왜 10을 먼저 만들까요?', opts: ['8이 5보다 커서', '10과 몇은 바로 보여서'], ans: 1, ok: '10 + 3처럼 10과 몇은 바로 알 수 있어요.' }, run(c) {
     const { M, C } = c, A = 8, B = 5, T = tenSplit(A, B), X = 70, Y = 22, CW = 40, S = { m: [0, 0], n: 0 }; let beat = 0, phase = 0, busy = false, done = false;
     const cell = i => [X + (i % 5) * CW + CW / 2, Y + Math.floor(i / 5) * CW + CW / 2], low = j => [X + 20 + j * 40, 158];
     const draw = () => {
@@ -255,7 +259,7 @@
   } });
 
   /* ───── 두 자리 덧셈 (받아올림): 27 + 15 ───── */
-  HG_SEE.add('add2', { nm: '받아올림', beats: 2, fig: '수 모형', run(c) {
+  HG_SEE.add('add2', { nm: '받아올림', beats: 2, fig: '수 모형', model: 'count', why: { q: '일 모형 10개는 왜 옮겼을까요?', opts: ['십 모형 1개와 같아서', '일 모형이 너무 많아서'], ans: 0, ok: '일 모형 10개는 십 모형 1개와 같아요.' }, run(c) {
     const { M, C } = c, A = 27, B = 15, K = carry(A, B), S = { g: 0, mv: 0 }; let beat = 0, busy = false, done = false;
     const TX = k => 44 + k * 22, RY = 40, RH = 80, U = 14;
     const unitFrom = i => i < 7 ? [176 + i * 20, 46] : [176 + (i - 7) * 20, 74];
@@ -299,7 +303,7 @@
   } });
 
   /* ───── 부호가 있는 뺄셈: (+2) − (−3) ───── */
-  HG_SEE.add('signsub', { nm: '부호가 있는 뺄셈', beats: 2, fig: '수직선', run(c) {
+  HG_SEE.add('signsub', { nm: '부호가 있는 뺄셈', beats: 2, fig: '수직선', model: 'line', why: { q: '−3을 빼면 왜 오른쪽일까요?', opts: ['음수는 늘 오른쪽이라서', '더할 때의 반대쪽이라서'], ans: 1, ok: '−3을 더하면 왼쪽, 빼면 그 반대인 오른쪽이에요.' }, run(c) {
     const { M, C } = c, Y = 130, px = n => 170 + n * 24, S = { pos: 0, dot: 0, A: [], B: [] }; let beat = 0, phase = 0, busy = false, done = false;
     const arc = (h, hgt, col) => { const x0 = px(h.a), x1 = px(h.b); return `<path d="M${x0} ${Y}Q${(x0 + x1) / 2} ${Y - hgt} ${x1} ${Y}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="${h.p.toFixed(3)} 1"/>`; };
     const draw = () => {
