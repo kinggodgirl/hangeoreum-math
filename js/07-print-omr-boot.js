@@ -387,7 +387,7 @@ function route(soft){SUB_BACK=null;
   else if(/^base-[a-z]+$/.test(h)&&window.HG_BASE&&HG_BASE.has(h.slice(5)))HG_BASE.view(h.slice(5));   /* [T90] 의미 바탕 다지기 */
   else if(/^deep-/.test(h)&&window.HG_DEEP&&HG_DEEP.route(h)){}   /* [T140] 개념 자세히 배우기 */
   else if(h==='calc')viewCalc();
-  else if(/^calc-[a-z]+$/.test(h))viewCalcTopic(h.slice(5));
+  else if(/^calc-[a-z0-9]+$/.test(h))viewCalcTopic(h.slice(5));   /* [T263] 숫자가 든 칸 이름(add2)도 열리게 */
   else if(h==='baseball')viewBaseball();
   else if(/^bb-\d+$/.test(h))viewBBGame(+h.slice(3));
   else if(/^bb-cpu-(easy|mid|mh|hard|easy4)$/.test(h))viewBBCpu(h.slice(7));

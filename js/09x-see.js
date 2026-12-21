@@ -2,7 +2,7 @@
    기초 연산 칸에서 '왜 그렇게 계산하는지'를 영상처럼 부드럽게, 그러나 학생이 직접 해 보며 보는 한 장면(고르는 길, 작은 한 줄 문).
    화면 = 말(위, 자리 고정) → 그림 → 그림 아래 큰 식과 뜻(학생이 해낸 뒤 하나씩) → 막대(바닥). 설계 총정리 2-1 다 10번.
    움직임은 HG_MOVE로(학생이 누른 뒤에만). 말로 알려 주기 전에 먼저 해 보거나 예상해요. 기록(DB)은 쓰지 않아요.
-   새 장면은 SCENES에 한 묶음(nm · beats · run). 말은 AI 추측 · 선생님 말투 검토 전.
+   새 장면은 SCENES에 한 묶음(nm · beats · run), 다른 파일에서는 HG_SEE.add(id, 장면). 말은 AI 추측 · 선생님 말투 검토 전.
    끼울 자리 2줄: js/05-calc-drill.js viewCalcTopic(문 · 누르기) */
 (() => {
   /* ── 화면 없는 함수 ── */
@@ -20,6 +20,8 @@
     signed: { nm: '부호가 다른 덧셈', beats: 3, fig: '수직선', run: sceneNeg },
   };
   function has(id) { return !!SCENES[id]; }
+  /* 다른 파일(js/09x-see-more.js)이 장면을 더해요 */
+  function add(id, sc) { if (id && sc && typeof sc.run === 'function') SCENES[id] = sc; }
   function door(id) {
     if (!SCENES[id]) return '';
     if (typeof document === 'object' && document.head) css();
@@ -81,7 +83,7 @@ body:has(.see-fs){overflow:hidden}
     const svg = q('svg'), sayP = q('.see-say p'), mean = q('.see-mean'), noteP = q('.see-note'), footEl = q('.see-foot');
     /* 장면이 쓰는 도구 한 묶음 */
     const ctl = {
-      M, live: () => el.isConnected,
+      M, fr, live: () => el.isConnected,
       C: { ink: K.ink || '#1d2640', ask: K.ask || '#bf5500', given: K.given || '#2a4d9e' },
       fig: h => { svg.innerHTML = h; },
       say: t => { sayP.textContent = t; sayP.classList.remove('in'); void sayP.offsetWidth; sayP.classList.add('in'); },
@@ -232,5 +234,5 @@ body:has(.see-fs){overflow:hidden}
     start(0);
   }
 
-  window.HG_SEE = { SCENES, has, door, open, close, lcd, nextK, hopAct, cancel };
+  window.HG_SEE = { SCENES, has, add, door, open, close, lcd, nextK, hopAct, cancel };
 })();
