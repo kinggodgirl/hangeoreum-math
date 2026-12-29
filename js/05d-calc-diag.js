@@ -15,7 +15,7 @@
   const CM = typeof HG_CALCMAP === 'object' && HG_CALCMAP ? HG_CALCMAP : null;
   const SKIP = new Set(['place', 'est', 'surf', 'unit']);
   const DEC_IDS = new Set(CM ? CM.ORDER.filter(id => CM.NODES[id].diagPath === 'dec') : ['fdconv', 'dec', 'ratio']);
-  const NUM_LOW = new Set(['add', 'add2', 'facts']);
+  const NUM_LOW = new Set(['add', 'add2', 'facts', 'div']);  // [T266] 나눗셈(구구단 거꾸로)도 기본 사실
   /** @type {Record<string, string>} */
   const CORE_VERIFY = CM && CM.coreVerify ? CM.coreVerify() : { num: 'divr', frac: 'fracop', dec: 'dec', fig: 'area', sign: 'signsub' };
 
@@ -319,13 +319,19 @@
       : { done: false, stop: null };
     const numLow = numSt.done && !!numSt.stop && NUM_LOW.has(numSt.stop);
 
+    /* [T266] 앞 갈래가 맨 아래 칸에서 멈췄으면(수 감각이 아니어도) 뒤 갈래도 아래부터 물어요 */
+    let lowSeen = numLow;
+    let wrongRun = 0;
+    for (let i = log.length - 1; i >= 0; i--) { if (log[i].ok) break; wrongRun++; }
+    const runLow = wrongRun >= 3;  // [T266] 세 문제 연달아 막히면 남은 갈래(수 감각 뒤)는 아래부터
     let nextPathQ = null;
     if (pathLog.length < PATH_MAX && paths.length) {
       for (let i = 0; i < paths.length; i++) {
         const P = paths[i];
         const ent = entriesOfPath(pathLog, P);
         const canSpend = ent.length === 0 ? true : (rem > untested);
-        const st = analyzePath(P.ids, ent, i > 0 && numLow, canSpend, CORE_VERIFY[P.k]);
+        const st = analyzePath(P.ids, ent, i > 0 && (lowSeen || runLow), canSpend, CORE_VERIFY[P.k]);
+        if (st.done && st.stop && st.stop === P.ids[0]) lowSeen = true;
         if (!st.done && st.nextIdx != null) {
           const tid = P.ids[st.nextIdx];
           nextPathQ = { phase: 'path', path: P.k, tid, lv: ASK_LV[tid] || 1, confirm: !!st.confirm };
@@ -334,7 +340,7 @@
       }
     }
 
-    if (nextPathQ && numLow && !phase1Failed(pathLog, 'add')) {
+    if (nextPathQ && numSt.done && (lowSeen || runLow) && !phase1Failed(pathLog, 'add')) {
       const addEs = factLog.filter(e => e.tid === 'add');
       const addWrong = addEs.filter(e => !e.ok).length;
       let wrongStreak = 0;
@@ -345,8 +351,10 @@
     }
     if (nextPathQ) return nextPathQ;
 
-    const needAdd = !phase1Failed(pathLog, 'add');
-    const needFacts = !phase1Failed(pathLog, 'facts');
+    /* [T266] 같은 축에서 두 문제 틀리면 이미 '흔들림'이라 남은 문제는 내지 않아요 */
+    const axisBad = fid => factLog.filter(e => e.tid === fid && (!e.ok || e.skip)).length >= 2;
+    const needAdd = !phase1Failed(pathLog, 'add') && !axisBad('add');
+    const needFacts = !phase1Failed(pathLog, 'facts') && !axisBad('facts');
     const addDone = factLog.filter(e => e.tid === 'add').length;
     const factsDone = factLog.filter(e => e.tid === 'facts').length;
     const remSlots = [];
