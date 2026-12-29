@@ -59,7 +59,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
     if(mode==='way'){
       if(activeK>=0){
         wayFlow($('.wayBody',app),T,T.ways[activeK],()=>{const S=calcState(id),firstTime=!S.ways[activeK];S.ways[activeK]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+id+':'+activeK);const h=$('.wfocus-h',app);if(h&&!$('.wfocus-done',h))h.insertAdjacentHTML('beforeend',`<span class="wfocus-done">${CHECK} 익힘</span>`)},
-          {after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nxK=validKs.find(k=>k!==activeK&&!S.ways[k]),canPrac=S.stars<1&&nxK!=null;
+          {go:()=>{mode='prac';wayIdx=-1;stopSpeak();draw()},after:box=>{if(!box||$('.cWayGo',box))return;const S=calcState(id),nxK=validKs.find(k=>k!==activeK&&!S.ways[k]),canPrac=S.stars<1&&nxK!=null;
             const row=el(`<div class="next-row cWayGo" style="justify-content:flex-start;margin-top:8px;gap:8px;flex-wrap:wrap">${canPrac?'<button type="button" class="btn ghost cwMore">다음 생각하는 법</button><button type="button" class="btn primary cwPrac">연습하러 가기 →</button>':`<button type="button" class="btn primary cwMain">${nxK!=null?'다음 생각하는 법 →':'다음: 연습하러 가기 →'}</button>`}</div>`);box.appendChild(row);
             if(canPrac){$('.cwMore',row).onclick=()=>{wayIdx=nxK;stopSpeak();draw()};$('.cwPrac',row).onclick=()=>{mode='prac';wayIdx=-1;stopSpeak();draw()}}
             else{$('.cwMain',row).onclick=()=>{if(nxK!=null){wayIdx=nxK}else{mode='prac';wayIdx=-1}stopSpeak();draw()}}}});
@@ -76,6 +76,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
   function run(quick=false){stopSpeak();const r=mulberry(newSeed()),rule=typeof HG_AUTO==='object'?HG_AUTO.rule(id,L):{count:L>=LV.length?8:5,need:L>=LV.length?7:4,isLast:L>=LV.length},CNT=quick?8:rule.count,isAuto=quick||(typeof HG_AUTO==='object'&&HG_AUTO.isAuto(id,L));let Q;
     if(quick)Q=HG_AUTO.quickSet(id,r,CNT);
     else if(id==='facts')Q=factSet(L,r,CNT);
+    else if(T.plan)Q=T.plan(L,r).reduce((A,p)=>{let q;for(let k=0;k<12;k++){q=calcQ(T,p.L,r,p.kind);if(!A.some(x=>x.q===q.q))break}return[...A,q]},[]);   /* [T268] 칸이 정한 차례대로(쉬운 것부터) */
     else{Q=[];const seen=new Set(),mk=()=>calcQ(T,L,r);for(let i=0;i<80&&Q.length<CNT;i++){const q=mk(),k=q.q+'|'+q.ans;if(seen.has(k))continue;seen.add(k);Q.push(q)}
       for(let i=0;i<40&&Q.length<CNT;i++){const q=mk();if(Q.slice(-3).some(x=>x.q===q.q))continue;Q.push(q)}Q=Q.slice(0,CNT)}  /* 문제가 적은 단계는 간격을 두고 다시 묻기 */
     app.innerHTML=`${calcBackBar()}<div class="cfoc-bar"><button type="button" class="cfoc-back calcStop">‹ 그만하기</button><span class="cfoc-step">${T.nm} · ${quick?'⚡ 바로 떠올리기':`별 ${L}`}</span></div>
@@ -148,7 +149,8 @@ function preResult(id,ok){const P=OBJ(DB._calcPre),t0=today();let msg='';
   else{DB._calcPre={id,n:1,d:t0,day:t0};msg='내일 미리 도전에서 한 번 더 확인해요.'}
   save();return msg}
 function drillPlan(r,count=DRILL_GUIDE_N,opt={}){const out=[],focus=(typeof HG_ASSIGN==='object'&&HG_ASSIGN.focus())||calcNowT(),/*[T137] 선생님이 고른 계산 먼저*/nf=focus?Math.min(DRILL_FOCUS,count):0;
-  const add=(t,L)=>{let q;for(let k=0;k<6;k++){q=calcQ(t,L,r);if(!out.some(x=>x.q===q.q))break}out.push(q)};
+  const add=(t,L)=>{let q;const R=t.rev&&calcStarted(t.id)?t.rev(calcPeek(t.id),out.filter(x=>x.tid===t.id).length):{L};   /* [T268] 복습 때 낼 문제를 칸이 정해요(계산 ↔ 뜻) */
+    for(let k=0;k<6;k++){q=calcQ(t,R.L,r,R.kind);if(!out.some(x=>x.q===q.q))break}out.push(q)};
   for(let i=0;i<nf;i++)add(focus,lvOfT(focus));
   const allDue=dueList().filter(t=>inExam(t)&&t!==focus),due=allDue.slice(0,Math.max(0,count-nf));
   due.forEach(t=>add(t,lvOfT(t)));
@@ -187,7 +189,7 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
     hostBox.innerHTML=`<div class="card panel drill-way"><h2 style="margin-top:0">${focus.nm}</h2><p class="muted" style="margin-top:-4px">처음 보는 칸이에요. 생각하는 법을 짧게 익히고 ${nQ}문제로 들어가요.</p><div class="wayBody"></div><p class="calc-more dw-skip"><button type="button" class="dwSkip">건너뛰고 바로 풀기</button></p></div>`;
     $('.dwSkip',hostBox).onclick=start;
     wayFlow($('.wayBody',hostBox),focus,w,()=>{const S=calcState(focus.id),firstTime=!S.ways[0];S.ways[0]=1;if(!S.due)S.due=addDays(today(),1);save();if(firstTime)award(2,'calcway:'+focus.id+':0')},
-      {short:true,after:box=>{if(!box||$('.dwGo',box))return;const b=el(`<div class="next-row" style="justify-content:center;margin-top:8px"><button type="button" class="btn primary dwGo">이제 ${nQ}문제 시작 →</button></div>`);box.appendChild(b);$('.dwGo',b).onclick=start}})}
+      {short:true,go:start,goT:`이제 ${nQ}문제 시작`,after:box=>{if(!box||$('.dwGo',box))return;const b=el(`<div class="next-row" style="justify-content:center;margin-top:8px"><button type="button" class="btn primary dwGo">이제 ${nQ}문제 시작 →</button></div>`);box.appendChild(b);$('.dwGo',b).onclick=start}})}
   else start();
   function start(){stopSpeak();{const h=$('.drill-hint',app);if(h)h.hidden=true}   /*[T187] 문제를 풀 땐 문제와 키패드가 휴대폰 첫 화면에(규칙 2)*/
     hostBox.innerHTML=`<div class="card panel"><div class="drill"><div class="dbar"></div><div class="dmeta"><span class="dNo"></span><span class="dmr"><span class="dTime"${$('.tmT',app).checked?'':' hidden'}>0:00</span></span></div><div class="dq"></div><div class="dflash" aria-live="polite"></div><div class="dIn"></div></div></div>`;
