@@ -1,30 +1,42 @@
 /* ───────── 기초 연산 주제 ③ 중1 핵심 연산 (T79에서 나눔) ───────── */
 CALC.push(
  /* ═══ 중1 핵심 연산 ═══ */
- {id:'fracop',grp:'mid',nm:'분수 더하기·빼기',use:'유리수의 덧셈·뺄셈과 일차방정식',lv:['별 1 · 분모가 같은 분수 더하기·빼기','별 2 · 통분해서 더하기·빼기 섞어서'],
-  ways:[{t:'통분해서 분모 맞추기',idea:`${FR(1,2)} + ${FR(1,4)}는 조각 크기가 달라요. <b>분모를 같게(통분)</b> 만든 뒤 분자끼리 더해요.`,
+ /* [T268] 분수 더하기 · 빼기(선생님 2026-12-29, 총정리 2-3 사). 첫날은 '생각하는 법' 자리에서 그림극(ways[0].scene, js/09y-make-frac.js) 한 번, 다음 날부터는 문제예요.
+    kind: 'same' 같은 분모 · 'multi' 한쪽이 배수 · 'unlike' 서로 다른 분모(별 1, 합이 1보다 작은 더하기) · 'add' · 'sub'(별 2)
+          'not' · 'notm' 계산하지 않고 '답이 될 수 없는 것' 고르기(L = 3. 별에는 없고 별 2 묶음과 복습에만 나와요)
+    fr: 틀렸을 때 그 문제의 수로 그림을 그려요({P:[[분자,분모],[분자,분모]], op}) · plan: 한 묶음의 차례(쉬운 것부터) · rev: 복습 때 낼 문제(상자 번호가 홀수면 계산, 짝수면 뜻, 같은 날 두 문제면 하나씩) */
+ {id:'fracop',grp:'mid',nm:'분수 더하기·빼기',use:'유리수의 덧셈·뺄셈과 일차방정식',lv:['별 1 · 통분해서 더하기','별 2 · 더하기·빼기 섞어서'],
+  ways:[{t:'통분해서 분모 맞추기',scene:1,idea:`${FR(1,2)} + ${FR(1,4)}는 조각 크기가 달라요. <b>분모를 같게(통분)</b> 만든 뒤 분자끼리 더해요.`,
      ex(r){const[d1,d2]=pick(r,[[2,4],[2,6],[3,6],[4,8]]),m=d2/d1,n1=1,n2=1,nn=n1*m+n2,g=gcd_(nn,d2),p=nn/g,q=d2/g;
        return{q:`${FR(n1,d1)} + ${FR(n2,d2)}`,fig:svgBars(n1*m,d2,n1,d1),ans:p/q,type:'sn',ansText:q===1?String(p):`${p}/${q}`,
          steps:[S_(`분모를 ${d2}로 통분 · ${FR(n1,d1)}의 새 분자`,M_(`${n1} × ${m}`),n1*m),S_('분자끼리 더해요',M_(`${n1*m} + ${n2}`),nn),S_('분수로 답해요 ( / 단추 사용 )','',p/q,'sn')]}},
      why:{q:`${FR(1,2)} + ${FR(1,4)}에서 왜 통분을 할까요?`,choices:['조각 크기를 같게 맞춰야 더할 수 있어서','분모끼리 더하기 위해서','숫자를 크게 만들려고'],ans:0,ok:'조각 크기(분모)가 같아야 몇 조각인지 바로 더할 수 있어요.'}}],
-  gen(L,r){
-   if(L===1){const d=pick(r,[4,5,6,8,9]);
-     if(r()<0.5){const a=ri(r,1,d-2),b=ri(r,1,d-a),s=a+b,g=gcd_(s,d),p=s/g,q=d/g,at=q===1?String(p):`${p}/${q}`;
-       return{q:`${FR(a,d)} + ${FR(b,d)}`,ans:p/q,type:'sn',ansText:at,steps:[S_('분모는 그대로, 분자끼리 더해요',M_(`${a} + ${b}`),s),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-         errs:[E_((a+b)/(2*d),'분모끼리 더했어요. 분모는 그대로 두고 분자만 더해요.')]}}
-     const a=ri(r,2,d-1),b=ri(r,1,a-1),s=a-b,g=gcd_(s,d),p=s/g,q=d/g,at=q===1?String(p):`${p}/${q}`;
-     return{q:`${FR(a,d)} − ${FR(b,d)}`,ans:p/q,type:'sn',ansText:at,steps:[S_('분모는 그대로, 분자끼리 빼요',M_(`${a} − ${b}`),s),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-       errs:[E_((a+b)/d,'더했어요. 빼기예요.')]}}
-   if(L>=2){const[d1,d2]=pick(r,[[2,4],[2,6],[3,6],[2,3],[3,4],[4,6]]),cm=lcm_(d1,d2),m1=cm/d1,m2=cm/d2;
-     if(r()<0.5){const n1=ri(r,1,d1-1),n2=ri(r,1,d2-1),s=n1*m1+n2*m2,g=gcd_(s,cm),p=s/g,q=cm/g,at=q===1?String(p):`${p}/${q}`;
-       return{q:`${FR(n1,d1)} + ${FR(n2,d2)}`,ans:p/q,type:'sn',ansText:at,
-         steps:[S_(`공통분모는? (${J(d1,'과','와')} ${d2}의 최소공배수)`,'',cm),S_(`통분한 분자의 합 (${n1*m1} + ${n2*m2})`,M_(`${n1*m1} + ${n2*m2}`),s),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-         errs:[E_((n1+n2)/(d1+d2),'분모끼리, 분자끼리 그냥 더했어요. 통분해서 분모를 맞춰요.')]}}
-     let n1=ri(r,1,d1-1),n2=ri(r,1,d2-1);if(n1*m1<=n2*m2){[n1,n2]=[n2,n1];const t=d1;return{q:`${FR(n1,d2)} − ${FR(n2,t)}`,ans:(n1*m2-n2*m1)/cm,type:'sn',ansText:(()=>{const s=n1*m2-n2*m1,g=gcd_(s,cm),p=s/g,q=cm/g;return q===1?String(p):`${p}/${q}`})(),
-       steps:[S_('공통분모는?','',cm),S_('통분한 분자의 차',M_(`${n1*m2} − ${n2*m1}`),n1*m2-n2*m1),S_('분수로 답해요 ( / 단추 )','',(n1*m2-n2*m1)/cm,'sn')],errs:[E_((n1*m2+n2*m1)/cm,'더했어요. 빼기예요.')]}}
-     const s=n1*m1-n2*m2,g=gcd_(s,cm),p=s/g,q=cm/g,at=q===1?String(p):`${p}/${q}`;
-     return{q:`${FR(n1,d1)} − ${FR(n2,d2)}`,ans:p/q,type:'sn',ansText:at,steps:[S_('공통분모는?','',cm),S_('통분한 분자의 차',M_(`${n1*m1} − ${n2*m2}`),s),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-       errs:[E_((n1*m1+n2*m2)/cm,'더했어요. 빼기예요.')]}}}},
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'same','multi','multi','unlike','unlike'):[...P(2,...shuffle(r,['add','add','sub','sub'])),...P(3,pick(r,['not','notm'])),...P(2,...shuffle(r,['add','sub','sub']))]},
+  rev:(s,n)=>{const two=NUM(s.stars)>1;return(Math.max(1,NUM(s.box))+n)%2?(two?{L:2}:{L:1,kind:'unlike'}):{L:3,kind:two?'':'not'}},
+  gen:(()=>{
+   /* 분모 짝. 공통분모가 15까지라 그림에서 조각을 셀 수 있어요 */
+   const SAME=[[5,5],[7,7],[8,8],[9,9]],MULTI=[[2,4],[2,6],[3,6],[2,8],[4,8],[3,9],[5,10]],UNLIKE=[[2,3],[3,4],[2,5],[4,6],[3,5],[2,7]];
+   const fmt=(n,d)=>{const g=gcd_(n,d);return g===d?String(n/g):`${n/g}/${d/g}`};
+   /* 약분된 진분수 두 개를 조건 ok에 맞을 때까지 골라요 */
+   const two=(r,D,ok)=>{for(;;){let[b,d]=pick(r,D);if(r()<0.5)[b,d]=[d,b];const a=ri(r,1,b-1),c=ri(r,1,d-1);if(gcd_(a,b)===1&&gcd_(c,d)===1&&ok(a/b,c/d))return[[a,b],[c,d]]}};
+   function calc(kind,r){const op=kind==='sub'?'−':'+',add=op==='+';
+     const P=two(r,kind==='same'?SAME:kind==='multi'?MULTI:kind==='unlike'?UNLIKE:[...MULTI,...UNLIKE,...UNLIKE],(x,y)=>!add?x>y:x!==y&&(x+y<1||(kind==='add'&&r()<0.4)));
+     const[[a,b],[c,d]]=P,L=lcm_(b,d),A=a*L/b,B=c*L/d,S=add?A+B:A-B,at=fmt(S,L),last=Object.assign(S_('분수로 답해요 ( / 단추 )','',S/L,'sn'),{ansText:at});
+     return{q:`${FR(a,b)} ${op} ${FR(c,d)}`,ans:S/L,type:'sn',ansText:at,kind,fr:{P,op},
+       steps:b===d?[S_(`분모는 그대로, 분자끼리 ${add?'더해요':'빼요'}`,M_(`${A} ${op} ${B}`),S),last]
+         :[S_(`공통분모는? (${J(b,'과','와')} ${d}의 최소공배수)`,'',L),S_(`통분한 분자의 ${add?'합':'차'}`,M_(`${A} ${op} ${B}`),S),last],
+       errs:[add?E_((a+c)/(b+d),b===d?'분모끼리 더했어요. 분모는 그대로 두고 분자만 더해요.':'분모끼리, 분자끼리 그냥 더했어요. 통분해서 분모를 맞춰요.'):E_((A+B)/L,'더했어요. 빼기예요.')]}}
+   /* 계산하지 않고 고르기: 보기 셋 = 진짜 답 · 될 수 있는 다른 답 · 될 수 없는 답 하나.
+      더하기는 '절반 이상에 더했는데 절반보다 작은 것'(위끼리 아래끼리 더한 답), 빼기는 '절반 이하에서 뺐는데 절반보다 큰 것'(더한 답)이라 절반과 견주면 알 수 있어요 */
+   function sense(r){for(;;){const add=r()<0.5,P=two(r,[...MULTI,...UNLIKE],(x,y)=>x+y<1&&(add?Math.max(x,y)>=0.5:x>y&&x<=0.5));
+     const[[a,b],[c,d]]=P,L=lcm_(b,d),A=a*L/b,B=c*L/d,S=add?A+B:A-B,big=add&&c/d>a/b?[c,d]:[a,b],v=big[0]/big[1];
+     const no=add?`${a+c}/${b+d}`:fmt(A+B,L);if(add?(a+c)/(b+d)>0.45:(A+B)/L<0.55)continue;
+     const may=[S+1,S-1,S+2].find(m=>m>0&&m<L&&(add?m/L>v+0.05:m/L<v-0.05));if(!may)continue;
+     const ok=[fmt(S,L),fmt(may,L)],ch=shuffle(r,[...ok,no]),why=add?'답이 될 수 있어요. 더하면 처음보다 길어져요.':'답이 될 수 있어요. 빼면 처음보다 짧아져요.';
+     return{q:`계산하지 않고 골라요.<br>${FR(a,b)} ${add?'+':'−'} ${FR(c,d)}<br>답이 될 수 <b>없는</b> 것은?`,type:'choice',mathChoices:true,choices:ch,ans:no,kind:add?'not':'notm',fr:{P,op:add?'+':'−'},
+       errc:{[ok[0]]:why,[ok[1]]:why},steps:[S_(`${FR(...big)}보다 ${add?'짧은':'긴'} 것은?`,'',no,'choice',ch)],
+       hk:add?{w:'더하면 길어져요',say:'두 막대를 이어 붙이면 처음 막대보다 길어져요.',eq:''}:{w:'빼면 짧아져요',say:'막대에서 떼어 내면 처음 막대보다 짧아져요.',eq:''}}}}
+   return(L,r)=>L===3?sense(r):calc(L===1?pick(r,['same','multi','multi','unlike','unlike']):pick(r,['add','sub']),r)})()},
  {id:'fracdiv',grp:'mid',nm:'분수 나누기',use:'유리수의 나눗셈, 반비례 y = a/x, 일차식 ÷ 분수',lv:['별 1 · 역수 찾기','별 2 · 분수 ÷ 자연수','별 3 · 분수 나누기 섞어서'],
   ways:[{t:'분수 나누기는 뒤집어 곱하기',idea:`${FR(1,2)} ÷ ${FR(1,4)}는 ÷ 뒤의 분수를 <b>뒤집어서(역수) 곱해요</b>. ${FR(1,2)} × ${FR(4,1)} = 2.`,
      ex(r){const a=ri(r,1,3),b=pick(r,[2,3,4]),c=pick(r,[1,2]),d=b*ri(r,1,2),num=a*d,den=b*c,g=gcd_(num,den),p=num/g,q=den/g;

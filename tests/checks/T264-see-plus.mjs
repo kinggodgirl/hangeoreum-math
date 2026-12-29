@@ -13,7 +13,8 @@ export default function ({ sandbox, read }) {
   for (const [id, sc] of Object.entries(S.SCENES)) {
     if (!KIND.includes(sc.model)) E.push(`장면 '${id}': model이 ${KIND.join(' · ')} 가운데 하나여야 해요`);
     else if (S.modelOf(id) !== sc.model) E.push(`장면 '${id}': 그림 약속은 ${S.modelOf(id) || '(없음)'}인데 ${sc.model}로 그렸어요. 같은 갈래는 같은 그림(총정리 2-3 사)`);
-    /* ⑤ 왜 그럴까요 */
+    /* ⑤ 왜 그럴까요(답을 만들어야 넘어가는 장면 make는 보기 둘 고르기를 쓰지 않아요, T268) */
+    if (sc.make) continue;
     const W = sc.why;
     if (!W || !W.q || !Array.isArray(W.opts) || W.opts.length !== 2 || !(W.ans === 0 || W.ans === 1) || !W.ok) { E.push(`장면 '${id}': why{q, opts 2개, ans, ok}가 있어야 해요`); continue; }
     if (!/까요\?$/.test(W.q)) E.push(`장면 '${id}': '왜 그럴까요' 물음은 물음으로 끝나요`);
@@ -23,7 +24,7 @@ export default function ({ sandbox, read }) {
   }
   for (const id of ['fracop', 'fracdiv', 'frac', 'mixed']) if (S.SCENES[id] && S.SCENES[id].model !== 'bar') E.push(`분수 칸 '${id}'은 막대 그림이어야 해요`);
   /* 정답 자리가 한쪽에만 몰리지 않게 */
-  const pos = Object.values(S.SCENES).map(sc => sc.why && sc.why.ans);
+  const pos = Object.values(S.SCENES).filter(sc => !sc.make).map(sc => sc.why && sc.why.ans);
   if (pos.every(x => x === 0) || pos.every(x => x === 1)) E.push("'왜 그럴까요' 정답 자리가 한쪽에만 있어요");
   return E;
 }

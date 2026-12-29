@@ -11,8 +11,9 @@ const PTS_RULE='포인트는 맞힌 개수가 아니라 <b>끝까지 하기 · �
 function effortLine(fixed,fresh){return fixed?`틀린 문제 ${fixed}개를 다시 해서 맞혔어요. 실수를 고치는 게 실력이 느는 길이에요.`:fresh?'다음 별에 도전했어요. 조금 어려운 데 도전할 때 가장 많이 배워요.':'끝까지 해냈어요. 꾸준히 하면 계산이 점점 빨라져요.'}
 function ptsLine(L){L=L.filter(x=>x[1]>0);return L.length?`<p class="sum-space pts-why" title="${stripTags(PTS_RULE)}"><b>받은 포인트</b> ${L.map(([t,n])=>`${t} +${n}`).join(' · ')}</p>`:''}
 /* [T36] 문제 하나 = 주제·단계·seed. 같은 seed면 같은 문제라 ⚑ 신고·📍 위치 보고로 다시 만들 수 있어요(CALC 주제.gen(L, mulberry(seed))) */
-function calcQ(T,L,r){const seed=1+Math.floor(r()*999983),mk=sd=>{const q=Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});return typeof HG_ADDF==='object'?HG_ADDF.tag(q):q};   /* [T134] 사실 꼬리표 */
-  const q=mk(seed);if(T.id!=='facts')q.regen=()=>mk(1+Math.floor(r()*999983));return q}
+/** @param {any} T @param {number} L @param {any} r @param {string} [kind] [T268] 문제 종류(q.kind). 그 종류가 나오는 번호를 찾을 때까지 다시 뽑아요(번호만 알면 같은 문제) */
+function calcQ(T,L,r,kind){const mk=()=>{const sd=1+Math.floor(r()*999983),q=Object.assign({type:'num'},T.gen(L,mulberry(sd)),{tid:T.id,lv:L,seed:sd});return typeof HG_ADDF==='object'?HG_ADDF.tag(q):q};   /* [T134] 사실 꼬리표 */
+  const one=()=>{let q=mk();for(let k=0;k<200&&kind&&q.kind!==kind;k++)q=mk();return q},q=one();if(T.id!=='facts')q.regen=one;return q}
 /* [T36] 계산 문제 아래 ⚑ 이 문제 이상해요 + 📍 위치 보고에 주제·단계·seed (총정리 2-11) */
 function calcReportMount(host,q,label){if(!host||!q)return;const T=CALC.find(t=>t.id===q.tid);
   try{if(typeof HG_LOC!=='undefined'){HG_LOC.set({calcTopic:`${q.tid}${T?'('+T.nm+')':''} ${q.lv||1}단계 · ${label} · CALC.gen(${q.lv||1}, mulberry(${q.seed??'-'}))`});
@@ -24,6 +25,7 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산',auto=false
   const bar=()=>{const cur=queue[0];$('.dbar',host).innerHTML=counted.map(q=>`<i class="${q.state||(q===cur?'cur':'')}"></i>`).join('')};
   const flash=(h,c)=>{const f=$('.dflash',host);f.innerHTML=h;f.className='dflash'+(c?' '+c:'')};
   const again=q=>q.regen?Object.assign(q.regen(),{retry:true,state:null}):Object.assign({},q,{retry:true,state:null,tried:false});
+  const nextOf=q=>()=>{queue.shift();if(!q.retry&&!q.extra)queue.push(again(q));ask()};   /* 다음 문제로(처음 틀린 문제는 비슷한 문제가 끝에 한 번 더) */
   function ask(){busy=false;if(queue[0]&&queue[0].pre&&queue.length>1)queue.push(queue.shift());   /* ⭐ 미리 도전은 다시 풀 문제까지 다 끝난 맨 뒤에 */
     bar();const q=queue[0];window.__cq=q;window.__cs=null;if(!q){finish();return}
     $('.dNo',host).textContent=q.pre?'⭐ 미리 도전 · 점수에 안 들어가요':q.slowRetry?'⚡ 다시 떠올리기':q.extra?'한 번 더':q.retry?'다시 한 번':`${counted.indexOf(q)+1} / ${counted.length}${q.ea&&!q.eaDone?' · 틀린 풀이 찾기':''}`;
@@ -45,8 +47,9 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산',auto=false
       streak=0;if(counts){q.state='hint';missRun++}const why0=diagnose(q,v);if(why0){log.push(why0);if(counts)recordCalcErr(q.tid,why0)}const K=keyFor(q),why=(why0?`<span class="diag">${why0}</span><br>`:'')+(K?`<span class="kline">💡 ${K.w} · ${K.say}</span><br>`:'');
       if(q.steps&&q.steps.length){flash(`${why||'답이 달라요. '}<b>쪼개서</b> 같이 풀어 봐요.`,'bad');help(q,io,false)}
       else{flash(`${why}정답은 ${M_(fmtAns(q))}.${counts?' 끝에 한 번 더 나와요.':''}`,'bad');queue.shift();if(counts)queue.push(again(q));setTimeout(ask,reduced?0:2600)}
-      if(typeof HG_SEE==='object')HG_SEE.afterWrong($('.dflash',host),q);   /* [T264] 틀린 바로 그때 그림으로 다시 보기 */
+      if(typeof HG_SEE==='object')HG_SEE.afterWrong($('.dflash',host),q,v,nextOf(q));   /* [T264] 틀린 바로 그때 그림으로 다시 보기 · [T268] 내가 쓴 답을 그 문제 막대에 대 보기 */
       return true}));
+    if(q.fr)$$('.choices button',io).forEach(b=>{const[n,d]=b.textContent.split('/');b.innerHTML=`<span style="font-size:1.25em">${FR(n,d)}</span>`;b.setAttribute('aria-label',`${d}분의 ${n}`)});   /* [T268] 분수 보기는 문제처럼 세로로 */
     if(q.steps&&q.steps.length){const hb=el('<p class="dhelp"><button type="button" class="t-mini">도움: 쪼개서 풀기</button></p>');hb.firstChild.onclick=()=>{if(busy)return;busy=true;const counts=!q.retry&&!q.extra;if(counts)q.state='hint';onAnswer&&onAnswer(q,{ok:false,ms:null,counted:counts,help:true});missRun=0;streak=0;flash('');help(q,io,true)};io.appendChild(hb)}}
   /* [T36] ⭐ 미리 도전: 점수에 넣지 않고, 틀려도 빨간 표시 없이 '다음에 배울 칸이에요 → 배우러 가기'만 (총정리 2-4 다) */
   function preStage(q,io){const T=CALC.find(t=>t.id===q.tid);
@@ -56,8 +59,8 @@ function drillRun(Q,{onFinish,onAnswer,host=app,label='기초 연산',auto=false
       busy=true;const ok=res===true,msg=q.onPre?q.onPre(ok):'';queue.shift();
       flash(ok?`⭐ 맞았어요! 아직 배우지 않은 칸인데 해냈어요.${msg?` <span class="muted">${msg}</span>`:''}`:`다음에 배울 칸이에요. 정답은 ${M_(fmtAns(q))}. <span class="muted">배우고 나면 쉽게 풀 수 있어요.</span>`,ok?'ok':'pre');
       io.innerHTML=`<div class="next-row" style="justify-content:center">${T?`<a class="btn${ok?'':' primary'}" href="#calc-${T.id}">${T.nm} 배우러 가기</a>`:''}<button type="button" class="btn${ok?' primary':''} dNext">끝내기 →</button></div>`;$('.dNext',io).onclick=ask;return true}))}
-  function help(q,io,pre){stepWalk(io,q.steps,{lead:pre?'한 단계씩 계산해요.':'',onDone:()=>{const last=q.steps[q.steps.length-1],same=last.ans===q.ans&&(last.type||'num')===q.type,counts=!q.retry&&!q.extra;
-      const next=()=>{queue.shift();if(counts)queue.push(again(q));ask()};
+  function help(q,io,pre){const next=nextOf(q);if(pre&&typeof HG_SEE==='object')HG_SEE.solve(q,null,next);   /* [T268] 도움도 같은 그림으로. 닫으면 아래 쪼개서 풀기가 남아 있어요 */
+    stepWalk(io,q.steps,{lead:pre?'한 단계씩 계산해요.':'',onDone:()=>{const last=q.steps[q.steps.length-1],same=last.ans===q.ans&&(last.type||'num')===q.type,counts=!q.retry&&!q.extra;
       if(same){flash(`한 단계씩 나눠서 풀었어요. 정답은 ${M_(fmtAns(q))}.${counts?' <span class="muted">비슷한 문제가 끝에 한 번 더 나와요.</span>':''}`,'ok');io.insertAdjacentHTML('beforeend','<div class="next-row" style="justify-content:center"><button type="button" class="btn primary dNext">다음 문제 →</button></div>');$('.dNext',io).onclick=next}
       else{flash('이제 처음 문제의 답을 골라 보세요.');io.innerHTML='';io.appendChild(answerUI({type:q.type,suffix:q.suffix,choices:q.choices,mathChoices:q.mathChoices},v2=>{const c=check({type:q.type,ans:q.ans},v2);if(c===true){flash('맞았어요!','ok');setTimeout(next,reduced?0:600);return true}flash(c==='nopi'?'π를 붙여서 답해요.':'답이 달라요. 위의 단계를 다시 살펴봐요.');return false}))}}})}
   function finish(){bar();$('.dq',host).innerHTML='';{const rr=$('.drill > .rep-row.hgrep-free',host),dc=$('.dcue',host);if(rr)rr.remove();if(dc)dc.innerHTML=''}$('.dNo',host).textContent='끝!';flash('');const cnt={};log.forEach(m=>{cnt[m]=(cnt[m]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];

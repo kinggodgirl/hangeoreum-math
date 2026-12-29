@@ -86,7 +86,8 @@ function keyActivity(host,id,onDone){const r=mulberry(newSeed()),R=keyRounds(id,
 function diagnose(q,v){if(q.type==='choice')return(q.errc&&q.errc[v])||'';if(!q.errs)return'';const s=String(v),hp=s.includes('π'),c=s.replace('π',''),n=hp?(c===''?1:parseFloat(c)):snVal(s);if(!isFinite(n))return'';
   const e=q.errs.find(x=>Math.abs(x.a-n)<1e-9&&(x.pi==null||x.pi===hp)&&!(Math.abs(x.a-q.ans)<1e-9));return e?e.m:''}
 /* ── 생각하는 법: 보기(예시 + 생각 질문) → 같이(앞부분은 채워 둠) → 혼자(그림 없이) ── */
-function wayFlow(body,T,w,onDone,opt={}){const r=mulberry(newSeed()),ex=[];let g=0;while(ex.length<3&&g++<40){const e=w.ex(r);if(!ex.some(x=>x.q===e.q))ex.push(e)}while(ex.length<3)ex.push(w.ex(r));
+function wayFlow(body,T,w,onDone,opt={}){if(w.scene&&typeof HG_SEE==='object'&&HG_SEE.way(body,T,onDone,opt))return;   /* [T268] 이 칸의 생각하는 법은 그림극이에요(첫날 한 번) */
+  const r=mulberry(newSeed()),ex=[];let g=0;while(ex.length<3&&g++<40){const e=w.ex(r);if(!ex.some(x=>x.q===e.q))ex.push(e)}while(ex.length<3)ex.push(w.ex(r));
   const multi=ex[0].steps.length>=2&&!opt.short,PH=multi?['보기','같이','혼자']:['보기','혼자'];  /* [T36] opt.short: 오늘의 계산에서 처음 보는 칸은 보기 → 혼자로 짧게 */
   const head=p=>`<div class="wph" aria-label="${p+1}단계 / ${PH.length}단계">${PH.map((t,i)=>`<span class="${i<p?'done':i===p?'on':''}">${i+1} ${t}</span>`).join('<i aria-hidden="true">›</i>')}</div>`;
   const ansTxt=e=>(e.type==='choice'?'답: ':'정답은 ')+M_(fmtAns({type:e.type||'num',ans:e.ans,suffix:e.suffix}));
