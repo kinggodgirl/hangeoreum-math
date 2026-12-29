@@ -414,6 +414,20 @@ export default function ({ sandbox, vm, read }) {
   const topRes = simPop(new Set(allIds), 0.1, 0.08, 200);
   if (topRes.maxQ > D.MAX_Q) E.push(`상위 학생도 ${D.MAX_Q}문제를 넘기면 안 돼요(${topRes.maxQ})`);
 
+
+  // 9. [T266] 수 감각 위 칸을 찍어서 맞혀도(하위권), 앞 갈래가 맨 아래에서 멈추거나 세 문제 연달아 막히면 남은 갈래는 아래부터
+  const luckyLow = new Set(['mul', 'add', 'add2']);
+  const luckyLog = sim(nx => e(nx, luckyLow.has(nx.tid), 1200));
+  let lRun = 0, lMax = 0;
+  luckyLog.forEach(x => { lRun = x.ok ? 0 : lRun + 1; lMax = Math.max(lMax, lRun); });
+  const firstOf = k => (luckyLog.find(x => x.path === k) || {}).tid;
+  const bottomOf = k => (paths.find(p => p.k === k) || { ids: [] }).ids[0];
+  if (lMax > 4) E.push(`[T266] 위 칸을 찍어 맞힌 하위권도 연달아 4문제 넘게 틀리면 안 돼요(${lMax})`);
+  for (const k of ['frac', 'dec', 'fig', 'sign']) {
+    if (firstOf(k) && firstOf(k) !== bottomOf(k)) E.push(`[T266] 앞 갈래가 맨 아래에서 멈췄으면 ${k} 갈래는 아래 칸(${bottomOf(k)})부터 물어야 해요(${firstOf(k)})`);
+  }
+  if (!D.next([]) || D.next([]).tid === undefined) E.push('[T266] 첫 문제가 없어요');
+
   // sandbox 전역 오염 방지
   vm.runInContext('if(DB&&DB._calcErrs)for(const k of Object.keys(DB._calcErrs))delete DB._calcErrs[k]', sandbox);
   return E;
