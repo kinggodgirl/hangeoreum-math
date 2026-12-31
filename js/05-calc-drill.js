@@ -211,13 +211,15 @@ function viewDrill(){crumbs.innerHTML=`<span class="sep">›</span><span>오늘�
           ${ptsLine([['끝까지',fin],['다시 맞힘',fx*FIX_PTS],['오늘 첫 완료',dayFirst?5:0]])}
           ${info.tip?`<p class="sum-tip"><b>자주 나온 실수</b> ${info.tip}</p>`:''}
           ${(()=>{const FL=calcFromLesson();return FL?`<div class="calc-ret">이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`:''})()}
-          <div class="next-row" style="justify-content:center"><a class="btn" href="#calc">기초 연산</a><button type="button" class="btn primary dAgain">한 번 더</button></div>`;
+          ${(()=>{const go=drillNextCell(focus,calcFromLesson());/*[T283] 집중할 칸을 아직 다 못 익혔으면 주 단추가 그 칸 연습(별은 칸 연습에서만 받아요)*/return`<div class="next-row" style="justify-content:center"><a class="btn" href="#calc">기초 연산</a><button type="button" class="btn${go?'':' primary'} dAgain">한 번 더</button>${go?`<a class="btn primary dCell" href="#calc-${go.id}">${go.nm} 연습하기 →</a>`:''}</div>`})()}`;
         $('.dAgain',hostBox).onclick=()=>{DRILL_G=g6;viewDrill()}}})}}
 /* ───────── 오늘의 길잡이: 집에서 혼자 해도 순서를 잃지 않게 ───────── */
 const CALC_FOR={poly:['add','mul','sub'],types:['sub','eq'],regular:['facts','mul','div'],area:['area','pi','surf','frac','unit']};
 const TAB_DO={concept:'미리 보기 (정규 수업 전에)',explore:'더 알아보기 · 탐구 활동',steps:'같이 풀기 1문제',practice:'혼자 풀기 5문제'};
 /* [T36] 길잡이: 복습 노트 줄은 빼요(총정리 2-5 — 복습은 [복습 추천] 카드 한 곳). 계산은 '오늘의 계산' 한 줄(2-4 가, 길잡이에서는 6문제 고정).
    막힌 계산·지금 차시 바탕 계산은 오늘의 계산의 '집중할 칸'으로 들어가요. 🌱·🌿 길은 계산 → 차시, 🌳 길은 차시 → 계산(2-6 나) */
+/* [T283] 오늘의 계산을 끝낸 화면의 주 단추: 집중할 칸을 아직 다 못 익혔으면 그 칸(차시에서 온 학생은 차시로 돌아가기가 먼저라 없음) */
+const drillNextCell=(focus,fromLesson)=>focus&&!fromLesson&&!calcDone(focus.id)?focus:null;
 function guideSteps(){const S=[],D=dayState();
   const lu=DB._last&&(LESSONS.find(l=>l.id===DB._last.id)||{}).unit,L=LESSONS.filter(l=>l.ready).sort((x,y)=>(y.unit===lu)-(x.unit===lu)),cur=L.find(l=>lessonDone(l.id)<LESSON_REQ),moved=NUM(D.c.steps)+NUM(D.c.prac)+NUM(D.c.explore)>0;
   if(cur){const p=OBJ(DB[cur.id]),tab=!p.concept?'concept':!(NUM(p.steps)>0)?'steps':!(NUM(OBJ(p.prac).solved)>=5)?'practice':'explore';
