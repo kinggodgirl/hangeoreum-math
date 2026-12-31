@@ -184,7 +184,8 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')),
+    bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')) };   /* [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
 };
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
@@ -197,6 +198,12 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
     const val = cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
+    else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
+      const B = s.bead, d = +(/(\d+)개씩/.exec(s.mean) || /[÷×] ?(\d+)/.exec(s.mean) || /^(\d+) ×/.exec(s.mean) || [0, 1])[1], all = B.b + B.r;
+      const want = { q: Math.floor(all / d), r: B.g ? B.r : all % d, a: B.b, s: all, mx: d - 1 }[s.now];
+      for (const ch of String(want)) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok');
+    }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
