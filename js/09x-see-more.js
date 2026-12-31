@@ -57,44 +57,6 @@
     start(0);
   } });
 
-  /* ───── 분수 곱하기: 3분의 1 × 12 (12칸 막대를 셋으로) ───── */
-HG_SEE.add('frac', { nm: '분수 곱하기', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '3분의 1 × 12는 왜 12보다 작을까요?', opts: ['곱하면 늘 작아져서', '셋으로 나눈 한 도막이라서'], ans: 1, ok: '3분의 1 × 는 셋으로 나눈 것 중 하나예요.' }, run(c) {
-    const { M, C } = c, CW = 22, H = 56, Y = 62, GAP = 16, X0 = (340 - 12 * CW) / 2, S = { t: 0, on: 0 }; let beat = 0, busy = false, done = false;
-    const draw = () => {
-      if (!c.live()) return; let h = '';
-      for (let g = 0; g < 3; g++) {
-        const x = X0 + g * 4 * CW + (g - 1) * GAP * S.t, col = g === 0 && S.on ? C.ask : C.given;
-        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="${col}"/>`;
-        for (let k = 1; k < 4; k++) h += `<line x1="${(x + k * CW).toFixed(2)}" y1="${Y}" x2="${(x + k * CW).toFixed(2)}" y2="${Y + H}" stroke="#fff" stroke-width="1.5"/>`;
-        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${g === 0 && S.on ? 4 : 2.5}"/>`;
-      }
-      c.fig(h);
-    };
-    function start(b) {
-      beat = b; busy = false; done = false; c.bar(b);
-      if (b === 0) {
-        S.t = 0; S.on = 0; draw(); c.note('');
-        c.mean(sp('a', 'given', '⅓ × 12') + sp('b', '', '= 12 ÷ 3', 1) + sp('eq', '', '=', 1) + sp('ans', 'ans', '4', 1));
-        c.say('12칸짜리 막대예요. 막대를 눌러 셋으로 똑같이 나눠 보세요.');
-        c.wait('막대를 누르면 나뉘어요');
-      } else { c.say('3분의 1 × 12는 얼마일까요?'); c.ask('4', '36', pick); }
-    }
-    async function pick(k, btn) {
-      if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 0 ? '맞아요. 세 도막 중 한 도막이에요.' : '3을 곱한 게 아니에요. 세 도막 중 한 도막만 봐요.');
-      await M.wait(900); if (!c.live()) return;
-      S.on = 1; draw(); showAll(c, ['eq', 'ans']); c.note('⅓ × 는 ÷ 3과 같아요');
-      c.say('3분의 1 × 12는 세 도막 중 한 도막, 4칸이에요.');
-      done = true; busy = false; c.end(() => start(0));
-    }
-    c.onTap = async () => {
-      if (busy || done || beat !== 0) return; busy = true;
-      await M.tween(0, 1, 800, v => { S.t = v; draw(); }); if (!c.live()) return;
-      showAll(c, ['b']); c.say('똑같이 세 도막이 됐어요. 한 도막은 4칸이에요.'); done = true; busy = false; c.next(() => start(1));
-    };
-    start(0);
-  } });
-
   /* ───── 덧셈 (10 만들기): 8 + 5 ───── */
   HG_SEE.add('add', { nm: '10 만들어 더하기', beats: 2, fig: '10칸 틀', model: 'count', why: { q: '왜 10을 먼저 만들까요?', opts: ['8이 5보다 커서', '10과 몇은 바로 보여서'], ans: 1, ok: '10 + 3처럼 10과 몇은 바로 알 수 있어요.' }, run(c) {
     const { M, C } = c, A = 8, B = 5, T = tenSplit(A, B), X = 70, Y = 22, CW = 40, S = { m: [0, 0], n: 0 }; let beat = 0, phase = 0, busy = false, done = false;

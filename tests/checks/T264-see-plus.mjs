@@ -25,6 +25,7 @@ export default function ({ sandbox, read }) {
   for (const id of ['fracop', 'fracdiv', 'frac', 'mixed']) if (S.SCENES[id] && S.SCENES[id].model !== 'bar') E.push(`분수 칸 '${id}'은 막대 그림이어야 해요`);
   /* 정답 자리가 한쪽에만 몰리지 않게 */
   const pos = Object.values(S.SCENES).filter(sc => !sc.make).map(sc => sc.why && sc.why.ans);
-  if (pos.every(x => x === 0) || pos.every(x => x === 1)) E.push("'왜 그럴까요' 정답 자리가 한쪽에만 있어요");
+  /* [T278] 옛 장면이 '답을 만드는 장면'으로 바뀌어 셋도 안 남으면 보지 않아요 */
+  if (pos.length > 2 && (pos.every(x => x === 0) || pos.every(x => x === 1))) E.push("'왜 그럴까요' 정답 자리가 한쪽에만 있어요");
   return E;
 }
