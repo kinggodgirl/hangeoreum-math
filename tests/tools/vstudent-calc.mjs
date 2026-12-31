@@ -194,7 +194,7 @@ const MK = () => {
 /* [T279] 분수 나누기 그림극을 '화면의 조각을 셀 줄 아는 학생'이 읽는 법: 노란 조각(h) · 주황 조각(o) · 대 본 조각(p) · 1 전체를 자른 조각(u) · 천 원(w)의 수.
    자연수 ÷ 자연수는 할 줄 알고, 그림에 아직 셀 것이 없는 칸은 한 번 틀린 뒤(1을 넣음) 그림이 나오면 세요. 분수 나누기 장면이 아니면 null */
 function FDIV_READ(s) {
-  if (!/분수 나누기/.test(s.title) || !/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
+  if (!(/분수 나누기/.test(s.title) || /[÷×]/.test(s.mean) && !(s.bead.b + s.bead.r) && !s.taps.includes('pile')) || !/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
   const c = s.C, w = s.taps.find(k => /^w\d/.test(k)), nat = /^(\d+)\s*÷\s*(\d+)\s*=/.exec(s.mean), two = /(\d+) ÷ (\d+)[을를] 분수로/.exec(s.say);
   if (s.taps.includes('part')) return { tap: /넘어간/.test(s.say) ? 'mine' : 'part' };   /* 더 긴 막대: 먼저 위를 누르고, 아니라고 하면 아래 */
   if (w) return { tap: w };
@@ -203,7 +203,7 @@ function FDIV_READ(s) {
   return { v: s.now === 'g' ? null : v || 1 };
 }
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
-  if (await isFracmul(page)) return driveFracmul(page, { guess: null, shot });   /* [T278] 초콜릿 칸 · 분수 막대 그림극 */
+  if (await isFracmul(page) && await page.evaluate(() => !!document.querySelector('.see-fs.mk svg [data-c="cell"], .see-fs.mk svg [data-c="hot"], .see-fs.mk svg [data-c="sub"], .see-fs.mk svg [data-c="took"], .see-fs.mk svg [data-c="rest"]'))) return driveFracmul(page, { guess: null, shot });   /* [T278] 초콜릿 칸 · 분수 막대 그림극 */
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
   const click = s => page.evaluate(s => { const x = document.querySelector(s); if (x) x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, s);
   for (let i = 0; i < max; i++) {
