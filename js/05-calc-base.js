@@ -132,20 +132,25 @@ const CALC=[
    {t:'같은 순서끼리는 왼쪽부터',idea:`${M_('24 ÷ 4 × 2')}처럼 ×와 ÷만 있으면 <b>왼쪽부터</b> 차례로 해요. ${M_('24 ÷ 4 = 6')}, ${M_('6 × 2 = 12')}.`,
      ex(r){const d=ri(r,2,5),q=ri(r,2,6),m=ri(r,2,5),n=d*q;return{q:M_(`${n} ÷ ${d} × ${m}`),fig:ordFig([[`${n} ÷ ${d}`],` × ${m}`]),ans:q*m,steps:[S_('왼쪽 먼저',M_(`${n} ÷ ${d}`),q),S_('그다음',M_(`${q} × ${m}`),q*m)]}},
      why:{q:'×와 ÷가 함께 있으면?',choices:['왼쪽부터 차례로 해요','언제나 ×를 먼저 해요','÷는 맨 나중에 해요'],ans:0,ok:'×와 ÷는 같은 순서라서 왼쪽부터예요. +와 −도 마찬가지예요.'}}],
+  /* [T282] 한 묶음의 차례를 칸이 정해요(쉬운 것부터). 앞에서부터 차례로 계산해도 답이 맞는 문제(kind 'front' · 'ltr')는 묶음에 조금만 넣어서, 그렇게만 푸는 학생이 별을 받지 못하게 해요 */
+  plan:(L,r)=>{const P=(...k)=>k.map(kind=>({L,kind}));return L===1?P('add',...shuffle(r,['sub','front','add']),'sub'):L===2?P('front','back',...shuffle(r,['sub','back','front'])):P('two','paren',...shuffle(r,['two','two','paren','paren','ltr','ltr']))},
   gen(L,r){const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),bad='앞에서부터 차례로 계산했어요. 곱셈을 먼저 해요.';
    if(L===1){const k=ri(r,0,2);
-     if(k===0)return{q:M_(`${a} + ${b} × ${c}`),ans:a+b*c,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 더하기',M_(`${a} + ${b*c}`),a+b*c)],errs:[E_((a+b)*c,bad)]};
-     if(k===1){const A=b*c+ri(r,1,20);return{q:M_(`${A} − ${b} × ${c}`),ans:A-b*c,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 빼기',M_(`${A} − ${b*c}`),A-b*c)],errs:[E_((A-b)*c,bad)]}}
-     return{q:M_(`${b} × ${c} + ${a}`),ans:b*c+a,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 더하기',M_(`${b*c} + ${a}`),b*c+a)],errs:[E_(b*(c+a),'더하기를 먼저 했어요. 곱셈이 먼저예요.')]}}
-   if(L===2){const k=ri(r,0,2),np='괄호를 먼저 계산하지 않았어요. 괄호는 "이것부터!"예요.';
-     if(k===0)return{q:M_(`(${a} + ${b}) × ${c}`),ans:(a+b)*c,steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`${a+b} × ${c}`),(a+b)*c)],errs:[E_(a+b*c,np)]};
-     if(k===1)return{q:M_(`${c} × (${a} + ${b})`),ans:c*(a+b),steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`${c} × ${a+b}`),c*(a+b))],errs:[E_(c*a+b,np)]};
-     const A=b+ri(r,2,9);return{q:M_(`(${A} − ${b}) × ${c}`),ans:(A-b)*c,steps:[S_('괄호 먼저',M_(`${A} − ${b}`),A-b),S_('곱해요',M_(`${A-b} × ${c}`),(A-b)*c)],errs:[E_(A-b*c,np)]}}
+     if(k===0)return{kind:'add',q:M_(`${a} + ${b} × ${c}`),ans:a+b*c,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 더하기',M_(`${a} + ${b*c}`),a+b*c)],errs:[E_((a+b)*c,bad)]};
+     if(k===1){const A=b*c+ri(r,1,20);return{kind:'sub',q:M_(`${A} − ${b} × ${c}`),ans:A-b*c,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 빼기',M_(`${A} − ${b*c}`),A-b*c)],errs:[E_((A-b)*c,bad)]}}
+     return{kind:'front',q:M_(`${b} × ${c} + ${a}`),ans:b*c+a,steps:[S_('곱셈 먼저',M_(`${b} × ${c}`),b*c),S_('그다음 더하기',M_(`${b*c} + ${a}`),b*c+a)],errs:[E_(b*(c+a),'더하기를 먼저 했어요. 곱셈이 먼저예요.')]}}
+   if(L===2){   /* [T282] 괄호가 뒤에 있는 꼴(back · sub)을 더 많이: 앞에서부터 계산하면 틀려요. 괄호가 앞에 있는 꼴(front)은 '곱셈 먼저'만 외운 학생이 틀려요 */
+     const k=ri(r,0,4),mulFirst='괄호가 있는데 곱셈을 먼저 했어요. 괄호 안을 먼저 계산해요.',ltr='앞에서부터 차례로 계산했어요. 괄호 안을 먼저 계산해요.';
+     if(k===0)return{kind:'front',q:M_(`(${a} + ${b}) × ${c}`),ans:(a+b)*c,steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`${a+b} × ${c}`),(a+b)*c)],errs:[E_(a+b*c,mulFirst)]};
+     if(k===1){const A=b+ri(r,2,9);return{kind:'front',q:M_(`(${A} − ${b}) × ${c}`),ans:(A-b)*c,steps:[S_('괄호 먼저',M_(`${A} − ${b}`),A-b),S_('곱해요',M_(`${A-b} × ${c}`),(A-b)*c)],errs:A>b*c?[E_(A-b*c,mulFirst)]:[]}}
+     if(k===2)return{kind:'back',q:M_(`${c} × (${a} + ${b})`),ans:c*(a+b),steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`${c} × ${a+b}`),c*(a+b))],errs:[E_(c*a+b,ltr)]};
+     if(k===3){const A=b+ri(r,2,9);return{kind:'back',q:M_(`${c} × (${A} − ${b})`),ans:c*(A-b),steps:[S_('괄호 먼저',M_(`${A} − ${b}`),A-b),S_('곱해요',M_(`${c} × ${A-b}`),c*(A-b))],errs:[E_(c*A-b,ltr)]}}
+     const A=a+b+ri(r,1,9);return{kind:'sub',q:M_(`${A} − (${a} + ${b})`),ans:A-(a+b),steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('빼요',M_(`${A} − ${a+b}`),A-(a+b))],errs:[E_(A-a+b,'앞에서부터 차례로 뺐어요. 괄호 안을 먼저 더해요.')]}}
    const k=ri(r,0,2);
-   if(k===0){const d=ri(r,2,5);return{q:M_(`${a} × ${b} + ${c} × ${d}`),ans:a*b+c*d,steps:[S_('앞의 곱셈',M_(`${a} × ${b}`),a*b),S_('뒤의 곱셈',M_(`${c} × ${d}`),c*d),S_('더해요',M_(`${a*b} + ${c*d}`),a*b+c*d)],errs:[E_((a*b+c)*d,'앞에서부터 차례로 계산했어요. 곱셈 두 개를 먼저 해요.')]}}
-   if(k===1)return{q:M_(`2 × (${a} + ${b}) + ${c}`),ans:2*(a+b)+c,steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`2 × ${a+b}`),2*(a+b)),S_('더해요',M_(`${2*(a+b)} + ${c}`),2*(a+b)+c)],errs:[E_(2*(a+b+c),'마지막 더하기까지 2를 곱했어요. 괄호 안만 2배예요.'),E_(2*a+b+c,'괄호를 먼저 계산하지 않았어요.')]};
+   if(k===0){const d=ri(r,2,5);return{kind:'two',q:M_(`${a} × ${b} + ${c} × ${d}`),ans:a*b+c*d,steps:[S_('앞의 곱셈',M_(`${a} × ${b}`),a*b),S_('뒤의 곱셈',M_(`${c} × ${d}`),c*d),S_('더해요',M_(`${a*b} + ${c*d}`),a*b+c*d)],errs:[E_((a*b+c)*d,'앞에서부터 차례로 계산했어요. 곱셈 두 개를 먼저 해요.')]}}
+   if(k===1)return{kind:'paren',q:M_(`2 × (${a} + ${b}) + ${c}`),ans:2*(a+b)+c,steps:[S_('괄호 먼저',M_(`${a} + ${b}`),a+b),S_('곱해요',M_(`2 × ${a+b}`),2*(a+b)),S_('더해요',M_(`${2*(a+b)} + ${c}`),2*(a+b)+c)],errs:[E_(2*(a+b+c),'마지막 더하기까지 2를 곱했어요. 괄호 안만 2배예요.'),E_(2*a+b+c,'괄호를 먼저 계산하지 않았어요.')]};
    const d=ri(r,2,5),q=ri(r,2,6),m=ri(r,2,5),n=d*q,errs=[];if(n%(d*m)===0)errs.push(E_(n/(d*m),'×를 먼저 했어요. ×와 ÷는 왼쪽부터예요.'));
-   return{q:M_(`${n} ÷ ${d} × ${m}`),ans:q*m,steps:[S_('왼쪽 먼저',M_(`${n} ÷ ${d}`),q),S_('그다음',M_(`${q} × ${m}`),q*m)],errs}}},
+   return{kind:'ltr',q:M_(`${n} ÷ ${d} × ${m}`),ans:q*m,steps:[S_('왼쪽 먼저',M_(`${n} ÷ ${d}`),q),S_('그다음',M_(`${q} × ${m}`),q*m)],errs}}},
  {id:'fracbase',grp:'base',nm:'분수의 뜻',use:'뿔의 부피 ⅓, 구의 부피 4/3',lv:['별 1 · 몇의 몇분의 몇','별 2 · 약분하기','별 3 · 분수 × 자연수·약분 섞어서'],
   ways:[{t:'분수는 똑같이 나눈 것 중 몇 개',idea:`12의 ${FR(3,4)}은 12를 <b>4묶음으로 똑같이</b> 나누고, 그중 <b>3묶음</b>이에요.`,
      ex(r){const d=ri(r,3,5),n=ri(r,2,d-1),k=ri(r,2,4),tot=d*k;return{q:`${M_(tot)}의 ${FR(n,d)}`,fig:svgGroups(tot,d,n),ans:k*n,steps:[S_(`${d}묶음으로 나누면 한 묶음은`,M_(`${tot} ÷ ${d}`),k),S_(`${n}묶음이면`,M_(`${k} × ${n}`),k*n)]}},
