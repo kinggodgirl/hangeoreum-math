@@ -33,7 +33,7 @@
   }
   /* [T268] 그 문제의 수로 짧은 그림: 틀렸을 때(v = 내가 쓴 답) · '도움: 쪼개서 풀기'(v = null). 끝까지 가면 다음 문제로, 닫으면 아래 쪼개서 풀기가 남아요. 그림을 열었으면 true */
   function solve(q, v, next) {
-    const SC = q && q.fr && !q.pre ? SCENES[q.tid] : null, M = /** @type {any} */(window).HG_MAKE;
+    const SC = q && (q.fr || q.mk) && !q.pre ? SCENES[q.tid] : null, M = /** @type {any} */(window).HG_MAKE;
     if (!SC || !SC.solve || !M || (v == null && q.type === 'choice')) return false;
     M.open({ nm: v == null ? '쪼개서 풀기' : '그림으로 다시 보기', fig: SC.fig, beats: 1, onDone: next }, () => SC.solve(q, v));
     return true;
