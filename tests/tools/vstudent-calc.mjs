@@ -185,7 +185,7 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')) };
 };
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
@@ -195,10 +195,11 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const s = await page.evaluate(MK); if (!s) return { ok: true, acts, wrong, seen };
     if (s.say !== last) { last = s.say; seen.push(s.say); same = 0; if (shot) await shot(seen.length); } else if (++same > 80) return { ok: false, acts, wrong, seen, stuck: s.say };
     if (/다시|달라요|없어요\. |번호를 붙였/.test(s.say) && same === 0) wrong++;
-    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
+    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = s.sub ? nums[0] - nums[1] : nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
     const val = cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     if (s.go) { acts++; await click('.see-foot .go'); }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
+    else if (s.taps.includes('take')) { acts++; await click('.see-fs svg [data-k="take"]'); }   /* [T272] 부호 뺄셈: 없앨 카드 누르기 */
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
   }
@@ -231,7 +232,7 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
     if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
-      const first = !set || !cur, n0 = log.pics, r = await (CELLS[id].drive || driveMake)(page, { rule: rid !== 'ok' ? f : null, guess: first && rid !== 'ok' ? N(f('(+2) + (−6)') || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      const first = !set || !cur, n0 = log.pics, r = await (CELLS[id].drive || driveMake)(page, { rule: rid !== 'ok' ? f : null, guess: first && rid !== 'ok' ? N(f(id === 'signsub' ? '(+2) − (−3)' : '(+2) + (−6)') || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
       if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
       if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
       continue;
