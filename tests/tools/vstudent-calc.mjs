@@ -186,6 +186,7 @@ const MK = () => {
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
     taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')),
+    bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')),   /* [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
     eggs: e.querySelector('svg:not([hidden]) [data-c="in"], svg:not([hidden]) [data-c="out"]') ? [$$('svg [data-c="in"]').length, $$('svg [data-c="out"]').length] : null, op: /−/.test(txt(e.querySelector('.see-mean'))) ? '−' : '+' };   /* [T276] 달걀판: 판 안 · 밖의 달걀 수 */
 };
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
@@ -202,6 +203,12 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const egg = s.eggs || (s.title.includes('10 만들어') || /달걀/.test(s.say) ? [0, 0] : null), ev = !egg ? null : s.now === 'n' ? 10 - egg[0] : s.now === 'r' ? egg[1] : 'mlg'.includes(s.now) && s.now ? nums[0] - nums[1] : egg[0] + egg[1] || (s.op === '−' ? nums[0] - nums[1] : nums[0] + nums[1]);
     const val = ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
+    else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
+      const B = s.bead, d = +(/(\d+)개씩/.exec(s.mean) || /[÷×] ?(\d+)/.exec(s.mean) || /^(\d+) ×/.exec(s.mean) || [0, 1])[1], all = B.b + B.r;
+      const want = { q: Math.floor(all / d), r: B.g ? B.r : all % d, a: B.b, s: all, mx: d - 1 }[s.now];
+      for (const ch of String(want)) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok');
+    }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
     else if (s.taps.includes('take')) { acts++; await click('.see-fs svg [data-k="take"]'); }   /* [T272] 부호 뺄셈: 없앨 카드 누르기 */
     else if (s.taps.includes('loose') || s.taps.includes('box')) { acts++; await click(`.see-fs svg [data-k="${s.taps.includes('loose') ? 'loose' : 'box'}"]`); }   /* [T276] 달걀 누르기 */
