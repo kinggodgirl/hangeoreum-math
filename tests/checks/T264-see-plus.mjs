@@ -4,7 +4,7 @@ export default function ({ sandbox, read }) {
   const E = [], S = sandbox.HG_SEE;
   if (!S || typeof S.wrongLine !== 'function' || !S.MODEL) return ['HG_SEE.wrongLine · MODEL이 없어요 — js/09x-see.js'];
   /* ① 장면이 있는 칸의 문제만, 미리 도전(점수 밖)은 빼고 */
-  if (!/seeAgain/.test(S.wrongLine({ tid: 'fracop' })) || S.wrongLine({ tid: 'facts' }) !== '' || S.wrongLine({ tid: 'fracop', pre: 1 }) !== '' || S.wrongLine(null) !== '') E.push('wrongLine: 장면이 있는 칸의 문제에만 한 줄(미리 도전 · 장면 없는 칸은 없음)');
+  if (!/seeAgain/.test(S.wrongLine({ tid: 'fracop', fr: {} })) || S.wrongLine({ tid: 'facts' }) !== '' || S.wrongLine({ tid: 'fracop', fr: {}, pre: 1 }) !== '' || S.wrongLine(null) !== '') E.push('wrongLine: 장면이 있는 칸의 문제에만 한 줄(미리 도전 · 장면 없는 칸은 없음)');
   if (!/HG_SEE\.afterWrong\(/.test(read('js/05-calc-list.js'))) E.push('문제 풀이 틀림 자리에 끼울 줄이 없어요(js/05-calc-list.js drillRun)');
   const shell = read('js/09x-see.js');
   if (!/문제로 돌아가기/.test(shell)) E.push("틀린 문제에서 연 장면은 끝 단추가 '문제로 돌아가기'여야 해요");

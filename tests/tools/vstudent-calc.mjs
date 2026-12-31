@@ -26,7 +26,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
    고르기 문제는 보기 글과 같은 글을 돌려줘요. */
 const N = s => +String(s).replace('−', '-'), sg = n => n < 0 ? '−' + (-n) : '+' + n, pm = n => n < 0 ? '−' + (-n) : String(n);
 const two = (t, re) => { const m = re.exec(t); return m ? m.slice(1) : null; };
-const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/;
+const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/, FDIV = /^(\d+)(?:\/(\d+))? ÷ (\d+)\/(\d+)$/;
 export { driveMake };
 export const CELLS = {
   /* ── 그림극이 있는 아홉 칸 ── */
@@ -73,8 +73,9 @@ export const CELLS = {
     negrec: ['역수 = 부호를 바꾼 수', t => { const m = /^(\d+)(?:\/(\d+))? 의 역수/.exec(t); return m ? (m[2] ? `−${m[1]}/${m[2]}` : `−${m[1]}`) : null; }],
     samerec: ['역수를 몰라 그대로 고름', t => { const m = /^(\d+)(?:\/(\d+))? 의 역수/.exec(t); return m ? (m[2] ? `${m[1]}/${m[2]}` : m[1]) : null; }],
     mulnum: ['자연수를 분자에 곱함 (5/7 ÷ 3 = 15/7)', t => { const m = two(t, /^(\d+)\/(\d+) ÷ (\d+)$/); return m ? `${+m[0] * +m[2]}/${m[1]}` : null; }],
-    noflip: ['뒤집지 않고 그대로 곱함 (1/3 ÷ 3/4 = 3/12)', t => { const m = two(t, FRAC2); return m && m[2] === '÷' ? `${+m[0] * +m[3]}/${+m[1] * +m[4]}` : null; }],
-    flipfirst: ['앞 분수를 뒤집음 (1/3 ÷ 3/4 = 9/4)', t => { const m = two(t, FRAC2); return m && m[2] === '÷' ? `${+m[1] * +m[3]}/${+m[0] * +m[4]}` : null; }],
+    noflip: ['뒤집지 않고 그대로 곱함 (1/3 ÷ 3/4 = 3/12, 3 ÷ 1/4 = 3/4)', t => { const m = two(t, FDIV); return m ? `${+m[0] * +m[2]}/${(m[1] || 1) * +m[3]}` : null; }],
+    flipfirst: ['앞 수를 뒤집음 (1/3 ÷ 3/4 = 9/4, 3 ÷ 1/4 = 1/12)', t => { const m = two(t, FDIV); return m ? `${(m[1] || 1) * +m[2]}/${+m[0] * +m[3]}` : null; }],
+    keepden: ['분모가 같으면 분자끼리 나누고 분모는 그대로 (4/5 ÷ 2/5 = 2/5)', t => { const m = two(t, FDIV); return m && m[1] === m[3] && +m[0] % +m[2] === 0 ? `${+m[0] / +m[2]}/${m[1]}` : null; }],
   } },
   fdconv: { see: 1, rules: {
     numdot: ['분자를 소수점 뒤에 씀 (3/4 = 0.3)', t => { const m = two(t, /^(\d+)\/(\d+) .*소수로/); return m && ![10, 100].includes(+m[1]) ? `0.${m[0]}` : null; }],
@@ -184,8 +185,19 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), C: Object.fromEntries('hopuw'.split('').map(k => [k, $$(`svg [data-c="${k}"]`).length])), mean: txt(e.querySelector('.see-mean')), title: txt(e.querySelector('.see-h b')) };
 };
+/* [T279] 분수 나누기 그림극을 '화면의 조각을 셀 줄 아는 학생'이 읽는 법: 노란 조각(h) · 주황 조각(o) · 대 본 조각(p) · 1 전체를 자른 조각(u) · 천 원(w)의 수.
+   자연수 ÷ 자연수는 할 줄 알고, 그림에 아직 셀 것이 없는 칸은 한 번 틀린 뒤(1을 넣음) 그림이 나오면 세요. 분수 나누기 장면이 아니면 null */
+function FDIV_READ(s) {
+  if (!/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
+  const c = s.C, w = s.taps.find(k => /^w\d/.test(k)), nat = /^(\d+)\s*÷\s*(\d+)\s*=/.exec(s.mean), two = /(\d+) ÷ (\d+)[을를] 분수로/.exec(s.say);
+  if (s.taps.includes('part')) return { tap: /넘어간/.test(s.say) ? 'mine' : 'part' };   /* 더 긴 막대: 먼저 위를 누르고, 아니라고 하면 아래 */
+  if (w) return { tap: w };
+  if (!s.pad) return null;
+  const v = { g: null, k: c.w ? c.o / c.w : 0, a: c.h || (nat && +nat[1] % +nat[2] === 0 ? +nat[1] / +nat[2] : 0), b: c.h, s: c.o || c.p, z: c.o, y: c.o || c.p, sn: two ? +two[1] : c.o, sd: two ? +two[2] : c.u }[s.now];
+  return { v: s.now === 'g' ? null : v || 1 };
+}
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
   const click = s => page.evaluate(s => { const x = document.querySelector(s); if (x) x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, s);
@@ -197,6 +209,7 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
     const val = cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (FDIV_READ(s)) { const r = FDIV_READ(s); if (r.tap) { acts++; await click(`.see-fs svg [data-k="${r.tap}"]`); } else { for (const ch of String(r.v != null ? r.v : (guess || 3))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }

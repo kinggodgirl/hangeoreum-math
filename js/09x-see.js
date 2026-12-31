@@ -23,7 +23,7 @@
   const MODEL = { fracbase: 'bar', mixed: 'bar', fracop: 'bar', fracdiv: 'bar', frac: 'bar', fdconv: 'grid', dec: 'grid', signed: 'line', signsub: 'line', signmul: 'line', add: 'count', add2: 'count', div: 'count', divr: 'count', place: 'count' };
   function modelOf(id) { return MODEL[id] || ''; }
   /* 틀린 바로 그때: 그 칸에 장면이 있으면 '그림으로 다시 보기' 한 줄(기초 연산 문제 풀이 js/05-calc-list.js drillRun). 보고 나면 그 문제로 돌아와요 */
-  function wrongLine(q) { return q && SCENES[q.tid] && !q.pre ? '<p class="calc-more see-door see-again"><button type="button" class="seeAgain">🦉 그림으로 다시 보기</button></p>' : ''; }
+  function wrongLine(q) { return q && SCENES[q.tid] && !q.pre && !(SCENES[q.tid].make && !q.fr && !q.mk) ? '<p class="calc-more see-door see-again"><button type="button" class="seeAgain">🦉 그림으로 다시 보기</button></p>' : ''; }
   /* v = 학생이 쓴 답, next = 다음 문제로 가는 길 */
   function afterWrong(host, q, v, next) {
     const h = wrongLine(q); if (!h || !host || typeof host.insertAdjacentHTML !== 'function') return;

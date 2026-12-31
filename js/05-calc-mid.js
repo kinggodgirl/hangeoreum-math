@@ -40,8 +40,13 @@ CALC.push(
        errc:{[ok[0]]:why,[ok[1]]:why},steps:[S_(`${FR(...big)}보다 ${add?'짧은':'긴'} 것은?`,'',no,'choice',ch)],
        hk:add?{w:'더하면 길어져요',say:'두 막대를 이어 붙이면 처음 막대보다 길어져요.',eq:''}:{w:'빼면 짧아져요',say:'막대에서 떼어 내면 처음 막대보다 짧아져요.',eq:''}}}}
    return(L,r)=>L===3?sense(r):calc(L===1?pick(r,['same','multi','multi','unlike','unlike']):pick(r,['add','sub']),r)})()},
- {id:'fracdiv',grp:'mid',nm:'분수 나누기',use:'유리수의 나눗셈, 반비례 y = a/x, 일차식 ÷ 분수',lv:['별 1 · 역수 찾기','별 2 · 분수 ÷ 자연수','별 3 · 분수 나누기 섞어서'],
-  ways:[{t:'분수 나누기는 뒤집어 곱하기',idea:`${FR(1,2)} ÷ ${FR(1,4)}는 ÷ 뒤의 분수를 <b>뒤집어서(역수) 곱해요</b>. ${FR(1,2)} × ${FR(4,1)} = 2.`,
+ /* [T279] 분수 나누기(선생님 2026-12-31, 총정리 2-3 사). 첫날은 '생각하는 법' 자리에서 장보기 그림극(ways[0].scene, js/09y-make-fracdiv.js) 한 번, 다음 날부터는 문제예요.
+    kind: 별 1 몇 번 들어가는지 세기(답이 자연수) 'nu' 자연수 ÷ 단위분수 · 'su' 같은 분모 · 'fu' 분수 ÷ 단위분수 · 'nn' 자연수 ÷ 분수
+          별 2 뒤집어 곱하기 'rec' 역수 고르기 · 'uf' 자연수 ÷ 분수 · 'ff' 분수 ÷ 분수 / 별 3 섞기 'fn' 분수 ÷ 자연수도
+          'not' · 'notn' 계산하지 않고 '답이 될 수 없는 것' 고르기(L = 4. 별에는 없고 별 3 묶음과 복습에만 나와요)
+    fr: 틀렸을 때 그 문제의 수로 그림을 그려요({P:[[분자,분모],[분자,분모]], op:'÷'}, 자연수는 분모 1). 같은 조각이 12분의 1까지라 그림에서 셀 수 있어요 */
+ {id:'fracdiv',grp:'mid',nm:'분수 나누기',use:'유리수의 나눗셈, 반비례 y = a/x, 일차식 ÷ 분수',lv:['별 1 · 몇 번 들어가는지 세기','별 2 · 뒤집어 곱하기','별 3 · 분수 나누기 섞어서'],
+  ways:[{t:'나누기는 몇 번 들어가는지 세기',scene:1,idea:`${FR(1,2)} ÷ ${FR(1,4)}는 ${FR(1,2)} 안에 ${FR(1,4)}이 <b>몇 번 들어가는지</b> 세는 거예요. 2번 들어가요. ÷ 뒤의 분수를 <b>뒤집어서(역수) 곱해도</b> 같아요.`,
      ex(r){const a=ri(r,1,3),b=pick(r,[2,3,4]),c=pick(r,[1,2]),d=b*ri(r,1,2),num=a*d,den=b*c,g=gcd_(num,den),p=num/g,q=den/g;
        return{q:`${FR(a,b)} ÷ ${FR(c,d)}`,ans:p/q,type:'sn',ansText:q===1?String(p):`${p}/${q}`,
          steps:[S_(`뒤 분수 ${FR(c,d)}를 뒤집으면 분자는?`,'',d),S_('분자끼리 곱해요',M_(`${a} × ${d}`),num),S_('분모끼리 곱해요',M_(`${b} × ${c}`),den),S_('약분한 답은?','',p/q,'sn')]}},
@@ -50,17 +55,56 @@ CALC.push(
      ex(r){const a=ri(r,1,3),b=pick(r,[3,4,5]),c=ri(r,2,4),g=gcd_(a,b*c),p=a/g,q=b*c/g;return{q:`${FR(a,b)} ${M_('÷ '+c)}`,fig:svgBars(a,b,a,b),ans:p/q,type:'sn',ansText:q===1?String(p):`${p}/${q}`,
        steps:[S_(`÷ ${c}는 분모에 ${J(c,'을','를')} 곱해요 · 새 분모`,M_(`${b} × ${c}`),b*c),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')]}},
      why:{q:`${FR(1,2)} ÷ 3은 ${FR(1,2)}보다 클까요, 작을까요?`,choices:['작아요 (더 잘게 나눠서)','커요','같아요'],ans:0,ok:'나누면 한 조각이 더 작아져요. 1/2 ÷ 3 = 1/6이에요.'}}],
-  gen(L,r){if(L===3&&r()<0.35)L=2;
-   if(L===1){if(r()<0.25){const n=ri(r,2,9),ok=`1/${n}`,ch=shuffle(r,[ok,String(n),`${n}/${n}`,`−${n}`]);return{q:`${M_(n)}의 역수는?`,type:'choice',choices:ch,mathChoices:true,ans:ok,errc:{[String(n)]:'그대로예요. 자연수는 분모가 1인 분수예요. 위아래를 바꿔요.',[`${n}/${n}`]:`${n}/${n}은 1이에요. ${n}/1의 위아래를 바꿔요.`,[`−${n}`]:'역수는 부호를 바꾸는 게 아니라 위아래를 바꾸는 거예요.'},steps:[S_(`${n} = ${n}/1 · 위아래를 바꾸면`,'',ok,'choice',ch)]}}
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'nu','su','fu','su','nn'):L===2?P(2,'rec','uf','ff','ff','ff'):[...P(3,...shuffle(r,['ff','fn','uf','ff'])),...P(4,pick(r,['not','notn'])),...P(3,...shuffle(r,['fn','ff','ff']))]},
+  rev:(s,n)=>{const two=NUM(s.stars)>1;return(Math.max(1,NUM(s.box))+n)%2?(two?{L:3}:{L:1,kind:'nn'}):{L:4,kind:two?'':'not'}},
+  gen:(()=>{
+   const fmt=(n,d)=>{const g=gcd_(n,d);return d===g?String(n/g):`${n/g}/${d/g}`},X=p=>p[1]===1?M_(p[0]):FR(p[0],p[1]);
+   const PROPER=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[1,8],[3,8],[5,8]];
+   const HK={w:'몇 번 들어가는지 세기',say:'나누기는 뒤 수가 앞 수 안에 <b>몇 번 들어가는지</b> 세는 거예요. 1보다 작은 조각은 여러 번 들어가요.',eq:'3 ÷ 1/4 = 12'};
+   const big='1보다 작은 조각은 여러 번 들어가서 답이 더 커져요.';
+   /* 별 1: 몇 번 들어가는지 세면 되는 문제(답이 자연수) */
+   function count(kind,r){let a,b=1,c=1,d,steps,errs;
+     if(kind==='nu'){do{a=ri(r,1,4);d=ri(r,2,6)}while(a*d>16);
+       steps=[S_(`1 안에 ${FR(1,d)}이 몇 번 들어가나요?`,'',d),S_(`${a} 안에는 몇 번 들어가나요?`,M_(`${a} × ${d}`),a*d)];
+       errs=[E_(a/d,`곱했어요. ${big}`),...(a>1?[E_(d,`1 안에 들어가는 수예요. ${a} 안에는 더 많이 들어가요.`)]:[])]}
+     else if(kind==='su'){do{b=d=ri(r,4,9);c=ri(r,1,3);a=c*ri(r,2,4)}while(a>=b||gcd_(a,b)>1||gcd_(c,b)>1);
+       steps=[S_('분모가 같아요. 분자끼리 나눠요',M_(`${a} ÷ ${c}`),a/c)];
+       errs=[E_(a/c/b,'분모를 남겼어요. 몇 번 들어가는지 센 수가 답이에요.'),E_(a*c/(b*b),`그대로 곱했어요. ${big}`),E_((a-c)/b,'뺐어요. 몇 번 들어가는지 세요.')]}
+     else if(kind==='fu'){[b,d]=pick(r,[[2,4],[2,6],[2,8],[3,6],[3,9],[4,8],[2,10],[5,10]]);do{a=ri(r,1,b-1)}while(gcd_(a,b)>1);
+       steps=[S_(`${FR(a,b)}${J(a,'을','를').slice(String(a).length)} 분모 ${d}${J(d,'으로','로').slice(String(d).length)} 통분하면 분자는?`,M_(`${a} × ${d/b}`),a*d/b),S_(`${FR(1,d)}이 몇 번 들어가나요?`,'',a*d/b)];
+       errs=[E_(a/(b*d),`그대로 곱했어요. ${big}`),E_(d/b,`${FR(1,b)} 안에 들어가는 수예요. ${FR(a,b)} 안에는 더 많이 들어가요.`)]}
+     else{[c,d]=pick(r,[[2,3],[2,5],[3,4],[3,5],[4,5]]);a=c*(c===2?ri(r,1,2):1);
+       steps=[S_(`${a} 안에 ${FR(1,d)}은 몇 개인가요?`,M_(`${a} × ${d}`),a*d),S_(`${c}개씩 묶으면 몇 묶음인가요?`,M_(`${a*d} ÷ ${c}`),a*d/c)];
+       errs=[E_(a*c/d,`그대로 곱했어요. ${big}`),E_(a*d,`${FR(1,d)} 조각의 수예요. ${c}개씩 묶어야 해요.`)]}
+     const P=[[a,b],[c,d]],ans=a*d/(b*c);return{q:`${X(P[0])} ${M_('÷')} ${X(P[1])}`,ans,type:'sn',ansText:String(ans),kind,fr:{P,op:'÷'},hk:HK,steps,errs:[...errs,E_(1/ans,`앞 ${b===1?'수':'분수'}를 뒤집었어요. ÷ 뒤의 분수만 뒤집어요.`)].filter(e=>e.a>0&&Math.abs(e.a-ans)>1e-9)}}
+   /* 별 2 · 3: 뒤집어 곱하기 */
+   function flip(kind,r){let a,b=1,c,d;
+     if(kind==='fn'){do{a=ri(r,1,5);b=ri(r,2,6)}while(a>=b||gcd_(a,b)>1);do{c=ri(r,2,4)}while(b*c>24);const at=fmt(a,b*c);
+       return{q:`${FR(a,b)} ${M_('÷ '+c)}`,ans:a/(b*c),type:'sn',ansText:at,kind,fr:{P:[[a,b],[c,1]],op:'÷'},
+         steps:[S_(`${M_('÷ '+c)}${J(c,'은','는').slice(String(c).length)} ${M_('×')} ${FR(1,c)} · 분모끼리 곱하면`,M_(`${b} × ${c}`),b*c),S_('분수로 답해요 ( / 단추 )','',a/(b*c),'sn')],
+         errs:[E_(a*c/b,'곱했어요. 자연수로 나누면 분모에 곱해요.'),E_(a/(b+c),'분모에 더했어요. 분모에 곱해요.'),E_(b*c/a,'답이 거꾸로 됐어요. 자연수로 나누면 처음보다 작아져요.')]}}
+     if(kind==='uf'){a=ri(r,1,3);[c,d]=pick(r,PROPER.filter(p=>p[0]>1&&p[1]<=5))}
+     else do{[a,b]=pick(r,PROPER);[c,d]=pick(r,PROPER)}while((a===c&&b===d)||lcm_(b,d)>12);
+     const num=a*d,den=b*c,at=fmt(num,den);
+     return{q:`${X([a,b])} ${M_('÷')} ${FR(c,d)}`,ans:num/den,type:'sn',ansText:at,kind,fr:{P:[[a,b],[c,d]],op:'÷'},
+       steps:[S_('뒤 분수를 뒤집어 분자끼리 곱해요',M_(`${a} × ${d}`),num),S_('분모끼리 곱해요',M_(`${b} × ${c}`),den),S_('분수로 답해요 ( / 단추 )','',num/den,'sn')],
+       errs:[E_((a*c)/(b*d),'뒤 분수를 뒤집지 않고 그대로 곱했어요. 나누기는 역수를 곱해요.'),E_((b*c)/(a*d),`앞 ${b===1?'수':'분수'}를 뒤집었어요. ÷ 뒤의 분수만 뒤집어요.`),...(b===d?[E_(a/c/b,'분모를 남겼어요. 분모가 같으면 분자끼리 나눈 수가 답이에요.')]:[])]}}
+   function rec(r){if(r()<0.4){const n=ri(r,2,9),ok=`1/${n}`,ch=shuffle(r,[ok,String(n),`${n}/${n}`,`−${n}`]);return{q:`${M_(n)}의 역수는?`,type:'choice',choices:ch,mathChoices:true,ans:ok,kind:'rec',errc:{[String(n)]:'그대로예요. 자연수는 분모가 1인 분수예요. 위아래를 바꿔요.',[`${n}/${n}`]:`${n}/${n}은 1이에요. ${n}/1의 위아래를 바꿔요.`,[`−${n}`]:'역수는 부호를 바꾸는 게 아니라 위아래를 바꾸는 거예요.'},steps:[S_(`${n} = ${n}/1 · 위아래를 바꾸면`,'',ok,'choice',ch)]}}
      let a=ri(r,1,8),b=ri(r,2,9);while(a===b||gcd_(a,b)>1){a=ri(r,1,8);b=ri(r,2,9)}const ok=a===1?String(b):`${b}/${a}`,ch=shuffle(r,[ok,`${a}/${b}`,`−${a}/${b}`,`1/${a*b}`].filter((x,k,A)=>A.indexOf(x)===k));
-     return{q:`${FR(a,b)}의 역수는?`,type:'choice',choices:ch,mathChoices:true,ans:ok,errc:{[`${a}/${b}`]:'그대로예요. 분자와 분모의 자리를 바꿔요.',[`−${a}/${b}`]:'역수는 부호를 바꾸는 게 아니라 위아래를 바꾸는 거예요.',[`1/${a*b}`]:'분자와 분모를 곱하지 않아요. 자리만 바꿔요.'},steps:[S_('분자와 분모의 자리를 바꾸면','',ok,'choice',ch)]}}
-   if(L===2){let a=ri(r,1,5),b=ri(r,2,7);while(a>=b||gcd_(a,b)>1){a=ri(r,1,5);b=ri(r,2,7)}const c=ri(r,2,5),g=gcd_(a,b*c),p=a/g,q=b*c/g,at=q===1?String(p):`${p}/${q}`;
-     return{q:`${FR(a,b)} ${M_('÷ '+c)}`,ans:p/q,type:'sn',ansText:at,steps:[S_(`${M_('÷ '+c)}${J(c,'은','는').slice(String(c).length)} ${M_('×')} ${FR(1,c)} · 분모끼리 곱하면`,M_(`${b} × ${c}`),b*c),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-       errs:[E_(a*c/b,'곱했어요. 자연수로 나누면 분모에 곱해요.'),E_(a/(b+c),'분모에 더했어요. 분모에 곱해요.')]}}
-   let a,b,c,d;do{a=ri(r,1,4);b=pick(r,[2,3,4,5]);c=ri(r,1,3);d=pick(r,[2,3,4,5])}while(gcd_(a,b)>1||gcd_(c,d)>1||(a===c&&b===d));const num=a*d,den=b*c,g=gcd_(num,den),p=num/g,q=den/g,at=q===1?String(p):`${p}/${q}`;
-   return{q:`${FR(a,b)} ÷ ${FR(c,d)}`,ans:p/q,type:'sn',ansText:at,
-     steps:[S_('뒤 분수를 뒤집어 분자끼리 곱해요',M_(`${a} × ${d}`),num),S_('분모끼리 곱해요',M_(`${b} × ${c}`),den),S_('분수로 답해요 ( / 단추 )','',p/q,'sn')],
-     errs:[E_((a*c)/(b*d),'뒤 분수를 뒤집지 않고 그대로 곱했어요. 나누기는 역수를 곱해요.'),E_((b*c)/(a*d),'앞 분수를 뒤집었어요. ÷ 뒤의 분수만 뒤집어요.')]}}},
+     return{q:`${FR(a,b)}의 역수는?`,type:'choice',choices:ch,mathChoices:true,ans:ok,kind:'rec',errc:{[`${a}/${b}`]:'그대로예요. 분자와 분모의 자리를 바꿔요.',[`−${a}/${b}`]:'역수는 부호를 바꾸는 게 아니라 위아래를 바꾸는 거예요.',[`1/${a*b}`]:'분자와 분모를 곱하지 않아요. 자리만 바꿔요.'},steps:[S_('분자와 분모의 자리를 바꾸면','',ok,'choice',ch)]}}
+   /* 계산하지 않고 고르기: 보기 셋 = 진짜 답 · 될 수 있는 다른 답 · 될 수 없는 답 하나.
+      1보다 작은 수로 나누면 처음보다 커져야 하고('not', 될 수 없는 답 = 그대로 곱한 답), 자연수로 나누면 작아져야 해요('notn', 될 수 없는 답 = 자연수를 곱한 답) */
+   function sense(kind,r){for(;;){const up=kind?kind==='not':r()<0.5;let a,b=1,c,d=1,ok,no;
+     if(up){if(r()<0.5)a=ri(r,2,4);else[a,b]=pick(r,PROPER.filter(p=>p[1]<=5));[c,d]=pick(r,PROPER.filter(p=>p[1]<=5));if(a===c&&b===d)continue;
+       const[n,m]=[a*d,b*c];ok=[fmt(n,m),fmt(n+m,m)];no=fmt(a*c,b*d)}
+     else{[a,b]=pick(r,PROPER.filter(p=>p[1]<=5));c=ri(r,2,4);ok=[fmt(a,b*c),fmt(a,b*(c+1))];no=fmt(a*c,b)}
+     const ch=shuffle(r,[...ok,no]);if(new Set(ch).size<3)continue;
+     const why=up?'답이 될 수 있어요. 1보다 작은 수로 나누면 처음보다 커져요.':'답이 될 수 있어요. 자연수로 나누면 처음보다 작아져요.';
+     return{q:`계산하지 않고 골라요.<br>${X([a,b])} ${M_('÷')} ${X([c,d])}<br>답이 될 수 <b>없는</b> 것은?`,type:'choice',mathChoices:true,choices:ch,ans:no,kind:up?'not':'notn',fr:{P:[[a,b],[c,d]],op:'÷'},
+       errc:{[ok[0]]:why,[ok[1]]:why},steps:[S_(`${X([a,b])}보다 ${up?'작은':'큰'} 것은?`,'',no,'choice',ch)],
+       hk:up?{w:'작은 조각은 여러 번 들어가요',say:'1보다 작은 수로 나누면 여러 번 들어가서 처음 수보다 커져요.',eq:''}:{w:'여럿으로 나누면 작아져요',say:'똑같이 여럿으로 나누면 한 묶음은 처음보다 작아요.',eq:''}}}}
+   return(L,r)=>{const k=L===4?'':L===1?pick(r,['nu','su','fu','nn']):L===2?pick(r,['rec','uf','ff','ff','ff','ff']):pick(r,['ff','ff','fn','fn','uf']);
+     return L===4?sense('',r):k==='rec'?rec(r):L===1?count(k,r):flip(k,r)}})()},
  {id:'fdconv',grp:'mid',nm:'분수와 소수 바꾸기',use:'유리수의 크기 비교, 상대도수, 계수가 소수인 방정식',lv:['별 1 · 분수를 소수로 바꾸기','별 2 · 분수 ↔ 소수 섞어서'],
   ways:[{t:'분모를 10이나 100으로',idea:`${FR(3,5)}는 분모·분자에 2를 곱해 ${FR(6,10)}, 그래서 <b>0.6</b>이에요. 분모를 10이나 100으로 만들면 소수가 바로 보여요.`,
      ex(r){const[d,m]=pick(r,[[2,5],[5,2],[4,25],[20,5],[25,4]]);let n=ri(r,1,d-1);while(gcd_(n,d)>1)n=ri(r,1,d-1);const T=d*m,ans=r3_(n/d);return{q:`${FR(n,d)}${J(n,'을','를').slice(String(n).length)} 소수로`,ans,
