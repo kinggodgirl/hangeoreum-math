@@ -118,10 +118,11 @@ function calcNowT(){const nd=needCalcT();if(nd)return nd;
   const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);if(pt&&calcVisible(pt)&&!calcDone(pt.id))return pt;
   return calcNextT()}
 /* [T283] ⑥ 위 다섯 가지가 다 비면: 다음에 배울 칸(총정리 2-3 라 6번). 차시를 안 하고 혼자 계산만 하는 학생도 다음 칸이 끊기지 않게.
-   CALC_NEXT 순서에서 아직 다 익히지 않았고(시작점 찾기에서 맞힌 칸은 건너뜀) 바로 앞 칸(바탕)을 모두 해 본 첫 칸. 없으면 null */
-const CALC_NEXT=['add','add2','facts','div','signed','signsub','signmul','order','sub','eq','fracbase','gcd','fracop','frac','fracdiv'];
+   순서는 따로 두지 않고 연결맵(HG_CALCMAP)을 따라요(선생님 2026-12-31): 위 줄(바탕이 적은 칸)부터, 같은 줄이면 갈래 순서 · 갈래 안 순서.
+   그 순서에서 아직 다 익히지 않았고(시작점 찾기에서 맞힌 칸은 건너뜀) 바로 앞 칸(바탕)을 모두 해 본 첫 칸. 없으면 null */
+const calcMapOrder=(paths,pre)=>{const ids=paths.flatMap(p=>p.ids),dep={},d=id=>dep[id]!=null?dep[id]:(dep[id]=0,dep[id]=pre(id).length?1+Math.max(...pre(id).map(d)):0);ids.forEach(d);return ids.map((id,i)=>[id,i]).sort((a,b)=>dep[a[0]]-dep[b[0]]||a[1]-b[1]).map(x=>x[0])};
 const calcNextPick=(order,vis,done,ok,pre,star)=>order.find(id=>vis(id)&&!done(id)&&!ok(id)&&pre(id).every(p=>star(p)||ok(p)))||null;
-function calcNextT(){const id=calcNextPick(CALC_NEXT,x=>{const t=CALC.find(c=>c.id===x);return!!t&&calcVisible(t)},calcDone,diagOk,calcPre,x=>NUM(calcPeek(x).stars)>=1);return id?CALC.find(c=>c.id===id):null}
+function calcNextT(){const id=calcNextPick(calcMapOrder(CALC_PATHS,calcPre),x=>{const t=CALC.find(c=>c.id===x);return!!t&&calcVisible(t)},calcDone,diagOk,calcPre,x=>NUM(calcPeek(x).stars)>=1);return id?CALC.find(c=>c.id===id):null}
 const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=nd===t&&typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from);
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
   if(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(t.id)&&calcPlan().includes(t.id))return'시작점 찾기 · 빠르게 다지기';

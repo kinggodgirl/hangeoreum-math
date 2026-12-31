@@ -2,26 +2,28 @@
 export default function ({ sandbox, vm, read }) {
   const E = [];
   const r = JSON.parse(vm.runInContext(`(()=>{
-    const pick=(done,ok,star)=>calcNextPick(CALC_NEXT,()=>true,id=>done.includes(id),id=>ok.includes(id),id=>(CALC_PRE[id]||[]),id=>star.includes(id));
+    const ORD=calcMapOrder(CALC_PATHS,id=>(CALC_PRE[id]||[]));
+    const pick=(done,ok,star)=>calcNextPick(ORD,()=>true,id=>done.includes(id),id=>ok.includes(id),id=>(CALC_PRE[id]||[]),id=>star.includes(id));
     const T=id=>({id,nm:id});
     return JSON.stringify({
       first: pick([],[],[]),
-      skipOk: pick([],['add','add2','facts','div'],[]),
-      needPre: pick(['add'],[],['add']),
-      afterNum: pick(['add','add2','facts','div'],[],['add','add2','facts','div']),
-      all: pick(CALC_NEXT,[],CALC_NEXT),
-      known: CALC_NEXT.every(id=>CALC.some(t=>t.id===id)),
+      skipOk: pick([],['place','add'],[]),
+      all: pick(ORD,[],ORD),
+      known: ORD.length===CALC_PATHS.flatMap(p=>p.ids).length&&ORD.every(id=>CALC.some(t=>t.id===id)),
+      preFirst: ORD.every((id,i)=>(CALC_PRE[id]||[]).every(p=>ORD.indexOf(p)<i)),
+      head: ORD.slice(0,4).join(','),
       btnNone: drillNextCell(null,null),
       btnLesson: drillNextCell(T('zz'),{id:'prop'}),
       btnGo: (drillNextCell(T('zz'),null)||{}).id
     });
   })()`, sandbox));
-  if (r.first !== 'add') E.push(`아무것도 안 한 학생의 다음 칸은 맨 앞 칸이어야 해요(${r.first})`);
-  if (r.skipOk !== 'signed') E.push(`시작점 찾기에서 맞힌 칸은 건너뛰어야 해요(${r.skipOk})`);
-  if (r.needPre !== 'add2' && r.needPre !== 'facts') E.push(`바탕 칸을 해 본 다음 칸으로 가야 해요(${r.needPre})`);
-  if (r.afterNum !== 'signed') E.push(`기본 사실 다음은 부호 덧셈이어야 해요(${r.afterNum})`);
+  if (r.first !== 'place') E.push(`아무것도 안 한 학생의 다음 칸은 연결맵 맨 위 칸이어야 해요(${r.first})`);
+  if (r.skipOk !== 'add2') E.push(`시작점 찾기에서 맞힌 칸은 건너뛰고 그 아래 칸으로 가야 해요(${r.skipOk})`);
   if (r.all !== null) E.push('다 익히면 다음 칸이 없어야 해요');
-  if (!r.known) E.push('CALC_NEXT에 없는 칸 id가 있어요');
+  if (!r.known) E.push('다음 칸 순서는 연결맵의 모든 칸을 한 번씩 담아야 해요');
+  if (!r.preFirst) E.push('다음 칸 순서에서 바탕 칸이 늘 먼저 와야 해요(연결맵 위 → 아래)');
+  if (r.head !== 'place,add,add2,facts') E.push(`연결맵 순서의 앞머리가 달라졌어요(${r.head})`);
+  if (/CALC_NEXT/.test(read('js/05-calc-list.js'))) E.push('다음 칸 순서를 따로 적지 않아요. 연결맵(HG_CALCMAP)에서 만들어요');
   if (r.btnNone !== null || r.btnLesson !== null) E.push('집중할 칸이 없거나 차시에서 온 학생에게는 칸 연습 단추를 내지 않아요');
   if (r.btnGo !== 'zz') E.push('집중할 칸을 다 못 익혔으면 끝 화면에서 그 칸 연습으로 이어져야 해요');
   const drill = read('js/05-calc-drill.js');
