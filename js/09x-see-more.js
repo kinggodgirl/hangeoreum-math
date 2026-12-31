@@ -1,5 +1,5 @@
-/* ───────── 🦉 그림으로 먼저 보기 — 장면 일곱 개 더(대분수와 가분수는 T273에서 js/09y-make-mixed.js로) (T263, 선생님 2026-12-21 "1순위들 다 넣어줘") ─────────
-   기초 연산 칸: 분수 나누기 · 분수 곱하기 · 분수와 소수 바꾸기 · 부호가 있는 뺄셈 · 나머지가 있는 나눗셈 · 10 만들기 · 받아올림.
+/* ───────── 🦉 그림으로 먼저 보기 — 장면 여러 개 더 (T263, 선생님 2026-12-21 "1순위들 다 넣어줘") ─────────
+   기초 연산 칸: 분수 나누기 · 분수 곱하기 · 분수와 소수 바꾸기 · 대분수와 가분수 · 부호가 있는 뺄셈 · 나머지가 있는 나눗셈 · 10 만들기 · 받아올림.
    틀과 도구(ctl)는 js/09x-see.js. 장면마다: 학생이 눌러 그림을 바꾸고 → 먼저 예상하고 → 그림이 까닭을 보여 주고 → 그림 아래 큰 식.
    말은 AI 추측 · 선생님 말투 검토 전. 기록(DB)은 쓰지 않아요.
    그림 약속(T264): 분수 = 막대 · 소수 = 100칸 모눈 · 부호 = 수직선 · 자연수 = 구슬과 수 모형. 장면마다 model과 why(끝에서 '왜 그럴까요?' 고르기)를 줘요. */
@@ -131,44 +131,6 @@ HG_SEE.add('frac', { nm: '분수 곱하기', beats: 2, fig: '막대 그림', mod
       await M.tween(0, 2, 800, v => { S.cut = v; draw(); });
       await M.tween(0, 1, 450, v => { S.fill = v; draw(); }); if (!c.live()) return;
       c.say('4칸 중 1칸, 4분의 1이에요.'); done = true; busy = false; c.next(() => start(1));
-    };
-    start(0);
-  } });
-
-  /* ───── 나머지가 있는 나눗셈: 14 ÷ 4 ───── */
-  HG_SEE.add('divr', { nm: '나머지가 있는 나눗셈', beats: 2, fig: '구슬 그림', model: 'count', why: { q: '나머지는 왜 4보다 작을까요?', opts: ['4개면 한 묶음을 더 만들어서', '나머지는 늘 2라서'], ans: 0, ok: '4개가 남으면 한 묶음을 더 만들 수 있어요.' }, run(c) {
-    const { M, C } = c, N = 14, D = 4, G = groups(N, D), S = { t: [0, 0, 0], g: 0, rest: 0 }; let beat = 0, busy = false, done = false;
-    const from = i => [27 + i * 22, 50], to = i => { const g = Math.floor(i / D), j = i % D; return [45 + g * 104 + j * 22, 140]; };
-    const draw = () => {
-      if (!c.live()) return; let h = '';
-      for (let g = 0; g < G.q; g++) if (S.t[g] >= 1) h += `<rect x="${30 + g * 104}" y="122" width="96" height="36" rx="18" fill="none" stroke="${C.ink}" stroke-width="2"/>`;
-      for (let i = 0; i < N; i++) { const g = Math.floor(i / D), a = from(i), b = to(i), t = g < G.q ? S.t[g] : 0; h += dot(lerp(a[0], b[0], t), lerp(a[1], b[1], t), g >= G.q && S.rest ? C.ask : C.given, C); }
-      c.fig(h);
-    };
-    function start(b) {
-      beat = b; busy = false; done = false; c.bar(b);
-      if (b === 0) {
-        Object.assign(S, { t: [0, 0, 0], g: 0, rest: 0 }); draw(); c.note('');
-        c.mean(sp('a', 'given', `${N} ÷ ${D}`) + sp('eq', '', '=', 1) + sp('q', '', String(G.q), 1) + sp('dots', '', '···', 1) + sp('ans', 'ans', String(G.r), 1));
-        c.say(`구슬 ${N}개를 ${D}개씩 묶어 볼게요. 구슬을 눌러 한 묶음씩 만들어 보세요.`);
-        c.wait(`구슬을 누르면 ${D}개씩 묶여요`);
-      } else { c.say(`${N} ÷ ${D}의 몫과 나머지는 얼마일까요?`); c.ask(`몫 ${G.q}, 나머지 ${G.r}`, `몫 ${G.q - 1}, 나머지 ${G.r + D}`, pick); }
-    }
-    async function pick(k, btn) {
-      if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 0 ? '맞아요. 묶음 수가 몫, 남은 구슬이 나머지예요.' : `남은 구슬이 ${G.r + D}개라면 ${D}개 묶음을 하나 더 만들 수 있어요.`);
-      await M.wait(1100); if (!c.live()) return;
-      S.rest = 1; draw(); showAll(c, ['eq', 'q', 'dots', 'ans']); c.note(`나머지는 나누는 수 ${D}보다 작아요`);
-      c.say(`${G.q}묶음을 만들고 ${G.r}개가 남아요. 몫 ${G.q}, 나머지 ${G.r}예요.`);
-      done = true; busy = false; c.end(() => start(0));
-    }
-    c.onTap = async () => {
-      if (busy || done || beat !== 0) return; busy = true;
-      const g = S.g; S.g++;
-      await M.tween(0, 1, 520, v => { S.t[g] = v; draw(); }); if (!c.live()) return;
-      if (S.g === G.q) { c.say(`${G.q}묶음을 만들었어요. 남은 ${G.r}개로는 ${D}개 묶음을 못 만들어요.`); done = true; c.next(() => start(1)); }
-      else c.wait(`${S.g}묶음 만들었어요`);
-      busy = false;
     };
     start(0);
   } });
