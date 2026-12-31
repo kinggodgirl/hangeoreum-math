@@ -27,7 +27,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
    고르기 문제는 보기 글과 같은 글을 돌려줘요. */
 const N = s => +String(s).replace('−', '-'), sg = n => n < 0 ? '−' + (-n) : '+' + n, pm = n => n < 0 ? '−' + (-n) : String(n);
 const two = (t, re) => { const m = re.exec(t); return m ? m.slice(1) : null; };
-const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/;
+const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/, FDIV = /^(\d+)(?:\/(\d+))? ÷ (\d+)\/(\d+)$/;
 import { drive as driveFdconv } from './vs-fdconv.mjs';   /* [T274] 분수와 소수 바꾸기 그림극을 하는 법 */
 export { driveMake };
 export const CELLS = {
@@ -75,8 +75,9 @@ export const CELLS = {
     negrec: ['역수 = 부호를 바꾼 수', t => { const m = /^(\d+)(?:\/(\d+))? 의 역수/.exec(t); return m ? (m[2] ? `−${m[1]}/${m[2]}` : `−${m[1]}`) : null; }],
     samerec: ['역수를 몰라 그대로 고름', t => { const m = /^(\d+)(?:\/(\d+))? 의 역수/.exec(t); return m ? (m[2] ? `${m[1]}/${m[2]}` : m[1]) : null; }],
     mulnum: ['자연수를 분자에 곱함 (5/7 ÷ 3 = 15/7)', t => { const m = two(t, /^(\d+)\/(\d+) ÷ (\d+)$/); return m ? `${+m[0] * +m[2]}/${m[1]}` : null; }],
-    noflip: ['뒤집지 않고 그대로 곱함 (1/3 ÷ 3/4 = 3/12)', t => { const m = two(t, FRAC2); return m && m[2] === '÷' ? `${+m[0] * +m[3]}/${+m[1] * +m[4]}` : null; }],
-    flipfirst: ['앞 분수를 뒤집음 (1/3 ÷ 3/4 = 9/4)', t => { const m = two(t, FRAC2); return m && m[2] === '÷' ? `${+m[1] * +m[3]}/${+m[0] * +m[4]}` : null; }],
+    noflip: ['뒤집지 않고 그대로 곱함 (1/3 ÷ 3/4 = 3/12, 3 ÷ 1/4 = 3/4)', t => { const m = two(t, FDIV); return m ? `${+m[0] * +m[2]}/${(m[1] || 1) * +m[3]}` : null; }],
+    flipfirst: ['앞 수를 뒤집음 (1/3 ÷ 3/4 = 9/4, 3 ÷ 1/4 = 1/12)', t => { const m = two(t, FDIV); return m ? `${(m[1] || 1) * +m[2]}/${+m[0] * +m[3]}` : null; }],
+    keepden: ['분모가 같으면 분자끼리 나누고 분모는 그대로 (4/5 ÷ 2/5 = 2/5)', t => { const m = two(t, FDIV); return m && m[1] === m[3] && +m[0] % +m[2] === 0 ? `${+m[0] / +m[2]}/${m[1]}` : null; }],
   } },
   fdconv: { see: 1, drive: driveFdconv, rules: {
     numdot: ['분자를 소수점 뒤에 씀 (3/4 = 0.3)', t => { const m = two(t, /^(\d+)\/(\d+) .*소수로/); return m && ![10, 100].includes(+m[1]) ? `0.${m[0]}` : null; }],
@@ -187,11 +188,22 @@ const MK = () => {
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
     taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], cnt: (() => { const b = e.querySelector('svg [data-boxes]'); return now && b && b.dataset.boxes.split(' ').includes(now.dataset.m) ? $$('svg [data-n~="' + now.dataset.m + '"]').length : -1; })(), P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')),
-    bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')),   /* [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
+    bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')), C: Object.fromEntries('hopuw'.split('').map(k => [k, $$(`svg [data-c="${k}"]`).length])),   /* [T279] 분수 나누기 조각 수 · [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
     eggs: e.querySelector('svg:not([hidden]) [data-c="in"], svg:not([hidden]) [data-c="out"]') ? [$$('svg [data-c="in"]').length, $$('svg [data-c="out"]').length] : null, op: /−/.test(txt(e.querySelector('.see-mean'))) ? '−' : '+' };   /* [T276] 달걀판: 판 안 · 밖의 달걀 수 */
 };
+/* [T279] 분수 나누기 그림극을 '화면의 조각을 셀 줄 아는 학생'이 읽는 법: 노란 조각(h) · 주황 조각(o) · 대 본 조각(p) · 1 전체를 자른 조각(u) · 천 원(w)의 수.
+   자연수 ÷ 자연수는 할 줄 알고, 그림에 아직 셀 것이 없는 칸은 한 번 틀린 뒤(1을 넣음) 그림이 나오면 세요. 분수 나누기 장면이 아니면 null */
+function FDIV_READ(s) {
+  if (!(/분수 나누기/.test(s.title) || /[÷×]/.test(s.mean) && !(s.bead.b + s.bead.r) && !s.taps.includes('pile')) || !/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
+  const c = s.C, w = s.taps.find(k => /^w\d/.test(k)), nat = /^(\d+)\s*÷\s*(\d+)\s*=/.exec(s.mean), two = /(\d+) ÷ (\d+)[을를] 분수로/.exec(s.say);
+  if (s.taps.includes('part')) return { tap: /넘어간/.test(s.say) ? 'mine' : 'part' };   /* 더 긴 막대: 먼저 위를 누르고, 아니라고 하면 아래 */
+  if (w) return { tap: w };
+  if (!s.pad) return null;
+  const v = { g: null, k: c.w ? c.o / c.w : 0, a: c.h || (nat && +nat[1] % +nat[2] === 0 ? +nat[1] / +nat[2] : 0), b: c.h, s: c.o || c.p, z: c.o, y: c.o || c.p, sn: two ? +two[1] : c.o, sd: two ? +two[2] : c.u }[s.now];
+  return { v: s.now === 'g' ? null : v || 1 };
+}
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
-  if (await isFracmul(page)) return driveFracmul(page, { guess: null, shot });   /* [T278] 초콜릿 칸 · 분수 막대 그림극 */
+  if (await isFracmul(page) && await page.evaluate(() => !!document.querySelector('.see-fs.mk svg [data-c="cell"], .see-fs.mk svg [data-c="hot"], .see-fs.mk svg [data-c="sub"], .see-fs.mk svg [data-c="took"], .see-fs.mk svg [data-c="rest"]'))) return driveFracmul(page, { guess: null, shot });   /* [T278] 초콜릿 칸 · 분수 막대 그림극 */
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
   const click = s => page.evaluate(s => { const x = document.querySelector(s); if (x) x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, s);
   for (let i = 0; i < max; i++) {
@@ -206,6 +218,7 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     /* [T273] 장면이 그림에 적어 둔 '지금 넣을 수 · 누를 곳'(svg data-want, 대분수와 가분수)이 있으면 그대로 해요 */
     const want = s.go ? '' : await page.evaluate(() => (document.querySelector('.see-fs.mk svg') || { dataset: {} }).dataset.want || '');
     if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (FDIV_READ(s)) { const r = FDIV_READ(s); if (r.tap) { acts++; await click(`.see-fs svg [data-k="${r.tap}"]`); } else { for (const ch of String(r.v != null ? r.v : (guess || 3))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } }
     else if (want) { if (s.pad) { for (const ch of want) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } else if (s.taps.includes(want)) { acts++; await click(`.see-fs svg [data-k="${want}"]`); } }
     else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
     else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
