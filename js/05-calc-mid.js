@@ -160,12 +160,32 @@ CALC.push(
      return{q:M_(`(${sgnTxt(A)}) + (${sgnTxt(B)})`),ans,type:'sn',kind:big<=6?'small':'big',mk:{a:A,b:B},steps:[S_('부호가 다르니 두 수의 차이',M_(`${big} − ${sm}`),big-sm),S_('절댓값이 큰 수의 부호를 붙이면?','',ans,'sn')],
        errs:[E_(-ans,'부호가 반대예요. 절댓값이 더 큰 수의 부호를 따라가요.'),E_(ans>0?(a+b):-(a+b),'부호가 다를 때는 더하지 않고 차이를 구해요.'),E_(ans>0?-(a+b):(a+b),'숫자를 더했어요. 부호가 다르면 서로 지워져서 차이만 남아요.')]}}}},
  {id:'signsub',grp:'mid',nm:'부호가 있는 뺄셈',use:'정수와 유리수의 뺄셈, 두 점 사이의 거리',lv:['별 1 · 빼기를 덧셈으로 바꾸기','별 2 · 부호가 있는 뺄셈 섞어서'],
-  ways:[{t:'빼기는 부호 바꿔 더하기',idea:`${M_('(+3) − (−5)')}는 빼기를 더하기로, 뒤의 부호를 반대로 바꿔 ${M_('(+3) + (+5) = +8')}로 계산해요.`,
+  ways:[{t:'빼기는 부호 바꿔 더하기',scene:1,idea:`${M_('(+3) − (−5)')}는 빼기를 더하기로, 뒤의 부호를 반대로 바꿔 ${M_('(+3) + (+5) = +8')}로 계산해요.`,
      ex(r){const a=ri(r,2,8),b=ri(r,2,7);return{q:M_(`(+${a}) − (−${b})`),ans:a+b,type:'sn',steps:[S_('− (−)는 + (+)로 바뀌어요 · 계산하면',M_(`${a} + ${b}`),a+b),S_('부호까지 쓰면','',a+b,'sn')]}},
      why:{q:`${M_('(+2) − (−6)')}을 덧셈으로 바르게 바꾼 것은?`,choices:['(+2) + (+6)','(+2) + (−6)','(−2) + (+6)'],ans:0,ok:'빼는 수(−6)의 부호만 반대로(+6) 바꿔서 더해요.'}}],
-  gen(L,r){const a=ri(r,1,9),b=ri(r,1,9),A=(r()<0.5?1:-1)*a,B=(L===1?(r()<0.4?1:-1):(r()<0.5?1:-1))*b,ans=A-B;
-   return{q:M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`),ans,type:'sn',steps:[S_(`덧셈으로 바꿔요 · (${sgnTxt(A)}) + ( ? )에서 ?는`,'',-B,'sn'),S_(`(${sgnTxt(A)}) + (${sgnTxt(-B)})를 계산하면`,'',ans,'sn')],
-     errs:[E_(A+B,'빼는 수의 부호를 바꾸지 않고 바로 더했어요. 뒤의 수 부호를 바꿔요.'),E_(-ans,'부호가 반대예요. 덧셈으로 바꾼 뒤 절댓값이 큰 수의 부호를 따라가요.')]}}},
+  /* [T272] 첫날은 '생각하는 법' 자리에서 점수 카드 그림극(ways[0].scene, js/09y-make-signsub.js) 한 번, 틀리면 그 문제의 수(mk, 답 = a − b)로 카드 그림.
+     문제 종류(kind): pn 양수 − 음수 · np 음수 − 양수 · nx 음수 − 음수(0을 넘어 +) · nk 음수 − 음수(−로 남음) · px 양수 − 양수(0을 넘어 −) · pk 양수 − 양수(그냥 뺄셈).
+     '부호를 떼고 큰 수 − 작은 수'는 nx · pk에서만, '부호는 앞 수를 따라감'은 nk · pk에서만 우연히 맞아서 묶음(plan)에 하나씩만 넣어요.
+     plan = 한 묶음의 차례(그림극에서 본 '음수 빼기'부터, 별 2에는 계산하지 않고 고르는 뜻 문제 하나) · rev = 복습 때 계산 ↔ 뜻 번갈아 · gen(3) = 뜻 문제('답이 될 수 없는 것은?', 단계에 안 보여요) */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'pn','pn',...shuffle(r,['nx','nk','np'])):[...P(2,...shuffle(r,['pn','np','px','nx'])),...P(3,'not'),...P(2,...shuffle(r,['nk','pk','px']))]},
+  rev:(s,n)=>(Math.max(1,NUM(s.box))+n)%2?{L:Math.max(1,Math.min(2,NUM(s.stars)))}:{L:3,kind:'not'},
+  gen:(()=>{
+   /* 두 수: 숫자는 서로 다르고(답이 0이 아니에요) 합이 12까지(틀렸을 때 카드로 셀 수 있게) */
+   const two=(kind,r)=>{for(;;){const a=ri(r,1,9),b=ri(r,1,9);if(a===b||a+b>12)continue;
+     if(kind==='pn')return[a,-b];if(kind==='np')return[-a,b];if(kind==='nx'&&a<b||kind==='nk'&&a>b)return[-a,-b];if(kind==='px'&&a<b||kind==='pk'&&a>b)return[a,b]}};
+   function calc(kind,r){const[A,B]=two(kind,r),a=Math.abs(A),b=Math.abs(B),ans=A-B,d=Math.abs(a-b),far=A*B<0,to=`(${sgnTxt(A)}) + (${sgnTxt(-B)})`;
+     const naked=far?`부호를 떼고 숫자만 뺐어요. ${B<0?`−${J(b,"을","를")} 빼면 ${b}만큼 커져요`:`+${J(b,"을","를")} 빼면 ${b}만큼 작아져요`}.`:`숫자를 그냥 더했어요. 덧셈으로 바꾸면 ${to}. 부호가 다르니 차이를 구해요.`;
+     return{q:M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`),ans,type:'sn',kind,mk:{a:A,b:B},steps:[S_(`덧셈으로 바꿔요 · (${sgnTxt(A)}) + ( ? )에서 ?는`,'',-B,'sn'),S_(`${to}를 계산하면`,'',ans,'sn')],
+       errs:[E_(A+B,B<0?`−${J(b,"을","를")} 그대로 더했어요. 음수를 빼면 반대로 ${b}만큼 커져요.`:`빼기인데 +${J(b,"을","를")} 더했어요. 양수를 빼면 ${b}만큼 작아져요.`),E_(-ans,`부호가 반대예요. 덧셈으로 바꾸면 ${to}예요.`),
+         ...(far?[E_(d,naked),E_(-d,naked)]:[E_(a+b,naked),E_(-(a+b),naked)])]}}
+   /* 계산하지 않고 고르기: 보기 셋 = 진짜 답 · 될 수 있는 다른 답 · 될 수 없는 답 하나(음수를 뺐는데 처음 수보다 작거나, 양수를 뺐는데 처음 수보다 큰 답 = 잘 알려진 실수의 답) */
+   function sense(r){for(;;){const[A,B]=two(pick(r,['pn','np','nx','nk','px','pk']),r),a=Math.abs(A),b=Math.abs(B),ans=A-B,up=B<0,d=Math.abs(a-b),bad=v=>v!==0&&(up?v<A:v>A);
+     const no=pick(r,[A+B,A+B,d,-d].filter(bad)),may=pick(r,[ans+1,ans-1].filter(v=>v!==0&&!bad(v)&&v!==A));if(no===undefined||may===undefined)continue;
+     const ok=[sgnTxt(ans),sgnTxt(may)],ch=shuffle(r,[...ok,sgnTxt(no)]),why=up?'답이 될 수 있어요. 음수를 빼면 처음 수보다 커져요.':'답이 될 수 있어요. 양수를 빼면 처음 수보다 작아져요.';
+     return{q:`계산하지 않고 골라요.<br>${M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`)}<br>답이 될 수 <b>없는</b> 것은?`,type:'choice',mathChoices:true,choices:ch,ans:sgnTxt(no),kind:'not',mk:{a:A,b:B},errc:{[ok[0]]:why,[ok[1]]:why},
+       steps:[S_(`처음 수 ${M_(sgnTxt(A))}에서 ${up?'음수':'양수'}를 뺐어요. 처음보다 ${up?'작은':'큰'} 것은?`,'',sgnTxt(no),'choice',ch)],
+       hk:up?{w:'음수를 빼면 커져요',say:'감점을 없애면 점수가 올라가요.',eq:''}:{w:'양수를 빼면 작아져요',say:'득점을 없애면 점수가 내려가요.',eq:''}}}}
+   return(L,r)=>L===3?sense(r):calc(pick(r,L===1?['pn','pn','nx','nk','np']:['pn','np','px','px','nx','nk','pk']),r)})()},
  {id:'signmul',grp:'mid',nm:'부호가 있는 곱셈·나눗셈',use:'정수와 유리수의 곱셈·나눗셈, 정비례·반비례에서 a 구하기',lv:['별 1 · 두 수의 곱셈·나눗셈 부호','별 2 · 셋 곱하기와 곱셈·나눗셈 섞어서'],
   ways:[{t:'부호 먼저, 숫자는 나중',idea:`곱셈·나눗셈은 <b>부호부터</b> 정해요. 같은 부호면 +, 다른 부호면 −. 숫자는 그냥 곱하고 나눠요.`,
      ex(r){const a=ri(r,2,6),b=ri(r,2,6);return{q:M_(`(−${a}) × (−${b})`),ans:a*b,type:'sn',steps:[S_('두 수의 부호는?','','같아요','choice',['같아요','달라요']),S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',a*b,'sn')]}},
