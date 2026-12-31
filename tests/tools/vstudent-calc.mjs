@@ -37,7 +37,7 @@ export const CELLS = {
     sfl: ['일의 자리에서 큰 수 − 작은 수 (13 − 6 = 13)', t => { const m = two(t, /^(\d+) − (\d+)$/); if (!m) return null; const a = +m[0], b = +m[1]; return a % 10 < b ? String(Math.floor(a / 10) * 10 + (b - a % 10)) : null; }],
     drop: ['10을 넘으면 일의 자리만 씀 (8 + 5 = 3)', t => { const m = two(t, /^(\d+) \+ (\d+)$/); return m && +m[0] + +m[1] >= 10 ? String((+m[0] + +m[1]) % 10) : null; }],
   } },
-  add2: { see: 1, rules: {
+  add2: { see: 1, guess: '47 + 25', rules: {
     nocarry: ['받아올림을 빠뜨림 (47 + 25 = 62)', t => { const m = two(t, /^(\d+) \+ (\d+)$/); if (!m) return null; const a = +m[0], b = +m[1]; return a % 10 + b % 10 >= 10 ? String((Math.floor(a / 10) + Math.floor(b / 10)) * 10 + (a % 10 + b % 10) % 10) : null; }],
     carrywrite: ['자리마다 더해 이어 씀 (47 + 25 = 612)', t => { const m = two(t, /^(\d+) \+ (\d+)$/); if (!m) return null; const a = +m[0], b = +m[1]; return a % 10 + b % 10 >= 10 ? `${Math.floor(a / 10) + Math.floor(b / 10)}${a % 10 + b % 10}` : null; }],
     sfl: ['자리마다 큰 수 − 작은 수 (75 − 28 = 53)', t => { const m = two(t, /^(\d+) − (\d+)$/); if (!m) return null; const a = +m[0], b = +m[1]; return a % 10 < b % 10 ? String(Math.abs(Math.floor(a / 10) - Math.floor(b / 10)) * 10 + (b % 10 - a % 10)) : null; }],
@@ -187,7 +187,7 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')),
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], cnt: (() => { const b = e.querySelector('svg [data-boxes]'); return now && b && b.dataset.boxes.split(' ').includes(now.dataset.m) ? $$('svg [data-n~="' + now.dataset.m + '"]').length : -1; })(), P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')),
     bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')), C: Object.fromEntries('hopuw'.split('').map(k => [k, $$(`svg [data-c="${k}"]`).length])),   /* [T279] 분수 나누기 조각 수 · [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
     eggs: e.querySelector('svg:not([hidden]) [data-c="in"], svg:not([hidden]) [data-c="out"]') ? [$$('svg [data-c="in"]').length, $$('svg [data-c="out"]').length] : null, op: /−/.test(txt(e.querySelector('.see-mean'))) ? '−' : '+' };   /* [T276] 달걀판: 판 안 · 밖의 달걀 수 */
 };
@@ -214,7 +214,7 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = s.sub ? nums[0] - nums[1] : nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
     /* [T276] 달걀판(10 만들기): n 빈 칸 · r 밖에 남은 것 · m · l · g 식의 두 수의 차 · s 보이는 달걀(그림이 없으면 식대로) */
     const egg = s.eggs || (s.title.includes('10 만들어') || /달걀/.test(s.say) ? [0, 0] : null), ev = !egg ? null : s.now === 'n' ? 10 - egg[0] : s.now === 'r' ? egg[1] : 'mlg'.includes(s.now) && s.now ? nums[0] - nums[1] : egg[0] + egg[1] || (s.op === '−' ? nums[0] - nums[1] : nums[0] + nums[1]);
-    const val = ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
+    const val = s.cnt >= 0 ? s.cnt : ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     /* [T273] 장면이 그림에 적어 둔 '지금 넣을 수 · 누를 곳'(svg data-want, 대분수와 가분수)이 있으면 그대로 해요 */
     const want = s.go ? '' : await page.evaluate(() => (document.querySelector('.see-fs.mk svg') || { dataset: {} }).dataset.want || '');
     if (s.go) { acts++; await click('.see-foot .go'); }
@@ -230,6 +230,7 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     else if (s.taps.includes('take')) { acts++; await click('.see-fs svg [data-k="take"]'); }   /* [T272] 부호 뺄셈: 없앨 카드 누르기 */
     else if (s.taps.includes('loose') || s.taps.includes('box')) { acts++; await click(`.see-fs svg [data-k="${s.taps.includes('loose') ? 'loose' : 'box'}"]`); }   /* [T276] 달걀 누르기 */
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
+    else if (s.taps.length && !s.taps.includes('plus')) { acts++; await click('.see-fs svg [data-k="' + s.taps[s.taps.length - 1] + '"]'); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
   }
   return { ok: false, acts, wrong, seen };
@@ -261,7 +262,7 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
     if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
-      const first = !set || !cur, n0 = log.pics, r = await (CELLS[id].drive || driveMake)(page, { rule: rid !== 'ok' ? f : null, guess: first && rid !== 'ok' ? N(f(id === 'signsub' ? '(+2) − (−3)' : id === 'add' ? '13 − 6' : '(+2) + (−6)') || (id === 'add' ? '7' : '0')) : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      const first = !set || !cur, n0 = log.pics, r = await (CELLS[id].drive || driveMake)(page, { rule: rid !== 'ok' ? f : null, guess: first && rid !== 'ok' ? N(f(CELLS[id].guess || (id === 'signsub' ? '(+2) − (−3)' : id === 'add' ? '13 − 6' : '(+2) + (−6)')) || (id === 'add' ? '7' : '0')) : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
       if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
       if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
       continue;
