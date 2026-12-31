@@ -85,7 +85,7 @@ export const CELLS = {
   } },
   /* ── 그림극이 없는 칸 가운데, 한 가지 틀린 규칙이 잘 알려진 네 칸(①만 봐요) ── */
   order: { rules: {
-    ltr: ['앞에서부터 차례로 계산함 (3 + 8 × 3 = 33)', t => { if (!/^[\d +−×÷()]+$/.test(t) || !/[×÷]/.test(t) || !/[+−]/.test(t)) return null; const k = t.replace(/[()]/g, '').split(' '); let v = +k[0]; for (let i = 1; i < k.length; i += 2) { const b = +k[i + 1]; v = k[i] === '+' ? v + b : k[i] === '−' ? v - b : k[i] === '×' ? v * b : v / b; } return Number.isFinite(v) ? pm(Math.round(v * 1000) / 1000) : null; }],
+    ltr: ['앞에서부터 차례로 계산함 (3 + 8 × 3 = 33)', t => { if (!/^[\d +−×÷()]+$/.test(t) || !(/\(/.test(t) || (/[×÷]/.test(t) && /[+−]/.test(t)))) return null; const k = t.replace(/[()]/g, '').split(' '); let v = +k[0]; for (let i = 1; i < k.length; i += 2) { const b = +k[i + 1]; v = k[i] === '+' ? v + b : k[i] === '−' ? v - b : k[i] === '×' ? v * b : v / b; } return Number.isFinite(v) ? pm(Math.round(v * 1000) / 1000) : null; }],
   } },
   dec: { rules: {
     right: ['소수점을 무시하고 끝을 맞춰 더함 (2.7 + 0.57 = 0.84)', t => { const m = two(t, /^(\d+(?:\.\d+)?) ([+−]) (\d+(?:\.\d+)?)$/); if (!m) return null; const f = s => (s.split('.')[1] || '').length, A = f(m[0]), B = f(m[2]); if (A === B) return null; const a = +m[0].replace('.', ''), b = +m[2].replace('.', ''), s = m[1] === '+' ? a + b : Math.abs(a - b); return String(s / 10 ** Math.max(A, B)); }],
