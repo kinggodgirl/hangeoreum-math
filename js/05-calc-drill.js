@@ -21,7 +21,7 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
        ${typeof HG_SEE==='object'?HG_SEE.door(id):''}
        <details class="cmeta-fold"><summary>어디에 쓰여요? · 다른 칸 보기</summary><div class="cmeta-body"><p class="cmeta-use">어디에 쓰여요? <b>${T.use}</b></p>${ladMeta}</div></details>
        <div class="next-row" style="justify-content:flex-start"><a class="btn ghost" href="#calc">기초 연산 목록</a></div>`;
-      $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;wayIdx=-1;stopSpeak();draw()});
+      $$('[data-open]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.open;wayIdx=-1;if(mode==='way'){const k=T.ways.findIndex((w,i)=>w&&!calcState(id).ways[i]);if(k>=0&&T.ways[k].scene)wayIdx=k}/* [T278] 생각하는 법이 여럿인 칸도 첫날 그림극은 목록을 거치지 않고 바로 열어요 */stopSpeak();draw()});
       {const sg=$('.seeGo',app);if(sg)sg.onclick=()=>HG_SEE.open(id,()=>{mode='prac';wayIdx=-1;draw()})}
       return;
     }

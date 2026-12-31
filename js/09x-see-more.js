@@ -1,4 +1,4 @@
-/* ───────── 🦉 그림으로 먼저 보기 — 장면 여덟 개 더 (T263, 선생님 2026-12-21 "1순위들 다 넣어줘") ─────────
+/* ───────── 🦉 그림으로 먼저 보기 — 장면 여러 개 더 (T263, 선생님 2026-12-21 "1순위들 다 넣어줘") ─────────
    기초 연산 칸: 분수 나누기 · 분수 곱하기 · 분수와 소수 바꾸기 · 대분수와 가분수 · 부호가 있는 뺄셈 · 나머지가 있는 나눗셈 · 10 만들기 · 받아올림.
    틀과 도구(ctl)는 js/09x-see.js. 장면마다: 학생이 눌러 그림을 바꾸고 → 먼저 예상하고 → 그림이 까닭을 보여 주고 → 그림 아래 큰 식.
    말은 AI 추측 · 선생님 말투 검토 전. 기록(DB)은 쓰지 않아요.
@@ -53,86 +53,6 @@
       if (busy || done || beat !== 0) return; busy = true;
       await M.tween(0, 1, 600, v => { S.cut = v; draw(); }); if (!c.live()) return;
       c.say('8분의 1 조각으로 나눴어요.'); done = true; busy = false; c.next(() => start(1));
-    };
-    start(0);
-  } });
-
-  /* ───── 분수 곱하기: 3분의 1 × 12 (12칸 막대를 셋으로) ───── */
-HG_SEE.add('frac', { nm: '분수 곱하기', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '3분의 1 × 12는 왜 12보다 작을까요?', opts: ['곱하면 늘 작아져서', '셋으로 나눈 한 도막이라서'], ans: 1, ok: '3분의 1 × 는 셋으로 나눈 것 중 하나예요.' }, run(c) {
-    const { M, C } = c, CW = 22, H = 56, Y = 62, GAP = 16, X0 = (340 - 12 * CW) / 2, S = { t: 0, on: 0 }; let beat = 0, busy = false, done = false;
-    const draw = () => {
-      if (!c.live()) return; let h = '';
-      for (let g = 0; g < 3; g++) {
-        const x = X0 + g * 4 * CW + (g - 1) * GAP * S.t, col = g === 0 && S.on ? C.ask : C.given;
-        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="${col}"/>`;
-        for (let k = 1; k < 4; k++) h += `<line x1="${(x + k * CW).toFixed(2)}" y1="${Y}" x2="${(x + k * CW).toFixed(2)}" y2="${Y + H}" stroke="#fff" stroke-width="1.5"/>`;
-        h += `<rect x="${x.toFixed(2)}" y="${Y}" width="${4 * CW}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${g === 0 && S.on ? 4 : 2.5}"/>`;
-      }
-      c.fig(h);
-    };
-    function start(b) {
-      beat = b; busy = false; done = false; c.bar(b);
-      if (b === 0) {
-        S.t = 0; S.on = 0; draw(); c.note('');
-        c.mean(sp('a', 'given', '⅓ × 12') + sp('b', '', '= 12 ÷ 3', 1) + sp('eq', '', '=', 1) + sp('ans', 'ans', '4', 1));
-        c.say('12칸짜리 막대예요. 막대를 눌러 셋으로 똑같이 나눠 보세요.');
-        c.wait('막대를 누르면 나뉘어요');
-      } else { c.say('3분의 1 × 12는 얼마일까요?'); c.ask('4', '36', pick); }
-    }
-    async function pick(k, btn) {
-      if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 0 ? '맞아요. 세 도막 중 한 도막이에요.' : '3을 곱한 게 아니에요. 세 도막 중 한 도막만 봐요.');
-      await M.wait(900); if (!c.live()) return;
-      S.on = 1; draw(); showAll(c, ['eq', 'ans']); c.note('⅓ × 는 ÷ 3과 같아요');
-      c.say('3분의 1 × 12는 세 도막 중 한 도막, 4칸이에요.');
-      done = true; busy = false; c.end(() => start(0));
-    }
-    c.onTap = async () => {
-      if (busy || done || beat !== 0) return; busy = true;
-      await M.tween(0, 1, 800, v => { S.t = v; draw(); }); if (!c.live()) return;
-      showAll(c, ['b']); c.say('똑같이 세 도막이 됐어요. 한 도막은 4칸이에요.'); done = true; busy = false; c.next(() => start(1));
-    };
-    start(0);
-  } });
-
-  /* ───── 대분수와 가분수: 3분의 7 = 2와 3분의 1 ───── */
-  HG_SEE.add('mixed', { nm: '대분수와 가분수', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '통째가 왜 2개일까요?', opts: ['7이 2보다 커서', '3조각이 통째 하나라서'], ans: 1, ok: '3조각씩 모으면 통째 2개, 1조각이 남아요.' }, run(c) {
-    const { M, C } = c, X = 40, W = 260, H = 38, YS = [18, 76, 134], S = { f: [0, 0, 0, 0, 0, 0, 0], n: 0, whole: 0 }; let beat = 0, busy = false, done = false;
-    const draw = () => {
-      if (!c.live()) return; let h = '';
-      YS.forEach((y, k) => {
-        h += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="#fff"/>`;
-        for (let j = 0; j < 3; j++) { const f = S.f[k * 3 + j] || 0; if (f > 0) h += `<rect x="${(X + W / 3 * j).toFixed(2)}" y="${y}" width="${(W / 3 * f).toFixed(2)}" height="${H}" fill="${C.ask}"/>`; }
-        for (let j = 1; j < 3; j++) h += `<line x1="${(X + W / 3 * j).toFixed(2)}" y1="${y}" x2="${(X + W / 3 * j).toFixed(2)}" y2="${y + H}" stroke="${C.ink}" stroke-width="2.5"/>`;
-        h += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${S.whole && k < 2 ? 5 : 3}"/>`;
-        if (S.whole && k < 2) h += `<rect x="${X + W / 2 - 38}" y="${y + 6}" width="76" height="${H - 12}" rx="13" fill="#fff"/><text x="${X + W / 2}" y="${y + H / 2 + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${C.ink}">통째 1</text>`;
-      });
-      c.fig(h);
-    };
-    function start(b) {
-      beat = b; busy = false; done = false; c.bar(b);
-      if (b === 0) {
-        Object.assign(S, { f: [0, 0, 0, 0, 0, 0, 0], n: 0, whole: 0 }); draw(); c.note('');
-        c.mean(c.fr('a', 0, 3) + sp('eq', '', '=', 1) + sp('w', 'ans', '2', 1) + `<span class="hid" data-s="r">${c.fr('r', 1, 3)}</span>`);
-        c.say('3분의 1 조각을 7개 모아 볼게요. 그림을 눌러 한 조각씩 칠해 보세요.');
-        c.wait('그림을 누르면 한 조각씩 칠해져요');
-      } else { c.say('3분의 7을 대분수로 쓰면 어떻게 될까요?'); c.ask('2와 3분의 1', '7과 3분의 1', pick); }
-    }
-    async function pick(k, btn) {
-      if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 0 ? '맞아요. 통째로 몇 개인지 볼게요.' : '7은 조각 수예요. 통째로 몇 개인지 볼게요.');
-      await M.wait(900); if (!c.live()) return;
-      const m = mixedOf(7, 3); S.whole = 1; draw(); showAll(c, ['eq', 'w', 'r']); c.note('통째 하나 = 3조각');
-      c.say(`통째 ${m.w}개와 남은 ${m.r}조각이에요. 2와 3분의 1이에요.`);
-      done = true; busy = false; c.end(() => start(0));
-    }
-    c.onTap = async () => {
-      if (busy || done || beat !== 0) return; busy = true;
-      const i = S.n; S.n++; c.set('an', S.n);
-      await M.tween(0, 1, 380, v => { S.f[i] = v; draw(); }); if (!c.live()) return;
-      if (S.n === 7) { c.say('7조각, 3분의 7이에요.'); done = true; c.next(() => start(1)); }
-      else if (S.n % 3 === 0) c.say(`3조각이 모이면 통째 하나예요. 지금 통째 ${S.n / 3}개예요.`);
-      busy = false;
     };
     start(0);
   } });
