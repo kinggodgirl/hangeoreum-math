@@ -89,19 +89,25 @@ CALC.push(
    {t:'자연수처럼 곱하고 소수점 찍기',idea:`${M_('0.4 × 6')}은 먼저 ${M_('4 × 6 = 24')}를 하고, 소수 첫째 자리니까 <b>한 칸</b> 찍어 ${M_('2.4')}예요.`,
      ex(r){const a=ri(r,2,9),b=ri(r,2,8),s=r3_(a*b/10);return{q:M_(`${(a/10).toFixed(1)} × ${b}`),ans:s,steps:[S_('자연수처럼 곱해요',M_(`${a} × ${b}`),a*b),S_('소수점 한 칸 찍어요','',s)]}},
      why:{q:`${M_('0.3 × 4')}의 답은?`,choices:['1.2','12','0.12'],ans:0,ok:'3 × 4 = 12에서 소수점 한 칸을 옮기면 1.2예요.'}}],
-  gen(L,r){if(L===3&&r()<0.4)L=r()<0.5?1:2;
-   if(L===1){const k=ri(r,0,2);
-     if(k===0){const a=r3_(ri(r,11,95)/10);return{q:M_(`${a} × 10`),ans:r3_(a*10),steps:[S_('소수점을 오른쪽으로 한 칸',M_(`${a} × 10`),r3_(a*10))],errs:[E_(r3_(a/10),'왼쪽으로 옮겼어요. × 10은 수가 커지니 오른쪽으로 한 칸이에요.'),E_(r3_(a*100),'두 칸 옮겼어요. × 10은 한 칸이에요.')]}}
-     if(k===1){const a=r3_(ri(r,12,95)/100);return{q:M_(`${a} × 100`),ans:r3_(a*100),steps:[S_('소수점을 오른쪽으로 두 칸',M_(`${a} × 100`),r3_(a*100))],errs:[E_(r3_(a*10),'한 칸만 옮겼어요. × 100은 두 칸이에요.')]}}
-     const a=ri(r,12,95);return{q:M_(`${a} ÷ 10`),ans:r3_(a/10),steps:[S_('소수점을 왼쪽으로 한 칸',M_(`${a} ÷ 10`),r3_(a/10))],errs:[E_(a*10,'곱했어요. ÷ 10은 수가 작아지니 왼쪽으로 한 칸이에요.')]}}
-   if(L===2){if(r()<0.5){const a=r3_(ri(r,11,59)/10),b=r3_(ri(r,11,89)/100),ans=r3_(a+b);
-       return{q:M_(`${a} + ${b}`),ans,steps:[S_('소수점 자리를 맞춰 100배로 생각해요',M_(`${Math.round(a*100)} + ${Math.round(b*100)}`),Math.round(ans*100)),S_('소수점을 제자리에 찍어요','',ans)],
+  /* [T281] 한 묶음의 차례: 한 가지 실수(0 붙이기 · 끝자리 맞춰 더하기 · 소수점 빠뜨리기)가 묶음마다 두 문제 넘게 걸리게(가상 학생 검사, 선생님 2026-12-31) */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'x10','d10','x10','x100',pick(r,['d10','x100'])):L===2?P(2,'sub','add','add','subd',pick(r,['add','subd'])):[...P(3,'mul','mul'),...shuffle(r,[...P(1,'x10','x100','d10'),...P(2,'add','subd'),...P(3,'mul')])]},
+  gen(L,r){const k=L===1?pick(r,['x10','x100','d10']):L===2?pick(r,['add','add','sub','subd']):r()<0.4?pick(r,['x10','x100','d10','add','sub','subd']):'mul';
+   /* 0을 붙여 쓴 답(8.1 × 10 = 8.10)은 수로는 처음 수와 같아요 */
+   if(k==='x10'){const n=ri(r,11,95),a=r3_((n%10?n:n+1)/10);return{kind:k,q:M_(`${a} × 10`),ans:r3_(a*10),steps:[S_('소수점을 오른쪽으로 한 칸',M_(`${a} × 10`),r3_(a*10))],errs:[E_(a,'뒤에 0을 붙여도 소수는 같은 수예요. ×&nbsp;10은 소수점을 오른쪽으로 한 칸 옮겨요.'),E_(r3_(a/10),'왼쪽으로 옮겼어요. × 10은 수가 커지니 오른쪽으로 한 칸이에요.'),E_(r3_(a*100),'두 칸 옮겼어요. × 10은 한 칸이에요.')]}}
+   if(k==='x100'){const a=r3_(ri(r,12,95)/100);return{kind:k,q:M_(`${a} × 100`),ans:r3_(a*100),steps:[S_('소수점을 오른쪽으로 두 칸',M_(`${a} × 100`),r3_(a*100))],errs:[E_(a,'뒤에 0을 붙여도 소수는 같은 수예요. ×&nbsp;100은 소수점을 오른쪽으로 두 칸 옮겨요.'),E_(r3_(a*10),'한 칸만 옮겼어요. × 100은 두 칸이에요.')]}}
+   if(k==='d10'){const a=ri(r,12,95);return{kind:k,q:M_(`${a} ÷ 10`),ans:r3_(a/10),steps:[S_('소수점을 왼쪽으로 한 칸',M_(`${a} ÷ 10`),r3_(a/10))],errs:[E_(a*10,'곱했어요. ÷ 10은 수가 작아지니 왼쪽으로 한 칸이에요.')]}}
+   if(k==='add'){const n=ri(r,11,89),m=ri(r,11,59),a=r3_((m%10?m:m+1)/10),b=r3_((n%10?n:n+1)/100),ans=r3_(a+b);
+       return{kind:k,q:M_(`${a} + ${b}`),ans,steps:[S_('소수점 자리를 맞춰 100배로 생각해요',M_(`${Math.round(a*100)} + ${Math.round(b*100)}`),Math.round(ans*100)),S_('소수점을 제자리에 찍어요','',ans)],
          errs:[E_(r3_((Math.round(a*10)+Math.round(b*100))/100),'소수점 자리를 맞추지 않았어요. 소수 첫째 자리 뒤에 0을 붙여 맞춰요.')]}}
-     const a=r3_(ri(r,21,85)/10),b=r3_(ri(r,5,Math.min(19,Math.round(a*10)-1))/10),ans=r3_(a-b);
-     return{q:M_(`${a} − ${b}`),ans,steps:[S_('10배한 자연수로 빼요',M_(`${Math.round(a*10)} − ${Math.round(b*10)}`),Math.round(ans*10)),S_('소수점 한 칸 찍어요','',ans)],
+   if(k==='subd'){/* 자릿수가 다른 빼기: 3.5 − 0.25 → 3.50 − 0.25 */
+     const m=ri(r,21,89),A=m%10?m:m+1,n=ri(r,11,89),B=n%10?n:n+1,a=r3_(A/10),b=r3_(B/100),ans=r3_(a-b),e=[E_(r3_(Math.abs(A-B)/100),'소수점 자리를 맞추지 않고 끝자리를 맞췄어요. 소수 첫째 자리 뒤에 0을 붙여 맞춰요.')];
+     e.push(E_(r3_((A*10-(B-B%10)+B%10)/100),`${a.toFixed(2)}의 끝자리는 0이에요. 0에서 ${B%10}을 뺄 수 없으니 윗자리에서 빌려 와요.`));e.push(E_(r3_(a+b),'더했어요. 빼기예요.'));
+     return{kind:k,q:M_(`${a} − ${b}`),ans,steps:[S_('소수점 자리를 맞춰 100배로 생각해요',M_(`${A*10} − ${B}`),Math.round(ans*100)),S_('소수점을 제자리에 찍어요','',ans)],errs:uniqErr(e,ans)}}
+   if(k==='sub'){const m=ri(r,21,85),n=ri(r,5,19),a=r3_((m%10?m:m+1)/10),b=r3_((n===10?11:n)/10),ans=r3_(a-b);
+     return{kind:k,q:M_(`${a} − ${b}`),ans,steps:[S_('10배한 자연수로 빼요',M_(`${Math.round(a*10)} − ${Math.round(b*10)}`),Math.round(ans*10)),S_('소수점 한 칸 찍어요','',ans)],
        errs:[E_(r3_(a+b),'더했어요. 빼기예요.'),E_(Math.round(ans*10),'소수점을 빠뜨렸어요.')]}}
    const a=ri(r,2,9),b=ri(r,2,9),ans=r3_(a*b/10);
-   return{q:M_(`${(a/10).toFixed(1)} × ${b}`),ans,steps:[S_('자연수처럼 곱해요',M_(`${a} × ${b}`),a*b),S_('소수점 한 칸 찍어요','',ans)],
+   return{kind:'mul',q:M_(`${(a/10).toFixed(1)} × ${b}`),ans,steps:[S_('자연수처럼 곱해요',M_(`${a} × ${b}`),a*b),S_('소수점 한 칸 찍어요','',ans)],
      errs:[E_(a*b,'소수점을 찍는 걸 빠뜨렸어요.'),E_(r3_(a*b/100),'소수점을 두 칸 찍었어요. 한 칸만 옮겨요.')]}}},
  {id:'gcd',grp:'mid',nm:'약수·배수 기초',use:'약분·통분과 소인수분해',lv:['별 1 · 약수 찾기','별 2 · 최대공약수','별 3 · 최대공약수·최소공배수 섞어서'],
   ways:[{t:'약수는 나누어떨어지는 수',idea:`12의 약수는 12를 <b>나머지 없이 나누는 수</b>예요. ${M_('1, 2, 3, 4, 6, 12')}.`,
@@ -160,12 +166,32 @@ CALC.push(
      return{q:M_(`(${sgnTxt(A)}) + (${sgnTxt(B)})`),ans,type:'sn',kind:big<=6?'small':'big',mk:{a:A,b:B},steps:[S_('부호가 다르니 두 수의 차이',M_(`${big} − ${sm}`),big-sm),S_('절댓값이 큰 수의 부호를 붙이면?','',ans,'sn')],
        errs:[E_(-ans,'부호가 반대예요. 절댓값이 더 큰 수의 부호를 따라가요.'),E_(ans>0?(a+b):-(a+b),'부호가 다를 때는 더하지 않고 차이를 구해요.'),E_(ans>0?-(a+b):(a+b),'숫자를 더했어요. 부호가 다르면 서로 지워져서 차이만 남아요.')]}}}},
  {id:'signsub',grp:'mid',nm:'부호가 있는 뺄셈',use:'정수와 유리수의 뺄셈, 두 점 사이의 거리',lv:['별 1 · 빼기를 덧셈으로 바꾸기','별 2 · 부호가 있는 뺄셈 섞어서'],
-  ways:[{t:'빼기는 부호 바꿔 더하기',idea:`${M_('(+3) − (−5)')}는 빼기를 더하기로, 뒤의 부호를 반대로 바꿔 ${M_('(+3) + (+5) = +8')}로 계산해요.`,
+  ways:[{t:'빼기는 부호 바꿔 더하기',scene:1,idea:`${M_('(+3) − (−5)')}는 빼기를 더하기로, 뒤의 부호를 반대로 바꿔 ${M_('(+3) + (+5) = +8')}로 계산해요.`,
      ex(r){const a=ri(r,2,8),b=ri(r,2,7);return{q:M_(`(+${a}) − (−${b})`),ans:a+b,type:'sn',steps:[S_('− (−)는 + (+)로 바뀌어요 · 계산하면',M_(`${a} + ${b}`),a+b),S_('부호까지 쓰면','',a+b,'sn')]}},
      why:{q:`${M_('(+2) − (−6)')}을 덧셈으로 바르게 바꾼 것은?`,choices:['(+2) + (+6)','(+2) + (−6)','(−2) + (+6)'],ans:0,ok:'빼는 수(−6)의 부호만 반대로(+6) 바꿔서 더해요.'}}],
-  gen(L,r){const a=ri(r,1,9),b=ri(r,1,9),A=(r()<0.5?1:-1)*a,B=(L===1?(r()<0.4?1:-1):(r()<0.5?1:-1))*b,ans=A-B;
-   return{q:M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`),ans,type:'sn',steps:[S_(`덧셈으로 바꿔요 · (${sgnTxt(A)}) + ( ? )에서 ?는`,'',-B,'sn'),S_(`(${sgnTxt(A)}) + (${sgnTxt(-B)})를 계산하면`,'',ans,'sn')],
-     errs:[E_(A+B,'빼는 수의 부호를 바꾸지 않고 바로 더했어요. 뒤의 수 부호를 바꿔요.'),E_(-ans,'부호가 반대예요. 덧셈으로 바꾼 뒤 절댓값이 큰 수의 부호를 따라가요.')]}}},
+  /* [T272] 첫날은 '생각하는 법' 자리에서 점수 카드 그림극(ways[0].scene, js/09y-make-signsub.js) 한 번, 틀리면 그 문제의 수(mk, 답 = a − b)로 카드 그림.
+     문제 종류(kind): pn 양수 − 음수 · np 음수 − 양수 · nx 음수 − 음수(0을 넘어 +) · nk 음수 − 음수(−로 남음) · px 양수 − 양수(0을 넘어 −) · pk 양수 − 양수(그냥 뺄셈).
+     '부호를 떼고 큰 수 − 작은 수'는 nx · pk에서만, '부호는 앞 수를 따라감'은 nk · pk에서만 우연히 맞아서 묶음(plan)에 하나씩만 넣어요.
+     plan = 한 묶음의 차례(그림극에서 본 '음수 빼기'부터, 별 2에는 계산하지 않고 고르는 뜻 문제 하나) · rev = 복습 때 계산 ↔ 뜻 번갈아 · gen(3) = 뜻 문제('답이 될 수 없는 것은?', 단계에 안 보여요) */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'pn','pn',...shuffle(r,['nx','nk','np'])):[...P(2,...shuffle(r,['pn','np','px','nx'])),...P(3,'not'),...P(2,...shuffle(r,['nk','pk','px']))]},
+  rev:(s,n)=>(Math.max(1,NUM(s.box))+n)%2?{L:Math.max(1,Math.min(2,NUM(s.stars)))}:{L:3,kind:'not'},
+  gen:(()=>{
+   /* 두 수: 숫자는 서로 다르고(답이 0이 아니에요) 합이 12까지(틀렸을 때 카드로 셀 수 있게) */
+   const two=(kind,r)=>{for(;;){const a=ri(r,1,9),b=ri(r,1,9);if(a===b||a+b>12)continue;
+     if(kind==='pn')return[a,-b];if(kind==='np')return[-a,b];if(kind==='nx'&&a<b||kind==='nk'&&a>b)return[-a,-b];if(kind==='px'&&a<b||kind==='pk'&&a>b)return[a,b]}};
+   function calc(kind,r){const[A,B]=two(kind,r),a=Math.abs(A),b=Math.abs(B),ans=A-B,d=Math.abs(a-b),far=A*B<0,to=`(${sgnTxt(A)}) + (${sgnTxt(-B)})`;
+     const naked=far?`부호를 떼고 숫자만 뺐어요. ${B<0?`−${J(b,"을","를")} 빼면 ${b}만큼 커져요`:`+${J(b,"을","를")} 빼면 ${b}만큼 작아져요`}.`:`숫자를 그냥 더했어요. 덧셈으로 바꾸면 ${to}. 부호가 다르니 차이를 구해요.`;
+     return{q:M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`),ans,type:'sn',kind,mk:{a:A,b:B},steps:[S_(`덧셈으로 바꿔요 · (${sgnTxt(A)}) + ( ? )에서 ?는`,'',-B,'sn'),S_(`${to}를 계산하면`,'',ans,'sn')],
+       errs:[E_(A+B,B<0?`−${J(b,"을","를")} 그대로 더했어요. 음수를 빼면 반대로 ${b}만큼 커져요.`:`빼기인데 +${J(b,"을","를")} 더했어요. 양수를 빼면 ${b}만큼 작아져요.`),E_(-ans,`부호가 반대예요. 덧셈으로 바꾸면 ${to}예요.`),
+         ...(far?[E_(d,naked),E_(-d,naked)]:[E_(a+b,naked),E_(-(a+b),naked)])]}}
+   /* 계산하지 않고 고르기: 보기 셋 = 진짜 답 · 될 수 있는 다른 답 · 될 수 없는 답 하나(음수를 뺐는데 처음 수보다 작거나, 양수를 뺐는데 처음 수보다 큰 답 = 잘 알려진 실수의 답) */
+   function sense(r){for(;;){const[A,B]=two(pick(r,['pn','np','nx','nk','px','pk']),r),a=Math.abs(A),b=Math.abs(B),ans=A-B,up=B<0,d=Math.abs(a-b),bad=v=>v!==0&&(up?v<A:v>A);
+     const no=pick(r,[A+B,A+B,d,-d].filter(bad)),may=pick(r,[ans+1,ans-1].filter(v=>v!==0&&!bad(v)&&v!==A));if(no===undefined||may===undefined)continue;
+     const ok=[sgnTxt(ans),sgnTxt(may)],ch=shuffle(r,[...ok,sgnTxt(no)]),why=up?'답이 될 수 있어요. 음수를 빼면 처음 수보다 커져요.':'답이 될 수 있어요. 양수를 빼면 처음 수보다 작아져요.';
+     return{q:`계산하지 않고 골라요.<br>${M_(`(${sgnTxt(A)}) − (${sgnTxt(B)})`)}<br>답이 될 수 <b>없는</b> 것은?`,type:'choice',mathChoices:true,choices:ch,ans:sgnTxt(no),kind:'not',mk:{a:A,b:B},errc:{[ok[0]]:why,[ok[1]]:why},
+       steps:[S_(`처음 수 ${M_(sgnTxt(A))}에서 ${up?'음수':'양수'}를 뺐어요. 처음보다 ${up?'작은':'큰'} 것은?`,'',sgnTxt(no),'choice',ch)],
+       hk:up?{w:'음수를 빼면 커져요',say:'감점을 없애면 점수가 올라가요.',eq:''}:{w:'양수를 빼면 작아져요',say:'득점을 없애면 점수가 내려가요.',eq:''}}}}
+   return(L,r)=>L===3?sense(r):calc(pick(r,L===1?['pn','pn','nx','nk','np']:['pn','np','px','px','nx','nk','pk']),r)})()},
  {id:'signmul',grp:'mid',nm:'부호가 있는 곱셈·나눗셈',use:'정수와 유리수의 곱셈·나눗셈, 정비례·반비례에서 a 구하기',lv:['별 1 · 두 수의 곱셈·나눗셈 부호','별 2 · 셋 곱하기와 곱셈·나눗셈 섞어서'],
   ways:[{t:'부호 먼저, 숫자는 나중',idea:`곱셈·나눗셈은 <b>부호부터</b> 정해요. 같은 부호면 +, 다른 부호면 −. 숫자는 그냥 곱하고 나눠요.`,
      ex(r){const a=ri(r,2,6),b=ri(r,2,6);return{q:M_(`(−${a}) × (−${b})`),ans:a*b,type:'sn',steps:[S_('두 수의 부호는?','','같아요','choice',['같아요','달라요']),S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',a*b,'sn')]}},
@@ -173,12 +199,19 @@ CALC.push(
    {t:'음수의 개수 세기',idea:`여러 수를 곱할 때는 <b>음수가 몇 개인지</b> 세요. 짝수 개면 +, 홀수 개면 −예요.`,
      ex(r){const a=ri(r,2,4),b=ri(r,2,3),c=ri(r,2,3);return{q:M_(`(−${a}) × (+${b}) × (−${c})`),ans:a*b*c,type:'sn',steps:[S_('음수는 몇 개?','',2),S_('숫자끼리 곱해요',M_(`${a} × ${b} × ${c}`),a*b*c),S_('짝수 개면 +, 홀수 개면 − · 답은?','',a*b*c,'sn')]}},
      why:{q:`${M_('(−1) × (−1) × (−1)')}의 부호는?`,choices:['− (음수가 3개)','+ (음수끼리 곱해서)','부호가 없어요'],ans:0,ok:'음수 2개는 +, 하나 더 곱하면 다시 −예요.'}}],
-  gen(L,r){const sg=()=>r()<0.5?1:-1;if(L===2&&r()<0.45)L=1;
-   if(L===1){const a=ri(r,2,9),b=ri(r,2,9),A=sg()*a,B=sg()*b;
-     if(r()<0.55){const ans=A*B;return{q:M_(`(${sgnTxt(A)}) × (${sgnTxt(B)})`),ans,type:'sn',steps:[S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
-       errs:[E_(-ans,'부호가 반대예요. 같은 부호면 +, 다른 부호면 −예요.'),E_(A+B,'더했어요. 곱하기예요.')]}}
-     const D=A*B;return{q:M_(`(${sgnTxt(D)}) ÷ (${sgnTxt(B)})`),ans:A,type:'sn',steps:[S_('숫자끼리 나눠요',M_(`${a*b} ÷ ${b}`),a),S_('같은 부호면 +, 다른 부호면 − · 답은?','',A,'sn')],
-       errs:[E_(-A,'부호가 반대예요. 나눗셈도 곱셈처럼 같은 부호면 +, 다른 부호면 −예요.'),E_(D*B,'곱했어요. 나누기예요.')]}}
-   const n=[ri(r,1,4),ri(r,2,3),ri(r,2,3)],sgn=n.map(()=>sg()),V=n.map((x,k)=>x*sgn[k]),neg=sgn.filter(x=>x<0).length,ab=n[0]*n[1]*n[2],ans=V[0]*V[1]*V[2];
-   return{q:M_(V.map(v=>`(${sgnTxt(v)})`).join(' × ')),ans,type:'sn',steps:[S_('음수는 몇 개?','',neg),S_('숫자끼리 곱해요',M_(n.join(' × ')),ab),S_('짝수 개면 +, 홀수 개면 − · 답은?','',ans,'sn')],
-     errs:[E_(-ans,'부호가 반대예요. 음수가 짝수 개면 +, 홀수 개면 −예요.')]}}});
+  /* [T280] 한 묶음의 차례. '음수가 있으면 답도 −'로 외운 학생이 별을 받지 못하게 음수끼리(nn) 문제를 꼭 넣어요.
+     kind: 'pnm' 다른 부호 곱셈 · 'pnd' 다른 부호 나눗셈 · 'nnm' 음수끼리 곱셈 · 'nnd' 음수끼리 나눗셈 · 'pp' 양수끼리 · 't0'~'t3' 셋 곱하기(음수의 개수) */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));
+    return L===1?[...P(1,'pnm'),...P(1,...shuffle(r,['nnm','nnd','pnd',pick(r,['pnm','nnm'])]))]
+      :[...P(1,'pnd'),...shuffle(r,[...P(1,'nnm','nnd'),...P(2,'t2','t2','t3','t3','t1')])]},
+  gen(L,r){if(L===2&&r()<0.35)L=1;
+   if(L===1){const a=ri(r,2,9),b=ri(r,2,9),u=r(),[sa,sb]=u<0.4?[-1,-1]:u<0.65?[1,-1]:u<0.9?[-1,1]:[1,1],mul=r()<0.55,nn=sa<0&&sb<0,pp=sa>0&&sb>0;   /* sa · sb = 문제에 보이는 두 수의 부호 */
+     const kind=pp?'pp':(nn?'nn':'pn')+(mul?'m':'d'),S0=S_('두 수의 부호는?','',sa===sb?'같아요':'달라요','choice',['같아요','달라요']),x=mul?'':'나눗셈도 ';
+     const why=nn?`음수가 있다고 답이 늘 −는 아니에요. ${x}음수끼리는 같은 부호라서 +예요.`:pp?'둘 다 양수예요. 같은 부호라서 +예요.':`두 수의 부호가 달라요. ${x}다른 부호끼리는 −예요.`;
+     if(mul){const A=sa*a,B=sb*b,ans=A*B;return{q:M_(`(${sgnTxt(A)}) × (${sgnTxt(B)})`),ans,type:'sn',kind,steps:[S0,S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
+       errs:[E_(-ans,why),...(A+B!==ans?[E_(A+B,'더했어요. 곱하기예요.')]:[])]}}
+     const D=sa*a*b,B=sb*b,ans=sa*sb*a;return{q:M_(`(${sgnTxt(D)}) ÷ (${sgnTxt(B)})`),ans,type:'sn',kind,steps:[S0,S_('숫자끼리 나눠요',M_(`${a*b} ÷ ${b}`),a),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
+       errs:[E_(-ans,why),E_(D*B,'곱했어요. 나누기예요.')]}}
+   const n=[ri(r,1,4),ri(r,2,3),ri(r,2,3)],u=r(),neg=u<0.4?2:u<0.65?3:u<0.9?1:0,sgn=shuffle(r,[0,1,2].map(k=>k<neg?-1:1)),V=n.map((x,k)=>x*sgn[k]),ab=n[0]*n[1]*n[2],ans=V[0]*V[1]*V[2];
+   return{q:M_(V.map(v=>`(${sgnTxt(v)})`).join(' × ')),ans,type:'sn',kind:'t'+neg,steps:[S_('음수는 몇 개?','',neg),S_('숫자끼리 곱해요',M_(n.join(' × ')),ab),S_('짝수 개면 +, 홀수 개면 − · 답은?','',ans,'sn')],
+     errs:[E_(-ans,['음수가 없어요. 답은 +예요.','음수가 1개예요. 홀수 개라서 −예요.','음수가 있다고 답이 늘 −는 아니에요. 음수가 2개면 +예요.','음수가 3개예요. 둘은 +가 되고, 하나가 남아서 −예요.'][neg])]}}});

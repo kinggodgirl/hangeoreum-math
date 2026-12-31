@@ -85,7 +85,7 @@ export const CELLS = {
   } },
   /* ── 그림극이 없는 칸 가운데, 한 가지 틀린 규칙이 잘 알려진 네 칸(①만 봐요) ── */
   order: { rules: {
-    ltr: ['앞에서부터 차례로 계산함 (3 + 8 × 3 = 33)', t => { if (!/^[\d +−×÷()]+$/.test(t) || !/[×÷]/.test(t) || !/[+−]/.test(t)) return null; const k = t.replace(/[()]/g, '').split(' '); let v = +k[0]; for (let i = 1; i < k.length; i += 2) { const b = +k[i + 1]; v = k[i] === '+' ? v + b : k[i] === '−' ? v - b : k[i] === '×' ? v * b : v / b; } return Number.isFinite(v) ? pm(Math.round(v * 1000) / 1000) : null; }],
+    ltr: ['앞에서부터 차례로 계산함 (3 + 8 × 3 = 33)', t => { if (!/^[\d +−×÷()]+$/.test(t) || !(/\(/.test(t) || (/[×÷]/.test(t) && /[+−]/.test(t)))) return null; const k = t.replace(/[()]/g, '').split(' '); let v = +k[0]; for (let i = 1; i < k.length; i += 2) { const b = +k[i + 1]; v = k[i] === '+' ? v + b : k[i] === '−' ? v - b : k[i] === '×' ? v * b : v / b; } return Number.isFinite(v) ? pm(Math.round(v * 1000) / 1000) : null; }],
   } },
   dec: { rules: {
     right: ['소수점을 무시하고 끝을 맞춰 더함 (2.7 + 0.57 = 0.84)', t => { const m = two(t, /^(\d+(?:\.\d+)?) ([+−]) (\d+(?:\.\d+)?)$/); if (!m) return null; const f = s => (s.split('.')[1] || '').length, A = f(m[0]), B = f(m[2]); if (A === B) return null; const a = +m[0].replace('.', ''), b = +m[2].replace('.', ''), s = m[1] === '+' ? a + b : Math.abs(a - b); return String(s / 10 ** Math.max(A, B)); }],
@@ -184,7 +184,7 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], cnt: (() => { const b = e.querySelector('svg [data-boxes]'); return now && b && b.dataset.boxes.split(' ').includes(now.dataset.m) ? $$('svg [data-n~="' + now.dataset.m + '"]').length : -1; })(), P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], cnt: (() => { const b = e.querySelector('svg [data-boxes]'); return now && b && b.dataset.boxes.split(' ').includes(now.dataset.m) ? $$('svg [data-n~="' + now.dataset.m + '"]').length : -1; })(), P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')) };
 };
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
@@ -194,10 +194,11 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const s = await page.evaluate(MK); if (!s) return { ok: true, acts, wrong, seen };
     if (s.say !== last) { last = s.say; seen.push(s.say); same = 0; if (shot) await shot(seen.length); } else if (++same > 80) return { ok: false, acts, wrong, seen, stuck: s.say };
     if (/다시|달라요|없어요\. |번호를 붙였/.test(s.say) && same === 0) wrong++;
-    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
+    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = s.sub ? nums[0] - nums[1] : nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
     const val = s.cnt >= 0 ? s.cnt : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;   /* [T275] 그림에 세어서 채울 칸 표시(data-boxes · data-n)가 있으면 그 수를 세요 */
     if (s.go) { acts++; await click('.see-foot .go'); }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
+    else if (s.taps.includes('take')) { acts++; await click('.see-fs svg [data-k="take"]'); }   /* [T272] 부호 뺄셈: 없앨 카드 누르기 */
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
     else if (s.taps.length && !s.taps.includes('plus')) { acts++; await click('.see-fs svg [data-k="' + s.taps[s.taps.length - 1] + '"]'); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
@@ -231,7 +232,7 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
     if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
-      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f(CELLS[id].guess || '(+2) + (−6)') || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f(CELLS[id].guess || (id === 'signsub' ? '(+2) − (−3)' : '(+2) + (−6)')) || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
       if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
       if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
       continue;
