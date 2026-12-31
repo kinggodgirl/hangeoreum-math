@@ -57,46 +57,6 @@
     start(0);
   } });
 
-  /* ───── 분수와 소수 바꾸기: 4분의 1 = 0.25 ───── */
-  HG_SEE.add('fdconv', { nm: '분수와 소수 바꾸기', beats: 2, fig: '모눈 그림', model: 'grid', why: { q: '4분의 1은 왜 0.4가 아닐까요?', opts: ['100칸 중 25칸이라서', '분모가 4라서'], ans: 0, ok: '0.4는 100칸 중 40칸이에요. 4분의 1은 25칸이에요.' }, run(c) {
-    const { M, C } = c, X = 90, Y = 20, W = 160, S = { cut: 0, fill: 0, grid: 0 }; let beat = 0, busy = false, done = false;
-    const draw = () => {
-      if (!c.live()) return;
-      let h = `<rect x="${X}" y="${Y}" width="${W}" height="${W}" fill="#fff"/>`;
-      if (S.fill > 0) h += `<rect x="${X}" y="${Y}" width="${W / 2}" height="${(W / 2 * S.fill).toFixed(2)}" fill="${C.ask}"/>`;
-      if (S.grid > 0) for (let i = 1; i < 10; i++) if (i !== 5) { const d = W / 10 * i, len = (W * S.grid).toFixed(2); h += `<line x1="${X + d}" y1="${Y}" x2="${X + d}" y2="${Y + +len}" stroke="${C.ink}" stroke-width="1"/><line x1="${X}" y1="${Y + d}" x2="${X + +len}" y2="${Y + d}" stroke="${C.ink}" stroke-width="1"/>`; }
-      const v = Math.min(1, S.cut), w = Math.max(0, S.cut - 1);
-      if (v > 0) h += `<line x1="${X + W / 2}" y1="${Y}" x2="${X + W / 2}" y2="${(Y + W * v).toFixed(2)}" stroke="${C.ink}" stroke-width="3"/>`;
-      if (w > 0) h += `<line x1="${X}" y1="${Y + W / 2}" x2="${(X + W * w).toFixed(2)}" y2="${Y + W / 2}" stroke="${C.ink}" stroke-width="3"/>`;
-      c.fig(h + `<rect x="${X}" y="${Y}" width="${W}" height="${W}" fill="none" stroke="${C.ink}" stroke-width="3"/>`);
-    };
-    function start(b) {
-      beat = b; busy = false; done = false; c.bar(b);
-      if (b === 0) {
-        Object.assign(S, { cut: 0, fill: 0, grid: 0 }); draw(); c.note('');
-        c.mean(c.fr('a', 1, 4) + sp('eq1', '', '=', 1) + `<span class="hid" data-s="mid">${c.fr('m', 25, 100)}</span>` + sp('eq2', '', '=', 1) + sp('ans', 'ans', '0.25', 1));
-        c.say('네모 하나를 똑같이 4칸으로 나누고 한 칸을 칠할게요. 네모를 눌러 보세요.');
-        c.wait('네모를 누르면 나뉘어요');
-      } else { c.say('4분의 1을 소수로 쓰면 얼마일까요?'); c.ask('0.4', '0.25', pick); }
-    }
-    async function pick(k, btn) {
-      if (busy || done) return; busy = true; btn.classList.add('on');
-      c.say(k === 1 ? '좋아요. 100칸으로 나눠서 확인해 볼게요.' : '분모 4를 그대로 쓴 건 아닐까요? 100칸으로 나눠 볼게요.');
-      await M.wait(900); if (!c.live()) return;
-      await M.tween(0, 1, 900, v => { S.grid = v; draw(); }); if (!c.live()) return;
-      showAll(c, ['eq1', 'mid', 'eq2', 'ans']); c.note('분모를 100으로 만들면 소수가 보여요');
-      c.say('전체는 100칸, 칠한 칸은 25칸이에요. 100분의 25, 0.25예요.');
-      done = true; busy = false; c.end(() => start(0));
-    }
-    c.onTap = async () => {
-      if (busy || done || beat !== 0) return; busy = true;
-      await M.tween(0, 2, 800, v => { S.cut = v; draw(); });
-      await M.tween(0, 1, 450, v => { S.fill = v; draw(); }); if (!c.live()) return;
-      c.say('4칸 중 1칸, 4분의 1이에요.'); done = true; busy = false; c.next(() => start(1));
-    };
-    start(0);
-  } });
-
   /* ───── 대분수와 가분수: 3분의 7 = 2와 3분의 1 ───── */
   HG_SEE.add('mixed', { nm: '대분수와 가분수', beats: 2, fig: '막대 그림', model: 'bar', why: { q: '통째가 왜 2개일까요?', opts: ['7이 2보다 커서', '3조각이 통째 하나라서'], ans: 1, ok: '3조각씩 모으면 통째 2개, 1조각이 남아요.' }, run(c) {
     const { M, C } = c, X = 40, W = 260, H = 38, YS = [18, 76, 134], S = { f: [0, 0, 0, 0, 0, 0, 0], n: 0, whole: 0 }; let beat = 0, busy = false, done = false;
