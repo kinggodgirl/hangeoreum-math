@@ -79,8 +79,12 @@
     (students || []).forEach(s => out.push(['s:' + s.sid, `학생 · ${nm(s)}`]));
     return out;
   }
+  /* [T284] 선생님 결정 2026-12-31 "연습 칸 정하는 기능은 과한 거 같아" → 교사 화면 상자를 감춰요(서버 SQL도 적용하지 않아요).
+     다시 쓰려면 TEACHER_ON을 true로. 코드와 supabase/assign.sql은 그대로 둬요 */
+  const TEACHER_ON = false;
   async function teacher(box, students, nm, ctx) {
     if (!box) return;
+    if (!TEACHER_ON) { box.hidden = true; return; }
     nm = typeof nm === 'function' ? nm : (s => s.sid);
     const tok = O(ctx).tok ? (typeof ctx.tok === 'function' ? ctx.tok() : ctx.tok) : null;
     let L = [], err = '';
