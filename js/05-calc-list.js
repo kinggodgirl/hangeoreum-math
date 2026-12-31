@@ -115,12 +115,18 @@ function calcNowT(){const nd=needCalcT();if(nd)return nd;
   const sel=CALC_NOW&&CALC.find(c=>c.id===CALC_NOW);if(sel&&calcVisible(sel)&&!calcDone(sel.id))return sel;
   const dg=calcPlan().map(id=>CALC.find(c=>c.id===id)).find(t=>t&&calcVisible(t)&&!calcDone(t.id)&&(!diagOk(t.id)||(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(t.id))));if(dg)return dg;
   const b=lessonBaseIds().map(id=>CALC.find(c=>c.id===id)).find(t=>!calcDone(t.id)&&!diagOk(t.id));if(b)return b;
-  const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);return pt&&calcVisible(pt)&&!calcDone(pt.id)?pt:null}
+  const pm=OBJ(DB._calcPre),pt=pm.miss&&CALC.find(c=>c.id===pm.id);if(pt&&calcVisible(pt)&&!calcDone(pt.id))return pt;
+  return calcNextT()}
+/* [T283] ⑥ 위 다섯 가지가 다 비면: 다음에 배울 칸(총정리 2-3 라 6번). 차시를 안 하고 혼자 계산만 하는 학생도 다음 칸이 끊기지 않게.
+   CALC_NEXT 순서에서 아직 다 익히지 않았고(시작점 찾기에서 맞힌 칸은 건너뜀) 바로 앞 칸(바탕)을 모두 해 본 첫 칸. 없으면 null */
+const CALC_NEXT=['add','add2','facts','div','signed','signsub','signmul','order','sub','eq','fracbase','gcd','fracop','frac','fracdiv'];
+const calcNextPick=(order,vis,done,ok,pre,star)=>order.find(id=>vis(id)&&!done(id)&&!ok(id)&&pre(id).every(p=>star(p)||ok(p)))||null;
+function calcNextT(){const id=calcNextPick(CALC_NEXT,x=>{const t=CALC.find(c=>c.id===x);return!!t&&calcVisible(t)},calcDone,diagOk,calcPre,x=>NUM(calcPeek(x).stars)>=1);return id?CALC.find(c=>c.id===id):null}
 const calcNowWhy=t=>{if(!t)return'';const nd=needCalcT(),n=OBJ(DB._needCalc),L=nd===t&&typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.id===n.from);
   if(nd===t)return`${L?`${L.no}차시 ${L.title}`:'차시'}에서 막혔던 계산`;if(CALC_NOW&&t.id===CALC_NOW)return'선생님이 먼저 하자고 한 계산';
   if(typeof HG_DIAG==='object'&&HG_DIAG.isSlowNeed&&HG_DIAG.isSlowNeed(t.id)&&calcPlan().includes(t.id))return'시작점 찾기 · 빠르게 다지기';
   if(calcPlan().includes(t.id)&&!calcDone(t.id)&&!diagOk(t.id))return'시작점 찾기에서 추천한 칸';
-  if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
+  if(OBJ(DB._calcPre).miss&&OBJ(DB._calcPre).id===t.id&&!lessonBaseIds().includes(t.id))return'미리 도전에서 만난 다음 칸';if(!lessonBaseIds().includes(t.id)&&calcNextT()===t)return'다음에 배울 칸';const c=calcCurLesson();return c?`${c.no}차시 ${c.title}의 바탕 계산`:'지금 차시의 바탕 계산'};
 const calcPlan=()=>{const d=OBJ(DB._calcDiag);return Array.isArray(d.plan)?d.plan.filter(id=>CALC.some(t=>t.id===id)):[]};
 /* ── 기초 연산 사다리: 5갈래로 쉬운 칸부터 잇기. 앞 칸이 다음 칸의 바탕이에요(단일 원본 HG_CALCMAP) ── */
 const CALC_PATHS=HG_CALCMAP.paths();
