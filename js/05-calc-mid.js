@@ -163,12 +163,19 @@ CALC.push(
    {t:'음수의 개수 세기',idea:`여러 수를 곱할 때는 <b>음수가 몇 개인지</b> 세요. 짝수 개면 +, 홀수 개면 −예요.`,
      ex(r){const a=ri(r,2,4),b=ri(r,2,3),c=ri(r,2,3);return{q:M_(`(−${a}) × (+${b}) × (−${c})`),ans:a*b*c,type:'sn',steps:[S_('음수는 몇 개?','',2),S_('숫자끼리 곱해요',M_(`${a} × ${b} × ${c}`),a*b*c),S_('짝수 개면 +, 홀수 개면 − · 답은?','',a*b*c,'sn')]}},
      why:{q:`${M_('(−1) × (−1) × (−1)')}의 부호는?`,choices:['− (음수가 3개)','+ (음수끼리 곱해서)','부호가 없어요'],ans:0,ok:'음수 2개는 +, 하나 더 곱하면 다시 −예요.'}}],
-  gen(L,r){const sg=()=>r()<0.5?1:-1;if(L===2&&r()<0.45)L=1;
-   if(L===1){const a=ri(r,2,9),b=ri(r,2,9),A=sg()*a,B=sg()*b;
-     if(r()<0.55){const ans=A*B;return{q:M_(`(${sgnTxt(A)}) × (${sgnTxt(B)})`),ans,type:'sn',steps:[S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
-       errs:[E_(-ans,'부호가 반대예요. 같은 부호면 +, 다른 부호면 −예요.'),E_(A+B,'더했어요. 곱하기예요.')]}}
-     const D=A*B;return{q:M_(`(${sgnTxt(D)}) ÷ (${sgnTxt(B)})`),ans:A,type:'sn',steps:[S_('숫자끼리 나눠요',M_(`${a*b} ÷ ${b}`),a),S_('같은 부호면 +, 다른 부호면 − · 답은?','',A,'sn')],
-       errs:[E_(-A,'부호가 반대예요. 나눗셈도 곱셈처럼 같은 부호면 +, 다른 부호면 −예요.'),E_(D*B,'곱했어요. 나누기예요.')]}}
-   const n=[ri(r,1,4),ri(r,2,3),ri(r,2,3)],sgn=n.map(()=>sg()),V=n.map((x,k)=>x*sgn[k]),neg=sgn.filter(x=>x<0).length,ab=n[0]*n[1]*n[2],ans=V[0]*V[1]*V[2];
-   return{q:M_(V.map(v=>`(${sgnTxt(v)})`).join(' × ')),ans,type:'sn',steps:[S_('음수는 몇 개?','',neg),S_('숫자끼리 곱해요',M_(n.join(' × ')),ab),S_('짝수 개면 +, 홀수 개면 − · 답은?','',ans,'sn')],
-     errs:[E_(-ans,'부호가 반대예요. 음수가 짝수 개면 +, 홀수 개면 −예요.')]}}});
+  /* [T280] 한 묶음의 차례. '음수가 있으면 답도 −'로 외운 학생이 별을 받지 못하게 음수끼리(nn) 문제를 꼭 넣어요.
+     kind: 'pnm' 다른 부호 곱셈 · 'pnd' 다른 부호 나눗셈 · 'nnm' 음수끼리 곱셈 · 'nnd' 음수끼리 나눗셈 · 'pp' 양수끼리 · 't0'~'t3' 셋 곱하기(음수의 개수) */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));
+    return L===1?[...P(1,'pnm'),...P(1,...shuffle(r,['nnm','nnd','pnd',pick(r,['pnm','nnm'])]))]
+      :[...P(1,'pnd'),...shuffle(r,[...P(1,'nnm','nnd'),...P(2,'t2','t2','t3','t3','t1')])]},
+  gen(L,r){if(L===2&&r()<0.35)L=1;
+   if(L===1){const a=ri(r,2,9),b=ri(r,2,9),u=r(),[sa,sb]=u<0.4?[-1,-1]:u<0.65?[1,-1]:u<0.9?[-1,1]:[1,1],mul=r()<0.55,nn=sa<0&&sb<0,pp=sa>0&&sb>0;   /* sa · sb = 문제에 보이는 두 수의 부호 */
+     const kind=pp?'pp':(nn?'nn':'pn')+(mul?'m':'d'),S0=S_('두 수의 부호는?','',sa===sb?'같아요':'달라요','choice',['같아요','달라요']),x=mul?'':'나눗셈도 ';
+     const why=nn?`음수가 있다고 답이 늘 −는 아니에요. ${x}음수끼리는 같은 부호라서 +예요.`:pp?'둘 다 양수예요. 같은 부호라서 +예요.':`두 수의 부호가 달라요. ${x}다른 부호끼리는 −예요.`;
+     if(mul){const A=sa*a,B=sb*b,ans=A*B;return{q:M_(`(${sgnTxt(A)}) × (${sgnTxt(B)})`),ans,type:'sn',kind,steps:[S0,S_('숫자끼리 곱해요',M_(`${a} × ${b}`),a*b),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
+       errs:[E_(-ans,why),...(A+B!==ans?[E_(A+B,'더했어요. 곱하기예요.')]:[])]}}
+     const D=sa*a*b,B=sb*b,ans=sa*sb*a;return{q:M_(`(${sgnTxt(D)}) ÷ (${sgnTxt(B)})`),ans,type:'sn',kind,steps:[S0,S_('숫자끼리 나눠요',M_(`${a*b} ÷ ${b}`),a),S_('같은 부호면 +, 다른 부호면 − · 답은?','',ans,'sn')],
+       errs:[E_(-ans,why),E_(D*B,'곱했어요. 나누기예요.')]}}
+   const n=[ri(r,1,4),ri(r,2,3),ri(r,2,3)],u=r(),neg=u<0.4?2:u<0.65?3:u<0.9?1:0,sgn=shuffle(r,[0,1,2].map(k=>k<neg?-1:1)),V=n.map((x,k)=>x*sgn[k]),ab=n[0]*n[1]*n[2],ans=V[0]*V[1]*V[2];
+   return{q:M_(V.map(v=>`(${sgnTxt(v)})`).join(' × ')),ans,type:'sn',kind:'t'+neg,steps:[S_('음수는 몇 개?','',neg),S_('숫자끼리 곱해요',M_(n.join(' × ')),ab),S_('짝수 개면 +, 홀수 개면 − · 답은?','',ans,'sn')],
+     errs:[E_(-ans,['음수가 없어요. 답은 +예요.','음수가 1개예요. 홀수 개라서 −예요.','음수가 있다고 답이 늘 −는 아니에요. 음수가 2개면 +예요.','음수가 3개예요. 둘은 +가 되고, 하나가 남아서 −예요.'][neg])]}}});
