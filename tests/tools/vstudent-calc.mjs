@@ -5,6 +5,7 @@
 //   ① 그 칸이 낼 수 있는 문제를 모두 꺼내 틀린 규칙의 답을 넣어 보기: 우연히 맞는 문제 · 실수 이름을 알려 주는 말이 나오는지 · 별을 받을 확률
 //   ② 그림극(🦉 그림으로 먼저 보기)을 생각 없이 아무 데나 누르는 학생이 끝까지 가는지, 틀리게 골라도 넘어가는지
 //   ③ 틀린 규칙을 끝까지 안 바꾸는 학생이 실제 연습 화면을 눌러 보기: 별 · 틀렸을 때 나오는 것 · 끝 화면
+//   답을 만드는 그림극으로 바뀐 칸(부호가 있는 덧셈부터)은 '화면의 카드를 셀 줄 아는 학생'(driveMake)이 첫날 그림극과 틀린 뒤 그림을 눌러요. 새 칸의 그림극은 driveMake에 그 칸의 읽는 법을 더해요.
 // 알려 주지 못하는 것: 정말 배웠는지 · 오래 기억하는지. 틀린 규칙은 잘 알려진 실수를 적은 것이지 우리 반 학생 기록이 아니에요.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -26,6 +27,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const N = s => +String(s).replace('−', '-'), sg = n => n < 0 ? '−' + (-n) : '+' + n, pm = n => n < 0 ? '−' + (-n) : String(n);
 const two = (t, re) => { const m = re.exec(t); return m ? m.slice(1) : null; };
 const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/;
+export { driveMake };
 export const CELLS = {
   /* ── 그림극이 있는 아홉 칸 ── */
   add: { see: 1, rules: {
@@ -154,9 +156,9 @@ async function tapScene(page, id, mode, seed) {
   const rnd = (() => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
   await page.evaluate(id => { window.__done = 0; HG_SEE.open(id, () => { window.__done = 1; }); }, id);
   let acts = 0, taps = 0; const asks = {}; let pads = 0;
-  for (let step = 0; step < 900; step++) {
+  for (let step = 0; step < 900 && acts < 267; step++) {   /* 0.15초마다 한 번이면 40초에 267번 */
     await page.waitForTimeout(8);
-    const s = await page.evaluate(() => { const e = document.querySelector('.see-fs'); if (!e) return { gone: 1, done: window.__done }; const say = e.querySelector('.see-say p').textContent.trim(); return { say, go: !!e.querySelector('.see-foot .go'), goT: (e.querySelector('.see-foot .go') || {}).textContent || '', ch: [...e.querySelectorAll('.see-foot .ch')].map(b => b.textContent.trim()), pad: !!e.querySelector('.mk-pad,input') }; });
+    const s = await page.evaluate(() => { const e = document.querySelector('.see-fs'); if (!e) return { gone: 1, done: window.__done }; const say = e.querySelector('.see-say p').textContent.trim(); return { say, go: !!e.querySelector('.see-foot .go'), goT: (e.querySelector('.see-foot .go') || {}).textContent || '', ch: [...e.querySelectorAll('.see-foot .ch')].map(b => b.textContent.trim()), pad: !!e.querySelector('.mk-pad,input'), keys: e.querySelectorAll('svg [data-k]').length }; });
     if (s.gone) return { ok: !!s.done, acts, taps, asks, pads };
     if (s.pad) pads++;
     const r = rnd(), pressFoot = mode === 'rand' ? r < 0.5 : true;
@@ -168,16 +170,44 @@ async function tapScene(page, id, mode, seed) {
       const key = s.say + ' [' + s.ch.join(' / ') + ']', a = asks[key] = asks[key] || { opts: s.ch, pass: {} };
       /* 눌렀더니 보기가 사라지거나(다음으로) 고른 표시가 되면 받아들인 것 */
       if (after < 2) a.pass[k] = (a.pass[k] || 0) + 1; else a.block = (a.block || 0) + 1;
-    } else { acts++; taps++; await page.evaluate(([x, y]) => { const v = document.querySelector('.see-fs svg'); if (!v) return; const b = v.getBoundingClientRect(), o = { bubbles: true, clientX: b.left + b.width * x, clientY: b.top + b.height * y }, t = document.elementFromPoint(o.clientX, o.clientY) || v; (v.contains(t) ? t : v).dispatchEvent(new MouseEvent('click', o)); }, [rnd(), rnd()]); }
+    } else if (s.pad && rnd() < 0.7) { acts++; await page.evaluate(r => { const B = document.querySelectorAll('.see-foot .mk-pad button'); if (B.length) B[Math.floor(r * B.length)].click(); }, rnd()); }
+    else if (s.keys && rnd() < 0.7) { acts++; await page.evaluate(r => { const B = document.querySelectorAll('.see-fs svg [data-k]'); if (B.length) B[Math.floor(r * B.length)].dispatchEvent(new MouseEvent('click', { bubbles: true })); }, rnd()); }
+    else { acts++; taps++; await page.evaluate(([x, y]) => { const v = document.querySelector('.see-fs svg'); if (!v) return; const b = v.getBoundingClientRect(), o = { bubbles: true, clientX: b.left + b.width * x, clientY: b.top + b.height * y }, t = document.elementFromPoint(o.clientX, o.clientY) || v; (v.contains(t) ? t : v).dispatchEvent(new MouseEvent('click', o)); }, [rnd(), rnd()]); }
   }
   await page.evaluate(() => HG_SEE.close());
   return { ok: false, acts, taps, asks, pads };
 }
 
+/* ───────── 답을 만드는 그림극(make)을 '화면의 카드를 셀 줄 아는 학생'이 하기 ─────────
+   화면에 보이는 것만 읽어요: 득점 · 감점 카드 수, 식의 두 수, 지금 채울 칸. guess = 짐작 칸에 넣을 답(틀린 규칙의 답)이 있으면 그것부터 */
+const MK = () => {
+  const e = document.querySelector('.see-fs.mk'); if (!e) return null;
+  const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
+  return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
+};
+async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
+  let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
+  const click = s => page.evaluate(s => { const x = document.querySelector(s); if (x) x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, s);
+  for (let i = 0; i < max; i++) {
+    await page.waitForTimeout(15);
+    const s = await page.evaluate(MK); if (!s) return { ok: true, acts, wrong, seen };
+    if (s.say !== last) { last = s.say; seen.push(s.say); same = 0; if (shot) await shot(seen.length); } else if (++same > 80) return { ok: false, acts, wrong, seen, stuck: s.say };
+    if (/다시|달라요|없어요\. |번호를 붙였/.test(s.say) && same === 0) wrong++;
+    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
+    const val = cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
+    if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
+    else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
+    else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
+  }
+  return { ok: false, acts, wrong, seen };
+}
+
 /* ───────── ③ 틀린 규칙을 안 바꾸는 학생이 연습 화면을 끝까지 ───────── */
 const SNAP = () => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], txt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '', io = $('.drill .dIn');
-  if ($('.see-fs')) return { at: 'scene', title: txt($('.see-fs .see-h b')), go: txt($('.see-fs .see-foot .go')) };
+  if ($('.see-fs')) return { at: 'scene', title: txt($('.see-fs .see-h b')), go: txt($('.see-fs .see-foot .go')), flash: txt($('.drill .dflash')).slice(0, 200), diag: txt($('.drill .dflash .diag')), again: !!$('.drill .seeAgain') };
   if (!io) return { at: 'topic', prac: !!$('[data-open="prac"]'), calcGo: !!$('.calcGo') };
   const q = window.__cq, no = txt($('.drill .dNo')), sw = $('.swalk', io) || $('.drill .swalk'), s = window.__cs;
   return { at: 'drill', no, done: no === '끝!', result: no === '끝!' ? txt(io).slice(0, 220) : '', offer: !!$('.drill .offer'), next: !!$('.drill .dNext'),
@@ -192,12 +222,19 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
   const pick = async (scope, v, list) => page.evaluate(([scope, i]) => { const b = document.querySelectorAll(scope + ' .choices button')[i]; if (b) b.click(); return !!b; }, [scope, list.findIndex(c => norm(c) === norm(v))]);
   const shot = async nm => { if (!SHOTS || shot[nm]) return; shot[nm] = 1; await page.waitForTimeout(120); await page.screenshot({ path: path.join(SHOTS, `${id}-${rid}-${nm}.png`) }); };
   const toDrill = async () => { await page.evaluate(() => { const e = document.querySelector('[data-open="prac"]'); if (e) e.click(); }); await page.waitForTimeout(120); await page.evaluate(() => { const e = document.querySelector('.calcGo'); if (e) e.click(); }); await page.waitForTimeout(120); };
-  await toDrill();
+  const make = await page.evaluate(id => !!(HG_SEE.SCENES[id] && HG_SEE.SCENES[id].make), id);
+  if (make) { await page.evaluate(() => document.querySelector('.cr-go').click()); await page.waitForTimeout(200); } else await toDrill();   /* 그림극이 '생각하는 법' 자리인 칸은 익히기 시작 → 첫날 그림극부터 */
   let set = null, cur = null, curKey = '', sig = '', same = 0, seen1 = 0;
   for (let step = 0; step < 5000; step++) {
     await page.waitForTimeout(10);
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
+    if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
+      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f('(+2) + (−6)') || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
+      if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
+      continue;
+    }
     if (s.at === 'scene') {   /* '그림으로 다시 보기'를 눌러 본 것: 아무 데나 눌러 닫아요 */
       const r = await (async () => { let a = 0; for (let i = 0; i < 500; i++) { const st = await page.evaluate(() => { const e = document.querySelector('.see-fs'); if (!e) return null; const go = e.querySelector('.see-foot .go'), ch = e.querySelector('.see-foot .ch'); if (go) go.click(); else if (ch) ch.click(); else { const v = e.querySelector('svg'), b = v.getBoundingClientRect(), o = { bubbles: true, clientX: b.left + b.width * Math.random(), clientY: b.top + b.height * Math.random() }; v.dispatchEvent(new MouseEvent('click', o)); } return 1; }); if (!st) break; a++; await page.waitForTimeout(8); } return a; })();
       log.pics++; log.picActs += r; continue;
@@ -277,7 +314,7 @@ for (const c of out.cells.filter(c => c.see)) {
 md += `\n## 3. 틀린 규칙을 안 바꾸는 학생이 연습 화면을 끝까지\n\n| 칸 | 가상 학생 | 묶음마다 처음에 맞힌 수 | 받은 별 | 틀렸을 때 실수 이름 말 | '쪼개서 같이 풀까요?' 받음 | 그림으로 다시 보기 | 멈춤 |\n| :-- | :-- | :-- | --: | :-- | --: | :-- | :-- |\n`;
 for (const c of out.cells.filter(c => c.see)) for (const l of c.runs) {
   const W = l.sets.flatMap(s => s.probs).filter(p => !p.ok && p.used);
-  md += `| ${c.nm} | ${l.rid === 'ok' ? '바르게 푸는 학생' : CELLS[c.id].rules[l.rid][0]} | ${l.sets.map(s => `별 ${s.L || '?'}: ${s.first}/${s.n}`).join(' → ') || '-'} | ${l.db.stars} | ${W.length ? `${W.filter(p => p.diag).length}/${W.length}` : '-'} | ${l.sets.reduce((a, s) => a + (s.offer || 0), 0)}번 | ${W.length ? (W.some(p => p.again) ? `단추 있음${l.pics ? ` · 눌러 보니 아무 데나 ${l.picActs}번 눌러 닫힘` : ''}` : '없음') : '-'} | ${l.stuck || ''} |\n`;
+  md += `| ${c.nm} | ${l.rid === 'ok' ? '바르게 푸는 학생' : CELLS[c.id].rules[l.rid][0]} | ${l.sets.map(s => `별 ${s.L || '?'}: ${s.first}/${s.n}`).join(' → ') || '-'} | ${l.db.stars} | ${W.length ? `${W.filter(p => p.diag).length}/${W.length}` : '-'} | ${l.sets.reduce((a, s) => a + (s.offer || 0), 0)}번 | ${l.first ? `첫날 그림극 ${l.first.ok ? '끝까지' : '멈춤'}(${l.first.acts}번 누름) · ` : ''}${W.length ? (W.some(p => p.pic) ? `틀릴 때마다 그 문제로 그림 ${l.pics}번(한 번에 ${Math.round(l.picActs / l.pics)}번 누름)` : W.some(p => p.again) ? `단추 있음${l.pics ? ` · 눌러 보니 아무 데나 ${l.picActs}번 눌러 닫힘` : ''}` : '없음') : '-'} | ${l.stuck || ''} |\n`;
 }
 md += `\n### 끝 화면에 나온 말(틀린 규칙 학생, 첫 묶음과 둘째 묶음)\n\n`;
 for (const c of out.cells.filter(c => c.see)) for (const l of c.runs.filter(l => l.rid !== 'ok')) md += `- **${c.nm} · ${CELLS[c.id].rules[l.rid][0]}**\n` + l.sets.slice(0, 2).map((s, i) => `  - ${i + 1}번째: "${s.result.slice(0, 150)}"`).join('\n') + '\n';
