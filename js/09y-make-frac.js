@@ -29,7 +29,13 @@
     if (add ? m.v < big - 1e-9 : m.v > big + 1e-9) return add ? 'short' : 'long';
     return Math.abs(m.v - right) < 0.02 ? 'near' : m.v < right ? 'less' : 'more';
   }
-  K.frac = { parse, judge, least, fits, answer };
+  /* [T269] 내 답이 알려진 실수와 같은지: 'noconv' 분모만 통분하고 분자는 그대로 · 'indep' 위끼리 아래끼리. 분모가 같은 문제와 정답은 '' */
+  function slip(fr, m) {
+    const [[a, b], [c, d]] = fr.P, add = fr.op === '+', n = least(fr), same = x => !!m && isFinite(x) && Math.abs(m.v - x) < 1e-9;
+    if (b === d || !m || !(m.v > 0) || same(val(answer(fr)))) return '';   /* 0은 어느 실수인지 알 수 없어요 */
+    return same(Math.abs(add ? a + c : a - c) / n) ? 'noconv' : same(add ? (a + c) / (b + d) : Math.abs(a - c) / Math.abs(b - d)) ? 'indep' : '';
+  }
+  K.frac = { parse, judge, least, fits, answer, slip };
 
   /* 분수 이름 + 조사(분자를 마지막에 읽어요) */
   const N = (p, a, b) => F(p[0], p[1]) + jo(p[0], a, b), mineN = (m, a, b) => (m.d ? F(m.n, m.d) : m.s) + jo(m.d ? m.n : m.s, a, b);
@@ -60,11 +66,11 @@
       const u = w / S.n, k0 = Math.round(edges[0] * S.n); let h = '';
       for (let i = 0; i < Math.ceil(S.m - 1e-9); i++) {
         const t = Math.min(1, S.m - i), y = Y2 + (1 - t) * 26, cx = X + u * (i + .5), my = y + H / 2, part = i < edges[0] * S.n - 1e-6 ? 0 : i < total * S.n - 1e-6 ? 1 : -1;
-        if (!add && S.fit && part === 1) { h += R(X + u * i, y, u, H, C.paper, { s: C.strong, sw: 1.5, dash: '4 4' }); continue; }   /* 떼어 낸 조각 */
-        const counted = i < S.cnt, hot = S.hl === part;
+        if (!add && S.fit && part === 1 && S.hl < 0) { h += R(X + u * i, y, u, H, C.paper, { s: C.strong, sw: 1.5, dash: '4 4' }); continue; }   /* 떼어 낸 조각 */
+        const counted = i < S.cnt, hot = S.hl === part || (S.hl === 2 && part >= 0);
         h += R(X + u * i, y, u, H, counted ? C.ask : hot ? C.hi : C.paper);
         if (counted) h += T(cx, my + 7, i + 1, { z: u < 30 ? 15 : 19, b: 800, c: C.paper });
-        else if (S.nums && hot) h += T(cx, my + 6, i + 1 - (part ? k0 : 0), { z: u < 30 ? 15 : 18, b: 800 });
+        else if (S.nums && hot) h += T(cx, my + 6, i + 1 - (part && S.hl !== 2 ? k0 : 0), { z: u < 30 ? 15 : 18, b: 800 });
         else if (u >= 34 && t >= 1) h += SF(cx, my + 1, 1, S.n, 15, C.soft);
       }
       const over = S.m / S.n - total;
@@ -234,8 +240,9 @@
   async function solve(q, v) {
     if (q.type === 'choice') return sense(q, v);
     const fr = q.fr, add = fr.op === '+', ru = Ruler(fr), big = ru.V[0], [s, n0] = answer(fr), how = `${add ? '모두' : '남은 것은'} 몇 조각인가요?`; bar(0); ru.draw();
+    let sl = '';
     if (v != null) {
-      const m = parse(v), j = judge(fr, m), only = j === 'short' || j === 'long';
+      const m = parse(v), j = judge(fr, m), only = j === 'short' || j === 'long'; sl = slip(fr, m);
       eq(fr, m ? (m.d ? F(m.n, m.d, 'bad') : `<span class="bad">${m.s}</span>`) : '?');
       if (j === 'none' || j === 'zero') {
         say(j === 'none' ? '이 답은 막대로 그릴 수 없어요.<br>조각으로 바꿔서 세어 볼까요?' : add ? '답이 달라요.<br>이어 붙이면 이만큼 길어져요.' : '답이 달라요.<br>떼어 내도 이만큼 남아요.'); await ru.cut();
@@ -243,7 +250,7 @@
         say('답이 달라요.<br>내 답을 막대에 대 볼게요.'); if (!only) await ru.cut(); await wait(900); await ru.mine(m, { only }); await wait(250);
         say(j === 'near' ? '거의 같지만 딱 맞지는 않아요.<br>조각으로 바꿔서 세어 볼까요?'
           : only ? `내 답 ${mineN(m, '은', '는')} ${F(...big)}보다도 ${add ? '짧아요' : '길어요'}.<br>${add ? '더했는데 처음보다 짧아질' : '뺐는데 처음보다 길어질'} 수는 없어요.`
-            : `내 답 ${mineN(m, '은', '는')} ${add ? '이어 붙인' : '남은'} 것보다 ${j === 'less' ? '짧아요' : '길어요'}.<br>길이가 같아야 해요.`);
+            : `내 답 ${mineN(m, '은', '는')} ${add ? '이어 붙인' : '남은'} 것보다 ${j === 'less' ? '짧아요' : '길어요'}.<br>${sl === 'indep' ? '위끼리, 아래끼리 빼면 안 맞아요.' : '길이가 같아야 해요.'}`);
       }
       await next('그림 보고 다시 풀기'); await ru.clear();
     }
@@ -251,7 +258,15 @@
     if (fr.P[0][1] === fr.P[1][1]) { eq(fr, F(box('s'), n, 'ans')); say(`조각 크기가 벌써 같아요.<br>${how}`); await ru.lay(n); }
     else {
       say('몇 분의 1 조각이면<br>둘 다 딱 맞을까요?'); eq(fr, F('?', box('pn'))); n = await pick(ru, 'pn');
-      eq(fr, F(box('s'), n, 'ans')); say(`크기가 같으니 이제 셀 수 있어요.<br>${how}`);
+      if (sl === 'noconv') {   /* [T269] 분모만 바꾼 학생: 분수마다 조각이 몇 개인지 먼저 세게 해요(분자도 같이 바뀌어요) */
+        mean(eqn(F(box('a'), n, 'given'), fr.op, F(box('b'), n, 'given'), '=', F(box('s'), n, 'ans')));
+        for (const [i, k] of [[0, 'a'], [1, 'b']]) {
+          Object.assign(ru.S, { hl: add ? i : i ? 1 : 2, nums: false }); ru.draw();
+          say(i ? `${N(ru.V[i], '은', '는')} ${F(1, n)} 조각<br>몇 개인가요?` : `분모만 ${ro(n)} 바꾸면 안 맞아요.<br>${N(ru.V[i], '은', '는')} ${F(1, n)} 조각 몇 개인가요?`);
+          await fill(k, ru.V[i][0] * n / ru.V[i][1], () => { ru.S.nums = true; ru.draw(); say('노란 조각을 하나씩 세어 볼까요?'); });
+        }
+        Object.assign(ru.S, { hl: -1, nums: false }); ru.draw(); say(`분자도 같이 바뀌었어요.<br>${how}`);
+      } else { eq(fr, F(box('s'), n, 'ans')); say(`크기가 같으니 이제 셀 수 있어요.<br>${how}`); }
     }
     const m = s * n / n0, g = gcd(m, n), low = [m / g, n / g];
     await fill('s', m, () => { ru.S.cnt = m; ru.draw(); say('번호를 붙였어요.<br>마지막 번호를 봐요.'); });

@@ -93,8 +93,10 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
           $('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>run(true);return}
         const st=calcState(id),rep=L<=NUM(st.stars),prev=st.best[L]==null?null:NUM(st.best[L]);st.n++;st.last=today();const pct=Math.round(first*100/n);if(typeof HG_CSIG==='object')HG_CSIG.onPractice(id,L,pct);/*[T138]*/if(typeof HG_GROW==='object')HG_GROW.first(id,L,pct);/*[T142]*/if(st.best[L]==null||pct>NUM(st.best[L]))st.best[L]=pct;
         const need=rule.need,star=first>=need&&L>st.stars;if(star)st.stars=L;if(first<need&&typeof HG_DIAG==='object'&&HG_DIAG.onEstMiss)HG_DIAG.onEstMiss(id);calcSchedule(id,Math.round(first*10/n));const autoHtml=isAuto?HG_AUTO.summaryHTML(info.fast,n,info.fastFixed,HG_AUTO.recordFast(id,L,info.fast,n)):'';save();dayBump('calc');const fin=calcFinishPts(n,rep),fresh=!rep&&award(3,'calctry:'+id+':'+L,'다음 별 도전');award(fin,null,rep?'받은 별 다시 하기':'끝까지 했어요');if(star)award(5,'calc:'+id+':'+L,`${L}단계 별`);
+        /* [T269] 별 1 묶음을 두 번 이어서 못 넘으면 '한 번 더' 대신 첫날 그림극을 다시 권해요(생각하는 법이 그림극인 칸) */
+        const l3=Array.isArray(st.last3)?st.last3.slice(-2):[],twice=L===1&&first<need&&!!(T.ways[0]&&T.ways[0].scene)&&l3.length===2&&l3.every(x=>x[0]===1&&x[1]<need*100/n);
         const fx=Math.min(NUM(info.fixed),FIX_MAX),vsMe=prev==null?'':pct>prev?`<br>내 최고 기록 ${prev}% → 오늘 ${pct}%. 지난번의 나를 넘었어요!`:`<br>내 최고 기록 ${prev}% · 오늘 ${pct}%`;
-        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`별 ${L}을 받았어요!${L<LV.length?' 다음 별이 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
+        $('.dIn',app).innerHTML=`<div class="feedback ${first>=need?'ok':''}" style="text-align:center"><b>${effortLine(NUM(info.fixed),fresh)}</b><br>처음에 맞힌 문제 <b class="rm">${first}</b> / ${n}${vsMe}<br>${star?`별 ${L}을 받았어요!${L<LV.length?' 다음 별이 열렸어요.':' 이 계산은 다 익혔어요!'}`:first>=need?'한 번 더 맞혔어요. 이 별은 이미 받았어요.':twice?'두 번 해도 잘 안 됐어요. 그림으로 다시 배워 봐요.':`${need}문제 이상 맞히면 별을 받아요. 쪼개서 푼 문제를 떠올리며 한 번 더 해 봐요.`}</div>
           ${autoHtml}
           ${(()=>{const bs=calcPre(id).filter(x=>!calcDone(x));if(!(first<need&&bs.length))return'';const L=calcNm(bs[bs.length-1]);return`<p class="sum-tip lad-back"><b>바탕 다지기</b> ${bs.map(x=>`<a href="#calc-${x}">${calcNm(x)}</a>`).join(', ')}${josa(L,'을','를').slice(L.length)} 먼저 다지면 이 계산이 훨씬 쉬워져요.</p>`})()}
           ${ptsLine([[rep?'받은 별 다시 하기':'끝까지',fin],['다시 맞힘',fx*FIX_PTS],['다음 별 도전',fresh?3:0],['별',star?5:0]])}
@@ -102,8 +104,9 @@ function viewCalcTopic(id){if(id==='start'){viewCalcStart();return}if(id==='map'
           <p class="sum-space">${id==='facts'?`구구단 표: 빠르게 맞힘 <b>${FACTS.filter(([a,b])=>fs0(fk(a,b)).lv>=2).length}</b>칸 · 익힘 <b>${factsKnown()}</b>칸. 다른 날 한 번 더 빠르게 맞히면 익힘이 돼요.<br>`:''}내일 오늘의 계산에서 다시 만나요. 하루 지나 다시 떠올리면 더 오래 기억해요.</p>
           ${(()=>{const FL=OBJ(DB._needCalc).id===id&&calcFromLesson();if(!FL)return'';if(first>=need){delete DB._needCalc;save()}
             return`<div class="calc-ret"><b>${first>=need?'막혔던 계산을 해냈어요!':'잘 연습했어요.'}</b> 이제 하던 차시로 돌아가요.<a class="btn primary" href="#${FL.id}-steps">${FL.no}차시 ${FL.title}로 돌아가기 →</a></div>`})()}
-          <div class="next-row" style="justify-content:center"><button type="button" class="btn calcBack">${T.nm}</button><button type="button" class="btn primary calcAgain">${star&&L<LV.length?'다음 별':'한 번 더'}</button></div>`;
-        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');$('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run(false)}}})}
+          <div class="next-row" style="justify-content:center">${twice?'':`<button type="button" class="btn calcBack">${T.nm}</button>`}<button type="button" class="btn${twice?'':' primary'} calcAgain">${star&&L<LV.length?'다음 별':'한 번 더'}</button>${twice?'<button type="button" class="btn primary calcWay">그림으로 다시 배우기 →</button>':''}</div>`;
+        if(twice)$('.calcWay',app).onclick=()=>{mode='way';wayIdx=-1;stopSpeak();draw()};
+        if(star&&!$('.calc-ret',app))calcNextNudge($('.dIn',app));if(star)celebrate('');if(!twice)$('.calcBack',app).onclick=()=>{mode='home';draw()};$('.calcAgain',app).onclick=()=>{if(star&&L<LV.length)L++;run(false)}}})}
   draw()}
 /* [T21·T128] 기초 연산 한 단계를 끝내면(별을 받으면) 오늘의 길잡이에서 아직 안 한 다음 할 일로 안내해요 */
 function calcNextNudge(box){if(!box)return;const first=NUM(dayState().c.calc)===1,S=typeof guideSteps==='function'?guideSteps():[],nx=S.find(x=>!x.done&&!/^기초 연산 · /.test(x.t));
