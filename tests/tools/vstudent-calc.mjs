@@ -201,7 +201,10 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     /* [T276] 달걀판(10 만들기): n 빈 칸 · r 밖에 남은 것 · m · l · g 식의 두 수의 차 · s 보이는 달걀(그림이 없으면 식대로) */
     const egg = s.eggs || (s.title.includes('10 만들어') || /달걀/.test(s.say) ? [0, 0] : null), ev = !egg ? null : s.now === 'n' ? 10 - egg[0] : s.now === 'r' ? egg[1] : 'mlg'.includes(s.now) && s.now ? nums[0] - nums[1] : egg[0] + egg[1] || (s.op === '−' ? nums[0] - nums[1] : nums[0] + nums[1]);
     const val = ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
+    /* [T273] 장면이 그림에 적어 둔 '지금 넣을 수 · 누를 곳'(svg data-want, 대분수와 가분수)이 있으면 그대로 해요 */
+    const want = s.go ? '' : await page.evaluate(() => (document.querySelector('.see-fs.mk svg') || { dataset: {} }).dataset.want || '');
     if (s.go) { acts++; await click('.see-foot .go'); }
+    else if (want) { if (s.pad) { for (const ch of want) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } else if (s.taps.includes(want)) { acts++; await click(`.see-fs svg [data-k="${want}"]`); } }
     else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
     else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
       const B = s.bead, d = +(/(\d+)개씩/.exec(s.mean) || /[÷×] ?(\d+)/.exec(s.mean) || /^(\d+) ×/.exec(s.mean) || [0, 1])[1], all = B.b + B.r;
