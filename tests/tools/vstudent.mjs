@@ -1,5 +1,5 @@
 // [T269] 가상 학생으로 분수 더하기 · 빼기 칸(fracop) 검사 — 선생님 2026-12-30 "좋아 그걸로 가자"
-// 쓰는 법: node tests/tools/vstudent.mjs [--quick] [--shots=폴더] [--json] > 결과.md        (playwright 필요, 2분쯤)
+// 쓰는 법: node tests/tools/vstudent.mjs [--quick] [--shots=폴더] [--wide] [--json] > 결과.md        (playwright 필요, 2분쯤)
 // 무엇을 하나요: 분수 계산을 '정해진 틀린 규칙'대로만 푸는 학생을 만들어 실제 화면을 끝까지 눌러 보게 해요.
 //   규칙은 Braithwaite & Siegler의 UMA(분수 계산을 배우는 가상 아이) 논문에 나온 것을 다시 적었어요(코드는 가져오지 않았어요).
 //     indep  위끼리 아래끼리: 3/5 + 1/4 = 4/9 (곱셈 방법을 더하기에 그대로 씀)
@@ -56,7 +56,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const errs = [];
 async function fresh() {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 }), page = await ctx.newPage();
+  const ctx = await browser.newContext({ viewport: process.argv.includes('--wide') ? { width: 820, height: 1180 } : { width: 390, height: 740 }, reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 }), page = await ctx.newPage();
   await page.route(u => !u.href.startsWith(base), r => r.abort());   /* 학교 서버 기록을 건드리지 않아요 */
   page.on('pageerror', e => errs.push(String(e.message || e).split('\n')[0]));
   await page.goto(base + '#calc-fracop', { waitUntil: 'load' }); await page.waitForTimeout(400);
@@ -121,7 +121,7 @@ const SNAP = () => {
   if (dq) {
     const io = $('.drill .dIn'), no = txt($('.drill .dNo')), q = window.__cq;
     return { at: 'drill', no, P: fracs(dq, '.frs'), op: /−/.test(txt(dq)) ? '−' : '+', keys: !!$('.keys', io), choices: $$('.choices button', io).map(b => b.getAttribute('aria-label') || txt(b)), offer: !!$('.offer', io),
-      next: !!$('.dNext', io), done: no === '끝!', result: no === '끝!' ? txt(io).slice(0, 160) : '', flash: txt($('.drill .dflash')).slice(0, 120),
+      next: !!$('.dNext', io), way: !!$('.calcWay', io), done: no === '끝!', result: no === '끝!' ? txt(io).slice(0, 160) : '', flash: txt($('.drill .dflash')).slice(0, 120),
       log: q ? { kind: q.kind, ans: q.ansText || q.ans, retry: !!q.retry, fr: q.fr } : null };
   }
   return { at: 'topic', go: !!$('.cr-go'), calcGo: !!$('.calcGo'), text: txt($('#app')).slice(0, 200) };
@@ -168,7 +168,7 @@ async function runStudent(S, { maxSets = 3 } = {}) {
           const both = ys.length === 2 ? row(ys[0]).filter(x => row(ys[1]).includes(x)) : [];
           if (s.hi.length) scene.hint = Math.max(scene.hint, 2); else if (/줄로 적었어요/.test(s.say)) scene.hint = Math.max(scene.hint, 1);
           v = B ? (s.hi.length && both.length ? both[0] : t + 1) : t < plan.length ? plan[t] : both.length ? both[0] : L;
-        } else if (k === 'a' || k === 'b') v = B ? t + 1 : cnt(k === 'a' ? 0 : 1);   /* 노란 조각 세기: 셀 줄은 안다고 봐요 */
+        } else if (k === 'a' || k === 'b') { if (scene.kind === 'solve') await shot(`틀림-분수마다세기-${cur && cur.kind}-${k}`); v = B ? t + 1 : cnt(k === 'a' ? 0 : 1); }   /* 노란 조각 세기: 셀 줄은 안다고 봐요 */
         else if (k === 's') { if (scene.kind === 'solve') await shot(`틀림-다시풀기-${cur && cur.kind}`); v = B ? t + 1 : (s.op === '+' ? cnt(0) + cnt(1) : cnt(0) - cnt(1)); }
         if (t) scene.miss[k] = (scene.miss[k] || 0) + 1;
         await pad(v);
@@ -182,7 +182,7 @@ async function runStudent(S, { maxSets = 3 } = {}) {
       if (s.done) {
         await shot(`묶음끝-${log.sets.length + 1}`);
         const st = await page.evaluate(() => JSON.parse(JSON.stringify(calcState('fracop'))));
-        set.result = s.result; set.stars = st.stars; set.first = set.probs.filter(p => !p.retry && p.ok).length; set.n = set.L === 1 ? 5 : 8; log.sets.push(set);
+        set.result = s.result; set.way = s.way; set.stars = st.stars; set.first = set.probs.filter(p => !p.retry && p.ok).length; set.n = set.L === 1 ? 5 : 8; log.sets.push(set);
         const L = set.L, tries = log.sets.filter(x => x.L === L).length; set = null; cur = null;
         if (st.stars >= 2 || (st.stars < L && tries >= lim) || log.sets.length >= lim * 2) break;
         await page.evaluate(() => { location.hash = '#calc'; }); await page.waitForTimeout(60); await page.evaluate(() => { location.hash = '#calc-fracop'; }); await page.waitForTimeout(120);
@@ -197,7 +197,7 @@ async function runStudent(S, { maxSets = 3 } = {}) {
         else { await page.waitForTimeout(40); cur.flash = (await page.evaluate(SNAP)).flash || await page.evaluate(() => (document.querySelector('.dflash') || {}).textContent || ''); }
       } else if (s.choices.length && s.log) {
         /* 계산하지 않고 고르기: 바르게 푸는 학생은 뜻으로, 틀린 규칙 학생은 자기 답을 정답이라 믿고 나머지에서 골라요 */
-        const P = s.P.map(f => f.map(Number)), r = ruleOf(P, s.op), C = s.choices.map(c => { const m = /(\d+)분의 (\d+)/.exec(c); return m ? `${m[2]}/${m[1]}` : (/\d+/.exec(c) || ['0'])[0]; }), big = s.op === '+' ? Math.max(...P.map(p => p[0] / p[1])) : P[0][0] / P[0][1];
+        const P = s.P.map(f => f.map(Number)), r = ruleOf(P, s.op), C = s.choices.map(c => { const m = /(\d+)분의 (\d+)/.exec(c); return m ? `${m[2]}/${m[1]}` : (/\d+(\/\d+)?/.exec(c) || ['0'])[0]; }), big = s.op === '+' ? Math.max(...P.map(p => p[0] / p[1])) : P[0][0] / P[0][1];
         let i = C.findIndex(c => s.op === '+' ? val(c) <= big : val(c) >= big);
         if (r !== 'ok') { const mine = r === 'brute' ? null : RULES[r](P, s.op), rest = C.map((c, j) => j).filter(j => !mine || Math.abs(val(C[j]) - val(mine)) > 1e-9); i = rest[0]; }
         cur = { no: s.no, kind: s.log.kind, q: fmt({ P, op: s.op }) + ' 될 수 없는 것', rule: r, v: C[i], retry: s.log.retry, ok: Math.abs(val(C[i]) - val(s.log.ans)) < 1e-9 }; set.probs.push(cur); set.L = set.L || 2;
@@ -253,7 +253,7 @@ for (const nm of [...new Set(t1.sense.map(s => s.nm))]) { const c = k => { const
 md += `\n## 3. 실제 화면을 끝까지 눌러 본 결과\n\n| 가상 학생 | 첫날 그림극 | 연습 묶음(처음에 맞힌 수) | 받은 별 | 틀려서 본 그림 | 누른 횟수 |\n| :-- | :-- | :-- | --: | --: | --: |\n`;
 for (const l of logs) {
   const f = l.first, pics = l.sets.flatMap(s => s.probs.filter(p => p.pic));
-  md += `| ${l.nm} | ${f ? `끝까지 감 · 숫자 ${f.nums}번 넣음 · 짐작 ${f.guess || '-'} · 조각 찾기 도움 ${['없음', '줄로 적어 줌', '노랗게 알려 줌'][f.hint]}` : '끝까지 못 감'}${l.stuck ? ' · ' + l.stuck : ''} | ${l.sets.map(s => `별 ${s.L}: ${s.first}/${s.n}`).join(' → ') || '-'} | ${l.db.calc ? l.db.calc.stars : 0} | ${pics.length}번${pics.length ? ` (조각 찾기 도움: 줄 ${pics.filter(p => p.pic.hint === 1).length} · 노랑 ${pics.filter(p => p.pic.hint === 2).length})` : ''} | ${l.acts} |\n`;
+  md += `| ${l.nm} | ${f ? `끝까지 감 · 숫자 ${f.nums}번 넣음 · 짐작 ${f.guess || '-'} · 조각 찾기 도움 ${['없음', '줄로 적어 줌', '노랗게 알려 줌'][f.hint]}` : '끝까지 못 감'}${l.stuck ? ' · ' + l.stuck : ''} | ${l.sets.map(s => `별 ${s.L}: ${s.first}/${s.n}${s.way ? ' (그림극 다시 권함)' : ''}`).join(' → ') || '-'} | ${l.db.calc ? l.db.calc.stars : 0} | ${pics.length}번${pics.length ? ` (조각 찾기 도움: 줄 ${pics.filter(p => p.pic.hint === 1).length} · 노랑 ${pics.filter(p => p.pic.hint === 2).length})` : ''} | ${l.acts} |\n`;
 }
 md += `\n### 틀렸을 때 문제 화면에 나온 말 (학생마다 처음 세 번)\n\n`;
 for (const l of logs) { const w = l.sets.flatMap(s => s.probs).filter(p => !p.ok).slice(0, 3); if (w.length) md += `- **${l.nm}**\n` + w.map(p => `  - ${p.q} 에 ${p.v} → "${(p.flash || '').replace(/\s+/g, ' ').slice(0, 90)}"`).join('\n') + '\n'; }
