@@ -5,7 +5,7 @@ export default function ({ sandbox, read }) {
   if (S.hopAct(0, 1, 1) !== 'hop' || S.hopAct(2, 1, -1) !== 'undo' || S.hopAct(0, 1, -1) !== 'hint' || S.hopAct(0, -1, -1) !== 'hop') E.push('hopAct: 맞는 쪽이면 뛰고, 반대쪽이면 한 칸 되돌리고, 뛴 적이 없으면 쪽을 알려 줘요');
   const c = S.cancel(3, 5);
   if (c.pairs !== 3 || c.left !== -2 || c.txt !== '왼쪽으로 2칸' || S.cancel(5, 3).txt !== '오른쪽으로 2칸') E.push('cancel: 오른쪽 3칸 · 왼쪽 5칸이면 3짝이 지워지고 왼쪽으로 2칸이 남아요');
-  if (S.door('fracdiv') !== '' || !/class="calc-more/.test(S.door('divr')) || S.door('signed') !== '' || S.door('facts') !== '') E.push('문은 작은 한 줄, 장면이 없는 칸(구구단 등)과 답을 만드는 그림극 칸(분수 더하기 · 부호 덧셈 · 분수 나누기)에는 문이 없어요');
+  if (Object.keys(S.SCENES).some(id => S.SCENES[id].make ? S.door(id) !== '' : !/class="calc-more/.test(S.door(id))) || S.door('fracdiv') !== '' || S.door('signed') !== '' || S.door('facts') !== '') E.push('문은 작은 한 줄, 장면이 없는 칸(구구단 등)과 답을 만드는 그림극 칸(분수 더하기 · 부호 덧셈 · 분수 나누기 등)에는 문이 없어요');
   const calc = sandbox.CALC || [];
   for (const id of Object.keys(S.SCENES)) if (calc.length && !calc.some(t => t.id === id)) E.push(`장면 '${id}'에 맞는 기초 연산 칸이 없어요`);
   const src = read('js/09x-see.js');

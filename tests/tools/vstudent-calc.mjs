@@ -185,12 +185,14 @@ const MK = () => {
   const e = document.querySelector('.see-fs.mk'); if (!e) return null;
   const $$ = s => [...e.querySelectorAll(s)], txt = x => x ? x.textContent.replace(/\s+/g, ' ').trim() : '', now = e.querySelector('.mk-box.now');
   return { say: txt(e.querySelector('.see-say p')), go: txt(e.querySelector('.see-foot .go')), pad: !!e.querySelector('.mk-pad'), now: now ? now.dataset.m : '', skip: !!e.querySelector('.mk-skip'),
-    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), C: Object.fromEntries('hopuw'.split('').map(k => [k, $$(`svg [data-c="${k}"]`).length])), mean: txt(e.querySelector('.see-mean')), title: txt(e.querySelector('.see-h b')) };
+    taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), sub: /\)\s*−\s*\(/.test(txt(e.querySelector('.see-mean'))), title: txt(e.querySelector('.see-h b')),
+    bead: { g: $$('svg [data-c="g"]').length, b: $$('svg [data-c="b"]').length, r: $$('svg [data-c="r"]').length }, mean: txt(e.querySelector('.see-mean')), C: Object.fromEntries('hopuw'.split('').map(k => [k, $$(`svg [data-c="${k}"]`).length])),   /* [T279] 분수 나누기 조각 수 · [T277] 구슬: 묶음 · 묶은 구슬 · 안 묶은 구슬 */
+    eggs: e.querySelector('svg:not([hidden]) [data-c="in"], svg:not([hidden]) [data-c="out"]') ? [$$('svg [data-c="in"]').length, $$('svg [data-c="out"]').length] : null, op: /−/.test(txt(e.querySelector('.see-mean'))) ? '−' : '+' };   /* [T276] 달걀판: 판 안 · 밖의 달걀 수 */
 };
 /* [T279] 분수 나누기 그림극을 '화면의 조각을 셀 줄 아는 학생'이 읽는 법: 노란 조각(h) · 주황 조각(o) · 대 본 조각(p) · 1 전체를 자른 조각(u) · 천 원(w)의 수.
    자연수 ÷ 자연수는 할 줄 알고, 그림에 아직 셀 것이 없는 칸은 한 번 틀린 뒤(1을 넣음) 그림이 나오면 세요. 분수 나누기 장면이 아니면 null */
 function FDIV_READ(s) {
-  if (!/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
+  if (!/분수 나누기/.test(s.title) || !/÷|×/.test(s.mean) || s.taps.includes('pair') || s.taps.includes('plus') || s.given.some(t => /[()]/.test(t))) return null;
   const c = s.C, w = s.taps.find(k => /^w\d/.test(k)), nat = /^(\d+)\s*÷\s*(\d+)\s*=/.exec(s.mean), two = /(\d+) ÷ (\d+)[을를] 분수로/.exec(s.say);
   if (s.taps.includes('part')) return { tap: /넘어간/.test(s.say) ? 'mine' : 'part' };   /* 더 긴 막대: 먼저 위를 누르고, 아니라고 하면 아래 */
   if (w) return { tap: w };
@@ -206,11 +208,21 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     const s = await page.evaluate(MK); if (!s) return { ok: true, acts, wrong, seen };
     if (s.say !== last) { last = s.say; seen.push(s.say); same = 0; if (shot) await shot(seen.length); } else if (++same > 80) return { ok: false, acts, wrong, seen, stuck: s.say };
     if (/다시|달라요|없어요\. |번호를 붙였/.test(s.say) && same === 0) wrong++;
-    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
-    const val = cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
+    const nums = s.given.map(t => +t.replace(/[()]/g, '').replace('−', '-').replace('+', '')), sum = s.sub ? nums[0] - nums[1] : nums.reduce((a, b) => a + b, 0), cards = s.P + s.M;
+    /* [T276] 달걀판(10 만들기): n 빈 칸 · r 밖에 남은 것 · m · l · g 식의 두 수의 차 · s 보이는 달걀(그림이 없으면 식대로) */
+    const egg = s.eggs || (s.title.includes('10 만들어') || /달걀/.test(s.say) ? [0, 0] : null), ev = !egg ? null : s.now === 'n' ? 10 - egg[0] : s.now === 'r' ? egg[1] : 'mlg'.includes(s.now) && s.now ? nums[0] - nums[1] : egg[0] + egg[1] || (s.op === '−' ? nums[0] - nums[1] : nums[0] + nums[1]);
+    const val = ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
     if (s.go) { acts++; await click('.see-foot .go'); }
     else if (FDIV_READ(s)) { const r = FDIV_READ(s); if (r.tap) { acts++; await click(`.see-fs svg [data-k="${r.tap}"]`); } else { for (const ch of String(r.v != null ? r.v : (guess || 3))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } }
+    else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
+    else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
+      const B = s.bead, d = +(/(\d+)개씩/.exec(s.mean) || /[÷×] ?(\d+)/.exec(s.mean) || /^(\d+) ×/.exec(s.mean) || [0, 1])[1], all = B.b + B.r;
+      const want = { q: Math.floor(all / d), r: B.g ? B.r : all % d, a: B.b, s: all, mx: d - 1 }[s.now];
+      for (const ch of String(want)) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok');
+    }
     else if (s.taps.includes('pair')) { acts++; await click('.see-fs svg [data-k="pair"]'); }
+    else if (s.taps.includes('take')) { acts++; await click('.see-fs svg [data-k="take"]'); }   /* [T272] 부호 뺄셈: 없앨 카드 누르기 */
+    else if (s.taps.includes('loose') || s.taps.includes('box')) { acts++; await click(`.see-fs svg [data-k="${s.taps.includes('loose') ? 'loose' : 'box'}"]`); }   /* [T276] 달걀 누르기 */
     else if (s.taps.includes('plus')) { acts++; await click(`.see-fs svg [data-k="${(g != null ? g : val) >= 0 ? 'plus' : 'minus'}"]`); }
     else if (s.pad) { for (const ch of String(Math.abs(g != null ? g : val))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); }
   }
@@ -243,7 +255,7 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
     if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
-      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f('(+2) + (−6)') || '0') : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f(id === 'signsub' ? '(+2) − (−3)' : id === 'add' ? '13 − 6' : '(+2) + (−6)') || (id === 'add' ? '7' : '0')) : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
       if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
       if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
       continue;
