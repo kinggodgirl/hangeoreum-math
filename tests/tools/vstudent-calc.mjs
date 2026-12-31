@@ -27,6 +27,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const N = s => +String(s).replace('−', '-'), sg = n => n < 0 ? '−' + (-n) : '+' + n, pm = n => n < 0 ? '−' + (-n) : String(n);
 const two = (t, re) => { const m = re.exec(t); return m ? m.slice(1) : null; };
 const SIGNED = /^\(([+−]\d+)\) ([+−×÷]) \(([+−]\d+)\)$/, FRAC2 = /^(\d+)\/(\d+) ([×÷]) (\d+)\/(\d+)$/, FDIV = /^(\d+)(?:\/(\d+))? ÷ (\d+)\/(\d+)$/;
+import { drive as driveFdconv } from './vs-fdconv.mjs';   /* [T274] 분수와 소수 바꾸기 그림극을 하는 법 */
 export { driveMake };
 export const CELLS = {
   /* ── 그림극이 있는 아홉 칸 ── */
@@ -77,7 +78,7 @@ export const CELLS = {
     flipfirst: ['앞 수를 뒤집음 (1/3 ÷ 3/4 = 9/4, 3 ÷ 1/4 = 1/12)', t => { const m = two(t, FDIV); return m ? `${(m[1] || 1) * +m[2]}/${+m[0] * +m[3]}` : null; }],
     keepden: ['분모가 같으면 분자끼리 나누고 분모는 그대로 (4/5 ÷ 2/5 = 2/5)', t => { const m = two(t, FDIV); return m && m[1] === m[3] && +m[0] % +m[2] === 0 ? `${+m[0] / +m[2]}/${m[1]}` : null; }],
   } },
-  fdconv: { see: 1, rules: {
+  fdconv: { see: 1, drive: driveFdconv, rules: {
     numdot: ['분자를 소수점 뒤에 씀 (3/4 = 0.3)', t => { const m = two(t, /^(\d+)\/(\d+) .*소수로/); return m && ![10, 100].includes(+m[1]) ? `0.${m[0]}` : null; }],
     concat: ['분자.분모로 씀 (3/4 = 3.4)', t => { const m = two(t, /^(\d+)\/(\d+) .*소수로/); return m && ![10, 100].includes(+m[1]) ? `${m[0]}.${m[1]}` : null; }],
     tenth: ['100분의 몇도 한 자리만 옮김 (21/100 = 2.1)', t => { const m = two(t, /^(\d+)\/100 .*소수로/); return m ? String(+m[0] / 10) : null; }],
@@ -212,8 +213,11 @@ async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
     /* [T276] 달걀판(10 만들기): n 빈 칸 · r 밖에 남은 것 · m · l · g 식의 두 수의 차 · s 보이는 달걀(그림이 없으면 식대로) */
     const egg = s.eggs || (s.title.includes('10 만들어') || /달걀/.test(s.say) ? [0, 0] : null), ev = !egg ? null : s.now === 'n' ? 10 - egg[0] : s.now === 'r' ? egg[1] : 'mlg'.includes(s.now) && s.now ? nums[0] - nums[1] : egg[0] + egg[1] || (s.op === '−' ? nums[0] - nums[1] : nums[0] + nums[1]);
     const val = ev != null ? ev : cards ? s.P - s.M : sum, g = /짐작/.test(s.say) && guess != null ? guess : null;
+    /* [T273] 장면이 그림에 적어 둔 '지금 넣을 수 · 누를 곳'(svg data-want, 대분수와 가분수)이 있으면 그대로 해요 */
+    const want = s.go ? '' : await page.evaluate(() => (document.querySelector('.see-fs.mk svg') || { dataset: {} }).dataset.want || '');
     if (s.go) { acts++; await click('.see-foot .go'); }
     else if (FDIV_READ(s)) { const r = FDIV_READ(s); if (r.tap) { acts++; await click(`.see-fs svg [data-k="${r.tap}"]`); } else { for (const ch of String(r.v != null ? r.v : (guess || 3))) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } }
+    else if (want) { if (s.pad) { for (const ch of want) { acts++; await click(`.see-foot .mk-pad [data-k="${ch}"]`); } acts++; await click('.see-foot .mk-pad .ok'); } else if (s.taps.includes(want)) { acts++; await click(`.see-fs svg [data-k="${want}"]`); } }
     else if (s.taps.includes('pile')) { acts++; await click('.see-fs svg [data-k="pile"]'); }
     else if (s.pad && s.bead.b + s.bead.r) {   /* [T277] 나머지가 있는 나눗셈: 구슬을 셀 줄 아는 학생(묶음 수 · 남은 구슬 · 묶은 구슬 · 모두) */
       const B = s.bead, d = +(/(\d+)개씩/.exec(s.mean) || /[÷×] ?(\d+)/.exec(s.mean) || /^(\d+) ×/.exec(s.mean) || [0, 1])[1], all = B.b + B.r;
@@ -255,7 +259,7 @@ async function runStudent(id, rid, { maxSets = 2 } = {}) {
     const s = await page.evaluate(SNAP), g = JSON.stringify([s.at, s.no, s.done, s.offer, s.next, s.walk, s.step && s.step.ans, s.keys, s.choices, s.flash, s.go]);
     if (g === sig) { if (++same > 300) { log.stuck = `멈춤: ${g.slice(0, 160)}`; break; } } else { sig = g; same = 0; }
     if (s.at === 'scene' && await page.evaluate(() => !!document.querySelector('.see-fs.mk'))) {   /* 답을 만드는 그림: 카드를 셀 줄 아는 학생으로 */
-      const first = !set || !cur, n0 = log.pics, r = await driveMake(page, { guess: first && rid !== 'ok' ? N(f(id === 'signsub' ? '(+2) − (−3)' : id === 'add' ? '13 − 6' : '(+2) + (−6)') || (id === 'add' ? '7' : '0')) : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
+      const first = !set || !cur, n0 = log.pics, r = await (CELLS[id].drive || driveMake)(page, { rule: rid !== 'ok' ? f : null, guess: first && rid !== 'ok' ? N(f(id === 'signsub' ? '(+2) − (−3)' : id === 'add' ? '13 − 6' : '(+2) + (−6)') || (id === 'add' ? '7' : '0')) : null, shot: SHOTS && (first ? rid === 'ok' : !n0) ? async k => { await page.waitForTimeout(260); await page.screenshot({ path: path.join(SHOTS, `${id}-${first ? '첫날' : rid + '-틀린뒤그림'}-${String(k).padStart(2, '0')}.png`) }); } : null });
       if (first) log.first = r; else { log.pics++; log.picActs += r.acts; cur.pic = r; }
       if (!r.ok) { log.stuck = `그림극에서 멈춤: ${r.stuck || ''}`; break; }
       continue;

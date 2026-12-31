@@ -106,23 +106,42 @@ CALC.push(
    return(L,r)=>{const k=L===4?'':L===1?pick(r,['nu','su','fu','nn']):L===2?pick(r,['rec','uf','ff','ff','ff','ff']):pick(r,['ff','ff','fn','fn','uf']);
      return L===4?sense('',r):k==='rec'?rec(r):L===1?count(k,r):flip(k,r)}})()},
  {id:'fdconv',grp:'mid',nm:'분수와 소수 바꾸기',use:'유리수의 크기 비교, 상대도수, 계수가 소수인 방정식',lv:['별 1 · 분수를 소수로 바꾸기','별 2 · 분수 ↔ 소수 섞어서'],
-  ways:[{t:'분모를 10이나 100으로',idea:`${FR(3,5)}는 분모·분자에 2를 곱해 ${FR(6,10)}, 그래서 <b>0.6</b>이에요. 분모를 10이나 100으로 만들면 소수가 바로 보여요.`,
+  ways:[{t:'분모를 10이나 100으로',scene:1,idea:`${FR(3,5)}는 분모·분자에 2를 곱해 ${FR(6,10)}, 그래서 <b>0.6</b>이에요. 분모를 10이나 100으로 만들면 소수가 바로 보여요.`,
      ex(r){const[d,m]=pick(r,[[2,5],[5,2],[4,25],[20,5],[25,4]]);let n=ri(r,1,d-1);while(gcd_(n,d)>1)n=ri(r,1,d-1);const T=d*m,ans=r3_(n/d);return{q:`${FR(n,d)}${J(n,'을','를').slice(String(n).length)} 소수로`,ans,
        steps:[S_(`분모를 ${josaRo(String(T))} · 분자에도 ${J(m,'을','를')} 곱하면`,M_(`${n} × ${m}`),n*m),S_(`${FR(n*m,T)}${J(n*m,'을','를').slice(String(n*m).length)} 소수로 쓰면`,'',ans)]}},
      why:{q:`${FR(7,10)}을 소수로 쓰면?`,choices:['0.7','7.10','0.07'],ans:0,ok:'10분의 7은 0.1이 7개라서 0.7이에요.'}}],
-  gen(L,r){const f2d=()=>{const[d,m]=pick(r,[[2,5],[5,2],[4,25],[20,5],[25,4],[50,2]]);let n=ri(r,1,d-1);while(gcd_(n,d)>1)n=ri(r,1,d-1);const T=d*m,ans=r3_(n/d);
-     return{q:`${FR(n,d)}${J(n,'을','를').slice(String(n).length)} 소수로 나타내면?`,ans,steps:[S_(`분모 ${d}에 무엇을 곱하면 ${T}?`,'',m),S_('분자에도 똑같이 곱해요',M_(`${n} × ${m}`),n*m),S_('소수로 쓰면','',ans)],
-       errs:[E_(r3_(n/10),'분자를 그대로 소수로 썼어요. 분모를 10이나 100으로 먼저 바꿔요.'),E_(n*m,'소수점을 빠뜨렸어요.')]}};
-   if(L===1){if(r()<0.35){const T=r()<0.5?10:100;let n=ri(r,1,T-1);if(T===100)while(n%10===0)n=ri(r,1,99);const ans=r3_(n/T);
-       return{q:`${FR(n,T)}${J(n,'을','를').slice(String(n).length)} 소수로 나타내면?`,ans,steps:[S_(`${T===10?'0.1':'0.01'}이 몇 개?`,'',n),S_('소수로 쓰면','',ans)],
-         errs:T===10?[E_(r3_(n/100),'10분의 몇은 소수 첫째 자리까지예요.'),E_(n,'소수점을 빠뜨렸어요.')]:[E_(r3_(n/10),'100분의 몇은 소수 둘째 자리까지 써요. 0.01이 몇 개예요.'),E_(n,'소수점을 빠뜨렸어요.')]}}
-     return f2d()}
-   if(r()<0.35)return f2d();
-   const T=r()<0.5?10:100,N=T===10?pick(r,[2,4,5,6,8]):pick(r,[4,5,8,12,15,25,35,45,48,75]),g=gcd_(N,T),ok=`${N/g}/${T/g}`,x=r3_(N/T);
-   const ch=shuffle(r,[ok,`${N}/${T}`,`${N}/${T*10}`,`${T/g}/${N/g}`].filter((v,k,A)=>A.indexOf(v)===k));
-   return{q:`${M_(x)}${J(x,'을','를').slice(String(x).length)} 기약분수로 나타내면?`,type:'choice',choices:ch,mathChoices:true,ans:ok,
-     errc:{[`${N}/${T}`]:'크기는 맞아요! 그런데 더 약분할 수 있어요. 최대공약수로 나눠 봐요.',[`${N}/${T*10}`]:`자리를 하나 더 옮겼어요. ${J(x,'은','는')} ${T===10?'0.1':'0.01'}이 ${N}개예요.`,[`${T/g}/${N/g}`]:'분자와 분모가 바뀌었어요.'},
-     steps:[S_(`${M_(x)}${J(x,'은','는').slice(String(x).length)} ${T===10?'0.1':'0.01'}이 몇 개?`,'',N),S_(`${FR(N,T)}의 분자와 분모의 최대공약수`,'',g),S_('약분하면','',ok,'choice',ch)]}}},
+  /* [T274] 한 묶음의 차례(쉬운 것부터). 100분의 몇(hun)이 묶음마다 두 번이라 21/100을 2.1로 쓰는 학생은 별을 못 받아요. 별 2에는 뜻 문제 하나 */
+  plan:(L,r)=>{const P=(l,...k)=>k.map(kind=>({L:l,kind}));return L===1?P(1,'ten','hun','d10','hun','d100'):[...P(2,...shuffle(r,['hun','d100','back','back'])),...P(3,pick(r,['not1','noth'])),...P(2,...shuffle(r,['d10','hun','back']))]},
+  rev:(s,n)=>{const two=NUM(s.stars)>1;return(Math.max(1,NUM(s.box))+n)%2?(two?{L:2}:{L:1,kind:'d100'}):{L:3,kind:''}},
+  gen:(()=>{
+   const eul=n=>J(n,'을','를').slice(String(n).length),D10=[[2,5],[5,2]],D100=[[4,25],[20,5],[25,4],[50,2]];
+   /* 실수 답 → 이름. 정답과 같은 값 · 겹치는 값은 빼요 */
+   const errs=(ans,list)=>list.filter(([a],i,A)=>isFinite(a)&&Math.abs(a-ans)>1e-9&&A.findIndex(x=>Math.abs(x[0]-a)<1e-9)===i).map(([a,m])=>E_(a,m));
+   const JOIN='분자와 분모 사이에 점만 찍었어요. 1보다 작은 분수는 0.으로 시작해요.',NODOT='소수점을 빠뜨렸어요.';
+   /* 분수 → 소수. kind: ten 10분의 몇 · hun 100분의 몇 · d10 분모 2 · 5 · d100 분모 4 · 20 · 25 · 50 */
+   function f2d(kind,r){
+     if(kind==='ten'||kind==='hun'){const T=kind==='ten'?10:100;let n=ri(r,1,T-1);while(T===100&&n%10===0)n=ri(r,1,99);const ans=r3_(n/T);
+       return{q:`${FR(n,T)}${eul(n)} 소수로 나타내면?`,ans,kind,mk:{n,d:T,to:'dec'},steps:[S_(`${T===10?'0.1':'0.01'}이 몇 개?`,'',n),S_('소수로 쓰면','',ans)],
+         errs:errs(ans,T===10?[[n/100,'10분의 몇은 소수 첫째 자리까지예요.'],[n,NODOT],[+`${n}.1`,JOIN]]:[[n/10,'100분의 몇은 소수 둘째 자리까지 써요. 0.01이 몇 개예요.'],[n,NODOT],[n/1000,'100분의 몇은 소수 둘째 자리까지예요.'],[+`${n}.1`,JOIN]])}}
+     const[d,m]=pick(r,kind==='d10'?D10:D100);let n=ri(r,1,d-1);while(gcd_(n,d)>1)n=ri(r,1,d-1);const T=d*m,ans=r3_(n/d);
+     return{q:`${FR(n,d)}${eul(n)} 소수로 나타내면?`,ans,kind,mk:{n,d,to:'dec'},steps:[S_(`분모 ${d}에 무엇을 곱하면 ${T}?`,'',m),S_('분자에도 똑같이 곱해요',M_(`${n} × ${m}`),n*m),S_('소수로 쓰면','',ans)],
+       errs:errs(ans,[[n/10**String(n).length,'분자를 그대로 소수점 뒤에 썼어요. 분모를 10이나 100으로 먼저 바꿔요.'],[+`${n}.${d}`,JOIN],[n*m,NODOT],[T===100?n*m/10:n*m/100,T===100?'100분의 몇은 소수 둘째 자리까지 써요.':'10분의 몇은 소수 첫째 자리까지예요.'],[n/10,'분자를 그대로 소수로 썼어요. 분모를 10이나 100으로 먼저 바꿔요.']])}}
+   /* 소수 → 기약분수 고르기 */
+   function back(r){const T=r()<0.5?10:100,N=T===10?pick(r,[2,4,5,6,8]):pick(r,[4,5,8,12,15,25,35,45,48,75]),g=gcd_(N,T),ok=`${N/g}/${T/g}`,x=r3_(N/T);
+     const ch=shuffle(r,[ok,`${N}/${T}`,`${N}/${T*10}`,`${T/g}/${N/g}`].filter((v,k,A)=>A.indexOf(v)===k));
+     return{q:`${M_(x)}${eul(x)} 기약분수로 나타내면?`,type:'choice',choices:ch,mathChoices:true,ans:ok,kind:'back',mk:{n:N,d:T,to:'frac'},
+       errc:{[`${N}/${T}`]:'크기는 맞아요! 그런데 더 약분할 수 있어요. 최대공약수로 나눠 봐요.',[`${N}/${T*10}`]:`자리를 하나 더 옮겼어요. ${J(x,'은','는')} ${T===10?'0.1':'0.01'}이 ${N}개예요.`,[`${T/g}/${N/g}`]:'분자와 분모가 바뀌었어요.'},
+       steps:[S_(`${M_(x)}${J(x,'은','는').slice(String(x).length)} ${T===10?'0.1':'0.01'}이 몇 개?`,'',N),S_(`${FR(N,T)}의 분자와 분모의 최대공약수`,'',g),S_('약분하면','',ok,'choice',ch)]}}
+   /* 계산하지 않고 고르기: 보기 셋 = 진짜 답 · 될 수 있는 다른 답 · 될 수 없는 답 하나.
+      not1 = 판 하나도 안 되는데 1보다 큰 것(분자.분모로 이어 쓴 답), noth = 절반보다 많은데 0.5보다 작은 것(분자를 소수점 뒤에 쓴 답) */
+   function sense(r){for(;;){const half=r()<0.5,[d,m]=pick(r,[...D10,...D100]);let n=ri(r,1,d-1);if(gcd_(n,d)>1)continue;const v=n/d,T=d*m;
+     if(half&&(v<0.56||n/10**String(n).length>0.44))continue;
+     const no=half?String(r3_(n/10**String(n).length)):`${n}.${d}`,may=[v+0.1,v-0.1,v+0.05,v-0.05].map(r3_).find(x=>x<0.96&&x>(half?0.56:0.04)&&String(x)!==no);if(!may)continue;
+     const ok=[String(r3_(v)),String(may)],ch=shuffle(r,[...ok,no]),why=half?'답이 될 수 있어요. 절반(0.5)보다 커요.':'답이 될 수 있어요. 1보다 작아요.';
+     return{q:`계산하지 않고 골라요.<br>${FR(n,d)}${eul(n)} 소수로<br>답이 될 수 <b>없는</b> 것은?`,type:'choice',choices:ch,ans:no,kind:half?'noth':'not1',mk:{n,d,to:'dec',sense:1},
+       errc:{[ok[0]]:why,[ok[1]]:why},steps:[S_(half?'0.5보다 작은 것은?':'1보다 큰 것은?','',no,'choice',ch)],
+       hk:half?{w:'절반보다 많아요',say:`분자가 분모의 절반보다 크면 판을 절반 넘게 칠해요. 0.5보다 커요.`,eq:''}:{w:'1보다 작아요',say:'분자가 분모보다 작으면 판 하나를 다 못 채워요. 1보다 작아요.',eq:''}}}}
+   return(L,r)=>L===3?sense(r):L===1?f2d(pick(r,['ten','hun','d10','d100','d100']),r):r()<0.5?back(r):f2d(pick(r,['hun','d10','d100']),r)})()},
  {id:'dec',grp:'mid',nm:'소수 계산',use:'유리수 덧셈·뺄셈과 방정식의 소수 계수',lv:['별 1 · × 10, × 100, ÷ 10','별 2 · 소수 더하고 빼기','별 3 · 소수 곱셈과 계산 섞어서'],
   ways:[{t:'× 10은 소수점을 오른쪽으로',idea:`${M_('2.4 × 10')}은 소수점이 <b>오른쪽으로 한 칸</b> 움직여 ${M_('24')}. ÷ 10은 <b>왼쪽으로 한 칸</b>이에요.`,
      ex(r){const a=ri(r,12,89)/10;return{q:M_(`${a} × 10`),ans:r3_(a*10),steps:[S_('소수점을 오른쪽으로 한 칸 옮겨요',M_(`${a} × 10`),r3_(a*10))]}},
