@@ -12,6 +12,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { isFracmul, driveFracmul } from './vstudent-fracmul.mjs';   // [T278] 분수 곱하기 그림극을 누르는 법
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let chromium;
@@ -187,6 +188,7 @@ const MK = () => {
     taps: [...new Set($$('svg [data-k]').map(g => g.dataset.k))], P: $$('svg [data-c="p"]').length, M: $$('svg [data-c="m"]').length, given: $$('.see-mean .given').map(txt), title: txt(e.querySelector('.see-h b')) };
 };
 async function driveMake(page, { guess = null, max = 400, shot = null } = {}) {
+  if (await isFracmul(page)) return driveFracmul(page, { guess: null, shot });   /* [T278] 초콜릿 칸 · 분수 막대 그림극 */
   let acts = 0, wrong = 0, last = '', same = 0; const seen = [];
   const click = s => page.evaluate(s => { const x = document.querySelector(s); if (x) x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, s);
   for (let i = 0; i < max; i++) {
